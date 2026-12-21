@@ -4,6 +4,7 @@ import com.musicMakers.Projeto.domain.dto.PerfilCompletoResponseDTO;
 import com.musicMakers.Projeto.domain.dto.PerfilUpdateDTO;
 import com.musicMakers.Projeto.domain.entity.PerfilMusico;
 import com.musicMakers.Projeto.domain.entity.Usuario;
+import com.musicMakers.Projeto.exception.ApiException;
 import com.musicMakers.Projeto.repository.PerfilMusicoRepository;
 import com.musicMakers.Projeto.security.AutorizacaoService;
 import lombok.RequiredArgsConstructor;
@@ -44,7 +45,7 @@ public class PerfilMusicoService {
         Campos.seInformado(dados.getFormacaoMusical(), perfil::setFormacaoMusical);
         Campos.seInformado(dados.getInstrumentosPrincipais(), perfil::setInstrumentosPrincipais);
         Campos.seInformado(dados.getBiografia(), perfil::setBiografia);
-        Campos.seInformado(dados.getLinkVideos(), perfil::setLinkVideos);
+        Campos.seInformado(dados.getLinkVideos(), v -> perfil.setLinkVideos(Campos.videos(v)));
         Campos.seInformado(dados.getNivelHabilidade(), perfil::setNivelHabilidade);
         Campos.seInformado(dados.getTempoExperiencia(), perfil::setTempoExperiencia);
         Campos.seInformado(dados.getGenerosMusicais(), perfil::setGenerosMusicais);
@@ -53,6 +54,10 @@ public class PerfilMusicoService {
         Campos.seInformado(dados.getDisponibilidade(), perfil::setDisponibilidade);
         Campos.seInformado(dados.getEquipamento(), perfil::setEquipamento);
         Campos.seInformado(dados.getRedesSociais(), perfil::setRedesSociais);
+        Campos.seInformado(dados.getPublico(), perfil::setPublico);
+        Campos.seInformado(dados.getMostraEmail(), perfil::setMostraEmail);
+        Campos.seInformado(dados.getMostraWhatsapp(), perfil::setMostraWhatsapp);
+        if (perfil.isPublico() && usuario.getUsername() == null) throw ApiException.invalido("Escolha um @usuário para ligar sua página.");
         return PerfilCompletoResponseDTO.fromEntities(usuario, perfilRepository.save(perfil));
     }
 }

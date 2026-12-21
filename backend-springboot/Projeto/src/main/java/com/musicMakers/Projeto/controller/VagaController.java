@@ -1,21 +1,14 @@
 package com.musicMakers.Projeto.controller;
 
-import com.musicMakers.Projeto.domain.dto.CandidatoCompativelDTO;
-import com.musicMakers.Projeto.domain.dto.VagaRequestDTO;
-import com.musicMakers.Projeto.domain.entity.Vaga;
+import com.musicMakers.Projeto.domain.dto.MusicoCompativelResponse;
+import com.musicMakers.Projeto.domain.dto.VagaRequest;
+import com.musicMakers.Projeto.domain.dto.VagaResponse;
+import com.musicMakers.Projeto.domain.dto.VagasResponse;
 import com.musicMakers.Projeto.service.VagaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -27,33 +20,30 @@ public class VagaController {
     private final VagaService vagaService;
 
     @GetMapping
-    public List<Vaga> listarAbertas() {
-        return vagaService.listarAbertas();
-    }
-
-    @GetMapping("/{id}")
-    public Vaga buscar(@PathVariable Long id) {
-        return vagaService.buscar(id);
+    public VagasResponse procurar(@RequestParam(required = false) String instrumento, @RequestParam(required = false) String nivel,
+                                  @RequestParam(required = false) String cidade, @RequestParam(required = false) String estilo,
+                                  @RequestParam(defaultValue = "0") int pagina) {
+        return vagaService.procurar(instrumento, nivel, cidade, estilo, pagina);
     }
 
     @GetMapping("/banda/{bandaId}")
-    public List<Vaga> listarPorBanda(@PathVariable Long bandaId) {
+    public List<VagaResponse> listarPorBanda(@PathVariable Long bandaId) {
         return vagaService.listarPorBanda(bandaId);
     }
 
-    @GetMapping("/{id}/candidatos-compativeis")
-    public List<CandidatoCompativelDTO> buscarCompativeis(@PathVariable Long id) {
+    @GetMapping("/{id}/compativeis")
+    public List<MusicoCompativelResponse> buscarCompativeis(@PathVariable Long id) {
         return vagaService.buscarCompativeis(id);
     }
 
     @PostMapping("/banda/{bandaId}")
-    public Vaga criar(@PathVariable Long bandaId, @Valid @RequestBody VagaRequestDTO dados) {
+    public VagaResponse criar(@PathVariable Long bandaId, @Valid @RequestBody VagaRequest dados) {
         return vagaService.criar(bandaId, dados);
     }
 
     @PutMapping("/{id}")
-    public Vaga atualizar(@PathVariable Long id, @Valid @RequestBody VagaRequestDTO dados) {
-        return vagaService.atualizar(id, dados);
+    public void atualizar(@PathVariable Long id, @Valid @RequestBody VagaRequest dados) {
+        vagaService.atualizar(id, dados);
     }
 
     @DeleteMapping("/{id}")

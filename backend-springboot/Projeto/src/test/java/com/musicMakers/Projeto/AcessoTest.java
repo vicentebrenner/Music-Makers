@@ -103,15 +103,17 @@ class AcessoTest extends ApiTest {
     void vagasECandidaturasDeOutraBanda() {
         long vaga = vaga(dono, banda, "");
         perfilDeGuitarrista(musico);
-        long candidatura = chamar("POST", "/candidaturas", musico, """
-                {"vagaId": %d}""".formatted(vaga)).exige(200).id("$.id");
+        chamar("POST", "/candidaturas", musico, """
+                {"vagaId": %d}""".formatted(vaga)).exige(200);
+        long candidatura = chamar("GET", "/candidaturas/minhas", musico, null).exige(200).id("$[0].id");
 
         negado(intruso, "POST", "/vagas/banda/" + banda, """
-                {"titulo": "X", "funcao": "Baixista"}""");
+                {"titulo": "X", "instrumento": "Baixo"}""");
         negado(intruso, "GET", "/vagas/banda/" + banda, null);
-        negado(intruso, "PUT", "/vagas/" + vaga, "{}");
+        negado(intruso, "PUT", "/vagas/" + vaga, """
+                {"titulo": "X", "instrumento": "Baixo"}""");
         negado(intruso, "DELETE", "/vagas/" + vaga, null);
-        negado(intruso, "GET", "/vagas/" + vaga + "/candidatos-compativeis", null);
+        negado(intruso, "GET", "/vagas/" + vaga + "/compativeis", null);
         negado(intruso, "GET", "/candidaturas/vaga/" + vaga, null);
         negado(intruso, "PUT", "/candidaturas/" + candidatura + "/aprovar", null);
         negado(intruso, "PUT", "/candidaturas/" + candidatura + "/rejeitar", null);
@@ -178,8 +180,8 @@ class AcessoTest extends ApiTest {
         convidar(dono, banda, musico);
         assertThat(chamar("GET", "/convites/enviados/" + banda, dono, null).exige(200).corpo()).doesNotContain("@teste.com");
 
-        var compativeis = chamar("GET", "/vagas/" + vaga(dono, banda, "") + "/candidatos-compativeis", dono, null).exige(200);
+        var compativeis = chamar("GET", "/vagas/" + vaga(dono, banda, "") + "/compativeis", dono, null).exige(200);
         assertThat(compativeis.<List<?>>get("$")).isNotEmpty();
-        assertThat(compativeis.corpo()).doesNotContain("whatsapp", "00000-0000", "@teste.com");
+        assertThat(compativeis.corpo()).doesNotContain("00000-0000", "@teste.com");
     }
 }

@@ -25,5 +25,6 @@ public class Candidatura {
     @Column(name = "data_candidatura")
     private LocalDateTime dataCandidatura = LocalDateTime.now();
     
-    private String status;
+    private String status; // PENDENTE, APROVADO, REJEITADO
+    private String mensagem;
 }

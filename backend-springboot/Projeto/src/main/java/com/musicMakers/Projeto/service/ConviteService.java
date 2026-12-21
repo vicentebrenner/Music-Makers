@@ -2,6 +2,7 @@ package com.musicMakers.Projeto.service;
 
 import com.musicMakers.Projeto.domain.dto.ConviteRequest;
 import com.musicMakers.Projeto.domain.dto.ConviteResponse;
+import com.musicMakers.Projeto.domain.entity.Banda;
 import com.musicMakers.Projeto.domain.entity.ConviteBanda;
 import com.musicMakers.Projeto.domain.entity.MembroBanda;
 import com.musicMakers.Projeto.domain.entity.PerfilMusico;
@@ -32,6 +33,7 @@ public class ConviteService {
     private final UsuarioRepository usuarioRepository;
     private final PerfilMusicoRepository perfilRepository;
     private final MembroBandaRepository membroRepository;
+    private final AvisoService avisos;
     private final AutorizacaoService autorizacao;
 
     public List<ConviteResponse> listarPendentes() {
@@ -55,11 +57,24 @@ public class ConviteService {
         if (conviteRepository.existsByBandaIdAndUsuarioConvidadoIdAndStatus(dados.bandaId(), convidado.getId(), PENDENTE)) {
             throw ApiException.conflito("Já existe um convite pendente para este músico.");
         }
+        ConviteBanda convite = criar(bandaRepository.findById(dados.bandaId()).orElseThrow(), convidado);
+        avisos.convite(convite.getBanda(), convidado);
+        return ConviteResponse.de(convite);
+    }
+
+    // Quem foi aprovado em uma vaga já pode ter convite ou estar na banda.
+    void garantir(Banda banda, Usuario convidado) {
+        if (membroRepository.existsByBandaIdAndUsuarioId(banda.getId(), convidado.getId())
+                || conviteRepository.existsByBandaIdAndUsuarioConvidadoIdAndStatus(banda.getId(), convidado.getId(), PENDENTE)) return;
+        criar(banda, convidado);
+    }
+
+    private ConviteBanda criar(Banda banda, Usuario convidado) {
         ConviteBanda convite = new ConviteBanda();
-        convite.setBanda(bandaRepository.findById(dados.bandaId()).orElseThrow());
+        convite.setBanda(banda);
         convite.setUsuarioGestor(autorizacao.usuarioAtual());
         convite.setUsuarioConvidado(convidado);
-        return ConviteResponse.de(conviteRepository.save(convite));
+        return conviteRepository.save(convite);
     }
 
     @Transactional
@@ -78,12 +93,13 @@ public class ConviteService {
         membro.setGestor(false);
         membro.setFuncao(instrumentos == null || instrumentos.isBlank() ? "Músico"
                 : instrumentos.substring(0, Math.min(instrumentos.length(), TAMANHO_FUNCAO)));
+        avisos.conviteRespondido(convite.getBanda(), true);
         return membroRepository.save(membro);
     }
 
     @Transactional
     public void recusar(Long id) {
-        responder(id, "RECUSADO");
+        avisos.conviteRespondido(responder(id, "RECUSADO").getBanda(), false);
     }
 
     @Transactional
@@ -91,6 +107,7 @@ public class ConviteService {
         ConviteBanda convite = carregar(id);
         autorizacao.exigirGestor(convite.getBanda().getId());
         exigirPendente(convite);
+        avisos.conviteCancelado(convite.getBanda(), convite.getUsuarioConvidado());
         conviteRepository.delete(convite);
     }
 

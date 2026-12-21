@@ -35,6 +35,9 @@ public interface EventoRepository extends JpaRepository<Evento, Long> {
             ORDER BY e.inicio""")
     List<Evento> doUsuario(Long usuarioId, LocalDateTime desde);
 
+    @Query("SELECT e FROM Evento e WHERE e.banda.id = :bandaId AND e.publico = true AND e.tipo = 'SHOW' AND e.fim > :agora ORDER BY e.inicio LIMIT 20")
+    List<Evento> showsPublicos(Long bandaId, LocalDateTime agora);
+
     @EntityGraph(attributePaths = "banda")
     List<Evento> findByLembreteEnviadoFalseAndInicioBetween(LocalDateTime de, LocalDateTime ate);
 

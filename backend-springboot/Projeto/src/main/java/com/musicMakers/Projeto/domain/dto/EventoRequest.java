@@ -18,5 +18,6 @@ public record EventoRequest(
         @Size(max = 2000, message = "Observação muito longa.") String descricao,
         @Min(value = 1, message = "Repetição inválida.") @Max(value = 2, message = "Repetição inválida.") Integer repeteSemanas,
         LocalDate repeteAte,
-        Boolean avisar) {
+        Boolean avisar,
+        Boolean publico) {
 }

@@ -9,6 +9,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+
 @Service
 @RequiredArgsConstructor
 public class AutorizacaoService {
@@ -16,10 +18,14 @@ public class AutorizacaoService {
     private final MembroBandaRepository membroRepository;
     private final PermissaoMembroRepository permissaoRepository;
 
-    public Usuario usuarioAtual() {
+    // Vazio nas páginas públicas, quando quem visita não tem conta aberta.
+    public Optional<Usuario> usuarioOpcional() {
         var autenticacao = SecurityContextHolder.getContext().getAuthentication();
-        if (autenticacao != null && autenticacao.getPrincipal() instanceof Usuario usuario) return usuario;
-        throw ApiException.naoAutenticado("Faça login para continuar.");
+        return autenticacao != null && autenticacao.getPrincipal() instanceof Usuario usuario ? Optional.of(usuario) : Optional.empty();
+    }
+
+    public Usuario usuarioAtual() {
+        return usuarioOpcional().orElseThrow(() -> ApiException.naoAutenticado("Faça login para continuar."));
     }
 
     public void exigirProprioUsuario(Long usuarioId) {

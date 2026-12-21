@@ -41,6 +41,9 @@ public class PerfilCompletoResponseDTO {
     private String linkVideos;
     private String whatsapp;
     private String dataNascimento;
+    private boolean publico;
+    private boolean mostraEmail;
+    private boolean mostraWhatsapp;
 
     public static PerfilCompletoResponseDTO fromEntities(Usuario usuario, PerfilMusico perfil) {
         PerfilCompletoResponseDTO dto = new PerfilCompletoResponseDTO();
@@ -76,6 +79,9 @@ public class PerfilCompletoResponseDTO {
             dto.setLinkVideos(perfil.getLinkVideos());
             dto.setWhatsapp(perfil.getWhatsapp());
             dto.setDataNascimento(perfil.getDataNascimento());
+            dto.setPublico(perfil.isPublico());
+            dto.setMostraEmail(perfil.isMostraEmail());
+            dto.setMostraWhatsapp(perfil.isMostraWhatsapp());
         }
 
         return dto;

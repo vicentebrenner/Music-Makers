@@ -1,20 +1,32 @@
 package com.musicMakers.Projeto.repository;
 
 import com.musicMakers.Projeto.domain.entity.PerfilMusico;
-import com.musicMakers.Projeto.domain.dto.PerfilCompativel;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 public interface PerfilMusicoRepository extends JpaRepository<PerfilMusico, Long> {
 
     PerfilMusico findByUsuarioId(Long usuarioId);
 
+    @Query("SELECT p FROM PerfilMusico p JOIN FETCH p.usuario u WHERE LOWER(u.username) = LOWER(:username)")
+    Optional<PerfilMusico> porUsername(String username);
+
+    @Query("SELECT p.usuario.id FROM PerfilMusico p WHERE p.publico = true AND p.usuario.id IN :usuarios")
+    Set<Long> comPagina(List<Long> usuarios);
+
+    // Quem toca o instrumento, ainda não está na banda e não se candidatou. Os da mesma cidade vêm primeiro.
     @Query("""
-            SELECT new com.musicMakers.Projeto.domain.dto.PerfilCompativel(p.id, u.id, u.nome, p.instrumentosPrincipais, p.funcao,
-                p.cidade, p.regiao, p.estado, p.nivelHabilidade, p.disponibilidade)
-            FROM PerfilMusico p JOIN p.usuario u""")
-    List<PerfilCompativel> listarParaCompatibilidade();
+            SELECT p FROM Vaga v, PerfilMusico p JOIN FETCH p.usuario u
+            WHERE v.id = :vagaId AND CONCAT(', ', p.instrumentosPrincipais, ', ') LIKE CONCAT('%, ', v.instrumento, ', %')
+              AND NOT EXISTS (SELECT 1 FROM MembroBanda m WHERE m.banda = v.banda AND m.usuario = u)
+              AND NOT EXISTS (SELECT 1 FROM Candidatura c WHERE c.vaga = v AND c.perfilMusico = p)
+            ORDER BY CASE WHEN FUNCTION('sem_acento', p.cidade) = FUNCTION('sem_acento', v.cidade) THEN 0 WHEN p.estado = v.estado THEN 1 ELSE 2 END, p.id DESC""")
+    List<PerfilMusico> compativeis(Long vagaId, Limit limite);
 
     boolean existsByUsuarioIdAndInstrumentosPrincipaisIsNotNullAndCidadeIsNotNull(Long usuarioId);
 }

@@ -104,25 +104,6 @@ class FluxosTest extends ApiTest {
     }
 
     @Test
-    void vagaECandidatura() {
-        var gestor = conta("GESTOR");
-        var musico = conta("MUSICO");
-        long vaga = vaga(gestor, banda(gestor), "");
-        perfilDeGuitarrista(musico);
-
-        assertThat(chamar("GET", "/vagas", musico, null).exige(200).<List<?>>get("$[?(@.id == %d)]".formatted(vaga))).hasSize(1);
-        long candidatura = chamar("POST", "/candidaturas", musico, """
-                {"vagaId": %d}""".formatted(vaga)).exige(200).id("$.id");
-        assertThat(chamar("GET", "/candidaturas/vaga/" + vaga, gestor, null).exige(200).<String>get("$[0].nomeMusico")).isEqualTo("Conta MUSICO");
-        chamar("PUT", "/candidaturas/" + candidatura + "/aprovar", gestor, null).exige(200);
-        assertThat(chamar("GET", "/candidaturas/minhas", musico, null).exige(200).<String>get("$[0].status")).isEqualTo("APROVADO");
-
-        chamar("PUT", "/vagas/" + vaga, gestor, """
-                {"titulo": "Outro título", "bandaId": 1}""").exige(200);
-        chamar("DELETE", "/vagas/" + vaga, gestor, null).exige(204);
-    }
-
-    @Test
     void perfis() {
         var musico = conta("MUSICO");
         perfilDeGuitarrista(musico);

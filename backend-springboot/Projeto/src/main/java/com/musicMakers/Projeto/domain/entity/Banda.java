@@ -26,4 +26,11 @@ public class Banda {
     private String cidade;
     private String estado;
     private String contato;
+
+    @Column(nullable = false)
+    private boolean publica;
+
+    // O fim do link da página: /b/endereco
+    private String endereco;
+    private String videos;
 }

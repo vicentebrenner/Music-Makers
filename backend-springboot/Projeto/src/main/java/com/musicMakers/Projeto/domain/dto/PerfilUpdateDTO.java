@@ -24,6 +24,7 @@ public class PerfilUpdateDTO {
     private String ministeriosInteresse;
     private String formacaoMusical;
     private String instrumentosPrincipais;
+    @Size(max = 3000, message = "Texto muito longo.")
     private String biografia;
     private String linkVideos;
     
@@ -36,4 +37,8 @@ public class PerfilUpdateDTO {
     private String disponibilidade;
     private String equipamento;
     private String redesSociais;
+
+    private Boolean publico;
+    private Boolean mostraEmail;
+    private Boolean mostraWhatsapp;
 }

@@ -1,46 +1,48 @@
 package com.musicMakers.Projeto.service;
 
-import com.musicMakers.Projeto.domain.dto.PerfilCompativel;
+import com.musicMakers.Projeto.domain.dto.CompatibilidadeResponse;
+import com.musicMakers.Projeto.domain.dto.CompatibilidadeResponse.Motivo;
+import com.musicMakers.Projeto.domain.entity.PerfilMusico;
 import com.musicMakers.Projeto.domain.entity.Vaga;
 
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 final class Compatibilidade {
 
-    private static final Map<String, String> INSTRUMENTO_DA_FUNCAO = Map.of(
-            "vocalista", "vocal", "guitarrista", "guitarra", "baixista", "baixo", "baterista", "bateria", "tecladista", "teclado");
+    private record Criterio(Motivo motivo, int peso, String pedido, String oferecido) {
+    }
 
     private Compatibilidade() {
     }
 
-    static boolean tocaInstrumento(Vaga vaga, PerfilCompativel perfil) {
-        String procurado = vaga.getInstrumentoNecessario().toLowerCase();
-        String instrumentos = perfil.instrumentosPrincipais() == null ? "" : perfil.instrumentosPrincipais().toLowerCase();
-        return instrumentos.contains(INSTRUMENTO_DA_FUNCAO.getOrDefault(procurado, procurado)) || igual(vaga.getFuncao(), perfil.funcao());
-    }
-
     // Só pesa o que a vaga preencheu: quem atende tudo o que foi pedido chega a 100%.
-    static int percentual(Vaga vaga, PerfilCompativel perfil) {
-        int[][] criterios = {
-                {40, 1, tocaInstrumento(vaga, perfil) ? 1 : 0},
-                criterio(20, vaga.getCidade(), perfil.cidade()),
-                criterio(15, vaga.getRegiao(), perfil.regiao()),
-                criterio(10, vaga.getEstado(), perfil.estado()),
-                criterio(10, vaga.getNivelExperiencia(), perfil.nivelHabilidade())};
+    static CompatibilidadeResponse comparar(Vaga vaga, PerfilMusico perfil) {
+        List<Motivo> motivos = new ArrayList<>();
         int possivel = 0;
         int obtido = 0;
-        for (int[] c : criterios) {
-            possivel += c[0] * c[1];
-            obtido += c[0] * c[2];
+        for (Criterio c : List.of(
+                new Criterio(Motivo.INSTRUMENTO, 40, vaga.getInstrumento(), perfil.getInstrumentosPrincipais()),
+                new Criterio(Motivo.CIDADE, 20, vaga.getCidade(), perfil.getCidade()),
+                new Criterio(Motivo.ESTADO, 15, vaga.getEstado(), perfil.getEstado()),
+                new Criterio(Motivo.NIVEL, 15, vaga.getNivel(), perfil.getNivelHabilidade()),
+                new Criterio(Motivo.ESTILO, 10, vaga.getBanda().getGeneroMusical(), perfil.getGenerosMusicais()))) {
+            Set<String> pedido = partes(c.pedido());
+            if (pedido.isEmpty()) continue;
+            possivel += c.peso();
+            if (Collections.disjoint(pedido, partes(c.oferecido()))) continue;
+            obtido += c.peso();
+            motivos.add(c.motivo());
         }
-        return Math.round(100f * obtido / possivel);
+        return new CompatibilidadeResponse(Math.round(100f * obtido / possivel), motivos);
     }
 
-    private static int[] criterio(int peso, String pedido, String oferecido) {
-        return new int[]{peso, pedido == null || pedido.isBlank() ? 0 : 1, igual(pedido, oferecido) ? 1 : 0};
-    }
-
-    private static boolean igual(String a, String b) {
-        return a != null && !a.isBlank() && a.equalsIgnoreCase(b);
+    private static Set<String> partes(String texto) {
+        return texto == null ? Set.of() : Stream.of(Campos.semAcento(texto).split("[,/;]| e ")).map(String::trim).filter(p -> !p.isEmpty())
+                .collect(Collectors.toSet());
     }
 }

@@ -1,16 +1,13 @@
 package com.musicMakers.Projeto.service;
 
-import com.musicMakers.Projeto.domain.dto.CandidatoCompativelDTO;
-import com.musicMakers.Projeto.domain.dto.VagaRequestDTO;
-import com.musicMakers.Projeto.domain.entity.Candidatura;
-import com.musicMakers.Projeto.domain.entity.Vaga;
+import com.musicMakers.Projeto.domain.dto.*;
+import com.musicMakers.Projeto.domain.entity.*;
 import com.musicMakers.Projeto.exception.ApiException;
-import com.musicMakers.Projeto.repository.BandaRepository;
-import com.musicMakers.Projeto.repository.CandidaturaRepository;
-import com.musicMakers.Projeto.repository.PerfilMusicoRepository;
-import com.musicMakers.Projeto.repository.VagaRepository;
+import com.musicMakers.Projeto.repository.*;
 import com.musicMakers.Projeto.security.AutorizacaoService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Limit;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,53 +15,66 @@ import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class VagaService {
 
+    private static final int POR_PAGINA = 20;
+    private static final int COMPATIVEIS = 30;
+
     private final VagaRepository vagaRepository;
     private final BandaRepository bandaRepository;
     private final PerfilMusicoRepository perfilRepository;
     private final CandidaturaRepository candidaturaRepository;
+    private final ConviteBandaRepository conviteRepository;
+    private final MembroBandaRepository membroRepository;
     private final AutorizacaoService autorizacao;
 
-    public List<Vaga> listarAbertas() {
-        return vagaRepository.listarAbertas(LocalDate.now());
+    @Transactional(readOnly = true)
+    public VagasResponse procurar(String instrumento, String nivel, String cidade, String estilo, int pagina) {
+        var achadas = vagaRepository.procurar(LocalDate.now(), exato(instrumento), exato(nivel), contem(cidade), contem(estilo),
+                PageRequest.of(Math.clamp(pagina, 0, 1000), POR_PAGINA));
+        return new VagasResponse(paraOMusico(achadas.getContent(), autorizacao.usuarioAtual().getId()), achadas.hasNext());
     }
 
-    public List<Vaga> listarPorBanda(Long bandaId) {
-        autorizacao.exigirMembro(bandaId);
-        return vagaRepository.listarPorBanda(bandaId);
+    @Transactional(readOnly = true)
+    public List<VagaResponse> listarPorBanda(Long bandaId) {
+        autorizacao.exigirGestor(bandaId);
+        Map<Long, Long> pendentes = candidaturaRepository.contarPendentes(bandaId).stream()
+                .collect(Collectors.toMap(CandidaturaRepository.Contagem::getVagaId, CandidaturaRepository.Contagem::getTotal));
+        return vagaRepository.listarPorBanda(bandaId).stream()
+                .map(v -> VagaResponse.de(v, null, null, pendentes.getOrDefault(v.getId(), 0L))).toList();
     }
 
-    public Vaga buscar(Long id) {
+    // Vaga aberta é pública. Fechada, só o gestor e quem se candidatou veem.
+    @Transactional(readOnly = true)
+    public VagaResponse buscar(Long id) {
         Vaga vaga = carregar(id);
-        if (!vaga.aceitaCandidaturas()) autorizacao.exigirMembro(vaga.getBandaId());
-        return vaga;
+        Long eu = autorizacao.usuarioOpcional().map(Usuario::getId).orElse(null);
+        if (eu != null && membroRepository.findByBandaIdAndUsuarioId(vaga.getBanda().getId(), eu).filter(autorizacao::ehGestor).isPresent()) {
+            return VagaResponse.de(vaga, null, null, candidaturaRepository.countByVagaIdAndStatus(id, "PENDENTE"));
+        }
+        VagaResponse resposta = eu == null ? VagaResponse.de(vaga, null, null, null) : paraOMusico(List.of(vaga), eu).getFirst();
+        if (!resposta.aberta() && resposta.candidatura() == null) throw naoEncontrada();
+        return resposta;
     }
 
     @Transactional
-    public Vaga criar(Long bandaId, VagaRequestDTO dados) {
+    public VagaResponse criar(Long bandaId, VagaRequest dados) {
         autorizacao.exigirGestor(bandaId);
-        if (dados.getInstrumentoNecessario() == null) dados.setInstrumentoNecessario(dados.getFuncao());
-        if (dados.getTitulo() == null || dados.getInstrumentoNecessario() == null) {
-            throw ApiException.invalido("Informe o título e a função da vaga.");
-        }
         Vaga vaga = new Vaga();
         vaga.setBanda(bandaRepository.findById(bandaId).orElseThrow());
         vaga.setStatus("ABERTA");
-        copiar(dados, vaga);
-        return vagaRepository.save(vaga);
+        preencher(vaga, dados);
+        return VagaResponse.de(vagaRepository.save(vaga), null, null, 0L);
     }
 
     @Transactional
-    public Vaga atualizar(Long id, VagaRequestDTO dados) {
-        Vaga vaga = carregarComoGestor(id);
-        if (dados.getInstrumentoNecessario() == null) dados.setInstrumentoNecessario(dados.getFuncao());
-        copiar(dados, vaga);
-        return vaga;
+    public void atualizar(Long id, VagaRequest dados) {
+        preencher(carregarComoGestor(id), dados);
     }
 
     @Transactional
@@ -73,45 +83,58 @@ public class VagaService {
     }
 
     @Transactional(readOnly = true)
-    public List<CandidatoCompativelDTO> buscarCompativeis(Long id) {
+    public List<MusicoCompativelResponse> buscarCompativeis(Long id) {
         Vaga vaga = carregarComoGestor(id);
-        Map<Long, String> candidaturas = candidaturaRepository.findByVagaIdOrderById(id).stream()
-                .collect(Collectors.toMap(c -> c.getPerfilMusico().getId(), Candidatura::getStatus));
-        return perfilRepository.listarParaCompatibilidade().stream()
-                .filter(perfil -> Compatibilidade.tocaInstrumento(vaga, perfil))
-                .map(perfil -> new CandidatoCompativelDTO(perfil, Compatibilidade.percentual(vaga, perfil),
-                        candidaturas.getOrDefault(perfil.id(), "NAO_CANDIDATADO"), perfil.nome()))
-                .sorted(Comparator.comparingInt(CandidatoCompativelDTO::percentualCompatibilidade).reversed())
-                .limit(50)
+        var convidados = conviteRepository.convidados(vaga.getBanda().getId());
+        return perfilRepository.compativeis(id, Limit.of(COMPATIVEIS)).stream()
+                .map(p -> new MusicoCompativelResponse(p.getUsuario().getId(), PerfilPublicoResponse.resumo(p), Compatibilidade.comparar(vaga, p),
+                        convidados.contains(p.getUsuario().getId())))
+                .sorted(Comparator.comparingInt((MusicoCompativelResponse m) -> m.combina().percentual()).reversed())
                 .toList();
     }
 
-    private void copiar(VagaRequestDTO dados, Vaga vaga) {
-        Campos.seInformado(dados.getTitulo(), vaga::setTitulo);
-        Campos.seInformado(dados.getDescricao(), vaga::setDescricao);
-        Campos.seInformado(dados.getQuantidadeVagas(), vaga::setQuantidadeVagas);
-        Campos.seInformado(dados.getResponsabilidades(), vaga::setResponsabilidades);
-        Campos.seInformado(dados.getRequisitosObrigatorios(), vaga::setRequisitosObrigatorios);
-        Campos.seInformado(dados.getRequisitosDesejaveis(), vaga::setRequisitosDesejaveis);
-        Campos.seInformado(dados.getNivelExperiencia(), vaga::setNivelExperiencia);
-        Campos.seInformado(dados.getDataLimite(), vaga::setDataLimite);
-        Campos.seInformado(dados.getPais(), vaga::setPais);
-        Campos.seInformado(dados.getEstado(), vaga::setEstado);
-        Campos.seInformado(dados.getRegiao(), vaga::setRegiao);
-        Campos.seInformado(dados.getCidade(), vaga::setCidade);
-        Campos.seInformado(dados.getBairro(), vaga::setBairro);
-        Campos.seInformado(dados.getFuncao(), vaga::setFuncao);
-        Campos.seInformado(dados.getInstrumentoNecessario(), vaga::setInstrumentoNecessario);
-        Campos.seInformado(dados.getStatus(), vaga::setStatus);
+    private List<VagaResponse> paraOMusico(List<Vaga> vagas, Long usuarioId) {
+        PerfilMusico perfil = perfilRepository.findByUsuarioId(usuarioId);
+        Map<Long, Candidatura> minhas = candidaturaRepository.findByPerfilMusico_UsuarioIdAndVagaIdIn(usuarioId, vagas.stream().map(Vaga::getId).toList())
+                .stream().collect(Collectors.toMap(c -> c.getVaga().getId(), Function.identity()));
+        return vagas.stream().map(v -> {
+            Candidatura minha = minhas.get(v.getId());
+            return VagaResponse.de(v, perfil == null ? null : Compatibilidade.comparar(v, perfil),
+                    minha == null ? null : new VagaResponse.MinhaCandidatura(minha.getId(), minha.getStatus()), null);
+        }).toList();
+    }
+
+    private void preencher(Vaga vaga, VagaRequest dados) {
+        vaga.setTitulo(dados.titulo().trim());
+        vaga.setInstrumento(dados.instrumento().trim());
+        vaga.setDescricao(Campos.limpar(dados.descricao()));
+        vaga.setNivel(Campos.limpar(dados.nivel()));
+        vaga.setCidade(Campos.limpar(dados.cidade()));
+        vaga.setEstado(Campos.limpar(dados.estado()));
+        vaga.setQuantidade(dados.quantidade() == null ? 1 : dados.quantidade());
+        vaga.setDataLimite(dados.dataLimite());
+        Campos.seInformado(dados.status(), vaga::setStatus);
+    }
+
+    private static String exato(String texto) {
+        return texto == null || texto.isBlank() ? "%" : texto;
+    }
+
+    private static String contem(String texto) {
+        return texto == null ? "%" : "%" + Campos.semAcento(texto.trim()) + "%";
     }
 
     private Vaga carregarComoGestor(Long id) {
         Vaga vaga = carregar(id);
-        autorizacao.exigirGestor(vaga.getBandaId());
+        autorizacao.exigirGestor(vaga.getBanda().getId());
         return vaga;
     }
 
     private Vaga carregar(Long id) {
-        return vagaRepository.findById(id).orElseThrow(() -> ApiException.naoEncontrado("Vaga não encontrada."));
+        return vagaRepository.findById(id).orElseThrow(VagaService::naoEncontrada);
+    }
+
+    private static ApiException naoEncontrada() {
+        return ApiException.naoEncontrado("Vaga não encontrada.");
     }
 }

@@ -33,12 +33,12 @@ public class SecurityConfig {
             "/api/auth/forgot-password", "/api/auth/reset-password",
             "/api/sessao", "/api/sessao/google", "/api/conta", "/api/conta/verificacao", "/api/conta/verificacao/reenviar",
             "/api/conta/senha/esqueci", "/api/conta/senha/redefinir"};
-    // Só o próprio site e o botão de login do Google.
+    // Só o próprio site, o botão de login do Google e os vídeos do YouTube.
     private static final String CSP = String.join("; ",
             "default-src 'self'", "script-src 'self' https://accounts.google.com/gsi/client",
             "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
-            "connect-src 'self' https://accounts.google.com/gsi/ %s", "frame-src https://accounts.google.com/gsi/",
-            "img-src 'self' data: blob:", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'");
+            "connect-src 'self' https://accounts.google.com/gsi/ %s", "frame-src https://accounts.google.com/gsi/ https://www.youtube-nocookie.com",
+            "img-src 'self' data: blob: https://i.ytimg.com", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'");
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -56,7 +56,7 @@ public class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.POST, PUBLICAS).permitAll()
                         .requestMatchers("/api/sessao").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/calendario/*.ics").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/calendario/*.ics", "/api/publico/**").permitAll()
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().permitAll())
                 .headers(h -> h

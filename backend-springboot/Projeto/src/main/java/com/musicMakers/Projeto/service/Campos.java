@@ -1,13 +1,46 @@
 package com.musicMakers.Projeto.service;
 
+import com.musicMakers.Projeto.exception.ApiException;
+
+import java.text.Normalizer;
+import java.util.List;
 import java.util.function.Consumer;
 
 final class Campos {
+
+    private static final int MAXIMO_VIDEOS = 6;
 
     private Campos() {
     }
 
     static <T> void seInformado(T valor, Consumer<T> campo) {
         if (valor != null) campo.accept(valor);
+    }
+
+    static String limpar(String texto) {
+        return texto == null || texto.isBlank() ? null : texto.trim();
+    }
+
+    static String semAcento(String texto) {
+        return Normalizer.normalize(texto, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase();
+    }
+
+    // Um link por linha.
+    static String videos(String texto) {
+        List<String> links = texto.lines().map(String::trim).filter(l -> !l.isEmpty()).distinct().toList();
+        if (links.size() > MAXIMO_VIDEOS) throw ApiException.invalido("Escolha até 6 vídeos.");
+        if (!links.stream().allMatch(l -> l.length() <= 300 && l.matches("https?://[^\\s<>\"]+"))) {
+            throw ApiException.invalido("Cada vídeo deve ser um link que começa com https://.");
+        }
+        return String.join("\n", links);
+    }
+
+    // O fim dos links /m/usuario e /b/banda.
+    static String endereco(String texto) {
+        String limpo = limpar(texto);
+        if (limpo == null) return null;
+        String endereco = limpo.toLowerCase();
+        if (!endereco.matches("[a-z0-9_-]{3,30}")) throw ApiException.invalido("Use de 3 a 30 letras sem acento, números, hífen ou sublinhado.");
+        return endereco;
     }
 }

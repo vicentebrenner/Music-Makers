@@ -119,13 +119,13 @@ abstract class ApiTest {
 
     long vaga(Conta gestor, long banda, String extra) {
         return chamar("POST", "/vagas/banda/" + banda, gestor, """
-                {"titulo": "Guitarrista", "funcao": "Guitarrista", "instrumentoNecessario": "Guitarrista", "cidade": "Montenegro",
-                 "estado": "RS", "nivelExperiencia": "Intermediário"%s}""".formatted(extra)).exige(200).id("$.id");
+                {"titulo": "Guitarrista", "instrumento": "Guitarra", "cidade": "Montenegro",
+                 "estado": "RS", "nivel": "Intermediário"%s}""".formatted(extra)).exige(200).id("$.id");
     }
 
     void perfilDeGuitarrista(Conta musico) {
         chamar("POST", "/musicos/usuario/" + musico.id() + "/completo", musico, """
-                {"instrumentosPrincipais": "Violão, Guitarra", "cidade": "Montenegro", "estado": "RS", "nivelHabilidade": "Intermediário",
+                {"instrumentosPrincipais": "Violão, Guitarra", "cidade": "Montenegro", "estado": "RS", "nivelHabilidade": "Intermediário", "generosMusicais": "Rock e pop",
                  "disponibilidade": "Fins de semana", "whatsapp": "(00) 00000-0000"}""").exige(200);
     }
 }

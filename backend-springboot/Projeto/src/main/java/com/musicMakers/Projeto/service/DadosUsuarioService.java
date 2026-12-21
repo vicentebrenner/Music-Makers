@@ -19,7 +19,7 @@ class DadosUsuarioService {
         Campos.seInformado(nome, usuario::setNome);
         Campos.seInformado(corAvatar, usuario::setCorAvatar);
         if (username != null) {
-            String novo = username.isBlank() ? null : username.trim();
+            String novo = Campos.endereco(username);
             if (novo != null && usuarioRepository.existsByUsernameIgnoreCaseAndIdNot(novo, id)) {
                 throw ApiException.conflito("Username já está em uso.");
             }

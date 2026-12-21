@@ -67,6 +67,15 @@ public class PerfilMusico {
 
     private String whatsapp;
 
+    @Column(nullable = false)
+    private boolean publico;
+
+    @Column(name = "mostra_email", nullable = false)
+    private boolean mostraEmail;
+
+    @Column(name = "mostra_whatsapp", nullable = false)
+    private boolean mostraWhatsapp;
+
     @Column(name = "data_nascimento")
     private String dataNascimento;
 }

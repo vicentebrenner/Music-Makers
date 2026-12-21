@@ -7,7 +7,13 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.Optional;
+
 public interface BandaRepository extends JpaRepository<Banda, Long> {
+
+    Optional<Banda> findByEndereco(String endereco);
+
+    boolean existsByEnderecoAndIdNot(String endereco, Long id);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT b FROM Banda b WHERE b.id = :id")

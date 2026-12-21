@@ -59,6 +59,14 @@ public class BandaService {
         Campos.seInformado(dados.cidade(), banda::setCidade);
         Campos.seInformado(dados.estado(), banda::setEstado);
         Campos.seInformado(dados.contato(), banda::setContato);
+        Campos.seInformado(dados.videos(), v -> banda.setVideos(Campos.videos(v)));
+        Campos.seInformado(dados.publica(), banda::setPublica);
+        if (dados.endereco() != null) {
+            String endereco = Campos.endereco(dados.endereco());
+            if (endereco != null && bandaRepository.existsByEnderecoAndIdNot(endereco, id)) throw ApiException.conflito("Este endereço já está em uso.");
+            banda.setEndereco(endereco);
+        }
+        if (banda.isPublica() && banda.getEndereco() == null) throw ApiException.invalido("Escolha um endereço para ligar a página.");
         return banda;
     }
 

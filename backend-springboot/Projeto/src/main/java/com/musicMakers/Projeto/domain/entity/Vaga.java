@@ -1,66 +1,46 @@
 package com.musicMakers.Projeto.domain.entity;
 
-import java.time.LocalDate;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.time.LocalDate;
 
 @Entity
 @Getter
 @Setter
 @Table(name = "vaga")
 public class Vaga {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "banda_id")
-    @com.fasterxml.jackson.annotation.JsonIgnore
     private Banda banda;
 
     private String titulo;
-    
+
     @Column(name = "instrumento_necessario")
-    private String instrumentoNecessario;
-    
+    private String instrumento;
+
     private String descricao;
-    private String status; // ABERTA, EM_ANDAMENTO, ENCERRADA
-    
+    private String status; // ABERTA, PAUSADA, PREENCHIDA
+
     @Column(name = "quantidade_vagas")
-    private Integer quantidadeVagas = 1;
-    
-    @Column(columnDefinition = "TEXT")
-    private String responsabilidades;
-    
-    @Column(name = "requisitos_obrigatorios", columnDefinition = "TEXT")
-    private String requisitosObrigatorios;
-    
-    @Column(name = "requisitos_desejaveis", columnDefinition = "TEXT")
-    private String requisitosDesejaveis;
-    
+    private Integer quantidade = 1;
+
     @Column(name = "nivel_experiencia")
-    private String nivelExperiencia;
-    
+    private String nivel;
+
     @Column(name = "data_limite")
     private LocalDate dataLimite;
-    
-    private String pais;
-    private String estado;
-    private String regiao;
+
     private String cidade;
-    private String bairro;
-    private String funcao;
+    private String estado;
 
     public boolean aceitaCandidaturas() {
         return "ABERTA".equals(status) && (dataLimite == null || !dataLimite.isBefore(LocalDate.now()));
-    }
-
-    public String getBandaNome() {
-        return banda != null ? banda.getNome() : null;
-    }
-
-    public Long getBandaId() {
-        return banda != null ? banda.getId() : null;
     }
 }

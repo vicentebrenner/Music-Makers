@@ -4,6 +4,7 @@ import com.musicMakers.Projeto.domain.dto.AgendaResponse;
 import com.musicMakers.Projeto.domain.dto.ConflitoResponse;
 import com.musicMakers.Projeto.domain.dto.EventoRequest;
 import com.musicMakers.Projeto.domain.dto.EventoResponse;
+import com.musicMakers.Projeto.domain.entity.Aviso;
 import com.musicMakers.Projeto.domain.entity.Evento;
 import com.musicMakers.Projeto.domain.entity.MembroBanda;
 import com.musicMakers.Projeto.domain.entity.Presenca;
@@ -25,6 +26,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -44,6 +46,7 @@ public class EventoService {
     private final MembroBandaRepository membroRepository;
     private final AutorizacaoService autorizacao;
     private final AvisoAgenda aviso;
+    private final AvisoService avisos;
 
     @Transactional(readOnly = true)
     public AgendaResponse listar(Long bandaId, LocalDate de, LocalDate ate) {
@@ -100,6 +103,7 @@ public class EventoService {
             inicio = inicio.plusWeeks(semanas);
         } while (semanas > 0 && !inicio.toLocalDate().isAfter(ultima));
         eventoRepository.saveAll(eventos);
+        avisos.evento(Aviso.Tipo.EVENTO_NOVO, eventos.getFirst());
         if (Boolean.TRUE.equals(dados.avisar())) aviso.novo(eventos.getFirst(), semanas, ultima);
     }
 
@@ -113,6 +117,7 @@ public class EventoService {
         LocalTime hora = dados.inicio().toLocalTime();
         Duration duracao = Duration.between(dados.inicio(), dados.fim());
 
+        boolean mudouLocal = !Objects.equals(alvo.getLocal(), Campos.limpar(dados.local()));
         List<Evento> eventos = noAlcance(alvo, alcance);
         for (Evento evento : eventos) {
             preencher(evento, dados);
@@ -122,6 +127,7 @@ public class EventoService {
         }
         // Quem disse "vou" em um horário precisa responder de novo no outro.
         if (mudouHorario) presencaRepository.apagarDosEventos(eventos.stream().map(Evento::getId).toList());
+        if (mudouHorario || mudouLocal) avisos.evento(Aviso.Tipo.EVENTO_MUDOU, alvo);
         if (Boolean.TRUE.equals(dados.avisar())) aviso.mudou(alvo, eventos.size() > 1);
     }
 
@@ -129,6 +135,7 @@ public class EventoService {
     public void excluir(Long id, Alcance alcance, boolean avisar) {
         Evento alvo = carregarParaEditar(id);
         List<Evento> eventos = noAlcance(alvo, alcance);
+        avisos.evento(Aviso.Tipo.EVENTO_CANCELADO, alvo);
         if (avisar) aviso.cancelado(alvo, eventos.size() > 1);
         eventoRepository.deleteAllInBatch(eventos);
     }
@@ -143,6 +150,7 @@ public class EventoService {
         presenca.setMembro(membro);
         presenca.setResposta(resposta);
         presencaRepository.save(presenca);
+        avisos.presenca(evento, resposta);
     }
 
     static LocalDateTime agora() {
@@ -158,7 +166,7 @@ public class EventoService {
         return eventos.stream().map(e -> {
             var doEvento = respostas.getOrDefault(e.getId(), Map.of());
             return new EventoResponse(e.getId(), e.getBanda().getId(), e.getTipo(), e.getTitulo(), e.getInicio(), e.getFim(), e.getLocal(), e.getDescricao(),
-                    e.getSerie() != null, doEvento.get(eu.getId()), doEvento.values().stream().filter(Presenca.Resposta.VOU::equals).count(),
+                    e.getSerie() != null, e.isPublico(), doEvento.get(eu.getId()), doEvento.values().stream().filter(Presenca.Resposta.VOU::equals).count(),
                     cuida ? membros.stream().map(m -> new EventoResponse.Pessoa(m.getUsuario().getNome(), doEvento.get(m.getId()))).toList() : null);
         }).toList();
     }
@@ -170,13 +178,10 @@ public class EventoService {
 
     private void preencher(Evento evento, EventoRequest dados) {
         evento.setTipo(dados.tipo());
-        evento.setTitulo(limpar(dados.titulo()));
-        evento.setLocal(limpar(dados.local()));
-        evento.setDescricao(limpar(dados.descricao()));
-    }
-
-    private static String limpar(String texto) {
-        return texto == null || texto.isBlank() ? null : texto.trim();
+        evento.setTitulo(Campos.limpar(dados.titulo()));
+        evento.setLocal(Campos.limpar(dados.local()));
+        evento.setDescricao(Campos.limpar(dados.descricao()));
+        Campos.seInformado(dados.publico(), evento::setPublico);
     }
 
     private static void exigirPeriodo(LocalDateTime inicio, LocalDateTime fim) {

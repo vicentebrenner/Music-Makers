@@ -47,6 +47,10 @@ public class Evento {
     // Igual em todos os eventos criados pela mesma repetição.
     private UUID serie;
 
+    // Aparece na página da banda
+    @Column(nullable = false)
+    private boolean publico;
+
     @Column(name = "lembrete_enviado", nullable = false)
     private boolean lembreteEnviado;
 }
