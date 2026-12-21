@@ -1,6 +1,7 @@
 import './inicio.css'
 import { useState, type CSSProperties } from 'react'
 import { BotaoLink } from '../componentes/Botao'
+import { BotaoDemo } from '../conta/BotaoDemo'
 import { Chamada, Rodape, Topo } from '../componentes/Moldura'
 import { usePreferencias } from '../preferencias/contexto'
 import { Gaita } from './gaita/Gaita'
@@ -27,7 +28,10 @@ function Abertura() {
         ))}
       </h1>
       <p className="mx-auto mt-4 mb-5 max-w-[44ch] px-4 text-apoio text-suave">{t.inicio.texto}</p>
-      <BotaoLink to="/cadastro">{t.criarContaGratis}</BotaoLink>
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <BotaoLink to="/cadastro">{t.criarContaGratis}</BotaoLink>
+        <BotaoDemo />
+      </div>
       <Gaita />
       <p className="px-4 pb-9 text-[15px] text-suave">{t.inicio.dica}</p>
     </header>

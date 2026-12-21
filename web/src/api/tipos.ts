@@ -1252,6 +1252,7 @@ export interface components {
             tema: string;
             idioma: string;
             pronto: boolean;
+            demonstracao: boolean;
         };
         GoogleRequest: {
             credential: string;

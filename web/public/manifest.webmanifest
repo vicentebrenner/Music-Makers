@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "Music Makers",
+  "short_name": "Music Makers",
+  "description": "Agenda, caixa, repertório e vagas da sua banda em um só app.",
+  "lang": "pt-BR",
+  "start_url": "/painel",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#17181c",
+  "categories": ["music", "productivity"],
+  "icons": [
+    { "src": "/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icone-mascara-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

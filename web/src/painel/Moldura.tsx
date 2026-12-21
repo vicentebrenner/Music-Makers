@@ -9,6 +9,8 @@ import type { ValorBanda } from '../banda/contexto'
 import { SeletorBanda } from '../banda/SeletorBanda'
 import { Falha } from '../componentes/Falha'
 import { Janela } from '../componentes/Janela'
+import { AvisoDemo } from '../conta/BotaoDemo'
+import { SemInternet } from '../componentes/SemInternet'
 import { useSessao } from '../conta/contexto'
 import { usePreferencias } from '../preferencias/contexto'
 
@@ -90,6 +92,8 @@ export function MolduraPainel() {
           <div className="grid min-w-0 flex-1">{banda ? <SeletorBanda {...valor} /> : <b className="px-2 text-lg font-[850] tracking-tight">Music Makers</b>}</div>
           {sino}
         </div>
+        <AvisoDemo />
+        <SemInternet />
         {falhou && <Falha tentar={recarrega} />}
         {bandas && (modulo && !valor.pode(modulo) ? (
           <p className="rounded-[28px] bg-aba p-6 text-suave">{banda ? t.painel.pecaAcesso : t.painel.semBanda}</p>

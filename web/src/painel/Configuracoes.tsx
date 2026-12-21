@@ -1,4 +1,5 @@
 import { useState, type ComponentProps, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import { api, ErroApi, type Calendario } from '../api/cliente'
 import { useBanda } from '../banda/contexto'
 import { Escolha } from '../componentes/Escolha'
@@ -10,6 +11,7 @@ import { useSessao } from '../conta/contexto'
 import { FormularioBanda } from '../perfil/FormularioBanda'
 import { FormularioPagina } from '../perfil/FormularioPagina'
 import { usePreferencias } from '../preferencias/contexto'
+import { Notificacoes } from './Notificacoes'
 
 const Secao = ({ titulo, texto, children }: { titulo: string; texto?: string; children: ReactNode }) => (
   <section className="grid gap-x-10 gap-y-5 border-t-2 border-aba py-8 lg:grid-cols-[260px_1fr]">
@@ -151,6 +153,15 @@ export function Configuracoes() {
           <Campo rotulo={t.config.senhaAtual} name="senhaAtual" type="password" autoComplete="current-password" />
           <Campo rotulo={t.conta.novaSenha} dica={t.conta.dicaSenha} name="novaSenha" type="password" autoComplete="new-password" minLength={8} maxLength={72} />
         </Formulario>
+      </Secao>
+
+      <Secao titulo={t.config.notificacoes} texto={t.config.notificacoesTexto}>
+        <Notificacoes />
+      </Secao>
+
+      <Secao titulo={t.config.dados} texto={t.config.dadosTexto}>
+        <a className={estiloBotao} href="/api/conta/dados" download>{t.config.baixarDados}</a>
+        <Link className="mt-3 block min-h-11 font-semibold text-suave underline" to="/privacidade">{t.privacidade.titulo}</Link>
       </Secao>
 
       <Secao titulo={t.config.sair}>

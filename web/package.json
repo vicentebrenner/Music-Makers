@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && vite build -c vite.sw.config.ts",
     "lint": "oxlint",
     "preview": "vite preview",
     "tipos": "npx -y -p typescript@5 -p openapi-typescript@7 openapi-typescript http://localhost:8081/v3/api-docs -o src/api/tipos.ts --properties-required-by-default"
@@ -21,6 +21,8 @@
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",

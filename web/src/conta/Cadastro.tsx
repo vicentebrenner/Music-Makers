@@ -44,6 +44,7 @@ export function Cadastro() {
         <Campo rotulo={t.conta.senha} dica={t.conta.dicaSenha} name="senha" type="password" autoComplete="new-password" minLength={8} maxLength={72} />
       </Formulario>
       <BotaoGoogle tipoUsuario={tipo} />
+      <Link className="mt-6 block text-[15px] text-suave underline" to="/privacidade">{t.conta.privacidade}</Link>
     </PaginaConta>
   )
 }

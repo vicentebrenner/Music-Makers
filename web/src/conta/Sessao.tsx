@@ -4,6 +4,7 @@ import { api, type Usuario } from '../api/cliente'
 import { memoria } from '../api/useBusca'
 import { usePreferencias } from '../preferencias/contexto'
 import { ContextoSessao, useSessao } from './contexto'
+import { desligaNotificacoes } from '../painel/push'
 import { volta } from './volta'
 
 export function Sessao({ children }: { children: ReactNode }) {
@@ -29,6 +30,7 @@ export function Sessao({ children }: { children: ReactNode }) {
   const atualiza = () => api<Usuario | null>('GET', '/sessao').then((atual) => (atual ? entra(atual) : esquece()))
 
   const sai = async () => {
+    await desligaNotificacoes()
     await api('DELETE', '/sessao')
     esquece()
   }

@@ -11,6 +11,7 @@ import { Caixa } from './caixa/Caixa'
 import { NaoEncontrada } from './componentes/NaoEncontrada'
 import { Cadastro } from './conta/Cadastro'
 import { Entrar } from './conta/Entrar'
+import { registraErro, vigiaErros } from './erros'
 import { Esqueci, Redefinir, Verificar } from './conta/Links'
 import { Sessao, SoComConta, SoSemConta } from './conta/Sessao'
 import { Inicio } from './inicio/Inicio'
@@ -24,6 +25,7 @@ import { Preferencias } from './preferencias/Preferencias'
 import { PaginaBanda } from './publico/PaginaBanda'
 import { PaginaMusico } from './publico/PaginaMusico'
 import { VagaCompartilhada } from './publico/PaginaVaga'
+import { Privacidade } from './privacidade/Privacidade'
 import { Repertorio } from './repertorio/Repertorio'
 import { Show } from './show/Show'
 import { Sobre } from './sobre/Sobre'
@@ -43,6 +45,7 @@ const rotas = createBrowserRouter([
     children: [
       { path: '/', element: <Inicio /> },
       { path: '/sobre', element: <Sobre /> },
+      { path: '/privacidade', element: <Privacidade /> },
       { path: '/m/:username', element: <PaginaMusico /> },
       { path: '/b/:endereco', element: <PaginaBanda /> },
       { path: '/v/:id', element: <VagaCompartilhada /> },
@@ -82,7 +85,12 @@ const rotas = createBrowserRouter([
   },
 ])
 
-createRoot(document.getElementById('root')!).render(
+if (import.meta.env.PROD) {
+  vigiaErros()
+  if ('serviceWorker' in navigator) void navigator.serviceWorker.register('/sw.js').catch(() => {})
+}
+
+createRoot(document.getElementById('root')!, { onUncaughtError: registraErro, onCaughtError: registraErro }).render(
   <StrictMode>
     <QueryClientProvider client={memoria}>
       <RouterProvider router={rotas} />

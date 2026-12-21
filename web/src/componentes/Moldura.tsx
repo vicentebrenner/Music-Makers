@@ -43,6 +43,7 @@ export function Rodape({ children }: { children?: ReactNode }) {
     <footer className="flex flex-wrap items-center gap-x-7 gap-y-3 px-[max(5vw,20px)] pt-6 pb-9 text-[15px]">
       <b className="mr-auto font-[850]">Music Makers</b>
       <Link className="py-2" to="/sobre">{t.sobre}</Link>
+      <Link className="py-2" to="/privacidade">{t.privacidade.titulo}</Link>
       <Link className="py-2" to="/entrar">{t.entrar}</Link>
       {children}
     </footer>

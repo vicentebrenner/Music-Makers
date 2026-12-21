@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { api, ErroApi, type Usuario } from '../api/cliente'
 import { Campo, Formulario } from '../componentes/Formulario'
 import { usePreferencias } from '../preferencias/contexto'
+import { BotaoDemo } from './BotaoDemo'
 import { BotaoGoogle } from './BotaoGoogle'
 import { ConfiraEmail } from './ConfiraEmail'
 import { useSessao } from './contexto'
@@ -36,6 +37,7 @@ export function Entrar() {
         <Link className="justify-self-start py-1 font-semibold underline" to="/esqueci">{t.conta.esqueci}</Link>
       </Formulario>
       <BotaoGoogle />
+      <BotaoDemo className="mt-4 -ml-4" />
     </PaginaConta>
   )
 }

@@ -42,7 +42,7 @@ export function Mes({ mes, dias, hoje, escolhido, eventos, aoEscolher, aoMudar, 
               aria-pressed={dia === escolhido}
               aria-current={dia === hoje ? 'date' : undefined}
               aria-label={[diaPorExtenso(dia, idioma), ...doDia.map((e) => nomeDoEvento(e, t))].join(', ')}
-              className={`group mx-auto grid aspect-square w-full max-w-12 content-center justify-items-center gap-1 rounded-2xl font-semibold transition-colors hover:bg-fundo aria-pressed:bg-botao aria-pressed:text-botao-tinta aria-[current=date]:ring-2 aria-[current=date]:ring-destaque aria-[current=date]:ring-inset ${d.getMonth() === mes.getMonth() ? '' : 'text-suave opacity-60'}`}
+              className={`group mx-auto grid aspect-square w-full max-w-12 content-center justify-items-center gap-1 rounded-2xl font-semibold transition-colors hover:bg-fundo aria-pressed:bg-botao aria-pressed:text-botao-tinta aria-[current=date]:ring-2 aria-[current=date]:ring-destaque aria-[current=date]:ring-inset ${d.getMonth() === mes.getMonth() ? '' : 'text-suave'}`}
               onClick={() => aoEscolher(dia)}
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => {

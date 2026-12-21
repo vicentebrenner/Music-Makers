@@ -1,0 +1,70 @@
+/// <reference lib="webworker" />
+import type { Aviso } from '../api/cliente'
+import { destino, texto } from '../avisos/texto'
+import { en } from '../preferencias/en'
+import { pt } from '../preferencias/pt'
+
+declare const self: ServiceWorkerGlobalScope
+
+const SITE = 'site'
+const DADOS = 'dados'
+// Sem internet dá para ver a agenda, o repertório e o painel. O caixa nunca fica guardado no aparelho.
+const GUARDA = [/^\/api\/sessao$/, /^\/api\/bandas$/, /^\/api\/painel/, /^\/api\/eventos\//, /^\/api\/musicas\/banda\/\d+$/, /^\/api\/avisos$/]
+
+self.addEventListener('install', () => void self.skipWaiting())
+self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()))
+
+self.addEventListener('fetch', (e) => {
+  const { request } = e
+  const url = new URL(request.url)
+  if (url.origin !== location.origin) return
+  // Entrar ou sair troca de pessoa: o que estava guardado não é mais de quem usa o aparelho
+  if (url.pathname === '/api/sessao' && request.method !== 'GET') {
+    e.respondWith(caches.delete(DADOS).then(() => fetch(request)))
+  } else if (request.method !== 'GET') {
+    return
+  } else if (request.mode === 'navigate') {
+    e.respondWith(primeiroRede(request, SITE, '/'))
+  } else if (url.pathname.startsWith('/assets/')) {
+    e.respondWith(caches.match(request).then((salvo) => salvo ?? primeiroRede(request, SITE)))
+  } else if (GUARDA.some((r) => r.test(url.pathname))) {
+    e.respondWith(primeiroRede(request, DADOS))
+  }
+})
+
+async function primeiroRede(request: Request, cache: string, chave: string | Request = request) {
+  try {
+    const resposta = await fetch(request)
+    if (resposta.status === 204 && cache === DADOS) await caches.delete(DADOS)
+    else if (resposta.ok) await (await caches.open(cache)).put(chave, resposta.clone())
+    return resposta
+  } catch (erro) {
+    const salvo = await caches.match(chave, { cacheName: cache })
+    if (salvo) return salvo
+    throw erro
+  }
+}
+
+self.addEventListener('push', (e) => {
+  const { aviso, idioma } = e.data!.json() as { aviso: Aviso; idioma: 'pt-BR' | 'en' }
+  e.waitUntil(
+    self.registration.showNotification('Music Makers', {
+      body: texto(aviso, idioma === 'en' ? en : pt, idioma),
+      icon: '/icone-192.png',
+      badge: '/icone-192.png',
+      tag: `aviso-${aviso.id}`,
+      data: destino(aviso),
+    }),
+  )
+})
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close()
+  const url = new URL(e.notification.data as string, location.origin).href
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window' }).then((abertas) => {
+      const aba = abertas.find((c) => c.url.startsWith(location.origin))
+      return aba ? aba.focus().then((c) => c.navigate(url)) : self.clients.openWindow(url)
+    }),
+  )
+})

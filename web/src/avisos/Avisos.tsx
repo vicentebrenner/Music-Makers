@@ -1,12 +1,11 @@
 import { Bell } from 'lucide-react'
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router'
-import { diaPorExtenso, hora } from '../agenda/datas'
 import { api, type Aviso } from '../api/cliente'
 import { Janela } from '../componentes/Janela'
 import { usePreferencias } from '../preferencias/contexto'
 import type { Idioma } from '../preferencias/contexto'
-import type { Textos } from '../preferencias/pt'
+import { destino, texto } from './texto'
 import { recarregaAvisos } from './useAvisos'
 
 export function Sino({ naoLidos, aoAbrir }: { naoLidos: number; aoAbrir: () => void }) {
@@ -23,37 +22,6 @@ export function Sino({ naoLidos, aoAbrir }: { naoLidos: number; aoAbrir: () => v
       )}
     </button>
   )
-}
-
-const destino = ({ tipo, alvoId }: Aviso) => {
-  switch (tipo) {
-    case 'CONVITE':
-    case 'CANDIDATURA_APROVADA':
-      return '/painel'
-    case 'CONVITE_ACEITO':
-    case 'CONVITE_RECUSADO':
-      return '/membros'
-    case 'CANDIDATURA':
-      return `/vagas/${alvoId}`
-    case 'CANDIDATURA_RECUSADA':
-      return '/vagas?aba=minhas'
-    case 'EVENTO_CANCELADO':
-      return '/agenda'
-    default:
-      return `/agenda/${alvoId}`
-  }
-}
-
-function texto({ tipo, resposta, banda, pessoa, assunto, quando }: Aviso, t: Textos, idioma: Idioma) {
-  const dia = quando && diaPorExtenso(quando, idioma)
-  const partes: Record<string, string | null> = {
-    banda,
-    pessoa,
-    // Evento sem nome chega com o tipo no lugar
-    assunto: t.agenda.tipos[assunto as keyof Textos['agenda']['tipos']] ?? assunto,
-    quando: dia && `${idioma === 'en' ? dia : dia[0].toLowerCase() + dia.slice(1)}, ${hora(quando, idioma)}`,
-  }
-  return (tipo === 'PRESENCA' ? t.avisos.respostas[resposta!] : t.avisos.tipos[tipo]).replace(/\{(\w+)\}/g, (_, nome) => partes[nome] ?? '')
 }
 
 function haQuanto(criadoEm: string, idioma: Idioma) {
