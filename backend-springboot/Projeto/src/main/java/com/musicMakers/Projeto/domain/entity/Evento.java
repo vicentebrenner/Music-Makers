@@ -1,5 +1,7 @@
 package com.musicMakers.Projeto.domain.entity;
 
+import java.util.ArrayList;
+import java.util.List;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -36,6 +38,11 @@ public class Evento {
     private LocalDateTime fim;
     private String local;
     private String descricao;
+
+    @ManyToMany
+    @JoinTable(name = "agenda_musica", joinColumns = @JoinColumn(name = "evento_id"), inverseJoinColumns = @JoinColumn(name = "musica_id"))
+    @OrderColumn(name = "ordem_execucao")
+    private List<Musica> setlist = new ArrayList<>();
 
     // Igual em todos os eventos criados pela mesma repetição.
     private UUID serie;

@@ -34,11 +34,36 @@ services:
       - SWAGGER_ENABLED
       - FRONTEND_URL=http://localhost:8081
       - LOGIN_ANTIGO=true
+      - S3_URL=${S3_URL:-http://arquivos.localhost:9100}
+      - S3_BUCKET=${S3_BUCKET:-arquivos}
+      - S3_REGIAO=${S3_REGIAO:-us-east-1}
+      - S3_CHAVE=${S3_CHAVE:-local}
+      - S3_SEGREDO=${S3_SEGREDO:-somente-neste-computador}
     depends_on:
       db:
         condition: service_healthy
+      arquivos:
+        condition: service_started
     networks:
       - musicmakers-network
+
+  # Faz o papel do armazenamento na nuvem. O mesmo endereço vale no navegador e dentro da rede.
+  arquivos:
+    image: versity/versitygw:v1.12.0
+    container_name: musicmakers-arquivos
+    entrypoint: ["/bin/sh", "-c", "mkdir -p /dados/arquivos && exec versitygw --port :9100 posix /dados"]
+    environment:
+      - ROOT_ACCESS_KEY=local
+      - ROOT_SECRET_KEY=somente-neste-computador
+      - VGW_CORS_ALLOW_ORIGIN=*
+    ports:
+      - "127.0.0.1:9100:9100"
+    volumes:
+      - arquivos:/dados
+    networks:
+      musicmakers-network:
+        aliases:
+          - arquivos.localhost
 
   frontend:
     build:
@@ -57,6 +82,7 @@ services:
 
 volumes:
   banco:
+  arquivos:
 
 networks:
   musicmakers-network:

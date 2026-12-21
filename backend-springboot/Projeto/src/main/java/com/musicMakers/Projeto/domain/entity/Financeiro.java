@@ -21,6 +21,15 @@ public class Financeiro {
     @JoinColumn(name = "banda_id")
     private Banda banda;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "evento_id")
+    private Evento evento;
+
+    // Só na parte de cada um no cachê: quem recebe.
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "pessoa_id")
+    private Usuario pessoa;
+
     private String tipo; // RECEITA, DESPESA
     private String descricao;
     private BigDecimal valor;

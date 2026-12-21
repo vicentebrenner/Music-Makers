@@ -1,5 +1,11 @@
 package com.musicMakers.Projeto.controller;
 
+import com.musicMakers.Projeto.service.CacheService;
+import com.musicMakers.Projeto.service.SetlistService;
+import com.musicMakers.Projeto.domain.dto.CacheResponse;
+import com.musicMakers.Projeto.domain.dto.CacheRequest;
+import com.musicMakers.Projeto.domain.dto.SetlistResponse;
+import com.musicMakers.Projeto.domain.dto.SetlistRequest;
 import com.musicMakers.Projeto.domain.dto.AgendaResponse;
 import com.musicMakers.Projeto.domain.dto.ConflitoResponse;
 import com.musicMakers.Projeto.domain.dto.EventoRequest;
@@ -20,6 +26,8 @@ import java.time.LocalDateTime;
 public class EventoController {
 
     private final EventoService eventoService;
+    private final SetlistService setlistService;
+    private final CacheService cacheService;
 
     @GetMapping("/banda/{bandaId}")
     public AgendaResponse listar(@PathVariable Long bandaId, @RequestParam LocalDate de, @RequestParam LocalDate ate) {
@@ -30,6 +38,31 @@ public class EventoController {
     public ConflitoResponse conflitos(@PathVariable Long bandaId, @RequestParam LocalDateTime inicio, @RequestParam LocalDateTime fim,
                                       @RequestParam(required = false) Long ignorar) {
         return eventoService.conflitos(bandaId, inicio, fim, ignorar);
+    }
+
+    @GetMapping("/{id}")
+    public AgendaResponse buscar(@PathVariable Long id) {
+        return eventoService.buscar(id);
+    }
+
+    @GetMapping("/{id}/setlist")
+    public SetlistResponse setlist(@PathVariable Long id) {
+        return setlistService.buscar(id);
+    }
+
+    @PutMapping("/{id}/setlist")
+    public void salvarSetlist(@PathVariable Long id, @Valid @RequestBody SetlistRequest dados) {
+        setlistService.salvar(id, dados.musicas());
+    }
+
+    @GetMapping("/{id}/cache")
+    public CacheResponse cache(@PathVariable Long id) {
+        return cacheService.buscar(id);
+    }
+
+    @PutMapping("/{id}/cache")
+    public void dividirCache(@PathVariable Long id, @Valid @RequestBody CacheRequest dados) {
+        cacheService.dividir(id, dados.partes());
     }
 
     @PostMapping("/banda/{bandaId}")

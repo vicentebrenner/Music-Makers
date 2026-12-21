@@ -54,6 +54,13 @@ public class EventoService {
     }
 
     @Transactional(readOnly = true)
+    public AgendaResponse buscar(Long id) {
+        Evento evento = carregarDaMinhaBanda(id);
+        MembroBanda membro = autorizacao.exigirMembro(evento.getBanda().getId());
+        return new AgendaResponse(autorizacao.podeVer(membro, MODULO), montar(membro, List.of(evento)));
+    }
+
+    @Transactional(readOnly = true)
     public Optional<EventoResponse> proximo(MembroBanda membro) {
         return eventoRepository.findFirstByBandaIdAndFimAfterOrderByInicioAscIdAsc(membro.getBanda().getId(), agora())
                 .map(evento -> montar(membro, List.of(evento)).getFirst());
@@ -150,7 +157,7 @@ public class EventoService {
                 .collect(Collectors.groupingBy(p -> p.getEvento().getId(), Collectors.toMap(p -> p.getMembro().getId(), Presenca::getResposta)));
         return eventos.stream().map(e -> {
             var doEvento = respostas.getOrDefault(e.getId(), Map.of());
-            return new EventoResponse(e.getId(), e.getTipo(), e.getTitulo(), e.getInicio(), e.getFim(), e.getLocal(), e.getDescricao(),
+            return new EventoResponse(e.getId(), e.getBanda().getId(), e.getTipo(), e.getTitulo(), e.getInicio(), e.getFim(), e.getLocal(), e.getDescricao(),
                     e.getSerie() != null, doEvento.get(eu.getId()), doEvento.values().stream().filter(Presenca.Resposta.VOU::equals).count(),
                     cuida ? membros.stream().map(m -> new EventoResponse.Pessoa(m.getUsuario().getNome(), doEvento.get(m.getId()))).toList() : null);
         }).toList();
@@ -179,6 +186,12 @@ public class EventoService {
     private Evento carregarParaEditar(Long id) {
         Evento evento = carregar(id);
         autorizacao.exigirModulo(evento.getBanda().getId(), MODULO);
+        return evento;
+    }
+
+    Evento carregarDaMinhaBanda(Long id) {
+        Evento evento = carregar(id);
+        autorizacao.exigirMembro(evento.getBanda().getId());
         return evento;
     }
 

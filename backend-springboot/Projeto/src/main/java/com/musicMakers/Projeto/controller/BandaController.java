@@ -1,5 +1,10 @@
 package com.musicMakers.Projeto.controller;
 
+import com.musicMakers.Projeto.domain.dto.IntegranteResponse;
+import com.musicMakers.Projeto.domain.dto.IntegranteRequest;
+import com.musicMakers.Projeto.domain.dto.MinhaBandaResponse;
+import com.musicMakers.Projeto.service.MembroService;
+import java.util.List;
 import com.musicMakers.Projeto.domain.dto.BandaRequest;
 import com.musicMakers.Projeto.domain.dto.BandaUpdateDTO;
 import com.musicMakers.Projeto.domain.entity.Banda;
@@ -25,7 +30,29 @@ import org.springframework.web.bind.annotation.RestController;
 public class BandaController {
 
     private final BandaService bandaService;
+    private final MembroService membroService;
     private final AutorizacaoService autorizacao;
+
+    @GetMapping
+    public List<MinhaBandaResponse> minhas() {
+        return membroService.minhasBandas();
+    }
+
+    @GetMapping("/{id}/membros")
+    public List<IntegranteResponse> listarMembros(@PathVariable Long id) {
+        return membroService.listar(id);
+    }
+
+    @PutMapping("/membros/{membroId}")
+    public void atualizarMembro(@PathVariable Long membroId, @Valid @RequestBody IntegranteRequest dados) {
+        membroService.atualizar(membroId, dados);
+    }
+
+    @DeleteMapping("/{id}/saida")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void sair(@PathVariable Long id) {
+        membroService.sair(id);
+    }
 
     @GetMapping("/{id}")
     public Banda buscar(@PathVariable Long id) {
@@ -52,6 +79,6 @@ public class BandaController {
     @DeleteMapping("/membros/{membroId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void removerMembro(@PathVariable Long membroId) {
-        bandaService.removerMembro(membroId);
+        membroService.remover(membroId);
     }
 }

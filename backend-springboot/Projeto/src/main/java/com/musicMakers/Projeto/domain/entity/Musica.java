@@ -27,5 +27,9 @@ public class Musica {
     @Column(name = "partitura_url", columnDefinition = "TEXT")
     private String partituraUrl;
 
+    private String tom;
+    private Integer bpm;
+    private Integer duracao; // em segundos
+    private String link;
     private String status; // NOVA, EM_ESTUDO, PRONTA
 }

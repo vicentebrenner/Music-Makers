@@ -1,0 +1,122 @@
+package com.musicMakers.Projeto;
+
+import com.musicMakers.Projeto.repository.ArquivoRepository;
+import com.musicMakers.Projeto.service.ArquivoService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.GenericContainer;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpRequest.BodyPublishers;
+import java.net.http.HttpResponse.BodyHandlers;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+// Usa um servidor S3 de verdade: a assinatura dos endereços é conferida por ele.
+class ArquivoTest extends ApiTest {
+
+    private static final String PDF = "%PDF-1.7 partitura de teste";
+    private static final GenericContainer<?> S3 = new GenericContainer<>("versity/versitygw:v1.12.0")
+            .withEnv("ROOT_ACCESS_KEY", "teste").withEnv("ROOT_SECRET_KEY", "segredo-de-teste").withExposedPorts(9100)
+            .withCreateContainerCmdModifier(c -> c.withEntrypoint("/bin/sh", "-c", "mkdir -p /dados/arquivos && exec versitygw --port :9100 posix /dados"));
+
+    @Autowired
+    private ArquivoRepository arquivoRepository;
+    @Autowired
+    private ArquivoService arquivoService;
+
+    @DynamicPropertySource
+    static void armazenamento(DynamicPropertyRegistry registro) {
+        S3.start();
+        registro.add("s3.url", () -> "http://" + S3.getHost() + ":" + S3.getMappedPort(9100));
+        registro.add("s3.chave", () -> "teste");
+        registro.add("s3.segredo", () -> "segredo-de-teste");
+    }
+
+    @Test
+    void enviaAbreEApaga() throws Exception {
+        var gestor = conta("GESTOR");
+        long banda = banda(gestor), musica = musica(gestor, banda);
+        var novo = criar(gestor, "PARTITURA", musica, "application/pdf", PDF.length()).exige(201);
+        long id = novo.id("$.id");
+        chamar("GET", "/arquivos/" + id, gestor, null).exige(404);
+        chamar("PUT", "/arquivos/" + id + "/pronto", gestor, null).exige(400);
+
+        assertThat(enviar(novo.get("$.url"), "text/html", PDF)).isEqualTo(403);
+        assertThat(enviar(novo.get("$.url"), "application/pdf", PDF + " maior")).isEqualTo(403);
+        assertThat(enviar(novo.get("$.url"), "application/pdf", PDF)).isEqualTo(200);
+        chamar("PUT", "/arquivos/" + id + "/pronto", gestor, null).exige(200);
+
+        assertThat(chamar("GET", "/musicas/banda/" + banda, gestor, null).exige(200).<String>get("$[0].arquivos[0].nome")).isEqualTo("Águas de março.pdf");
+        String url = chamar("GET", "/arquivos/" + id, gestor, null).exige(200).get("$.url");
+        assertThat(url).contains("/Aguas-de-marco.pdf?");
+        var aberto = baixar(url);
+        assertThat(aberto.body()).isEqualTo(PDF);
+        assertThat(aberto.headers().firstValue("Content-Type")).hasValue("application/pdf");
+        assertThat(baixar(url.substring(0, url.indexOf('?'))).statusCode()).isEqualTo(403);
+        assertThat(baixar(url.replaceFirst(".$", url.endsWith("0") ? "1" : "0")).statusCode()).isEqualTo(403);
+
+        chamar("DELETE", "/arquivos/" + id, gestor, null).exige(204);
+        chamar("GET", "/arquivos/" + id, gestor, null).exige(404);
+        arquivoService.limpar();
+        assertThat(arquivoRepository.findById(id)).isEmpty();
+        assertThat(baixar(url).statusCode()).isEqualTo(404);
+    }
+
+    @Test
+    void excluirABandaLimpaOsArquivos() throws Exception {
+        var gestor = conta("GESTOR");
+        long banda = banda(gestor), lancamento = lancamento(gestor, banda);
+        var novo = criar(gestor, "COMPROVANTE", lancamento, "image/png", 9).exige(201);
+        assertThat(enviar(novo.get("$.url"), "image/png", "<html>123")).isEqualTo(200);
+        chamar("PUT", "/arquivos/" + novo.id("$.id") + "/pronto", gestor, null).exige(400);
+        chamar("DELETE", "/bandas/" + banda, gestor, null).exige(204);
+        arquivoService.limpar();
+        assertThat(arquivoRepository.findById(novo.id("$.id"))).isEmpty();
+    }
+
+    @Test
+    void soQuemTemOModuloChegaNoArquivo() {
+        var gestor = conta("GESTOR");
+        long banda = banda(gestor), musica = musica(gestor, banda), lancamento = lancamento(gestor, banda);
+        var musico = conta("MUSICO");
+        permitir(gestor, entrarNaBanda(gestor, banda, musico), "repertorio");
+        var intruso = conta("GESTOR");
+        banda(intruso);
+
+        long partitura = criar(musico, "CIFRA", musica, "application/pdf", 20).exige(201).id("$.id");
+        long comprovante = criar(gestor, "COMPROVANTE", lancamento, "image/jpeg", 20).exige(201).id("$.id");
+        criar(musico, "COMPROVANTE", lancamento, "image/jpeg", 20).exige(403);
+        criar(intruso, "CIFRA", musica, "application/pdf", 20).exige(403);
+        criar(null, "CIFRA", musica, "application/pdf", 20).exige(401);
+        for (var par : new Object[][]{{musico, comprovante}, {intruso, partitura}, {intruso, comprovante}}) {
+            var conta = (Conta) par[0];
+            chamar("GET", "/arquivos/" + par[1], conta, null).exige(403);
+            chamar("PUT", "/arquivos/" + par[1] + "/pronto", conta, null).exige(403);
+            chamar("DELETE", "/arquivos/" + par[1], conta, null).exige(403);
+        }
+        criar(gestor, "CIFRA", musica, "text/html", 20).exige(400);
+        criar(gestor, "CIFRA", musica, "application/pdf", 0).exige(400);
+        criar(gestor, "CIFRA", musica, "application/pdf", 10 * 1024 * 1024 + 1).exige(400);
+        for (int i = 0; i < 9; i++) criar(gestor, "LETRA", musica, "application/pdf", 20).exige(201);
+        criar(gestor, "LETRA", musica, "application/pdf", 20).exige(409);
+    }
+
+    private Resposta criar(Conta conta, String tipo, long dono, String formato, long tamanho) {
+        return chamar("POST", "/arquivos", conta, """
+                {"tipo": "%s", "donoId": %d, "nome": "Águas de março.pdf", "formato": "%s", "tamanho": %d}""".formatted(tipo, dono, formato, tamanho));
+    }
+
+    private static int enviar(String url, String formato, String corpo) throws Exception {
+        var pedido = HttpRequest.newBuilder(URI.create(url)).header("Content-Type", formato).PUT(BodyPublishers.ofString(corpo)).build();
+        return HttpClient.newHttpClient().send(pedido, BodyHandlers.discarding()).statusCode();
+    }
+
+    private static java.net.http.HttpResponse<String> baixar(String url) throws Exception {
+        return HttpClient.newHttpClient().send(HttpRequest.newBuilder(URI.create(url)).build(), BodyHandlers.ofString());
+    }
+}

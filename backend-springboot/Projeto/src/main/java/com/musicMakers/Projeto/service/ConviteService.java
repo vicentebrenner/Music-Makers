@@ -48,7 +48,6 @@ public class ConviteService {
     public ConviteResponse enviar(ConviteRequest dados) {
         autorizacao.exigirGestor(dados.bandaId());
         Usuario convidado = usuarioRepository.findById(dados.usuarioConvidadoId())
-                .filter(u -> "MUSICO".equals(u.getTipoUsuario()))
                 .orElseThrow(() -> ApiException.naoEncontrado("Músico não encontrado."));
         if (membroRepository.existsByBandaIdAndUsuarioId(dados.bandaId(), convidado.getId())) {
             throw ApiException.conflito("Este músico já é integrante da sua banda.");

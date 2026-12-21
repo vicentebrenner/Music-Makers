@@ -1,5 +1,11 @@
 package com.musicMakers.Projeto.service;
 
+import com.musicMakers.Projeto.domain.dto.ArquivoResponse;
+import com.musicMakers.Projeto.domain.dto.FinanceiroResponse;
+import com.musicMakers.Projeto.repository.EventoRepository;
+import com.musicMakers.Projeto.repository.ArquivoRepository;
+import java.util.stream.Collectors;
+import java.util.Map;
 import com.musicMakers.Projeto.domain.dto.FinanceiroRequest;
 import com.musicMakers.Projeto.domain.dto.FinanceiroUpdateDTO;
 import com.musicMakers.Projeto.domain.entity.Financeiro;
@@ -21,16 +27,20 @@ public class FinanceiroService {
     private static final String MODULO = "financeiro";
 
     private final FinanceiroRepository financeiroRepository;
+    private final EventoRepository eventoRepository;
+    private final ArquivoRepository arquivoRepository;
     private final BandaRepository bandaRepository;
     private final AutorizacaoService autorizacao;
 
-    public List<Financeiro> listar(Long bandaId) {
+    @Transactional(readOnly = true)
+    public List<FinanceiroResponse> listar(Long bandaId, LocalDate de, LocalDate ate) {
         autorizacao.exigirModulo(bandaId, MODULO);
-        return financeiroRepository.findByBandaIdOrderByDataTransacaoDescIdDesc(bandaId);
+        return montar(financeiroRepository.findByBandaIdAndDataTransacaoBetweenOrderByDataTransacaoDescIdDesc(bandaId,
+                de == null ? LocalDate.of(1900, 1, 1) : de, ate == null ? LocalDate.of(9999, 1, 1) : ate));
     }
 
     @Transactional
-    public Financeiro adicionar(Long bandaId, FinanceiroRequest dados) {
+    public FinanceiroResponse adicionar(Long bandaId, FinanceiroRequest dados) {
         autorizacao.exigirModulo(bandaId, MODULO);
         Financeiro lancamento = new Financeiro();
         lancamento.setBanda(bandaRepository.getReferenceById(bandaId));
@@ -40,11 +50,12 @@ public class FinanceiroService {
         lancamento.setDataTransacao(dados.dataTransacao() == null ? LocalDate.now() : dados.dataTransacao());
         lancamento.setCategoria(dados.categoria() == null || dados.categoria().isBlank() ? "Outros" : dados.categoria());
         lancamento.setStatus(dados.status() == null ? "PAGO" : dados.status());
-        return financeiroRepository.save(lancamento);
+        ligarAoEvento(lancamento, dados.eventoId());
+        return montar(List.of(financeiroRepository.save(lancamento))).getFirst();
     }
 
     @Transactional
-    public Financeiro atualizar(Long id, FinanceiroUpdateDTO dados) {
+    public FinanceiroResponse atualizar(Long id, FinanceiroUpdateDTO dados) {
         Financeiro lancamento = carregar(id);
         Campos.seInformado(dados.tipo(), lancamento::setTipo);
         Campos.seInformado(dados.descricao(), lancamento::setDescricao);
@@ -52,12 +63,27 @@ public class FinanceiroService {
         Campos.seInformado(dados.dataTransacao(), lancamento::setDataTransacao);
         Campos.seInformado(dados.categoria(), lancamento::setCategoria);
         Campos.seInformado(dados.status(), lancamento::setStatus);
-        return lancamento;
+        ligarAoEvento(lancamento, dados.eventoId());
+        return montar(List.of(lancamento)).getFirst();
     }
 
     @Transactional
     public void excluir(Long id) {
         financeiroRepository.delete(carregar(id));
+    }
+
+    private void ligarAoEvento(Financeiro lancamento, Long eventoId) {
+        if (eventoId == null) return;
+        lancamento.setEvento(eventoId == 0 ? null : eventoRepository.findById(eventoId)
+                .filter(e -> e.getBanda().getId().equals(lancamento.getBanda().getId()))
+                .orElseThrow(() -> ApiException.naoEncontrado("Compromisso não encontrado.")));
+    }
+
+    private List<FinanceiroResponse> montar(List<Financeiro> lancamentos) {
+        Map<Long, List<ArquivoResponse>> arquivos = lancamentos.isEmpty() ? Map.of()
+                : arquivoRepository.findByLancamentoIdInAndProntoTrueOrderById(lancamentos.stream().map(Financeiro::getId).toList()).stream()
+                .collect(Collectors.groupingBy(a -> a.getLancamento().getId(), Collectors.mapping(ArquivoResponse::de, Collectors.toList())));
+        return lancamentos.stream().map(f -> FinanceiroResponse.de(f, arquivos.getOrDefault(f.getId(), List.of()))).toList();
     }
 
     private Financeiro carregar(Long id) {

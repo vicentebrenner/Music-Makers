@@ -50,8 +50,7 @@ public class PermissaoService {
     @Transactional(readOnly = true)
     public List<MembroResponse> listarDaBanda(Long bandaId) {
         autorizacao.exigirModulo(bandaId, "membros");
-        Map<Long, List<PermissaoMembro>> porMembro = permissaoRepository.findByMembroBanda_BandaId(bandaId).stream()
-                .collect(Collectors.groupingBy(p -> p.getMembroBanda().getId()));
+        Map<Long, List<PermissaoMembro>> porMembro = daBanda(bandaId);
         return membroRepository.findByBandaIdOrderById(bandaId).stream()
                 .filter(m -> !Boolean.TRUE.equals(m.getGestor()))
                 .map(m -> new MembroResponse(m.getId(), m.getUsuario().getId(), m.getUsuario().getNome(), m.getUsuario().getEmail(),
@@ -59,7 +58,16 @@ public class PermissaoService {
                 .toList();
     }
 
-    private Map<String, Boolean> montar(List<PermissaoMembro> registros) {
+    List<String> liberados(MembroBanda membro) {
+        return autorizacao.ehGestor(membro) ? MODULOS : permissaoRepository.findByMembroBandaId(membro.getId()).stream()
+                .filter(PermissaoMembro::getPermitido).map(PermissaoMembro::getModulo).toList();
+    }
+
+    Map<Long, List<PermissaoMembro>> daBanda(Long bandaId) {
+        return permissaoRepository.findByMembroBanda_BandaId(bandaId).stream().collect(Collectors.groupingBy(p -> p.getMembroBanda().getId()));
+    }
+
+    Map<String, Boolean> montar(List<PermissaoMembro> registros) {
         Map<String, Boolean> permissoes = new LinkedHashMap<>();
         MODULOS.forEach(modulo -> permissoes.put(modulo, false));
         registros.forEach(p -> permissoes.replace(p.getModulo(), p.getPermitido()));

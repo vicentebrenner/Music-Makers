@@ -33,6 +33,10 @@ public class ApiException extends RuntimeException {
         return new ApiException(HttpStatus.CONFLICT, mensagem);
     }
 
+    public static ApiException indisponivel(String mensagem) {
+        return new ApiException(HttpStatus.SERVICE_UNAVAILABLE, mensagem);
+    }
+
     public static ApiException muitasTentativas() {
         return new ApiException(HttpStatus.TOO_MANY_REQUESTS, "Muitas tentativas. Aguarde um minuto e tente de novo.");
     }

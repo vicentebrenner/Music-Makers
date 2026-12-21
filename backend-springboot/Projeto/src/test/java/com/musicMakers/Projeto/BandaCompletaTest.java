@@ -1,0 +1,196 @@
+package com.musicMakers.Projeto;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class BandaCompletaTest extends ApiTest {
+
+    @Test
+    void setlistGuardaAOrdemETodoMembroVe() {
+        var gestor = conta("GESTOR");
+        long banda = banda(gestor), show = show(gestor, banda);
+        long a = musica(gestor, banda), b = musica(gestor, banda), c = musica(gestor, banda);
+        chamar("PUT", "/musicas/" + a, gestor, """
+                {"tom": "Am", "bpm": 120, "duracao": 215, "link": "https://exemplo.com/a"}""").exige(200);
+        setlist(gestor, show, List.of(a, b, c)).exige(200);
+        setlist(gestor, show, List.of(c, a, b)).exige(200);
+        assertThat(ordem(gestor, show)).containsExactly((int) c, (int) a, (int) b);
+
+        var musico = conta("MUSICO");
+        long membro = entrarNaBanda(gestor, banda, musico);
+        var visto = chamar("GET", "/eventos/" + show + "/setlist", musico, null).exige(200);
+        assertThat(visto.<Integer>get("$.musicas[1].duracao")).isEqualTo(215);
+        assertThat(visto.<Object>get("$.musicas[1].arquivos")).isNull();
+        assertThat(visto.<Boolean>get("$.podeEditar")).isFalse();
+        setlist(musico, show, List.of(a)).exige(403);
+        permitir(gestor, membro, "repertorio");
+        chamar("DELETE", "/musicas/" + a, musico, null).exige(204);
+        assertThat(ordem(musico, show)).containsExactly((int) c, (int) b);
+        setlist(musico, show, List.of(b)).exige(200);
+        assertThat(ordem(musico, show)).containsExactly((int) b);
+
+        setlist(gestor, show, List.of(b, b)).exige(400);
+        var outro = conta("GESTOR");
+        long alheia = musica(outro, banda(outro));
+        setlist(gestor, show, List.of(alheia)).exige(404);
+        setlist(outro, show, List.of()).exige(403);
+        chamar("GET", "/eventos/" + show + "/setlist", outro, null).exige(403);
+        chamar("GET", "/eventos/" + show, outro, null).exige(403);
+        assertThat(chamar("GET", "/eventos/" + show, musico, null).exige(200).id("$.eventos[0].id")).isEqualTo(show);
+    }
+
+    @Test
+    void musicaLimpaCampoEValida() {
+        var gestor = conta("GESTOR");
+        long banda = banda(gestor), id = musica(gestor, banda);
+        chamar("PUT", "/musicas/" + id, gestor, """
+                {"tom": "C", "bpm": 90}""").exige(200);
+        chamar("PUT", "/musicas/" + id, gestor, """
+                {"status": "PRONTA"}""").exige(200);
+        assertThat(chamar("GET", "/musicas/banda/" + banda, gestor, null).<String>get("$[0].tom")).isEqualTo("C");
+        var limpa = chamar("PUT", "/musicas/" + id, gestor, """
+                {"tom": "", "bpm": 0}""").exige(200);
+        assertThat(limpa.<Object>get("$.tom")).isNull();
+        assertThat(limpa.<Object>get("$.bpm")).isNull();
+        chamar("PUT", "/musicas/" + id, gestor, """
+                {"link": "javascript:alert(1)"}""").exige(400);
+    }
+
+    @Test
+    void cacheVaiParaOCaixaEAPessoaVeSoAParteDela() {
+        var gestor = conta("GESTOR");
+        long banda = banda(gestor), show = show(gestor, banda);
+        var ana = conta("MUSICO");
+        var leo = conta("MUSICO");
+        entrarNaBanda(gestor, banda, ana);
+        entrarNaBanda(gestor, banda, leo);
+        chamar("POST", "/financeiro/banda/" + banda, gestor, """
+                {"tipo": "RECEITA", "valor": 1000, "eventoId": %d}""".formatted(show)).exige(200);
+        chamar("POST", "/financeiro/banda/" + banda, gestor, """
+                {"tipo": "DESPESA", "valor": 100, "eventoId": %d}""".formatted(show)).exige(200);
+        dividir(gestor, show, parte(ana, "300.50"), parte(leo, "299.50")).exige(200);
+
+        var tudo = cache(gestor, show);
+        assertThat(tudo.<Number>get("$.entrou").doubleValue()).isEqualTo(1000);
+        assertThat(tudo.<Number>get("$.gastos").doubleValue()).isEqualTo(100);
+        assertThat(tudo.<List<?>>get("$.pessoas")).hasSize(3);
+        var daAna = cache(ana, show);
+        assertThat(daAna.<List<?>>get("$.partes")).hasSize(1);
+        assertThat(daAna.<Number>get("$.partes[0].valor").doubleValue()).isEqualTo(300.5);
+        assertThat(daAna.<Object>get("$.entrou")).isNull();
+        assertThat(daAna.<Object>get("$.pessoas")).isNull();
+        dividir(ana, show, parte(ana, "900")).exige(403);
+
+        chamar("PUT", "/financeiro/" + tudo.id("$.partes[0].lancamentoId"), gestor, """
+                {"status": "PAGO"}""").exige(200);
+        dividir(gestor, show, parte(ana, "10")).exige(409);
+        dividir(gestor, show, parte(leo, "10"), parte(leo, "20")).exige(400);
+        dividir(gestor, show, parte(conta("MUSICO"), "10")).exige(404);
+        dividir(gestor, show, parte(leo, "0")).exige(400);
+        dividir(gestor, show, parte(leo, "400"), parte(gestor, "100")).exige(200);
+        assertThat(cache(gestor, show).<List<Number>>get("$.partes[*].valor")).extracting(Number::doubleValue).containsExactly(300.5, 400.0, 100.0);
+        assertThat(chamar("GET", "/financeiro/banda/" + banda, gestor, null).exige(200).<List<?>>get("$")).hasSize(5);
+
+        var intruso = conta("GESTOR");
+        long outra = banda(intruso);
+        chamar("GET", "/eventos/" + show + "/cache", intruso, null).exige(403);
+        chamar("POST", "/financeiro/banda/" + outra, intruso, """
+                {"tipo": "RECEITA", "valor": 1, "eventoId": %d}""".formatted(show)).exige(404);
+    }
+
+    @Test
+    void financeiroFiltraPorPeriodoESoltaDoShow() {
+        var gestor = conta("GESTOR");
+        long banda = banda(gestor), show = show(gestor, banda);
+        long id = chamar("POST", "/financeiro/banda/" + banda, gestor, """
+                {"tipo": "RECEITA", "valor": 10, "dataTransacao": "2026-03-31", "eventoId": %d}""".formatted(show)).exige(200).id("$.id");
+        assertThat(noPeriodo(gestor, banda, "2026-03-01", "2026-03-31")).hasSize(1);
+        assertThat(noPeriodo(gestor, banda, "2026-04-01", "2026-04-30")).isEmpty();
+        var mantem = chamar("PUT", "/financeiro/" + id, gestor, """
+                {"valor": 20}""").exige(200);
+        assertThat(mantem.id("$.evento.id")).isEqualTo(show);
+        var solto = chamar("PUT", "/financeiro/" + id, gestor, """
+                {"eventoId": 0}""").exige(200);
+        assertThat(solto.<Object>get("$.evento")).isNull();
+    }
+
+    @Test
+    void bandaTemMaisDeUmGestorMasNuncaNenhum() {
+        var ana = conta("GESTOR");
+        long banda = banda(ana);
+        var leo = conta("MUSICO");
+        long membroLeo = entrarNaBanda(ana, banda, leo);
+        long membroAna = chamar("GET", "/bandas/" + banda + "/membros", ana, null).exige(200).id("$[0].id");
+
+        assertThat(chamar("GET", "/bandas/" + banda + "/membros", leo, null).exige(200).<List<?>>get("$")).hasSize(1);
+        chamar("PUT", "/bandas/membros/" + membroLeo, leo, integrante("Dono", true)).exige(403);
+        chamar("DELETE", "/bandas/" + banda + "/saida", ana, null).exige(409);
+        chamar("PUT", "/bandas/membros/" + membroAna, ana, integrante("Voz", false)).exige(409);
+
+        chamar("PUT", "/bandas/membros/" + membroLeo, ana, integrante("Bateria", true)).exige(200);
+        assertThat(chamar("GET", "/bandas", leo, null).exige(200).<List<?>>get("$[0].modulos")).hasSize(4);
+        chamar("GET", "/usuarios/buscar?nome=" + ana.email(), leo, null).exige(200);
+        chamar("DELETE", "/bandas/membros/" + membroAna, leo, null).exige(409);
+
+        var rebaixas = Stream.of(new Object[]{ana, membroLeo}, new Object[]{leo, membroAna}).map(par -> CompletableFuture.supplyAsync(() ->
+                chamar("PUT", "/bandas/membros/" + par[1], (Conta) par[0], integrante("Voz", false)).status())).toList();
+        assertThat(rebaixas.stream().map(CompletableFuture::join).filter(s -> s == 200)).hasSize(1);
+        long gestores = Stream.of(ana, leo).filter(c -> chamar("GET", "/bandas", c, null).<Boolean>get("$[0].gestor")).count();
+        assertThat(gestores).isEqualTo(1);
+
+        var sobrou = chamar("GET", "/bandas", ana, null).<Boolean>get("$[0].gestor") ? leo : ana;
+        chamar("DELETE", "/bandas/" + banda + "/saida", sobrou, null).exige(204);
+        chamar("GET", "/bandas/" + banda + "/membros", sobrou, null).exige(403);
+    }
+
+    @Test
+    void cadaBandaTemOSeuPainel() {
+        var gestor = conta("GESTOR");
+        long primeira = banda(gestor), segunda = banda(gestor);
+        musica(gestor, segunda);
+        assertThat(chamar("GET", "/bandas", gestor, null).exige(200).<List<?>>get("$")).hasSize(2);
+        assertThat(chamar("GET", "/painel", gestor, null).exige(200).id("$.banda.id")).isEqualTo(primeira);
+        assertThat(chamar("GET", "/painel?banda=" + segunda, gestor, null).exige(200).id("$.repertorio.novas")).isEqualTo(1);
+        chamar("GET", "/painel?banda=" + segunda, conta("GESTOR"), null).exige(403);
+        chamar("GET", "/bandas", null, null).exige(401);
+    }
+
+    private long show(Conta gestor, long banda) {
+        chamar("POST", "/eventos/banda/" + banda, gestor, """
+                {"tipo": "SHOW", "inicio": "2026-12-31T20:00", "fim": "2026-12-31T23:00"}""").exige(201);
+        return chamar("GET", "/eventos/banda/" + banda + "?de=2026-12-31&ate=2026-12-31", gestor, null).id("$.eventos[0].id");
+    }
+
+    private Resposta setlist(Conta conta, long show, List<Long> musicas) {
+        return chamar("PUT", "/eventos/" + show + "/setlist", conta, "{\"musicas\": " + musicas + "}");
+    }
+
+    private List<Integer> ordem(Conta conta, long show) {
+        return chamar("GET", "/eventos/" + show + "/setlist", conta, null).exige(200).get("$.musicas[*].id");
+    }
+
+    private Resposta cache(Conta conta, long show) {
+        return chamar("GET", "/eventos/" + show + "/cache", conta, null).exige(200);
+    }
+
+    private Resposta dividir(Conta conta, long show, String... partes) {
+        return chamar("PUT", "/eventos/" + show + "/cache", conta, "{\"partes\": [" + String.join(",", partes) + "]}");
+    }
+
+    private static String parte(Conta conta, String valor) {
+        return "{\"usuarioId\": %d, \"valor\": %s}".formatted(conta.id(), valor);
+    }
+
+    private static String integrante(String funcao, boolean gestor) {
+        return "{\"funcao\": \"%s\", \"gestor\": %s, \"permissoes\": {}}".formatted(funcao, gestor);
+    }
+
+    private List<?> noPeriodo(Conta conta, long banda, String de, String ate) {
+        return chamar("GET", "/financeiro/banda/" + banda + "?de=" + de + "&ate=" + ate, conta, null).exige(200).get("$");
+    }
+}

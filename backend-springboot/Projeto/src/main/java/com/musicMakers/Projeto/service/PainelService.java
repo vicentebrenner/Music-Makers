@@ -1,5 +1,6 @@
 package com.musicMakers.Projeto.service;
 
+import java.util.Optional;
 import com.musicMakers.Projeto.domain.dto.BandaResumo;
 import com.musicMakers.Projeto.domain.dto.PainelResponse;
 import com.musicMakers.Projeto.repository.CandidaturaRepository;
@@ -27,9 +28,9 @@ public class PainelService {
     private final AutorizacaoService autorizacao;
 
     @Transactional(readOnly = true)
-    public PainelResponse resumo() {
+    public PainelResponse resumo(Long bandaId) {
         Long usuarioId = autorizacao.usuarioAtual().getId();
-        var membro = membroRepository.findFirstByUsuarioIdOrderById(usuarioId);
+        var membro = bandaId == null ? membroRepository.findFirstByUsuarioIdOrderById(usuarioId) : Optional.of(autorizacao.exigirMembro(bandaId));
         if (membro.isEmpty()) {
             return new PainelResponse(null, null, null, null, null, null, candidaturaRepository.countByPerfilMusico_UsuarioIdAndStatus(usuarioId, "PENDENTE"));
         }

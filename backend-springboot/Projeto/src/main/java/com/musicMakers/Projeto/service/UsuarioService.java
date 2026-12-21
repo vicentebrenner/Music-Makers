@@ -25,7 +25,7 @@ public class UsuarioService {
     private final SessaoService sessoes;
 
     public List<UsuarioResumo> buscarMusicos(String termo) {
-        autorizacao.exigirContaGestor();
+        autorizacao.exigirQueOrganize();
         String busca = termo == null ? "" : termo.trim().replaceFirst("^@", "");
         return busca.isEmpty() ? List.of() : usuarioRepository.buscarMusicos(busca).stream().map(UsuarioResumo::de).toList();
     }

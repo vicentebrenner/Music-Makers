@@ -1,5 +1,6 @@
 package com.musicMakers.Projeto.repository;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import com.musicMakers.Projeto.domain.dto.PainelResponse;
 import com.musicMakers.Projeto.domain.entity.Financeiro;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -9,7 +10,11 @@ import java.util.List;
 
 public interface FinanceiroRepository extends JpaRepository<Financeiro, Long> {
 
-    List<Financeiro> findByBandaIdOrderByDataTransacaoDescIdDesc(Long bandaId);
+    @EntityGraph(attributePaths = "evento")
+    List<Financeiro> findByBandaIdAndDataTransacaoBetweenOrderByDataTransacaoDescIdDesc(Long bandaId, LocalDate de, LocalDate ate);
+
+    @EntityGraph(attributePaths = "pessoa")
+    List<Financeiro> findByEventoIdOrderById(Long eventoId);
 
     @Query("""
             SELECT new com.musicMakers.Projeto.domain.dto.PainelResponse$Caixa(

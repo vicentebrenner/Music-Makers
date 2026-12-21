@@ -13,11 +13,18 @@ public interface MembroBandaRepository extends JpaRepository<MembroBanda, Long> 
     @EntityGraph(attributePaths = "usuario")
     List<MembroBanda> findByBandaIdOrderById(Long bandaId);
 
+    @EntityGraph(attributePaths = "banda")
+    List<MembroBanda> findByUsuarioIdOrderById(Long usuarioId);
+
     Optional<MembroBanda> findFirstByUsuarioIdOrderById(Long usuarioId);
 
     Optional<MembroBanda> findByBandaIdAndUsuarioId(Long bandaId, Long usuarioId);
 
     long countByBandaId(Long bandaId);
+
+    long countByBandaIdAndGestorTrue(Long bandaId);
+
+    boolean existsByUsuarioIdAndGestorTrue(Long usuarioId);
 
     boolean existsByBandaIdAndUsuarioId(Long bandaId, Long usuarioId);
 

@@ -1,8 +1,9 @@
 package com.musicMakers.Projeto.controller;
 
+import java.time.LocalDate;
 import com.musicMakers.Projeto.domain.dto.FinanceiroRequest;
 import com.musicMakers.Projeto.domain.dto.FinanceiroUpdateDTO;
-import com.musicMakers.Projeto.domain.entity.Financeiro;
+import com.musicMakers.Projeto.domain.dto.FinanceiroResponse;
 import com.musicMakers.Projeto.service.FinanceiroService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -27,17 +29,18 @@ public class FinanceiroController {
     private final FinanceiroService financeiroService;
 
     @GetMapping("/banda/{bandaId}")
-    public List<Financeiro> listar(@PathVariable Long bandaId) {
-        return financeiroService.listar(bandaId);
+    public List<FinanceiroResponse> listar(@PathVariable Long bandaId, @RequestParam(required = false) LocalDate de,
+                                           @RequestParam(required = false) LocalDate ate) {
+        return financeiroService.listar(bandaId, de, ate);
     }
 
     @PostMapping("/banda/{bandaId}")
-    public Financeiro adicionar(@PathVariable Long bandaId, @Valid @RequestBody FinanceiroRequest dados) {
+    public FinanceiroResponse adicionar(@PathVariable Long bandaId, @Valid @RequestBody FinanceiroRequest dados) {
         return financeiroService.adicionar(bandaId, dados);
     }
 
     @PutMapping("/{id}")
-    public Financeiro atualizar(@PathVariable Long id, @Valid @RequestBody FinanceiroUpdateDTO dados) {
+    public FinanceiroResponse atualizar(@PathVariable Long id, @Valid @RequestBody FinanceiroUpdateDTO dados) {
         return financeiroService.atualizar(id, dados);
     }
 

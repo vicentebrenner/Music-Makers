@@ -1,0 +1,131 @@
+package com.musicMakers.Projeto.service;
+
+import com.musicMakers.Projeto.domain.dto.ArquivoRequest;
+import com.musicMakers.Projeto.domain.dto.ArquivoResponse;
+import com.musicMakers.Projeto.domain.dto.LinkArquivoResponse;
+import com.musicMakers.Projeto.domain.entity.Arquivo;
+import com.musicMakers.Projeto.domain.entity.Banda;
+import com.musicMakers.Projeto.exception.ApiException;
+import com.musicMakers.Projeto.repository.ArquivoRepository;
+import com.musicMakers.Projeto.repository.BandaRepository;
+import com.musicMakers.Projeto.repository.FinanceiroRepository;
+import com.musicMakers.Projeto.repository.MusicaRepository;
+import com.musicMakers.Projeto.security.AutorizacaoService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.nio.charset.StandardCharsets;
+import java.text.Normalizer;
+import java.time.LocalDateTime;
+import java.util.Map;
+import java.util.UUID;
+
+// Partituras seguem o módulo repertório; comprovantes, o financeiro. O arquivo vai direto do navegador para o armazenamento.
+@Service
+@RequiredArgsConstructor
+public class ArquivoService {
+
+    private static final Map<String, String> EXTENSOES = Map.of("application/pdf", "pdf", "image/jpeg", "jpg", "image/png", "png", "image/webp", "webp");
+    private static final int POR_DONO = 10;
+    private static final long POR_BANDA = 200L * 1024 * 1024;
+
+    private final ArquivoRepository arquivoRepository;
+    private final MusicaRepository musicaRepository;
+    private final FinanceiroRepository financeiroRepository;
+    private final BandaRepository bandaRepository;
+    private final AutorizacaoService autorizacao;
+    private final Armazenamento armazenamento;
+
+    @Transactional
+    public LinkArquivoResponse criar(ArquivoRequest dados) {
+        String extensao = EXTENSOES.get(dados.formato());
+        if (extensao == null) throw ApiException.invalido("Envie um PDF ou uma imagem.");
+        Arquivo arquivo = new Arquivo();
+        if (dados.tipo() == Arquivo.Tipo.COMPROVANTE) {
+            arquivo.setLancamento(financeiroRepository.findById(dados.donoId()).orElseThrow(() -> ApiException.naoEncontrado("Lançamento não encontrado.")));
+            arquivo.setBanda(arquivo.getLancamento().getBanda());
+        } else {
+            arquivo.setMusica(musicaRepository.findById(dados.donoId()).orElseThrow(() -> ApiException.naoEncontrado("Música não encontrada.")));
+            arquivo.setBanda(arquivo.getMusica().getBanda());
+        }
+        exigirAcesso(arquivo);
+
+        Banda banda = bandaRepository.travar(arquivo.getBanda().getId());
+        long quantos = arquivo.getMusica() == null ? arquivoRepository.countByLancamentoId(dados.donoId()) : arquivoRepository.countByMusicaId(dados.donoId());
+        if (quantos >= POR_DONO) throw ApiException.conflito("Já há 10 arquivos aqui. Apague um para enviar outro.");
+        if (arquivoRepository.espacoUsado(banda.getId()) + dados.tamanho() > POR_BANDA) {
+            throw ApiException.conflito("A banda já usou os 200 MB de arquivos. Apague algum para enviar outro.");
+        }
+        arquivo.setTipo(dados.tipo());
+        arquivo.setNome(dados.nome().trim());
+        arquivo.setChave(UUID.randomUUID() + "/" + nomeSimples(dados.nome()) + "." + extensao);
+        arquivo.setFormato(dados.formato());
+        arquivo.setTamanho(dados.tamanho());
+        arquivo.setCriadoEm(LocalDateTime.now());
+        String url = armazenamento.linkDeEnvio(arquivo.getChave(), arquivo.getFormato(), arquivo.getTamanho());
+        return new LinkArquivoResponse(arquivoRepository.save(arquivo).getId(), url);
+    }
+
+    @Transactional
+    public ArquivoResponse confirmar(Long id) {
+        Arquivo arquivo = carregar(id);
+        if (!arquivo.isPronto()) {
+            byte[] inicio = armazenamento.inicio(arquivo.getChave(), arquivo.getTamanho());
+            if (!conteudoConfere(arquivo.getFormato(), inicio)) throw ApiException.invalido("O arquivo não chegou inteiro ou não é um PDF ou imagem.");
+            arquivo.setPronto(true);
+        }
+        return ArquivoResponse.de(arquivo);
+    }
+
+    @Transactional(readOnly = true)
+    public LinkArquivoResponse abrir(Long id) {
+        Arquivo arquivo = carregar(id);
+        if (!arquivo.isPronto()) throw ApiException.naoEncontrado("Arquivo não encontrado.");
+        return new LinkArquivoResponse(id, armazenamento.linkDeLeitura(arquivo.getChave()));
+    }
+
+    @Transactional
+    public void excluir(Long id) {
+        Arquivo arquivo = carregar(id);
+        arquivo.setMusica(null);
+        arquivo.setLancamento(null);
+    }
+
+    // Apagar uma música, um lançamento ou a banda só solta o arquivo. Quem apaga de verdade é daqui.
+    @Scheduled(fixedDelayString = "PT1H", initialDelayString = "PT2M")
+    public void limpar() {
+        if (!armazenamento.ligado()) return;
+        for (Arquivo arquivo : arquivoRepository.soltos(LocalDateTime.now().minusHours(1))) {
+            if (armazenamento.apagar(arquivo.getChave())) arquivoRepository.deleteById(arquivo.getId());
+        }
+    }
+
+    private Arquivo carregar(Long id) {
+        Arquivo arquivo = arquivoRepository.findById(id).filter(a -> a.getMusica() != null || a.getLancamento() != null)
+                .orElseThrow(() -> ApiException.naoEncontrado("Arquivo não encontrado."));
+        exigirAcesso(arquivo);
+        return arquivo;
+    }
+
+    private void exigirAcesso(Arquivo arquivo) {
+        autorizacao.exigirModulo(arquivo.getBanda().getId(), arquivo.getMusica() == null ? "financeiro" : "repertorio");
+    }
+
+    private static boolean conteudoConfere(String formato, byte[] inicio) {
+        String texto = new String(inicio, StandardCharsets.ISO_8859_1);
+        return switch (formato) {
+            case "application/pdf" -> texto.startsWith("%PDF-");
+            case "image/jpeg" -> texto.startsWith("\u00ff\u00d8\u00ff");
+            case "image/png" -> texto.startsWith("\u0089PNG");
+            default -> texto.startsWith("RIFF") && texto.endsWith("WEBP");
+        };
+    }
+
+    private static String nomeSimples(String nome) {
+        String simples = Normalizer.normalize(nome.replaceFirst("\\.[^.]*$", ""), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "").replaceAll("[^A-Za-z0-9]+", "-").replaceAll("^-|-$", "");
+        return simples.isEmpty() ? "arquivo" : simples.substring(0, Math.min(simples.length(), 80));
+    }
+}

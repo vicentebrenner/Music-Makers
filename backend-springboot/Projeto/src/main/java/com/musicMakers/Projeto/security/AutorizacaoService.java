@@ -28,6 +28,12 @@ public class AutorizacaoService {
         }
     }
 
+    public void exigirQueOrganize() {
+        if (!"GESTOR".equals(usuarioAtual().getTipoUsuario()) && !membroRepository.existsByUsuarioIdAndGestorTrue(usuarioAtual().getId())) {
+            throw ApiException.acessoNegado("Disponível apenas para gestores.");
+        }
+    }
+
     public Usuario exigirContaGestor() {
         Usuario usuario = usuarioAtual();
         if (!"GESTOR".equals(usuario.getTipoUsuario())) throw ApiException.acessoNegado("Disponível apenas para contas de gestor.");
@@ -51,7 +57,7 @@ public class AutorizacaoService {
         return ehGestor(membro) || permissaoRepository.existsByMembroBandaIdAndModuloAndPermitidoTrue(membro.getId(), modulo);
     }
 
-    private boolean ehGestor(MembroBanda membro) {
+    public boolean ehGestor(MembroBanda membro) {
         return Boolean.TRUE.equals(membro.getGestor());
     }
 }

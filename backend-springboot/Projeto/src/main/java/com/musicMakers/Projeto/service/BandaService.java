@@ -68,14 +68,6 @@ public class BandaService {
         bandaRepository.excluir(id);
     }
 
-    @Transactional
-    public void removerMembro(Long membroId) {
-        MembroBanda membro = membroRepository.findById(membroId).orElseThrow(() -> ApiException.naoEncontrado("Membro não encontrado."));
-        autorizacao.exigirGestor(membro.getBanda().getId());
-        if (Boolean.TRUE.equals(membro.getGestor())) throw ApiException.conflito("O gestor não pode ser removido da banda.");
-        membroRepository.excluir(membroId);
-    }
-
     private Banda carregar(Long id) {
         return bandaRepository.findById(id).orElseThrow(() -> ApiException.naoEncontrado("Banda não encontrada."));
     }

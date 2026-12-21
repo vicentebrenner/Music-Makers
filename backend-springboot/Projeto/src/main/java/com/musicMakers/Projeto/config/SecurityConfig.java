@@ -37,7 +37,7 @@ public class SecurityConfig {
     private static final String CSP = String.join("; ",
             "default-src 'self'", "script-src 'self' https://accounts.google.com/gsi/client",
             "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
-            "connect-src 'self' https://accounts.google.com/gsi/", "frame-src https://accounts.google.com/gsi/",
+            "connect-src 'self' https://accounts.google.com/gsi/ %s", "frame-src https://accounts.google.com/gsi/",
             "img-src 'self' data: blob:", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'");
 
     @Bean
@@ -47,7 +47,7 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, AutenticacaoFilter autenticacao, ObjectMapper json,
-                                                   Tradutor tradutor) throws Exception {
+                                                   Tradutor tradutor, @Value("${s3.url}") String armazenamento) throws Exception {
         return http
                 .cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
@@ -60,7 +60,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().permitAll())
                 .headers(h -> h
-                        .contentSecurityPolicy(csp -> csp.policyDirectives(CSP))
+                        .contentSecurityPolicy(csp -> csp.policyDirectives(CSP.formatted(armazenamento.replaceFirst("(?<=[^/])/(?=[^/]).*", ""))))
                         .referrerPolicy(r -> r.policy(ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
                         .crossOriginOpenerPolicy(c -> c.policy(CrossOriginOpenerPolicy.SAME_ORIGIN_ALLOW_POPUPS)))
                 .exceptionHandling(e -> e.authenticationEntryPoint((request, response, erro) -> {

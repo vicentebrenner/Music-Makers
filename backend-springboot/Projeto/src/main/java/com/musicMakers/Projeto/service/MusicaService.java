@@ -1,5 +1,10 @@
 package com.musicMakers.Projeto.service;
 
+import com.musicMakers.Projeto.domain.dto.ArquivoResponse;
+import com.musicMakers.Projeto.domain.dto.MusicaResponse;
+import com.musicMakers.Projeto.repository.ArquivoRepository;
+import java.util.stream.Collectors;
+import java.util.Map;
 import com.musicMakers.Projeto.domain.dto.MusicaRequest;
 import com.musicMakers.Projeto.domain.dto.MusicaUpdateDTO;
 import com.musicMakers.Projeto.domain.entity.Musica;
@@ -20,16 +25,25 @@ public class MusicaService {
     private static final String MODULO = "repertorio";
 
     private final MusicaRepository musicaRepository;
+    private final ArquivoRepository arquivoRepository;
     private final BandaRepository bandaRepository;
     private final AutorizacaoService autorizacao;
 
-    public List<Musica> listar(Long bandaId) {
+    @Transactional(readOnly = true)
+    public List<MusicaResponse> listar(Long bandaId) {
         autorizacao.exigirModulo(bandaId, MODULO);
-        return musicaRepository.findByBandaIdOrderByNome(bandaId);
+        return montar(musicaRepository.findByBandaIdOrderByNome(bandaId), true);
+    }
+
+    List<MusicaResponse> montar(List<Musica> musicas, boolean comArquivos) {
+        Map<Long, List<ArquivoResponse>> arquivos = !comArquivos || musicas.isEmpty() ? Map.of()
+                : arquivoRepository.findByMusicaIdInAndProntoTrueOrderById(musicas.stream().map(Musica::getId).toList()).stream()
+                .collect(Collectors.groupingBy(a -> a.getMusica().getId(), Collectors.mapping(ArquivoResponse::de, Collectors.toList())));
+        return musicas.stream().map(m -> MusicaResponse.de(m, comArquivos ? arquivos.getOrDefault(m.getId(), List.of()) : null)).toList();
     }
 
     @Transactional
-    public Musica adicionar(Long bandaId, MusicaRequest dados) {
+    public MusicaResponse adicionar(Long bandaId, MusicaRequest dados) {
         autorizacao.exigirModulo(bandaId, MODULO);
         Musica musica = new Musica();
         musica.setBanda(bandaRepository.getReferenceById(bandaId));
@@ -37,22 +51,31 @@ public class MusicaService {
         musica.setOrigem(dados.origem());
         musica.setPartituraUrl(dados.partituraUrl());
         musica.setStatus(dados.status() == null ? "NOVA" : dados.status());
-        return musicaRepository.save(musica);
+        preencher(musica, dados.tom(), dados.bpm(), dados.duracao(), dados.link());
+        return montar(List.of(musicaRepository.save(musica)), true).getFirst();
     }
 
     @Transactional
-    public Musica atualizar(Long id, MusicaUpdateDTO dados) {
+    public MusicaResponse atualizar(Long id, MusicaUpdateDTO dados) {
         Musica musica = carregar(id);
         Campos.seInformado(dados.nome(), musica::setNome);
         Campos.seInformado(dados.origem(), musica::setOrigem);
         Campos.seInformado(dados.status(), musica::setStatus);
         Campos.seInformado(dados.partituraUrl(), musica::setPartituraUrl);
-        return musica;
+        preencher(musica, dados.tom(), dados.bpm(), dados.duracao(), dados.link());
+        return montar(List.of(musica), true).getFirst();
     }
 
     @Transactional
     public void excluir(Long id) {
         musicaRepository.delete(carregar(id));
+    }
+
+    private static void preencher(Musica musica, String tom, Integer bpm, Integer duracao, String link) {
+        Campos.seInformado(tom, v -> musica.setTom(v.isBlank() ? null : v.trim()));
+        Campos.seInformado(bpm, v -> musica.setBpm(v == 0 ? null : v));
+        Campos.seInformado(duracao, v -> musica.setDuracao(v == 0 ? null : v));
+        Campos.seInformado(link, v -> musica.setLink(v.isBlank() ? null : v));
     }
 
     private Musica carregar(Long id) {
