@@ -11,6 +11,8 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
     Optional<Usuario> findFirstByEmailIgnoreCase(String email);
 
+    Optional<Usuario> findByCalendarioHash(String hash);
+
     boolean existsByEmailIgnoreCase(String email);
 
     boolean existsByUsernameIgnoreCaseAndIdNot(String username, Long id);

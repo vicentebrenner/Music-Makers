@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import java.time.LocalDateTime;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 @Entity
@@ -35,6 +36,10 @@ public class Usuario {
 
     private String tema;
     private String idioma;
+
+    @JsonIgnore
+    @Column(name = "calendario_hash")
+    private String calendarioHash;
 
     @Column(name = "data_cadastro")
     private LocalDateTime dataCadastro = LocalDateTime.now();

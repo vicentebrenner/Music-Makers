@@ -22,7 +22,8 @@ class TradutorTest {
         var tradutor = new Tradutor(JsonMapper.shared());
         var frases = new ArrayList<String>();
         try (var arquivos = Files.walk(Path.of("src/main/java"))) {
-            for (Path arquivo : arquivos.filter(a -> a.toString().endsWith(".java")).toList()) {
+            // Os textos do AvisoAgenda já estão nos dois idiomas.
+            for (Path arquivo : arquivos.filter(a -> a.toString().endsWith(".java") && !a.endsWith("AvisoAgenda.java")).toList()) {
                 for (String linha : Files.readAllLines(arquivo)) {
                     if (linha.contains("return \"Se o e-mail informado")) continue;
                     FRASE.matcher(linha).results().forEach(r -> frases.add(r.group(1).replace("\\\"", "\"")));

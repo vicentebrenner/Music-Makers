@@ -13,6 +13,34 @@
       "texto": "Oi, {{nome}}! Recebemos um pedido para entrar na conta que já existe com este e-mail. Para continuar, crie uma nova senha. O link vale por 30 minutos.",
       "botao": "Criar nova senha",
       "rodape": "Se não foi você, ignore este e-mail: sua senha continua a mesma."
+    },
+    "EVENTO_NOVO": {
+      "assunto": "{{banda}}: {{evento}} marcado",
+      "titulo": "Tem compromisso novo",
+      "texto": "Oi, {{nome}}! {{banda}} marcou:<br><br><b>{{evento}}</b><br>{{quando}}<br>{{local}}<br><br>{{extra}}",
+      "botao": "Responder se vou",
+      "rodape": "Você recebe este aviso porque faz parte da banda."
+    },
+    "EVENTO_MUDOU": {
+      "assunto": "{{banda}}: {{evento}} mudou",
+      "titulo": "Mudou na agenda",
+      "texto": "Oi, {{nome}}! {{banda}} mudou um compromisso. Agora ficou assim:<br><br><b>{{evento}}</b><br>{{quando}}<br>{{local}}<br><br>{{extra}}",
+      "botao": "Ver na agenda",
+      "rodape": "Você recebe este aviso porque faz parte da banda."
+    },
+    "EVENTO_CANCELADO": {
+      "assunto": "{{banda}}: {{evento}} cancelado",
+      "titulo": "Foi cancelado",
+      "texto": "Oi, {{nome}}! {{banda}} cancelou:<br><br><b>{{evento}}</b><br>{{quando}}<br>{{local}}<br><br>{{extra}}",
+      "botao": "Ver a agenda",
+      "rodape": "Você recebe este aviso porque faz parte da banda."
+    },
+    "EVENTO_LEMBRETE": {
+      "assunto": "{{banda}}: {{evento}} está chegando",
+      "titulo": "Não esqueça",
+      "texto": "Oi, {{nome}}! Está chegando o compromisso de {{banda}}:<br><br><b>{{evento}}</b><br>{{quando}}<br>{{local}}<br><br>{{extra}}",
+      "botao": "Ver na agenda",
+      "rodape": "Você recebe este aviso porque faz parte da banda."
     }
   },
   "en": {
@@ -29,6 +57,34 @@
       "texto": "Hi, {{nome}}! We got a request to access the account that already exists with this email. To continue, create a new password. The link is valid for 30 minutes.",
       "botao": "Create new password",
       "rodape": "If this wasn't you, ignore this email: your password stays the same."
+    },
+    "EVENTO_NOVO": {
+      "assunto": "{{banda}}: {{evento}} scheduled",
+      "titulo": "Something new on the schedule",
+      "texto": "Hi, {{nome}}! {{banda}} scheduled:<br><br><b>{{evento}}</b><br>{{quando}}<br>{{local}}<br><br>{{extra}}",
+      "botao": "Answer if I'm going",
+      "rodape": "You get this because you are in the band."
+    },
+    "EVENTO_MUDOU": {
+      "assunto": "{{banda}}: {{evento}} changed",
+      "titulo": "The schedule changed",
+      "texto": "Hi, {{nome}}! {{banda}} changed an event. This is how it looks now:<br><br><b>{{evento}}</b><br>{{quando}}<br>{{local}}<br><br>{{extra}}",
+      "botao": "See the schedule",
+      "rodape": "You get this because you are in the band."
+    },
+    "EVENTO_CANCELADO": {
+      "assunto": "{{banda}}: {{evento}} cancelled",
+      "titulo": "It was cancelled",
+      "texto": "Hi, {{nome}}! {{banda}} cancelled:<br><br><b>{{evento}}</b><br>{{quando}}<br>{{local}}<br><br>{{extra}}",
+      "botao": "See the schedule",
+      "rodape": "You get this because you are in the band."
+    },
+    "EVENTO_LEMBRETE": {
+      "assunto": "{{banda}}: {{evento}} is coming up",
+      "titulo": "Don't forget",
+      "texto": "Hi, {{nome}}! This {{banda}} event is coming up:<br><br><b>{{evento}}</b><br>{{quando}}<br>{{local}}<br><br>{{extra}}",
+      "botao": "See the schedule",
+      "rodape": "You get this because you are in the band."
     }
   }
 }

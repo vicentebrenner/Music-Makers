@@ -1,0 +1,188 @@
+package com.musicMakers.Projeto.service;
+
+import com.musicMakers.Projeto.domain.dto.AgendaResponse;
+import com.musicMakers.Projeto.domain.dto.ConflitoResponse;
+import com.musicMakers.Projeto.domain.dto.EventoRequest;
+import com.musicMakers.Projeto.domain.dto.EventoResponse;
+import com.musicMakers.Projeto.domain.entity.Evento;
+import com.musicMakers.Projeto.domain.entity.MembroBanda;
+import com.musicMakers.Projeto.domain.entity.Presenca;
+import com.musicMakers.Projeto.exception.ApiException;
+import com.musicMakers.Projeto.repository.EventoRepository;
+import com.musicMakers.Projeto.repository.MembroBandaRepository;
+import com.musicMakers.Projeto.repository.PresencaRepository;
+import com.musicMakers.Projeto.security.AutorizacaoService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+// Todo membro vê e responde. Criar e mudar é do gestor e de quem recebeu o módulo agenda.
+@Service
+@RequiredArgsConstructor
+public class EventoService {
+
+    public static final ZoneId FUSO = ZoneId.of("America/Sao_Paulo");
+    private static final String MODULO = "agenda";
+
+    public enum Alcance {UM, SEGUINTES}
+
+    private final EventoRepository eventoRepository;
+    private final PresencaRepository presencaRepository;
+    private final MembroBandaRepository membroRepository;
+    private final AutorizacaoService autorizacao;
+    private final AvisoAgenda aviso;
+
+    @Transactional(readOnly = true)
+    public AgendaResponse listar(Long bandaId, LocalDate de, LocalDate ate) {
+        MembroBanda membro = autorizacao.exigirMembro(bandaId);
+        if (ate.isBefore(de) || de.plusYears(1).isBefore(ate)) throw ApiException.invalido("Período inválido.");
+        return new AgendaResponse(autorizacao.podeVer(membro, MODULO),
+                montar(membro, eventoRepository.listar(bandaId, de.atStartOfDay(), ate.plusDays(1).atStartOfDay())));
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<EventoResponse> proximo(MembroBanda membro) {
+        return eventoRepository.findFirstByBandaIdAndFimAfterOrderByInicioAscIdAsc(membro.getBanda().getId(), agora())
+                .map(evento -> montar(membro, List.of(evento)).getFirst());
+    }
+
+    @Transactional(readOnly = true)
+    public ConflitoResponse conflitos(Long bandaId, LocalDateTime inicio, LocalDateTime fim, Long ignorar) {
+        autorizacao.exigirModulo(bandaId, MODULO);
+        exigirPeriodo(inicio, fim);
+        boolean mesmaBanda = eventoRepository.listar(bandaId, inicio, fim).stream().anyMatch(e -> !e.getId().equals(ignorar));
+        return new ConflitoResponse(mesmaBanda, eventoRepository.ocupados(bandaId, inicio, fim));
+    }
+
+    @Transactional
+    public void criar(Long bandaId, EventoRequest dados) {
+        autorizacao.exigirModulo(bandaId, MODULO);
+        exigirPeriodo(dados.inicio(), dados.fim());
+        MembroBanda autor = autorizacao.exigirMembro(bandaId);
+        int semanas = dados.repeteSemanas() == null ? 0 : dados.repeteSemanas();
+        LocalDate primeira = dados.inicio().toLocalDate();
+        LocalDate ultima = semanas == 0 ? primeira : dados.repeteAte();
+        if (ultima == null || ultima.isBefore(primeira) || ultima.isAfter(primeira.plusYears(1))) {
+            throw ApiException.invalido("Escolha até quando repete, em no máximo um ano.");
+        }
+        UUID serie = semanas == 0 ? null : UUID.randomUUID();
+        List<Evento> eventos = new ArrayList<>();
+        LocalDateTime inicio = dados.inicio();
+        do {
+            Evento evento = new Evento();
+            evento.setBanda(autor.getBanda());
+            evento.setCriadoPor(autor.getUsuario());
+            evento.setSerie(serie);
+            preencher(evento, dados);
+            evento.setInicio(inicio);
+            evento.setFim(inicio.plus(Duration.between(dados.inicio(), dados.fim())));
+            eventos.add(evento);
+            inicio = inicio.plusWeeks(semanas);
+        } while (semanas > 0 && !inicio.toLocalDate().isAfter(ultima));
+        eventoRepository.saveAll(eventos);
+        if (Boolean.TRUE.equals(dados.avisar())) aviso.novo(eventos.getFirst(), semanas, ultima);
+    }
+
+    @Transactional
+    public void atualizar(Long id, EventoRequest dados, Alcance alcance) {
+        Evento alvo = carregarParaEditar(id);
+        exigirPeriodo(dados.inicio(), dados.fim());
+        LocalDateTime antes = alvo.getInicio();
+        boolean mudouHorario = !antes.equals(dados.inicio()) || !alvo.getFim().equals(dados.fim());
+        long dias = ChronoUnit.DAYS.between(antes.toLocalDate(), dados.inicio().toLocalDate());
+        LocalTime hora = dados.inicio().toLocalTime();
+        Duration duracao = Duration.between(dados.inicio(), dados.fim());
+
+        List<Evento> eventos = noAlcance(alvo, alcance);
+        for (Evento evento : eventos) {
+            preencher(evento, dados);
+            evento.setInicio(evento.getInicio().toLocalDate().plusDays(dias).atTime(hora));
+            evento.setFim(evento.getInicio().plus(duracao));
+            if (mudouHorario) evento.setLembreteEnviado(false);
+        }
+        // Quem disse "vou" em um horário precisa responder de novo no outro.
+        if (mudouHorario) presencaRepository.apagarDosEventos(eventos.stream().map(Evento::getId).toList());
+        if (Boolean.TRUE.equals(dados.avisar())) aviso.mudou(alvo, eventos.size() > 1);
+    }
+
+    @Transactional
+    public void excluir(Long id, Alcance alcance, boolean avisar) {
+        Evento alvo = carregarParaEditar(id);
+        List<Evento> eventos = noAlcance(alvo, alcance);
+        if (avisar) aviso.cancelado(alvo, eventos.size() > 1);
+        eventoRepository.deleteAllInBatch(eventos);
+    }
+
+    @Transactional
+    public void responder(Long id, Presenca.Resposta resposta) {
+        Evento evento = carregar(id);
+        MembroBanda membro = autorizacao.exigirMembro(evento.getBanda().getId());
+        if (evento.getFim().isBefore(agora())) throw ApiException.conflito("Este compromisso já passou.");
+        Presenca presenca = presencaRepository.findByEventoIdAndMembroId(id, membro.getId()).orElseGet(Presenca::new);
+        presenca.setEvento(evento);
+        presenca.setMembro(membro);
+        presenca.setResposta(resposta);
+        presencaRepository.save(presenca);
+    }
+
+    static LocalDateTime agora() {
+        return LocalDateTime.now(FUSO);
+    }
+
+    private List<EventoResponse> montar(MembroBanda eu, List<Evento> eventos) {
+        if (eventos.isEmpty()) return List.of();
+        boolean cuida = autorizacao.podeVer(eu, MODULO);
+        List<MembroBanda> membros = cuida ? membroRepository.findByBandaIdOrderById(eu.getBanda().getId()) : List.of();
+        Map<Long, Map<Long, Presenca.Resposta>> respostas = presencaRepository.findByEventoIdIn(eventos.stream().map(Evento::getId).toList()).stream()
+                .collect(Collectors.groupingBy(p -> p.getEvento().getId(), Collectors.toMap(p -> p.getMembro().getId(), Presenca::getResposta)));
+        return eventos.stream().map(e -> {
+            var doEvento = respostas.getOrDefault(e.getId(), Map.of());
+            return new EventoResponse(e.getId(), e.getTipo(), e.getTitulo(), e.getInicio(), e.getFim(), e.getLocal(), e.getDescricao(),
+                    e.getSerie() != null, doEvento.get(eu.getId()), doEvento.values().stream().filter(Presenca.Resposta.VOU::equals).count(),
+                    cuida ? membros.stream().map(m -> new EventoResponse.Pessoa(m.getUsuario().getNome(), doEvento.get(m.getId()))).toList() : null);
+        }).toList();
+    }
+
+    private List<Evento> noAlcance(Evento alvo, Alcance alcance) {
+        return alcance == Alcance.UM || alvo.getSerie() == null ? List.of(alvo)
+                : eventoRepository.findBySerieAndInicioGreaterThanEqualOrderByInicio(alvo.getSerie(), alvo.getInicio());
+    }
+
+    private void preencher(Evento evento, EventoRequest dados) {
+        evento.setTipo(dados.tipo());
+        evento.setTitulo(limpar(dados.titulo()));
+        evento.setLocal(limpar(dados.local()));
+        evento.setDescricao(limpar(dados.descricao()));
+    }
+
+    private static String limpar(String texto) {
+        return texto == null || texto.isBlank() ? null : texto.trim();
+    }
+
+    private static void exigirPeriodo(LocalDateTime inicio, LocalDateTime fim) {
+        if (!fim.isAfter(inicio) || fim.isAfter(inicio.plusDays(7))) throw ApiException.invalido("O fim deve ser depois do começo.");
+    }
+
+    private Evento carregarParaEditar(Long id) {
+        Evento evento = carregar(id);
+        autorizacao.exigirModulo(evento.getBanda().getId(), MODULO);
+        return evento;
+    }
+
+    private Evento carregar(Long id) {
+        return eventoRepository.findById(id).orElseThrow(() -> ApiException.naoEncontrado("Compromisso não encontrado."));
+    }
+}

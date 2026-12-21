@@ -3,26 +3,43 @@ package com.musicMakers.Projeto.domain.entity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import java.time.LocalDateTime;
 
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+// Data e hora são as do relógio da banda (ver EventoService.FUSO).
 @Entity
 @Getter
 @Setter
 @Table(name = "evento")
 public class Evento {
+
+    public enum Tipo {ENSAIO, SHOW, OUTRO}
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "banda_id")
+    @JoinColumn(name = "banda_id", nullable = false)
     private Banda banda;
 
-    private String tipo;
-    
-    @Column(name = "data_hora")
-    private LocalDateTime dataHora;
-    
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "criado_por")
+    private Usuario criadoPor;
+
+    @Enumerated(EnumType.STRING)
+    private Tipo tipo;
+
+    private String titulo;
+    private LocalDateTime inicio;
+    private LocalDateTime fim;
     private String local;
     private String descricao;
+
+    // Igual em todos os eventos criados pela mesma repetição.
+    private UUID serie;
+
+    @Column(name = "lembrete_enviado", nullable = false)
+    private boolean lembreteEnviado;
 }

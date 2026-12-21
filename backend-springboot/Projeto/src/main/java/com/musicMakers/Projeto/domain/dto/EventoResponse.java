@@ -1,0 +1,15 @@
+package com.musicMakers.Projeto.domain.dto;
+
+import com.musicMakers.Projeto.domain.entity.Evento;
+import com.musicMakers.Projeto.domain.entity.Presenca.Resposta;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+// As respostas de cada pessoa só vão para quem cuida da agenda.
+public record EventoResponse(Long id, Evento.Tipo tipo, String titulo, LocalDateTime inicio, LocalDateTime fim, String local, String descricao,
+                             boolean repete, Resposta minhaResposta, long confirmados, List<Pessoa> pessoas) {
+
+    public record Pessoa(String nome, Resposta resposta) {
+    }
+}

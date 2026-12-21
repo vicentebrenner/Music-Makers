@@ -1,0 +1,45 @@
+package com.musicMakers.Projeto.repository;
+
+import com.musicMakers.Projeto.domain.entity.Evento;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+public interface EventoRepository extends JpaRepository<Evento, Long> {
+
+    @Query("SELECT e FROM Evento e WHERE e.banda.id = :bandaId AND e.fim > :de AND e.inicio < :ate ORDER BY e.inicio, e.id")
+    List<Evento> listar(Long bandaId, LocalDateTime de, LocalDateTime ate);
+
+    Optional<Evento> findFirstByBandaIdAndFimAfterOrderByInicioAscIdAsc(Long bandaId, LocalDateTime agora);
+
+    List<Evento> findBySerieAndInicioGreaterThanEqualOrderByInicio(UUID serie, LocalDateTime inicio);
+
+    @Query("""
+            SELECT DISTINCT outro.usuario.nome FROM MembroBanda meu, MembroBanda outro, Evento e
+            WHERE meu.banda.id = :bandaId AND outro.usuario = meu.usuario AND outro.banda.id <> :bandaId AND e.banda = outro.banda
+              AND e.inicio < :fim AND e.fim > :inicio
+              AND NOT EXISTS (SELECT 1 FROM Presenca p WHERE p.evento = e AND p.membro = outro AND p.resposta = 'NAO_VOU')
+            ORDER BY outro.usuario.nome""")
+    List<String> ocupados(Long bandaId, LocalDateTime inicio, LocalDateTime fim);
+
+    @Query("""
+            SELECT e FROM Evento e JOIN FETCH e.banda
+            WHERE e.fim > :desde AND EXISTS (SELECT 1 FROM MembroBanda m WHERE m.banda = e.banda AND m.usuario.id = :usuarioId
+              AND NOT EXISTS (SELECT 1 FROM Presenca p WHERE p.evento = e AND p.membro = m AND p.resposta = 'NAO_VOU'))
+            ORDER BY e.inicio""")
+    List<Evento> doUsuario(Long usuarioId, LocalDateTime desde);
+
+    @EntityGraph(attributePaths = "banda")
+    List<Evento> findByLembreteEnviadoFalseAndInicioBetween(LocalDateTime de, LocalDateTime ate);
+
+    // Só um processo consegue marcar, então o lembrete não sai repetido.
+    @Modifying
+    @Query("UPDATE Evento e SET e.lembreteEnviado = true WHERE e.id = :id AND e.lembreteEnviado = false")
+    int marcarLembrete(Long id);
+}

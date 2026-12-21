@@ -1,0 +1,119 @@
+package com.musicMakers.Projeto.service;
+
+import com.musicMakers.Projeto.domain.entity.Evento;
+import com.musicMakers.Projeto.domain.entity.MembroBanda;
+import com.musicMakers.Projeto.domain.entity.Presenca;
+import com.musicMakers.Projeto.domain.entity.Usuario;
+import com.musicMakers.Projeto.repository.EventoRepository;
+import com.musicMakers.Projeto.repository.MembroBandaRepository;
+import com.musicMakers.Projeto.repository.PresencaRepository;
+import com.musicMakers.Projeto.security.AutorizacaoService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+
+@Component
+@RequiredArgsConstructor
+public class AvisoAgenda {
+
+    private static final Locale PT = Locale.of("pt", "BR");
+    private static final int COMECA_AS = 9;
+
+    private final EventoRepository eventoRepository;
+    private final MembroBandaRepository membroRepository;
+    private final PresencaRepository presencaRepository;
+    private final AutorizacaoService autorizacao;
+    private final EmailService emailService;
+
+    @Value("${app.frontend-url}")
+    private String frontendUrl;
+
+    void novo(Evento evento, int semanas, LocalDate ultima) {
+        paraOsOutros(evento, "EVENTO_NOVO", ingles -> switch (semanas) {
+            case 0 -> "";
+            case 1 -> ingles ? "Every week until " + dia(ultima, true) + "." : "Toda semana até " + dia(ultima, false) + ".";
+            default -> ingles ? "Every two weeks until " + dia(ultima, true) + "." : "A cada duas semanas até " + dia(ultima, false) + ".";
+        });
+    }
+
+    void mudou(Evento evento, boolean seguintes) {
+        paraOsOutros(evento, "EVENTO_MUDOU", ingles -> alcance(seguintes, ingles));
+    }
+
+    void cancelado(Evento evento, boolean seguintes) {
+        paraOsOutros(evento, "EVENTO_CANCELADO", ingles -> alcance(seguintes, ingles));
+    }
+
+    // Na véspera, a partir das 9h. Se o servidor estava dormindo, sai assim que ele acordar.
+    @Scheduled(fixedDelayString = "PT15M", initialDelayString = "PT1M")
+    @Transactional
+    public void lembrar() {
+        LocalDateTime agora = EventoService.agora();
+        if (agora.getHour() < COMECA_AS) return;
+        LocalDateTime fimDeAmanha = agora.toLocalDate().plusDays(2).atStartOfDay().minusNanos(1000);
+        for (Evento evento : eventoRepository.findByLembreteEnviadoFalseAndInicioBetween(agora, fimDeAmanha)) {
+            if (eventoRepository.marcarLembrete(evento.getId()) == 0) continue;
+            var naoVao = presencaRepository.findByEventoIdIn(List.of(evento.getId())).stream()
+                    .filter(p -> p.getResposta() == Presenca.Resposta.NAO_VOU).map(p -> p.getMembro().getId()).collect(Collectors.toSet());
+            enviar(evento, "EVENTO_LEMBRETE", ingles -> "", membro -> !naoVao.contains(membro.getId()));
+        }
+    }
+
+    private void paraOsOutros(Evento evento, String modelo, Function<Boolean, String> extra) {
+        if (evento.getFim().isBefore(EventoService.agora())) return;
+        Long autor = autorizacao.usuarioAtual().getId();
+        enviar(evento, modelo, extra, membro -> !membro.getUsuario().getId().equals(autor));
+    }
+
+    private void enviar(Evento evento, String modelo, Function<Boolean, String> extra, Predicate<MembroBanda> quem) {
+        var mensagens = membroRepository.findByBandaIdOrderById(evento.getBanda().getId()).stream()
+                .filter(quem)
+                .map(MembroBanda::getUsuario)
+                .filter(Usuario::isEmailVerificado)
+                .map(usuario -> {
+                    boolean ingles = "en".equals(usuario.getIdioma());
+                    return new EmailService.Mensagem(usuario, modelo, frontendUrl + "/agenda", Map.of(
+                            "banda", evento.getBanda().getNome(),
+                            "evento", nome(evento, ingles),
+                            "quando", quando(evento, ingles),
+                            "local", evento.getLocal() == null ? "" : evento.getLocal(),
+                            "extra", extra.apply(ingles)));
+                }).toList();
+        if (!mensagens.isEmpty()) emailService.enviar(mensagens);
+    }
+
+    static String nome(Evento evento, boolean ingles) {
+        if (evento.getTitulo() != null) return evento.getTitulo();
+        return switch (evento.getTipo()) {
+            case ENSAIO -> ingles ? "Rehearsal" : "Ensaio";
+            case SHOW -> ingles ? "Gig" : "Show";
+            case OUTRO -> ingles ? "Event" : "Compromisso";
+        };
+    }
+
+    private static String alcance(boolean seguintes, boolean ingles) {
+        if (!seguintes) return "";
+        return ingles ? "This also applies to the following dates." : "Vale também para as datas seguintes.";
+    }
+
+    private static String quando(Evento evento, boolean ingles) {
+        var hora = DateTimeFormatter.ofPattern(ingles ? "h:mm a" : "HH:mm", ingles ? Locale.ENGLISH : PT);
+        return dia(evento.getInicio().toLocalDate(), ingles) + ", " + hora.format(evento.getInicio()) + (ingles ? " to " : " às ") + hora.format(evento.getFim());
+    }
+
+    private static String dia(LocalDate dia, boolean ingles) {
+        return DateTimeFormatter.ofPattern(ingles ? "EEEE, MMMM d" : "EEEE, d 'de' MMMM", ingles ? Locale.ENGLISH : PT).format(dia);
+    }
+}

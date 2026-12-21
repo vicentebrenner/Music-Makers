@@ -56,6 +56,7 @@ public class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.POST, PUBLICAS).permitAll()
                         .requestMatchers("/api/sessao").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/calendario/*.ics").permitAll()
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().permitAll())
                 .headers(h -> h

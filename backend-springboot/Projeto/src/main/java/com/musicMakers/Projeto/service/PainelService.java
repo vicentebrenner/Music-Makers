@@ -23,6 +23,7 @@ public class PainelService {
     private final MusicaRepository musicaRepository;
     private final VagaRepository vagaRepository;
     private final CandidaturaRepository candidaturaRepository;
+    private final EventoService eventoService;
     private final AutorizacaoService autorizacao;
 
     @Transactional(readOnly = true)
@@ -30,12 +31,12 @@ public class PainelService {
         Long usuarioId = autorizacao.usuarioAtual().getId();
         var membro = membroRepository.findFirstByUsuarioIdOrderById(usuarioId);
         if (membro.isEmpty()) {
-            return new PainelResponse(null, null, null, null, null, candidaturaRepository.countByPerfilMusico_UsuarioIdAndStatus(usuarioId, "PENDENTE"));
+            return new PainelResponse(null, null, null, null, null, null, candidaturaRepository.countByPerfilMusico_UsuarioIdAndStatus(usuarioId, "PENDENTE"));
         }
         var banda = membro.get().getBanda();
         boolean gestor = Boolean.TRUE.equals(membro.get().getGestor());
         LocalDate mes = LocalDate.now().withDayOfMonth(1);
-        return new PainelResponse(BandaResumo.de(banda),
+        return new PainelResponse(BandaResumo.de(banda), eventoService.proximo(membro.get()).orElse(null),
                 autorizacao.podeVer(membro.get(), "financeiro") ? financeiroRepository.resumir(banda.getId(), mes, mes.plusMonths(1)) : null,
                 autorizacao.podeVer(membro.get(), "repertorio") ? musicaRepository.resumir(banda.getId()) : null,
                 autorizacao.podeVer(membro.get(), "membros") ? membroRepository.countByBandaId(banda.getId()) : null,
