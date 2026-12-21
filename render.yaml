@@ -6,12 +6,12 @@ services:
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /api/sessao
+    # Só publica depois que as verificações do GitHub passam
+    autoDeployTrigger: checksPass
     envVars:
       # Endereço público, com https e sem barra no fim. Monta os links dos e-mails e liga o cookie seguro
       - key: FRONTEND_URL
         sync: false
-      - key: JWT_SECRET
-        generateValue: true
       # Banco (Supabase)
       - key: DB_HOST
         sync: false
@@ -31,4 +31,18 @@ services:
       - key: RESEND_FROM_EMAIL
         sync: false
       - key: GOOGLE_CLIENT_ID
+        sync: false
+      # Partituras e comprovantes: bucket privado compatível com S3
+      - key: S3_URL
+        sync: false
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_REGIAO
+        sync: false
+      - key: S3_CHAVE
+        sync: false
+      - key: S3_SEGREDO
+        sync: false
+      # Registro de erros. Vazio desliga
+      - key: SENTRY_DSN
         sync: false

@@ -187,6 +187,17 @@ Como ficou:
 - **Privacidade:** política, exportar meus dados e excluir conta de verdade.
 - **Portfólio:** README em português e inglês, prints novos e uma conta de demonstração com dados fictícios.
 
+Feito até agora (21/12/2026), falta publicar:
+
+- **Limpeza:** site antigo, WebView, login antigo (JWT) e arquivos vazios removidos.
+- **Privacidade:** página `/privacidade`, "Baixar meus dados" em Configurações, exclusão com limite de tentativas e o nome tirado do cachê.
+- **App instalável:** ícones, manifest e service worker. Sem internet, abre painel, agenda e repertório; o caixa nunca fica no aparelho. Sair apaga o que estava guardado.
+- **Notificação no aparelho:** Web Push feito à mão, sem biblioteca. A chave de assinar é gerada pelo servidor na primeira vez e fica no banco.
+- **Erros:** o servidor manda para o Sentry com `SENTRY_DSN`; os erros do site passam pelo servidor.
+- **Backup:** GitHub Actions, todo dia, cifrado, no bucket (`docs/publicar.md`).
+- **Demonstração:** banda fictícia só de leitura, refeita todo dia às 4h.
+- **Testes de tela no GitHub:** Playwright com conferência de acessibilidade (axe), no computador e no celular.
+
 **Pronto quando:** você manda um link e a pessoa usa do celular, sem ajuda.
 
 # Fase 6: Play Store

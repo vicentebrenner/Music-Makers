@@ -27,13 +27,11 @@ services:
     environment:
       - DB_HOST=db
       - DB_PORT=5432
-      - JWT_SECRET=${JWT_SECRET:?copie .env.example para .env e preencha}
       - RESEND_API_KEY
       - RESEND_FROM_EMAIL
       - GOOGLE_CLIENT_ID
       - SWAGGER_ENABLED
       - FRONTEND_URL=http://localhost:8081
-      - LOGIN_ANTIGO=true
       - S3_URL=${S3_URL:-http://arquivos.localhost:9100}
       - S3_BUCKET=${S3_BUCKET:-arquivos}
       - S3_REGIAO=${S3_REGIAO:-us-east-1}
@@ -64,21 +62,6 @@ services:
       musicmakers-network:
         aliases:
           - arquivos.localhost
-
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    container_name: musicmakers-frontend
-    ports:
-      - "80:80"
-    depends_on:
-      - backend
-    volumes:
-      - ./frontend:/usr/share/nginx/html
-    networks:
-      - musicmakers-network
-    restart: always
 
 volumes:
   banco:

@@ -4,4 +4,6 @@
 !backend-springboot/Projeto/src
 web/node_modules
 web/dist
+web/e2e
+web/test-results
 **/.env*

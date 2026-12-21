@@ -1,0 +1,33 @@
+name: Telas
+
+on:
+  push:
+    paths: ["web/**", "backend-springboot/**", "Dockerfile", "docker-compose.yml", ".github/workflows/telas.yml"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  telas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Subir o app
+        run: |
+          docker compose up -d --build db arquivos backend
+          timeout 180 sh -c 'until curl -sf -o /dev/null localhost:8081/api/sessao; do sleep 3; done'
+      - run: npm ci
+        working-directory: web
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - run: npx playwright test
+        working-directory: web
+      - if: failure()
+        run: docker compose logs backend | tail -100

@@ -1,0 +1,37 @@
+name: Backup do banco
+
+# Uma cópia por dia, cifrada, no armazenamento privado. O nome usa o dia do mês: guarda os últimos 31 dias.
+on:
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PGHOST: ${{ secrets.DB_HOST }}
+      PGPORT: ${{ secrets.DB_PORT }}
+      PGDATABASE: ${{ secrets.DB_NAME }}
+      PGUSER: ${{ secrets.DB_USER }}
+      PGPASSWORD: ${{ secrets.DB_PASSWORD }}
+      SENHA: ${{ secrets.BACKUP_SENHA }}
+      S3_URL: ${{ secrets.S3_URL }}
+      S3_BUCKET: ${{ secrets.S3_BUCKET }}
+      S3_REGIAO: ${{ secrets.S3_REGIAO }}
+      S3_CHAVE: ${{ secrets.S3_CHAVE }}
+      S3_SEGREDO: ${{ secrets.S3_SEGREDO }}
+    steps:
+      - name: Copiar, cifrar e enviar
+        run: |
+          if [ -z "$PGHOST" ] || [ -z "$SENHA" ] || [ -z "$S3_URL" ]; then echo "Segredos do backup não configurados"; exit 0; fi
+          docker run --rm -e PGHOST -e PGPORT -e PGDATABASE -e PGUSER -e PGPASSWORD -e PGSSLMODE=require \
+            postgres:17-alpine pg_dump --format=custom --no-owner > banco.dump
+          test -s banco.dump
+          openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -pass env:SENHA -in banco.dump -out banco.dump.enc
+          curl --fail --silent --show-error --aws-sigv4 "aws:amz:$S3_REGIAO:s3" --user "$S3_CHAVE:$S3_SEGREDO" \
+            --upload-file banco.dump.enc "$S3_URL/$S3_BUCKET/backups/dia-$(date -u +%d).dump.enc"
