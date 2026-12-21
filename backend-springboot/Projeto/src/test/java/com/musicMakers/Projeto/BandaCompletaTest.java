@@ -160,6 +160,32 @@ class BandaCompletaTest extends ApiTest {
         chamar("GET", "/bandas", null, null).exige(401);
     }
 
+    @Test
+    void exportarEExcluirAConta() {
+        var gestor = conta("GESTOR");
+        long banda = banda(gestor), show = show(gestor, banda);
+        var ana = conta("MUSICO");
+        perfilDeGuitarrista(ana);
+        entrarNaBanda(gestor, banda, ana);
+        dividir(gestor, show, parte(ana, "300"), parte(gestor, "200")).exige(200);
+
+        var dados = chamar("GET", "/conta/dados", ana, null).exige(200);
+        assertThat(dados.<String>get("$.conta[0].email")).isEqualTo(ana.email());
+        assertThat(dados.<String>get("$.perfilMusico[0].cidade")).isEqualTo("Montenegro");
+        assertThat(dados.<String>get("$.bandas[0].banda")).isEqualTo("Banda Teste");
+        assertThat(dados.<List<?>>get("$.cache")).hasSize(1);
+        assertThat(dados.corpo()).doesNotContain("senha", "$2a$", "token", gestor.email(), "usuario_id");
+        chamar("GET", "/conta/dados", null, null).exige(401);
+
+        String certa = "{\"senha\": \"%s\"}".formatted(SENHA);
+        chamar("DELETE", "/usuarios/" + ana.id(), ana, certa).exige(200);
+        assertThat(chamar("GET", "/financeiro/banda/" + banda, gestor, null).exige(200).corpo()).contains("Cachê").doesNotContain("Conta MUSICO");
+
+        var leo = conta("MUSICO");
+        for (int i = 0; i < 5; i++) chamar("DELETE", "/usuarios/" + leo.id(), leo, "{\"senha\": \"senha-errada\"}").exige(400);
+        chamar("DELETE", "/usuarios/" + leo.id(), leo, certa).exige(429);
+    }
+
     private long show(Conta gestor, long banda) {
         chamar("POST", "/eventos/banda/" + banda, gestor, """
                 {"tipo": "SHOW", "inicio": "2026-12-31T20:00", "fim": "2026-12-31T23:00"}""").exige(201);

@@ -37,8 +37,6 @@ class AcessoTest extends ApiTest {
         String usuario = "/usuarios/" + musico.id();
         negado(intruso, "PUT", usuario + "/tipo", """
                 {"tipoUsuario": "GESTOR"}""");
-        negado(intruso, "PUT", usuario + "/senha", """
-                {"senhaAtual": "%s", "novaSenha": "nova-senha-123"}""".formatted(SENHA));
         negado(intruso, "DELETE", usuario, """
                 {"senha": "%s"}""".formatted(SENHA));
         negado(intruso, "GET", "/musicos/usuario/" + musico.id(), null);
@@ -149,8 +147,9 @@ class AcessoTest extends ApiTest {
         long musica = musica(dono, banda);
         long bandaIntrusa = banda(intruso);
 
-        chamar("POST", "/auth/register", null, """
+        chamar("POST", "/conta", null, """
                 {"id": %d, "nome": "Invasor", "email": "invasor%d@teste.com", "senha": "%s"}""".formatted(dono.id(), dono.id(), SENHA)).exige(200);
+        confirmarEmail("invasor" + dono.id() + "@teste.com");
         assertThat(entrar("invasor" + dono.id() + "@teste.com").id()).isNotEqualTo(dono.id());
         assertThat(entrar(dono.email()).id()).isEqualTo(dono.id());
 

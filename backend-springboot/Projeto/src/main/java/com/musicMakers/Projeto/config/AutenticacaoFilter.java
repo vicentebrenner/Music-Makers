@@ -1,16 +1,13 @@
 package com.musicMakers.Projeto.config;
 
 import com.musicMakers.Projeto.domain.entity.Usuario;
-import com.musicMakers.Projeto.repository.UsuarioRepository;
 import com.musicMakers.Projeto.security.CookieSessao;
 import com.musicMakers.Projeto.service.SessaoService;
-import com.musicMakers.Projeto.service.TokenService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -26,11 +23,8 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class AutenticacaoFilter extends OncePerRequestFilter {
 
-    private static final String PREFIXO = "Bearer ";
     private static final Set<String> LEITURA = Set.of("GET", "HEAD", "OPTIONS");
 
-    private final TokenService tokenService;
-    private final UsuarioRepository usuarioRepository;
     private final SessaoService sessaoService;
     private final CookieSessao cookie;
 
@@ -44,11 +38,6 @@ public class AutenticacaoFilter extends OncePerRequestFilter {
     }
 
     private Optional<Usuario> usuario(HttpServletRequest request, HttpServletResponse response) {
-        // Site antigo. Sai na fase 5, junto com /api/auth.
-        String cabecalho = request.getHeader(HttpHeaders.AUTHORIZATION);
-        if (cabecalho != null && cabecalho.startsWith(PREFIXO)) {
-            return tokenService.lerUsuarioId(cabecalho.substring(PREFIXO.length())).flatMap(usuarioRepository::findById);
-        }
         if (veioDeOutroSite(request)) return Optional.empty();
         return cookie.ler(request).flatMap(token -> sessaoService.ler(token).map(sessao -> {
             if (sessaoService.renovar(sessao)) cookie.gravar(response, token);

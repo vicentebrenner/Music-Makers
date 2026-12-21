@@ -34,6 +34,9 @@ public class Usuario {
     @Column(name = "email_verificado", nullable = false)
     private boolean emailVerificado;
 
+    // Conta de demonstração: só olha
+    private boolean demonstracao;
+
     private String tema;
     private String idioma;
 

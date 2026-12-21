@@ -83,7 +83,7 @@ class PainelTest extends ApiTest {
     }
 
     private boolean pronto(Conta conta) {
-        return chamar("GET", "/auth/me/status", conta, null).exige(200).get("$.pronto");
+        return chamar("GET", "/sessao", conta, null).exige(200).get("$.pronto");
     }
 
     private HttpResponse<String> abrir(String caminho) throws IOException, InterruptedException {

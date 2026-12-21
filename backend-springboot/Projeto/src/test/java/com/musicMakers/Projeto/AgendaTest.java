@@ -145,9 +145,9 @@ class AgendaTest extends ApiTest {
         long banda = banda(gestor);
         var verificado = conta("MUSICO");
         entrarNaBanda(gestor, banda, verificado);
-        entrarNaBanda(gestor, banda, conta("MUSICO"));
-        confirmarEmail(gestor);
-        confirmarEmail(verificado);
+        var pendente = conta("MUSICO");
+        entrarNaBanda(gestor, banda, pendente);
+        banco.update("UPDATE usuario SET email_verificado = false WHERE id = ?", pendente.id());
 
         criar(gestor, banda, "SHOW", DIA, "20:00", "23:00", "").exige(201);
         verify(emailService, never()).enviar(anyList());

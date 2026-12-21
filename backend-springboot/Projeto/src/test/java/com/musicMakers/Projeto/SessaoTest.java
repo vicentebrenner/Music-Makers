@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
-import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.io.IOException;
 import java.net.URI;
@@ -26,8 +25,6 @@ import static org.mockito.Mockito.when;
 
 class SessaoTest extends ApiTest {
 
-    @Autowired
-    private JdbcTemplate banco;
     @Autowired
     private Environment ambiente;
     @Autowired

@@ -6,6 +6,7 @@ import com.musicMakers.Projeto.service.EmailService;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.core.env.Environment;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
@@ -15,6 +16,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse.BodyHandlers;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -29,13 +31,16 @@ abstract class ApiTest {
     @Autowired
     private Environment ambiente;
 
+    @Autowired
+    JdbcTemplate banco;
+
     @MockitoBean
     EmailService emailService;
 
     @MockitoBean
     GoogleLogin googleLogin;
 
-    record Resposta(int status, String corpo) {
+    record Resposta(int status, String corpo, String token) {
         <T> T get(String caminho) {
             return JsonPath.read(corpo, caminho);
         }
@@ -57,34 +62,46 @@ abstract class ApiTest {
         return chamarComToken(metodo, caminho, conta == null ? null : conta.token(), json);
     }
 
+    // Cada chamada usa um IP próprio, para o limite de tentativas não misturar os testes.
     Resposta chamarComToken(String metodo, String caminho, String token, String json) {
+        return chamarDoIp("203.0.113." + ThreadLocalRandom.current().nextInt(1, 255), metodo, caminho, token, json);
+    }
+
+    Resposta chamarDoIp(String ip, String metodo, String caminho, String token, String json) {
         var pedido = HttpRequest.newBuilder(URI.create("http://localhost:" + ambiente.getProperty("local.server.port") + "/api" + caminho))
                 .header("Content-Type", "application/json")
+                .header("X-Forwarded-For", ip)
                 .method(metodo, json == null ? BodyPublishers.noBody() : BodyPublishers.ofString(json));
-        if (token != null) pedido.header("Authorization", "Bearer " + token);
+        if (token != null) pedido.header("Cookie", "sessao=" + token);
         try {
             var resposta = HTTP.send(pedido.build(), BodyHandlers.ofString());
-            return new Resposta(resposta.statusCode(), resposta.body());
+            return new Resposta(resposta.statusCode(), resposta.body(),
+                    resposta.headers().firstValue("Set-Cookie").orElse("").replaceFirst("^sessao=([^;]*).*", "$1"));
         } catch (IOException | InterruptedException e) {
             throw new IllegalStateException(e);
         }
     }
 
     Resposta login(String email, String senha) {
-        return chamar("POST", "/auth/login", null, """
+        return chamar("POST", "/sessao", null, """
                 {"email": "%s", "senha": "%s"}""".formatted(email, senha));
     }
 
     Conta conta(String tipo) {
         String email = "conta" + CONTADOR.incrementAndGet() + "@teste.com";
-        chamar("POST", "/auth/register", null, """
+        chamar("POST", "/conta", null, """
                 {"nome": "Conta %s", "email": "%s", "senha": "%s", "tipoUsuario": "%s"}""".formatted(tipo, email, SENHA, tipo)).exige(200);
+        confirmarEmail(email);
         return entrar(email);
+    }
+
+    void confirmarEmail(String email) {
+        banco.update("UPDATE usuario SET email_verificado = true WHERE email = ?", email);
     }
 
     Conta entrar(String email) {
         var login = login(email, SENHA).exige(200);
-        return new Conta(login.id("$.id"), email, login.get("$.token"));
+        return new Conta(login.id("$.id"), email, login.token());
     }
 
     long banda(Conta gestor) {

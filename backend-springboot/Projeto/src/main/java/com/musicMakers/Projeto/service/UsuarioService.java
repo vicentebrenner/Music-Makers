@@ -1,5 +1,8 @@
 package com.musicMakers.Projeto.service;
 
+import com.musicMakers.Projeto.security.LimiteTentativas;
+import org.springframework.jdbc.core.JdbcTemplate;
+
 import com.musicMakers.Projeto.domain.dto.AlterarSenhaRequest;
 import com.musicMakers.Projeto.domain.dto.UsuarioResumo;
 import com.musicMakers.Projeto.domain.entity.Usuario;
@@ -23,6 +26,8 @@ public class UsuarioService {
     private final PasswordEncoder passwordEncoder;
     private final AutorizacaoService autorizacao;
     private final SessaoService sessoes;
+    private final LimiteTentativas limite;
+    private final JdbcTemplate banco;
 
     public List<UsuarioResumo> buscarMusicos(String termo) {
         autorizacao.exigirQueOrganize();
@@ -45,10 +50,20 @@ public class UsuarioService {
 
     @Transactional
     public void excluir(Long id, String senha) {
-        confirmarSenha(id, senha, "Senha incorreta.");
+        autorizacao.exigirProprioUsuario(id);
+        String email = buscar(id).getEmail();
+        limite.verificar(email, "excluir");
+        try {
+            confirmarSenha(id, senha, "Senha incorreta.");
+        } catch (ApiException e) {
+            limite.registrar(email, "excluir");
+            throw e;
+        }
         if (membroRepository.ehUnicoGestorDeAlgumaBanda(id)) {
             throw ApiException.conflito("Você é o único gestor de uma banda. Exclua a banda antes de excluir a conta.");
         }
+        // A parte do cachê fica na conta da banda, mas sem o nome de quem saiu.
+        banco.update("UPDATE financeiro SET descricao = 'Cachê' WHERE pessoa_id = ?", id);
         usuarioRepository.excluir(id);
     }
 

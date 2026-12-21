@@ -1,5 +1,13 @@
 package com.musicMakers.Projeto.controller;
 
+import com.musicMakers.Projeto.service.DadosPessoaisService;
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import java.util.List;
+import java.util.Map;
+
 import com.musicMakers.Projeto.domain.dto.AlterarSenhaRequest;
 import com.musicMakers.Projeto.domain.dto.CadastroRequest;
 import com.musicMakers.Projeto.domain.dto.LinkRequest;
@@ -21,6 +29,7 @@ import org.springframework.web.bind.annotation.*;
 public class ContaController {
 
     private final ContaService contaService;
+    private final DadosPessoaisService dadosPessoais;
     private final SessaoService sessaoService;
     private final CookieSessao cookie;
 
@@ -53,6 +62,12 @@ public class ContaController {
     @PutMapping("/senha")
     public void trocarSenha(@Valid @RequestBody AlterarSenhaRequest dados, HttpServletResponse response) {
         cookie.gravar(response, sessaoService.abrir(contaService.trocarSenha(dados)));
+    }
+
+    @GetMapping("/dados")
+    public ResponseEntity<Map<String, List<Map<String, Object>>>> exportar() {
+        return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"music-makers-meus-dados.json\"")
+                .cacheControl(CacheControl.noStore()).body(dadosPessoais.exportar());
     }
 
     @PutMapping("/preferencias")

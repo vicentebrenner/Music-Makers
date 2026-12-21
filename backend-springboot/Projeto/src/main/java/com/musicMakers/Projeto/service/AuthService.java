@@ -3,7 +3,6 @@ package com.musicMakers.Projeto.service;
 import com.musicMakers.Projeto.domain.dto.CadastroRequest;
 import com.musicMakers.Projeto.domain.dto.GoogleRequest;
 import com.musicMakers.Projeto.domain.dto.LoginRequest;
-import com.musicMakers.Projeto.domain.dto.LoginResponse;
 import com.musicMakers.Projeto.domain.dto.StatusResponse;
 import com.musicMakers.Projeto.domain.entity.MembroBanda;
 import com.musicMakers.Projeto.domain.entity.Usuario;
@@ -12,7 +11,6 @@ import com.musicMakers.Projeto.repository.ConviteBandaRepository;
 import com.musicMakers.Projeto.repository.MembroBandaRepository;
 import com.musicMakers.Projeto.repository.PerfilMusicoRepository;
 import com.musicMakers.Projeto.repository.UsuarioRepository;
-import com.musicMakers.Projeto.security.AutorizacaoService;
 import com.musicMakers.Projeto.security.GoogleLogin;
 import com.musicMakers.Projeto.security.LimiteTentativas;
 import jakarta.annotation.PostConstruct;
@@ -32,10 +30,8 @@ public class AuthService {
     private final ConviteBandaRepository conviteRepository;
     private final PerfilMusicoRepository perfilRepository;
     private final PasswordEncoder passwordEncoder;
-    private final TokenService tokenService;
     private final LimiteTentativas limite;
     private final GoogleLogin google;
-    private final AutorizacaoService autorizacao;
 
     private String hashFalso;
 
@@ -43,10 +39,6 @@ public class AuthService {
     @PostConstruct
     void prepararHashFalso() {
         hashFalso = passwordEncoder.encode(UUID.randomUUID().toString());
-    }
-
-    public LoginResponse entrar(LoginRequest dados, String ip) {
-        return abrirSessao(autenticar(dados, ip));
     }
 
     public Usuario autenticar(LoginRequest dados, String ip) {
@@ -57,15 +49,6 @@ public class AuthService {
             throw ApiException.naoAutenticado("E-mail ou senha inválidos.");
         }
         return usuario.get();
-    }
-
-    public void cadastrar(CadastroRequest dados) {
-        if (usuarioRepository.existsByEmailIgnoreCase(dados.email().trim())) throw ApiException.conflito("E-mail já cadastrado.");
-        criar(dados.nome(), dados.email(), dados.senha(), dados.tipoUsuario() == null ? "MUSICO" : dados.tipoUsuario());
-    }
-
-    public LoginResponse entrarComGoogle(GoogleRequest dados) {
-        return abrirSessao(autenticarComGoogle(dados));
     }
 
     public Usuario autenticarComGoogle(GoogleRequest dados) {
@@ -86,17 +69,14 @@ public class AuthService {
         return usuarioRepository.save(novo);
     }
 
-    public StatusResponse status() {
-        return status(autorizacao.usuarioAtual());
-    }
-
     public StatusResponse status(Usuario u) {
         var membro = membroRepository.findFirstByUsuarioIdOrderById(u.getId());
         return new StatusResponse(u.getId(), u.getNome(), u.getUsername(), u.getEmail(), u.getCorAvatar(), u.getTipoUsuario(),
                 membro.map(MembroBanda::getId).orElse(null), membro.map(m -> m.getBanda().getId()).orElse(null),
                 membro.map(MembroBanda::getGestor).orElse(false),
                 conviteRepository.countByUsuarioConvidadoIdAndStatus(u.getId(), "PENDENTE"), u.getTema(), u.getIdioma(),
-                membro.isPresent() || perfilRepository.existsByUsuarioIdAndInstrumentosPrincipaisIsNotNullAndCidadeIsNotNull(u.getId()));
+                membro.isPresent() || perfilRepository.existsByUsuarioIdAndInstrumentosPrincipaisIsNotNullAndCidadeIsNotNull(u.getId()),
+                u.isDemonstracao());
     }
 
     private Usuario criar(String nome, String email, String senha, String tipo) {
@@ -106,12 +86,5 @@ public class AuthService {
         usuario.setSenha(passwordEncoder.encode(senha));
         usuario.setTipoUsuario(tipo);
         return usuarioRepository.save(usuario);
-    }
-
-    private LoginResponse abrirSessao(Usuario u) {
-        var membro = membroRepository.findFirstByUsuarioIdOrderById(u.getId());
-        return new LoginResponse(tokenService.gerar(u), u.getId(), u.getNome(), u.getUsername(), u.getCorAvatar(), u.getTipoUsuario(),
-                membro.map(MembroBanda::getId).orElse(null), membro.map(m -> m.getBanda().getId()).orElse(null),
-                membro.map(MembroBanda::getGestor).orElse(false));
     }
 }

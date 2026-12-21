@@ -1,5 +1,8 @@
 package com.musicMakers.Projeto.controller;
 
+import com.musicMakers.Projeto.security.LimiteTentativas;
+import com.musicMakers.Projeto.service.Demonstracao;
+
 import com.musicMakers.Projeto.domain.dto.GoogleRequest;
 import com.musicMakers.Projeto.domain.dto.LoginRequest;
 import com.musicMakers.Projeto.domain.dto.StatusResponse;
@@ -24,6 +27,8 @@ public class SessaoController {
     private final AuthService authService;
     private final SessaoService sessaoService;
     private final CookieSessao cookie;
+    private final Demonstracao demonstracao;
+    private final LimiteTentativas limite;
 
     @PostMapping
     public StatusResponse entrar(@Valid @RequestBody LoginRequest dados, HttpServletRequest request, HttpServletResponse response) {
@@ -35,6 +40,14 @@ public class SessaoController {
     @PostMapping("/google")
     public StatusResponse entrarComGoogle(@Valid @RequestBody GoogleRequest dados, HttpServletRequest request, HttpServletResponse response) {
         return abrir(authService.autenticarComGoogle(dados), request, response);
+    }
+
+    // Qualquer pessoa entra na banda fictícia, só para olhar.
+    @PostMapping("/demonstracao")
+    public StatusResponse entrarNaDemonstracao(HttpServletRequest request, HttpServletResponse response) {
+        limite.verificar("demonstracao", request.getRemoteAddr());
+        limite.registrar("demonstracao", request.getRemoteAddr());
+        return abrir(demonstracao.conta(), request, response);
     }
 
     // Sem sessão devolve 204, para a página inicial não gerar erro para quem só está visitando.

@@ -2,6 +2,7 @@ package com.musicMakers.Projeto;
 
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -12,7 +13,7 @@ class FluxosTest extends ApiTest {
     void cadastroELogin() {
         var musico = conta("MUSICO");
 
-        var status = chamar("GET", "/auth/me/status", musico, null).exige(200);
+        var status = chamar("GET", "/sessao", musico, null).exige(200);
 
         assertThat(status.<String>get("$.email")).isEqualTo(musico.email());
         assertThat(status.<String>get("$.tipoUsuario")).isEqualTo("MUSICO");
@@ -22,12 +23,12 @@ class FluxosTest extends ApiTest {
     @Test
     void trocarSenhaEExcluirConta() {
         var musico = conta("MUSICO");
-        chamar("PUT", "/usuarios/" + musico.id() + "/senha", musico, """
-                {"senhaAtual": "%s", "novaSenha": "nova-senha-123"}""".formatted(SENHA)).exige(200);
+        String nova = chamar("PUT", "/conta/senha", musico, """
+                {"senhaAtual": "%s", "novaSenha": "nova-senha-123"}""".formatted(SENHA)).exige(200).token();
         login(musico.email(), SENHA).exige(401);
         login(musico.email(), "nova-senha-123").exige(200);
 
-        chamar("DELETE", "/usuarios/" + musico.id(), musico, """
+        chamarComToken("DELETE", "/usuarios/" + musico.id(), nova, """
                 {"senha": "nova-senha-123"}""").exige(200);
         login(musico.email(), "nova-senha-123").exige(401);
     }
@@ -113,5 +114,47 @@ class FluxosTest extends ApiTest {
         chamar("POST", "/gestores/usuario/" + gestor.id() + "/completo", gestor, """
                 {"nomeProdutora": "Produtora Teste"}""").exige(200);
         assertThat(chamar("GET", "/gestores/usuario/" + gestor.id(), gestor, null).exige(200).<String>get("$.nomeProdutora")).isEqualTo("Produtora Teste");
+    }
+
+    @Test
+    void notificacaoNoAparelho() {
+        var musico = conta("MUSICO");
+        var outro = conta("MUSICO");
+        assertThat(chamar("GET", "/push/chave", musico, null).exige(200).<String>get("$.chave")).hasSize(87);
+        String endereco = "https://fcm.googleapis.com/fcm/send/teste-" + musico.id();
+        String json = """
+                {"endpoint": "%s", "keys": {"p256dh": "BJ6bQ0bsHuKSj6ZVEHDBz5xiCp9OoGM5dfnuL8E16xQe4BoK1rrr8FnhPtlFHdRzdW9pmjLTk8hQvBRwmn1ywAs", "auth": "AAAAAAAAAAAAAAAAAAAAAA"}}""";
+
+        chamar("POST", "/push", musico, json.formatted("https://169.254.169.254/latest")).exige(400);
+        chamar("POST", "/push", musico, json.formatted(endereco).replace("AAAAAAAAAAAAAAAAAAAAAA", "curta")).exige(400);
+        chamar("POST", "/push", null, json.formatted(endereco)).exige(401);
+        chamar("POST", "/push", musico, json.formatted(endereco)).exige(200);
+        assertThat(banco.queryForObject("SELECT usuario_id FROM inscricao_push WHERE endereco = ?", Long.class, endereco)).isEqualTo(musico.id());
+
+        chamar("DELETE", "/push?endpoint=" + endereco, outro, null).exige(200);
+        assertThat(banco.queryForObject("SELECT count(*) FROM inscricao_push WHERE endereco = ?", Integer.class, endereco)).isOne();
+        chamar("DELETE", "/push?endpoint=" + endereco, musico, null).exige(200);
+        assertThat(banco.queryForObject("SELECT count(*) FROM inscricao_push WHERE endereco = ?", Integer.class, endereco)).isZero();
+    }
+
+    @Test
+    void demonstracaoSoOlha() {
+        var entrada = chamar("POST", "/sessao/demonstracao", null, null).exige(200);
+        assertThat(entrada.<Boolean>get("$.demonstracao")).isTrue();
+        String demo = entrada.token();
+        long banda = chamarComToken("GET", "/bandas", demo, null).exige(200).id("$[0].banda.id");
+        assertThat(chamarComToken("GET", "/musicas/banda/" + banda, demo, null).exige(200).<List<?>>get("$")).hasSize(8);
+        assertThat(chamarComToken("GET", "/eventos/banda/" + banda + "?de=" + LocalDate.now().minusDays(10) + "&ate=" + LocalDate.now().plusDays(20), demo, null)
+                .exige(200).<List<?>>get("$.eventos")).hasSize(5);
+
+        chamarComToken("POST", "/bandas", demo, "{\"nome\": \"Outra\"}").exige(403);
+        chamarComToken("DELETE", "/musicas/" + chamarComToken("GET", "/musicas/banda/" + banda, demo, null).id("$[0].id"), demo, null).exige(403);
+        chamarComToken("PUT", "/conta/preferencias", demo, "{\"tema\": \"escuro\"}").exige(403);
+        chamarComToken("DELETE", "/sessao", demo, null).exige(200);
+
+        var gestor = conta("GESTOR");
+        banda(gestor);
+        assertThat(chamar("GET", "/usuarios/buscar?nome=Rafael", gestor, null).exige(200).corpo()).doesNotContain("Rafael Lima");
+        assertThat(chamar("GET", "/sessao", gestor, null).exige(200).<Boolean>get("$.demonstracao")).isFalse();
     }
 }

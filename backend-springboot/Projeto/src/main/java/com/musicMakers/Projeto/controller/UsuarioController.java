@@ -1,6 +1,5 @@
 package com.musicMakers.Projeto.controller;
 
-import com.musicMakers.Projeto.domain.dto.AlterarSenhaRequest;
 import com.musicMakers.Projeto.domain.dto.AlterarTipoRequest;
 import com.musicMakers.Projeto.domain.dto.ExcluirContaRequest;
 import com.musicMakers.Projeto.domain.dto.UsuarioResumo;
@@ -28,11 +27,6 @@ public class UsuarioController {
     @GetMapping("/buscar")
     public List<UsuarioResumo> buscarMusicos(@RequestParam(required = false) String nome) {
         return usuarioService.buscarMusicos(nome);
-    }
-
-    @PutMapping("/{id}/senha")
-    public void alterarSenha(@PathVariable Long id, @Valid @RequestBody AlterarSenhaRequest dados) {
-        usuarioService.alterarSenha(id, dados);
     }
 
     @PutMapping("/{id}/tipo")

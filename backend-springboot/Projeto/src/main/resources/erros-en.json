@@ -125,5 +125,8 @@
   "Você já se candidatou a esta vaga.": "You have already applied to this opening.",
   "Você não tem permissão para acessar este recurso.": "You don't have permission to access this.",
   "Você não é membro desta banda.": "You are not a member of this band.",
-  "Você é o único gestor de uma banda. Exclua a banda antes de excluir a conta.": "You are the only manager of a band. Delete the band before deleting your account."
+  "Você é o único gestor de uma banda. Exclua a banda antes de excluir a conta.": "You are the only manager of a band. Delete the band before deleting your account.",
+  "Aparelho inválido.": "Invalid device.",
+  "Na demonstração dá só para olhar. Crie sua conta para usar de verdade.": "The demo is view-only. Sign up to use it for real.",
+  "Demonstração indisponível.": "Demo unavailable."
 }

@@ -30,6 +30,7 @@ public class AvisoService {
     private final AvisoRepository avisoRepository;
     private final MembroBandaRepository membroRepository;
     private final AutorizacaoService autorizacao;
+    private final Push push;
 
     @Transactional(readOnly = true)
     public AvisosResponse listar() {
@@ -126,6 +127,6 @@ public class AvisoService {
             aviso.setUsuario(pessoa);
             return aviso;
         }).toList();
-        avisoRepository.saveAll(avisos);
+        push.enviar(avisoRepository.saveAll(avisos));
     }
 }
