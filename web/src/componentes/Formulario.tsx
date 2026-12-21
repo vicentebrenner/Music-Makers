@@ -1,4 +1,4 @@
-import { ChevronDown, Eye, EyeOff } from 'lucide-react'
+import { ChevronDown, Eye, EyeOff, LoaderCircle } from 'lucide-react'
 import { useId, useState, type ComponentProps, type ReactNode, type SubmitEvent } from 'react'
 import { ErroApi } from '../api/cliente'
 import { estados } from '../perfil/listas'
@@ -25,7 +25,8 @@ export function Formulario({ botao, enviar, children, limpa }: FormularioProps) 
     if (!campo) return ''
     campo.focus()
     if (campo.validity.valueMissing) return t.formulario.vazio
-    return campo.type === 'email' ? t.formulario.email : t.formulario.senhaCurta
+    if (campo.type === 'email') return t.formulario.email
+    return campo.type === 'password' ? t.formulario.senhaCurta : t.formulario.invalido
   }
 
   const aoEnviar = async (evento: SubmitEvent<HTMLFormElement>) => {
@@ -52,6 +53,7 @@ export function Formulario({ botao, enviar, children, limpa }: FormularioProps) 
       {children}
       <Erro texto={erro} />
       <button className={`${estiloBotao} justify-center disabled:opacity-60`} disabled={enviando}>
+        {enviando && <LoaderCircle size={20} className="animate-spin" />}
         {botao}
       </button>
     </form>

@@ -23,6 +23,36 @@ export type Evento = Omit<Esquemas['EventoResponse'], 'titulo' | 'local' | 'desc
 export type Agenda = { podeEditar: boolean; eventos: Evento[] }
 export type Conflito = Esquemas['ConflitoResponse']
 export type Calendario = { ativo: boolean; endereco: string | null }
+export type Modulo = 'agenda' | 'financeiro' | 'membros' | 'repertorio'
+export type MinhaBanda = { banda: Banda; gestor: boolean; modulos: Modulo[] }
+export type Integrante = Omit<Esquemas['IntegranteResponse'], 'funcao' | 'permissoes'> & { funcao: string | null; permissoes: Record<Modulo, boolean> | null }
+export type Arquivo = Esquemas['ArquivoResponse']
+export type StatusMusica = 'NOVA' | 'EM_ESTUDO' | 'PRONTA'
+// Sem acesso ao repertório, os arquivos não vêm
+export type Musica = Pick<Esquemas['MusicaResponse'], 'id' | 'nome'> & {
+  origem: string | null
+  status: StatusMusica
+  tom: string | null
+  bpm: number | null
+  duracao: number | null
+  link: string | null
+  arquivos: Arquivo[] | null
+}
+export type DadosSetlist = { podeEditar: boolean; musicas: Musica[] }
+export type Lancamento = Omit<Esquemas['FinanceiroResponse'], 'tipo' | 'status' | 'descricao' | 'evento'> & {
+  tipo: 'RECEITA' | 'DESPESA'
+  status: 'PAGO' | 'PENDENTE'
+  descricao: string | null
+  evento: Pick<Evento, 'id' | 'tipo' | 'titulo' | 'inicio'> | null
+}
+// Sem acesso ao caixa, só vem a parte da própria pessoa
+export type DadosCache = {
+  podeEditar: boolean
+  entrou: number | null
+  gastos: number | null
+  partes: { lancamentoId: number; usuarioId: number; nome: string; valor: number; pago: boolean }[]
+  pessoas: { usuarioId: number; nome: string }[] | null
+}
 export type TipoConta = 'GESTOR' | 'MUSICO'
 
 export class ErroApi extends Error {

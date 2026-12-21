@@ -1,0 +1,153 @@
+import { Check } from 'lucide-react'
+import { useState } from 'react'
+import { api, ErroApi, type DadosCache, type Evento } from '../api/cliente'
+import { memoria, useBusca } from '../api/useBusca'
+import { leValor, paraCampo, reais, reparte } from '../caixa/dinheiro'
+import { FormularioLancamento } from '../caixa/FormularioLancamento'
+import { Erro } from '../componentes/Aviso'
+import { estiloBotao, estiloCampo } from '../componentes/estilos'
+import { Campo, Formulario } from '../componentes/Formulario'
+import { Janela } from '../componentes/Janela'
+import { usePreferencias } from '../preferencias/contexto'
+
+export function Cache({ evento, bandaId }: { evento: Evento; bandaId: number }) {
+  const { t, idioma } = usePreferencias()
+  const caminho = `/eventos/${evento.id}/cache`
+  const { dados } = useBusca<DadosCache>(caminho)
+  const [dividindo, setDividindo] = useState(false)
+  const [lancando, setLancando] = useState(false)
+  const [erro, setErro] = useState('')
+  if (!dados || (!dados.podeEditar && dados.partes.length === 0)) return null
+  const { podeEditar, partes } = dados
+
+  const paga = async (id: number, pago: boolean) => {
+    setErro('')
+    await api('PUT', `/financeiro/${id}`, { status: pago ? 'PAGO' : 'PENDENTE' }).catch(() => setErro(t.formulario.semConexao))
+    void memoria.invalidateQueries()
+  }
+
+  return (
+    <section className="rounded-[28px] bg-(--s2) p-5 text-(--i2)">
+      <h2 className="text-3xl">{podeEditar ? t.show.cache : t.show.minhaParte}</h2>
+      {podeEditar && (
+        <p className="mt-3 opacity-80">
+          {t.painel.entrou} {reais(dados.entrou!, idioma)}. {t.show.gastos} {reais(dados.gastos!, idioma)}.
+        </p>
+      )}
+      <ul className="mt-3 grid">
+        {partes.map((p) => (
+          <li key={p.lancamentoId} className="flex min-h-14 items-center gap-3">
+            <span className="min-w-0 flex-1">
+              {podeEditar && <span className="block truncate">{p.nome}</span>}
+              <b>{reais(p.valor, idioma)}</b>
+            </span>
+            {podeEditar ? (
+              <button
+                aria-pressed={p.pago}
+                aria-label={`${t.show.recebeu}: ${p.nome}`}
+                className="flex min-h-11 items-center gap-2 rounded-full bg-white/15 px-4 font-bold transition-colors aria-pressed:bg-white aria-pressed:text-[#17181c]"
+                onClick={() => paga(p.lancamentoId, !p.pago)}
+              >
+                {p.pago && <Check size={18} />} {p.pago ? t.caixa.situacoes.PAGO : t.caixa.aPagar}
+              </button>
+            ) : (
+              <span>{p.pago ? t.show.jaRecebeu : t.caixa.aReceber}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+      <Erro texto={erro} />
+      {podeEditar && (
+        <div className="mt-4 flex flex-wrap gap-3">
+          <button className={`${estiloBotao} !bg-white !text-[#17181c]`} onClick={() => setDividindo(true)}>{partes.length ? t.show.refazer : t.show.dividir}</button>
+          <button className="min-h-12 px-2 font-bold underline" onClick={() => setLancando(true)}>{t.show.lancar}</button>
+        </div>
+      )}
+      {lancando && <FormularioLancamento bandaId={bandaId} evento={evento} aoFechar={() => setLancando(false)} />}
+      {dividindo && <Dividir caminho={caminho} dados={dados} aoFechar={() => setDividindo(false)} />}
+    </section>
+  )
+}
+
+function Dividir({ caminho, dados, aoFechar }: { caminho: string; dados: DadosCache; aoFechar: () => void }) {
+  const { t, idioma } = usePreferencias()
+  const pagos = dados.partes.filter((p) => p.pago)
+  const pendentes = dados.partes.filter((p) => !p.pago)
+  const pessoas = dados.pessoas!.filter((p) => !pagos.some((pago) => pago.usuarioId === p.usuarioId))
+  const jaPago = pagos.reduce((soma, p) => soma + p.valor, 0)
+  const divide = (total: number, quem: number[]) => {
+    const valores = reparte(total > 0 ? total : 0, quem.length)
+    return Object.fromEntries(quem.map((id, i) => [id, paraCampo(valores[i], idioma)]))
+  }
+
+  const [total, setTotal] = useState(() =>
+    paraCampo(pendentes.length ? pendentes.reduce((soma, p) => soma + p.valor, 0) : Math.max(0, dados.entrou! - dados.gastos! - jaPago), idioma),
+  )
+  // Quem está no objeto participa
+  const [valores, setValores] = useState<Record<number, string>>(() =>
+    pendentes.length ? Object.fromEntries(pendentes.map((p) => [p.usuarioId, paraCampo(p.valor, idioma)])) : divide(leValor(total), pessoas.map((p) => p.usuarioId)),
+  )
+  const dentro = pessoas.map((p) => p.usuarioId).filter((id) => id in valores)
+  const soma = dentro.reduce((s, id) => s + (leValor(valores[id]) || 0), 0)
+  const diferenca = Math.round((leValor(total) - soma) * 100) / 100
+
+  return (
+    <Janela titulo={t.show.dividir} aoFechar={aoFechar}>
+      <Formulario
+        botao={t.agenda.salvar}
+        enviar={async () => {
+          const partes = dentro.map((usuarioId) => ({ usuarioId, valor: leValor(valores[usuarioId]) }))
+          if (partes.some(({ valor }) => !(valor > 0))) throw new ErroApi(0, t.show.parteErrada)
+          await api('PUT', caminho, { partes })
+          void memoria.invalidateQueries()
+          aoFechar()
+        }}
+      >
+        <Campo
+          rotulo={t.show.quanto}
+          inputMode="decimal"
+          maxLength={16}
+          value={total}
+          onChange={(e) => {
+            setTotal(e.target.value)
+            setValores(divide(leValor(e.target.value), dentro))
+          }}
+        />
+        {pagos.length > 0 && <p className="text-[15px] text-wrap text-suave">{t.show.jaPagos}: {pagos.map((p) => p.nome).join(', ')}.</p>}
+        <ul className="grid gap-2">
+          {pessoas.map(({ usuarioId, nome }) => {
+            const participa = usuarioId in valores
+            return (
+              <li key={usuarioId} className="flex min-h-13 items-center gap-3">
+                <label className="flex min-w-0 flex-1 items-center gap-3 font-semibold">
+                  <input
+                    type="checkbox"
+                    className="size-5 shrink-0 accent-destaque"
+                    checked={participa}
+                    onChange={() => setValores(divide(leValor(total), participa ? dentro.filter((id) => id !== usuarioId) : [...dentro, usuarioId]))}
+                  />
+                  <span className="truncate">{nome}</span>
+                </label>
+                {participa && (
+                  <input
+                    aria-label={`${t.caixa.valor}: ${nome}`}
+                    inputMode="decimal"
+                    maxLength={16}
+                    className={`${estiloCampo} !w-32 text-right tabular-nums`}
+                    value={valores[usuarioId]}
+                    onChange={(e) => setValores({ ...valores, [usuarioId]: e.target.value })}
+                  />
+                )}
+              </li>
+            )
+          })}
+        </ul>
+        {diferenca !== 0 && !Number.isNaN(diferenca) && (
+          <p role="status" className="rounded-2xl bg-(--t-selo) px-4 py-3 text-(--t-selo-tinta)">
+            {diferenca > 0 ? t.show.sobra : t.show.passa} {reais(Math.abs(diferenca), idioma)}.
+          </p>
+        )}
+      </Formulario>
+    </Janela>
+  )
+}

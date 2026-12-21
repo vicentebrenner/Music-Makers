@@ -1,26 +1,55 @@
-import { CalendarDays, Home, LogOut, Settings } from 'lucide-react'
-import { Link, Navigate, NavLink, Outlet } from 'react-router'
+import { CalendarDays, Home, LogOut, Music, Settings, Users, Wallet } from 'lucide-react'
+import { useState } from 'react'
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
+import type { MinhaBanda, Modulo } from '../api/cliente'
+import { useBusca } from '../api/useBusca'
+import type { ValorBanda } from '../banda/contexto'
+import { SeletorBanda } from '../banda/SeletorBanda'
+import { Falha } from '../componentes/Falha'
 import { useSessao } from '../conta/contexto'
 import { usePreferencias } from '../preferencias/contexto'
+
+const modulos: Record<string, Modulo | undefined> = { '/repertorio': 'repertorio', '/caixa': 'financeiro' }
 
 export function MolduraPainel() {
   const { t } = usePreferencias()
   const { usuario, sai } = useSessao()
+  const { pathname } = useLocation()
+  const vai = useNavigate()
+  const { dados: bandas, falhou, recarrega } = useBusca<MinhaBanda[]>(usuario?.pronto ? '/bandas' : null)
+  const [escolhida, setEscolhida] = useState(() => Number(localStorage.getItem('banda')))
   if (!usuario) return null
   if (!usuario.pronto) return <Navigate to="/comeco" replace />
+
+  const banda = bandas?.find((b) => b.banda.id === escolhida) ?? bandas?.[0]
+  const valor: ValorBanda = {
+    banda,
+    bandas: bandas ?? [],
+    pode: (modulo) => banda?.modulos.includes(modulo) ?? false,
+    escolhe: (id) => {
+      localStorage.setItem('banda', String(id))
+      setEscolhida(id)
+      if (pathname.startsWith('/agenda/')) void vai('/agenda')
+    },
+  }
 
   const itens = [
     { para: '/painel', nome: t.painel.inicio, Icone: Home },
     { para: '/agenda', nome: t.agenda.titulo, Icone: CalendarDays },
-    { para: '/configuracoes', nome: t.painel.configuracoes, Icone: Settings },
+    ...(valor.pode('repertorio') ? [{ para: '/repertorio', nome: t.repertorio.titulo, Icone: Music }] : []),
+    ...(valor.pode('financeiro') ? [{ para: '/caixa', nome: t.caixa.titulo, Icone: Wallet }] : []),
+    ...(banda ? [{ para: '/membros', nome: t.membros.titulo, Icone: Users }] : []),
   ]
+  const modulo = modulos[pathname]
+  const configuracoes = { para: '/configuracoes', nome: t.painel.configuracoes, Icone: Settings }
 
   return (
     <div className="min-h-svh md:grid md:grid-cols-[260px_1fr]">
       <aside className="sticky top-0 flex h-svh flex-col p-5 max-md:hidden">
         <Link className="px-4 py-2 text-xl font-[850] tracking-tight" to="/">Music Makers</Link>
-        <nav className="mt-8 grid gap-1">
-          {itens.map(({ para, nome, Icone }) => (
+        <div className="mt-5 grid"><SeletorBanda {...valor} /></div>
+        <nav className="mt-5 grid gap-1">
+          {[...itens, configuracoes].map(({ para, nome, Icone }) => (
             <NavLink
               key={para}
               to={para}
@@ -41,14 +70,25 @@ export function MolduraPainel() {
         </div>
       </aside>
 
-      <main className="mx-auto w-full max-w-[1100px] px-4 pt-6 pb-32 md:px-10 md:py-10">
-        <Outlet />
+      <main className="mx-auto w-full max-w-[1100px] px-4 pt-4 pb-32 md:px-10 md:py-10">
+        <div className="mb-5 flex items-center gap-2 md:hidden">
+          <div className="grid min-w-0 flex-1">{banda ? <SeletorBanda {...valor} /> : <b className="px-2 text-lg font-[850] tracking-tight">Music Makers</b>}</div>
+          <NavLink to="/configuracoes" aria-label={t.painel.configuracoes} className="grid size-12 shrink-0 place-items-center rounded-full bg-aba transition-colors aria-[current=page]:bg-botao aria-[current=page]:text-botao-tinta">
+            <Settings size={20} />
+          </NavLink>
+        </div>
+        {falhou && <Falha tentar={recarrega} />}
+        {bandas && (modulo && !valor.pode(modulo) ? (
+          <p className="rounded-[28px] bg-aba p-6 text-suave">{banda ? t.painel.pecaAcesso : t.painel.semBanda}</p>
+        ) : (
+          <Outlet key={banda?.banda.id} context={valor} />
+        ))}
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-10 flex justify-around border-t border-aba bg-fundo pb-[env(safe-area-inset-bottom)] md:hidden">
         {itens.map(({ para, nome, Icone }) => (
-          <NavLink key={para} to={para} className="group grid min-h-16 flex-1 place-content-center justify-items-center gap-0.5 text-[13px] font-semibold text-suave aria-[current=page]:text-tinta">
-            <span className="rounded-full px-5 py-1 transition-colors group-aria-[current=page]:bg-aba">
+          <NavLink key={para} to={para} className="group grid min-h-16 min-w-0 flex-1 place-content-center justify-items-center gap-0.5 text-[12px] font-semibold text-suave aria-[current=page]:text-tinta">
+            <span className="rounded-full px-4 py-1 transition-colors group-aria-[current=page]:bg-aba">
               <Icone size={22} />
             </span>
             {nome}

@@ -1,5 +1,7 @@
 import { useState, type ComponentProps, type ReactNode } from 'react'
-import { api, ErroApi, type Calendario, type Painel, type PerfilMusico } from '../api/cliente'
+import { api, ErroApi, type Calendario, type PerfilMusico } from '../api/cliente'
+import { useBanda } from '../banda/contexto'
+import { Escolha } from '../componentes/Escolha'
 import { Campo, Formulario } from '../componentes/Formulario'
 import { estiloBotao } from '../componentes/estilos'
 import { memoria, useBusca } from '../api/useBusca'
@@ -17,25 +19,6 @@ const Secao = ({ titulo, texto, children }: { titulo: string; texto?: string; ch
     <div className="max-w-md">{children}</div>
   </section>
 )
-
-type EscolhaProps<T extends string> = { rotulo: string; atual: T; opcoes: [T, string][]; aoEscolher: (valor: T) => void }
-
-function Escolha<T extends string>({ rotulo, atual, opcoes, aoEscolher }: EscolhaProps<T>) {
-  return (
-    <div role="group" aria-label={rotulo} className="flex rounded-full bg-aba p-1.5">
-      {opcoes.map(([valor, nome]) => (
-        <button
-          key={valor}
-          aria-pressed={atual === valor}
-          className="min-h-12 flex-1 rounded-full px-4 font-bold transition-colors aria-pressed:bg-botao aria-pressed:text-botao-tinta"
-          onClick={() => aoEscolher(valor)}
-        >
-          {nome}
-        </button>
-      ))}
-    </div>
-  )
-}
 
 function Musico({ id, aoSalvar }: { id: number; aoSalvar: () => void }) {
   const { t } = usePreferencias()
@@ -100,10 +83,10 @@ function Excluir({ rotulo, texto, enviar, children }: ExcluirProps) {
 export function Configuracoes() {
   const { t, tema, idioma, escolheTema, escolheIdioma } = usePreferencias()
   const { usuario, atualiza, sai } = useSessao()
-  const { dados } = useBusca<Painel>('/painel')
+  const { banda: atual } = useBanda()
   const [aviso, setAviso] = useState('')
   if (!usuario) return null
-  const banda = usuario.gestor && dados?.banda
+  const banda = atual?.gestor && atual.banda
 
   const avisa = () => {
     void memoria.invalidateQueries()
@@ -125,7 +108,7 @@ export function Configuracoes() {
       </Secao>
 
       {banda && (
-        <Secao titulo={t.config.banda}>
+        <Secao key={banda.id} titulo={t.config.banda} texto={banda.nome}>
           <FormularioBanda banda={banda} botao={t.config.salvar} aoSalvar={avisa} />
           <Excluir
             rotulo={t.config.excluirBanda}
@@ -133,8 +116,8 @@ export function Configuracoes() {
             enviar={async ({ confirmacao }) => {
               if (confirmacao.trim() !== banda.nome) throw new ErroApi(0, t.config.nomeDiferente)
               await api('DELETE', `/bandas/${banda.id}`)
-              memoria.clear()
               await atualiza()
+              await memoria.invalidateQueries()
             }}
           >
             <Campo rotulo={t.config.digiteNome} name="confirmacao" autoComplete="off" className="bg-fundo" />

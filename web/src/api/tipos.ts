@@ -107,10 +107,26 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["buscar_2"];
         put: operations["atualizar_3"];
         post?: never;
         delete: operations["excluir_3"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/eventos/{id}/setlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["setlist"];
+        put: operations["salvarSetlist"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -125,6 +141,22 @@ export interface paths {
         };
         get?: never;
         put: operations["responder"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/eventos/{id}/cache": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["cache"];
+        put: operations["dividirCache"];
         post?: never;
         delete?: never;
         options?: never;
@@ -235,10 +267,42 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["buscar_2"];
+        get: operations["buscar_3"];
         put: operations["atualizar_4"];
         post?: never;
         delete: operations["excluir_4"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bandas/membros/{membroId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["atualizarMembro"];
+        post?: never;
+        delete: operations["removerMembro"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/arquivos/{id}/pronto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["confirmar"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -507,9 +571,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["minhas"];
         put?: never;
         post: operations["criar_3"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/arquivos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["criar_4"];
         delete?: never;
         options?: never;
         head?: never;
@@ -603,7 +683,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["buscar_3"];
+        get: operations["buscar_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -619,7 +699,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["buscar_4"];
+        get: operations["buscar_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -724,6 +804,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/bandas/{id}/membros": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listarMembros"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/arquivos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["abrir"];
+        put?: never;
+        post?: never;
+        delete: operations["excluir_5"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/usuarios/{id}": {
         parameters: {
             query?: never;
@@ -734,7 +846,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["excluir_5"];
+        delete: operations["excluir_6"];
         options?: never;
         head?: never;
         patch?: never;
@@ -756,7 +868,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/bandas/membros/{membroId}": {
+    "/api/bandas/{id}/saida": {
         parameters: {
             query?: never;
             header?: never;
@@ -766,7 +878,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["removerMembro"];
+        delete: operations["sair_1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -833,14 +945,36 @@ export interface components {
             origem: string;
             status: string;
             partituraUrl: string;
+            tom: string;
+            /** Format: int32 */
+            bpm: number;
+            /** Format: int32 */
+            duracao: number;
+            link: string;
         };
-        Musica: {
+        ArquivoResponse: {
+            /** Format: int64 */
+            id: number;
+            /** @enum {string} */
+            tipo: "CIFRA" | "LETRA" | "PARTITURA" | "COMPROVANTE";
+            nome: string;
+            /** Format: int64 */
+            tamanho: number;
+        };
+        MusicaResponse: {
             /** Format: int64 */
             id: number;
             nome: string;
             origem: string;
-            partituraUrl: string;
             status: string;
+            partituraUrl: string;
+            tom: string;
+            /** Format: int32 */
+            bpm: number;
+            /** Format: int32 */
+            duracao: number;
+            link: string;
+            arquivos: components["schemas"]["ArquivoResponse"][];
         };
         FinanceiroUpdateDTO: {
             tipo: string;
@@ -850,8 +984,19 @@ export interface components {
             dataTransacao: string;
             categoria: string;
             status: string;
+            /** Format: int64 */
+            eventoId: number;
         };
-        Financeiro: {
+        Compromisso: {
+            /** Format: int64 */
+            id: number;
+            /** @enum {string} */
+            tipo: "ENSAIO" | "SHOW" | "OUTRO";
+            titulo: string;
+            /** Format: date-time */
+            inicio: string;
+        };
+        FinanceiroResponse: {
             /** Format: int64 */
             id: number;
             tipo: string;
@@ -861,6 +1006,8 @@ export interface components {
             dataTransacao: string;
             categoria: string;
             status: string;
+            evento: components["schemas"]["Compromisso"];
+            arquivos: components["schemas"]["ArquivoResponse"][];
         };
         EventoRequest: {
             /** @enum {string} */
@@ -878,9 +1025,20 @@ export interface components {
             repeteAte?: string;
             avisar?: boolean;
         };
+        SetlistRequest: {
+            musicas: number[];
+        };
         PresencaRequest: {
             /** @enum {string} */
             resposta: "VOU" | "TALVEZ" | "NAO_VOU";
+        };
+        CacheRequest: {
+            partes: components["schemas"]["Parte"][];
+        };
+        Parte: {
+            /** Format: int64 */
+            usuarioId: number;
+            valor: number;
         };
         PreferenciasRequest: {
             tema: string;
@@ -925,6 +1083,13 @@ export interface components {
             cidade: string;
             estado: string;
             contato: string;
+        };
+        IntegranteRequest: {
+            funcao?: string;
+            gestor: boolean;
+            permissoes: {
+                [key: string]: boolean;
+            };
         };
         LoginRequest: {
             email: string;
@@ -1017,6 +1182,12 @@ export interface components {
             origem?: string;
             status?: string;
             partituraUrl?: string;
+            tom?: string;
+            /** Format: int32 */
+            bpm?: number;
+            /** Format: int32 */
+            duracao?: number;
+            link?: string;
         };
         PerfilGestorUpdateDTO: {
             nome: string;
@@ -1055,6 +1226,8 @@ export interface components {
             dataTransacao?: string;
             categoria?: string;
             status?: string;
+            /** Format: int64 */
+            eventoId?: number;
         };
         ConviteRequest: {
             /** Format: int64 */
@@ -1128,6 +1301,21 @@ export interface components {
             estado?: string;
             contato?: string;
         };
+        ArquivoRequest: {
+            /** @enum {string} */
+            tipo: "CIFRA" | "LETRA" | "PARTITURA" | "COMPROVANTE";
+            /** Format: int64 */
+            donoId: number;
+            nome: string;
+            formato: string;
+            /** Format: int64 */
+            tamanho: number;
+        };
+        LinkArquivoResponse: {
+            /** Format: int64 */
+            id: number;
+            url: string;
+        };
         CandidatoCompativelDTO: {
             perfilMusico: components["schemas"]["PerfilCompativel"];
             /** Format: int32 */
@@ -1170,6 +1358,8 @@ export interface components {
         EventoResponse: {
             /** Format: int64 */
             id: number;
+            /** Format: int64 */
+            bandaId: number;
             /** @enum {string} */
             tipo: "ENSAIO" | "SHOW" | "OUTRO";
             titulo: string;
@@ -1215,9 +1405,36 @@ export interface components {
             podeEditar: boolean;
             eventos: components["schemas"]["EventoResponse"][];
         };
+        SetlistResponse: {
+            podeEditar: boolean;
+            musicas: components["schemas"]["MusicaResponse"][];
+        };
+        CacheResponse: {
+            podeEditar: boolean;
+            entrou: number;
+            gastos: number;
+            partes: components["schemas"]["Parte"][];
+            pessoas: components["schemas"]["Pessoa"][];
+        };
         ConflitoResponse: {
             mesmaBanda: boolean;
             ocupados: string[];
+        };
+        MinhaBandaResponse: {
+            banda: components["schemas"]["BandaResumo"];
+            gestor: boolean;
+            modulos: string[];
+        };
+        IntegranteResponse: {
+            /** Format: int64 */
+            id: number;
+            nome: string;
+            funcao: string;
+            gestor: boolean;
+            eu: boolean;
+            permissoes: {
+                [key: string]: boolean;
+            };
         };
         ExcluirContaRequest: {
             senha: string;
@@ -1422,7 +1639,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["Musica"];
+                    "*/*": components["schemas"]["MusicaResponse"];
                 };
             };
         };
@@ -1468,7 +1685,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["Financeiro"];
+                    "*/*": components["schemas"]["FinanceiroResponse"];
                 };
             };
         };
@@ -1490,6 +1707,28 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    buscar_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AgendaResponse"];
+                };
             };
         };
     };
@@ -1542,6 +1781,52 @@ export interface operations {
             };
         };
     };
+    setlist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SetlistResponse"];
+                };
+            };
+        };
+    };
+    salvarSetlist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetlistRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     responder: {
         parameters: {
             query?: never;
@@ -1554,6 +1839,52 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["PresencaRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cache: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CacheResponse"];
+                };
+            };
+        };
+    };
+    dividirCache: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CacheRequest"];
             };
         };
         responses: {
@@ -1698,7 +2029,7 @@ export interface operations {
             };
         };
     };
-    buscar_2: {
+    buscar_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -1763,6 +2094,72 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    atualizarMembro: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                membroId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IntegranteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    removerMembro: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                membroId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    confirmar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ArquivoResponse"];
+                };
             };
         };
     };
@@ -1943,7 +2340,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["Musica"][];
+                    "*/*": components["schemas"]["MusicaResponse"][];
                 };
             };
         };
@@ -1969,7 +2366,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["Musica"];
+                    "*/*": components["schemas"]["MusicaResponse"];
                 };
             };
         };
@@ -2002,7 +2399,10 @@ export interface operations {
     };
     listar_1: {
         parameters: {
-            query?: never;
+            query?: {
+                de?: string;
+                ate?: string;
+            };
             header?: never;
             path: {
                 bandaId: number;
@@ -2017,7 +2417,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["Financeiro"][];
+                    "*/*": components["schemas"]["FinanceiroResponse"][];
                 };
             };
         };
@@ -2043,7 +2443,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["Financeiro"];
+                    "*/*": components["schemas"]["FinanceiroResponse"];
                 };
             };
         };
@@ -2313,6 +2713,26 @@ export interface operations {
             };
         };
     };
+    minhas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MinhaBandaResponse"][];
+                };
+            };
+        };
+    };
     criar_3: {
         parameters: {
             query?: {
@@ -2335,6 +2755,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Banda"];
+                };
+            };
+        };
+    };
+    criar_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArquivoRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LinkArquivoResponse"];
                 };
             };
         };
@@ -2427,7 +2871,9 @@ export interface operations {
     };
     resumo: {
         parameters: {
-            query?: never;
+            query?: {
+                banda?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -2445,7 +2891,7 @@ export interface operations {
             };
         };
     };
-    buscar_3: {
+    buscar_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -2467,7 +2913,7 @@ export interface operations {
             };
         };
     };
-    buscar_4: {
+    buscar_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -2621,7 +3067,71 @@ export interface operations {
             };
         };
     };
+    listarMembros: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["IntegranteResponse"][];
+                };
+            };
+        };
+    };
+    abrir: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LinkArquivoResponse"];
+                };
+            };
+        };
+    };
     excluir_5: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    excluir_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -2665,12 +3175,12 @@ export interface operations {
             };
         };
     };
-    removerMembro: {
+    sair_1: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                membroId: number;
+                id: number;
             };
             cookie?: never;
         };

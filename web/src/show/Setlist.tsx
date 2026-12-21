@@ -1,0 +1,127 @@
+import { ExternalLink, FileText, Plus, X } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { api, type DadosSetlist, type Musica } from '../api/cliente'
+import { memoria, useBusca } from '../api/useBusca'
+import { Arquivos } from '../componentes/Arquivos'
+import { Erro } from '../componentes/Aviso'
+import { estiloBotao, estiloCampo } from '../componentes/estilos'
+import { Janela } from '../componentes/Janela'
+import { Ordenavel } from '../componentes/Ordenavel'
+import { usePreferencias } from '../preferencias/contexto'
+import { detalhes, semAcento, tempo } from '../repertorio/tempo'
+
+export function Setlist({ eventoId, bandaId }: { eventoId: number; bandaId: number }) {
+  const { t } = usePreferencias()
+  const caminho = `/eventos/${eventoId}/setlist`
+  const { dados, recarrega } = useBusca<DadosSetlist>(caminho)
+  const [escolhendo, setEscolhendo] = useState(false)
+  const [aberta, setAberta] = useState<Musica>()
+  const [erro, setErro] = useState('')
+  const fila = useRef(Promise.resolve())
+  if (!dados) return null
+  const { musicas, podeEditar } = dados
+  const total = musicas.reduce((soma, m) => soma + (m.duracao ?? 0), 0)
+  const semTempo = musicas.filter((m) => !m.duracao).length
+
+  // A tela muda na hora e os envios saem em ordem, para o último valer
+  const muda = (novas: Musica[]) => {
+    setErro('')
+    memoria.setQueryData([caminho], { ...dados, musicas: novas })
+    fila.current = fila.current
+      .then(() => api('PUT', caminho, { musicas: novas.map((m) => m.id) }))
+      .catch(() => {
+        setErro(t.formulario.semConexao)
+        void recarrega()
+      })
+  }
+
+  return (
+    <section className="min-w-0 rounded-[32px] bg-aba p-4 sm:p-6">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-3xl">{t.show.setlist}</h2>
+          {musicas.length > 0 && (
+            <p className="mt-2 text-suave">
+              {musicas.length} {musicas.length === 1 ? t.show.musica : t.show.musicas}
+              {total > 0 && ` · ${tempo(total)}`}
+              {total > 0 && semTempo > 0 && ` (${semTempo} ${t.show.semTempo})`}
+            </p>
+          )}
+        </div>
+        {podeEditar && <button className={estiloBotao} onClick={() => setEscolhendo(true)}><Plus size={20} /> {t.show.escolher}</button>}
+      </div>
+      <Erro texto={erro} />
+      {musicas.length === 0 && <p className="text-suave">{t.show.setlistVazio}</p>}
+      <Ordenavel itens={musicas} aoOrdenar={podeEditar ? muda : undefined} rotulo={(m) => `${t.show.mover} ${m.nome}`}>
+        {(m, i) => (
+          <>
+            <span className="w-7 shrink-0 text-center font-[850] text-suave tabular-nums">{i + 1}</span>
+            <button className="grid h-full min-w-0 flex-1 content-center px-2 text-left" onClick={() => setAberta(m)}>
+              <b className="truncate">{m.nome}</b>
+              <span className="truncate text-[15px] text-suave">{detalhes(m) || m.origem}</span>
+            </button>
+            {m.arquivos && m.arquivos.length > 0 && <FileText size={18} className="shrink-0 text-suave" aria-label={t.show.temArquivo} />}
+            {podeEditar && (
+              <button className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-fundo" aria-label={`${t.show.tirar} ${m.nome}`} onClick={() => muda(musicas.filter((outra) => outra.id !== m.id))}>
+                <X size={18} />
+              </button>
+            )}
+          </>
+        )}
+      </Ordenavel>
+      {escolhendo && <EscolheMusicas bandaId={bandaId} musicas={musicas} aoMudar={muda} aoFechar={() => setEscolhendo(false)} />}
+      {aberta && (
+        <Janela titulo={aberta.nome} aoFechar={() => setAberta(undefined)}>
+          <div className="grid gap-4">
+            <p>{[aberta.origem, detalhes(aberta)].filter(Boolean).join(' · ')}</p>
+            {aberta.link && (
+              <a className="inline-flex min-h-11 items-center gap-2 font-bold underline" href={aberta.link} target="_blank" rel="noopener noreferrer">
+                <ExternalLink size={18} /> {t.repertorio.ouvir}
+              </a>
+            )}
+            {aberta.arquivos ? (
+              aberta.arquivos.length > 0 ? <div className="rounded-3xl bg-aba p-3"><Arquivos arquivos={aberta.arquivos} /></div> : <p className="text-suave">{t.show.semArquivo}</p>
+            ) : (
+              <p className="text-suave">{t.show.pecaAcesso}</p>
+            )}
+          </div>
+        </Janela>
+      )}
+    </section>
+  )
+}
+
+type EscolheProps = { bandaId: number; musicas: Musica[]; aoMudar: (musicas: Musica[]) => void; aoFechar: () => void }
+
+function EscolheMusicas({ bandaId, musicas, aoMudar, aoFechar }: EscolheProps) {
+  const { t } = usePreferencias()
+  const [busca, setBusca] = useState('')
+  const { dados } = useBusca<Musica[]>(`/musicas/banda/${bandaId}`)
+  const lista = dados?.filter((m) => semAcento(`${m.nome} ${m.origem ?? ''}`).includes(semAcento(busca)))
+  return (
+    <Janela titulo={t.show.escolher} aoFechar={aoFechar}>
+      <input type="search" aria-label={t.repertorio.buscar} placeholder={t.repertorio.buscar} className={estiloCampo} value={busca} onChange={(e) => setBusca(e.target.value)} />
+      <ul className="mt-3 grid">
+        {lista?.map((m) => {
+          const dentro = musicas.some((outra) => outra.id === m.id)
+          return (
+            <li key={m.id}>
+              <label className="flex min-h-14 cursor-pointer items-center gap-3">
+                <input
+                  type="checkbox"
+                  className="size-5 shrink-0 accent-destaque"
+                  checked={dentro}
+                  onChange={() => aoMudar(dentro ? musicas.filter((outra) => outra.id !== m.id) : [...musicas, m])}
+                />
+                <span className="min-w-0 flex-1 truncate"><b>{m.nome}</b> <span className="text-suave">{m.origem}</span></span>
+                <span className="shrink-0 text-[15px] text-suave">{t.repertorio.situacoes[m.status]}</span>
+              </label>
+            </li>
+          )
+        })}
+      </ul>
+      {dados?.length === 0 && <p className="text-suave">{t.repertorio.vazio}</p>}
+      <button className={`${estiloBotao} mt-4 w-full justify-center`} onClick={aoFechar}>{t.show.pronto}</button>
+    </Janela>
+  )
+}

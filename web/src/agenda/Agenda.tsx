@@ -1,30 +1,25 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
-import type { Agenda as DadosAgenda, Evento, Painel } from '../api/cliente'
+import type { Agenda as DadosAgenda, Evento } from '../api/cliente'
 import { useBusca } from '../api/useBusca'
+import { useBanda } from '../banda/contexto'
 import { estiloBotao } from '../componentes/estilos'
+import { Falha } from '../componentes/Falha'
+import { Titulo } from '../componentes/Titulo'
 import { usePreferencias } from '../preferencias/contexto'
 import { Cartao } from './Cartao'
 import { agora, chave, diaDe, diasDoMes } from './datas'
 import { ExcluirEvento, FormularioEvento } from './FormularioEvento'
 import { Mes } from './Mes'
 
-const estiloTitulo = 'text-[clamp(2.5rem,6vw,4.5rem)]'
-
 export function Agenda() {
   const { t } = usePreferencias()
-  const { dados } = useBusca<Painel>('/painel')
+  const { banda } = useBanda()
+  if (banda) return <AgendaDaBanda key={banda.banda.id} bandaId={banda.banda.id} />
   return (
     <>
-      <title>{`${t.agenda.titulo} | Music Makers`}</title>
-      {dados?.banda ? (
-        <AgendaDaBanda bandaId={dados.banda.id} />
-      ) : (
-        <>
-          <h1 className={estiloTitulo}>{t.agenda.titulo}</h1>
-          {dados && <p className="mt-3 text-suave">{t.painel.semBanda}</p>}
-        </>
-      )}
+      <Titulo texto={t.agenda.titulo} />
+      <p className="text-suave">{t.painel.semBanda}</p>
     </>
   )
 }
@@ -54,19 +49,14 @@ function AgendaDaBanda({ bandaId }: { bandaId: number }) {
 
   return (
     <>
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <h1 className={estiloTitulo}>{t.agenda.titulo}</h1>
+      <Titulo texto={t.agenda.titulo}>
         {dados?.podeEditar && (
           <button className={estiloBotao} onClick={() => setFormulario({ dia: escolhido || (mesAtual ? hoje : chave(mes)) })}>
             <Plus size={20} /> {t.agenda.marcar}
           </button>
         )}
-      </div>
-      {falhou && (
-        <p role="alert" className="mb-3 rounded-2xl bg-erro px-4 py-3 text-erro-tinta">
-          {t.formulario.semConexao} <button className="font-bold underline" onClick={() => recarrega()}>{t.painel.tentar}</button>
-        </p>
-      )}
+      </Titulo>
+      {falhou && <Falha tentar={recarrega} />}
       <div className="grid items-start gap-6 lg:grid-cols-[380px_1fr]">
         <Mes
           mes={mes}

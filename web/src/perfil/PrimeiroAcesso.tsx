@@ -2,6 +2,7 @@ import { Navigate } from 'react-router'
 import { api } from '../api/cliente'
 import { useSessao } from '../conta/contexto'
 import { PaginaConta } from '../conta/PaginaConta'
+import { Convites } from '../painel/Convites'
 import { usePreferencias } from '../preferencias/contexto'
 import { FormularioBanda } from './FormularioBanda'
 import { FormularioMusico } from './FormularioMusico'
@@ -21,6 +22,7 @@ export function PrimeiroAcesso() {
 
   return (
     <PaginaConta key={usuario.tipoUsuario} titulo={textos.titulo} texto={textos.texto}>
+      <Convites />
       {gestor ? (
         <FormularioBanda botao={textos.botao} aoSalvar={atualiza} />
       ) : (

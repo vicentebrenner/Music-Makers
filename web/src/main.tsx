@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, Outlet, RouterProvider, ScrollRestoration } from 'react-router'
 import { Agenda } from './agenda/Agenda'
 import { memoria } from './api/useBusca'
+import { Caixa } from './caixa/Caixa'
 import { NaoEncontrada } from './componentes/NaoEncontrada'
 import { Cadastro } from './conta/Cadastro'
 import { Entrar } from './conta/Entrar'
@@ -14,10 +15,13 @@ import { Esqueci, Redefinir, Verificar } from './conta/Links'
 import { Sessao, SoComConta, SoSemConta } from './conta/Sessao'
 import { Inicio } from './inicio/Inicio'
 import { Configuracoes } from './painel/Configuracoes'
+import { Membros } from './membros/Membros'
 import { MolduraPainel } from './painel/Moldura'
 import { Resumo } from './painel/Resumo'
 import { PrimeiroAcesso } from './perfil/PrimeiroAcesso'
 import { Preferencias } from './preferencias/Preferencias'
+import { Repertorio } from './repertorio/Repertorio'
+import { Show } from './show/Show'
 import { Sobre } from './sobre/Sobre'
 
 const rotas = createBrowserRouter([
@@ -52,6 +56,10 @@ const rotas = createBrowserRouter([
             children: [
               { path: '/painel', element: <Resumo /> },
               { path: '/agenda', element: <Agenda /> },
+              { path: '/agenda/:id', element: <Show /> },
+              { path: '/repertorio', element: <Repertorio /> },
+              { path: '/caixa', element: <Caixa /> },
+              { path: '/membros', element: <Membros /> },
               { path: '/configuracoes', element: <Configuracoes /> },
             ],
           },

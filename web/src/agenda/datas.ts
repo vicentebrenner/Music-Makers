@@ -19,7 +19,7 @@ export function diaPorExtenso(texto: string, idioma: Idioma) {
   return nome[0].toUpperCase() + nome.slice(1)
 }
 
-export const nomeDoEvento = (evento: Evento, t: Textos) => evento.titulo ?? t.agenda.tipos[evento.tipo]
+export const nomeDoEvento = (evento: Pick<Evento, 'tipo' | 'titulo'>, t: Textos) => evento.titulo ?? t.agenda.tipos[evento.tipo]
 
 // As semanas inteiras que cobrem o mês, começando no domingo. Recebe o dia 1º
 export function diasDoMes(mes: Date) {

@@ -70,7 +70,7 @@ export function FormularioEvento({ bandaId, evento, diaInicial, aoFechar }: Prop
   )
 }
 
-export function ExcluirEvento({ evento, aoFechar }: { evento: Evento; aoFechar: () => void }) {
+export function ExcluirEvento({ evento, aoFechar, depois }: { evento: Evento; aoFechar: () => void; depois?: () => void }) {
   const { t } = usePreferencias()
   return (
     <Janela titulo={t.agenda.excluirTitulo} aoFechar={aoFechar}>
@@ -79,8 +79,9 @@ export function ExcluirEvento({ evento, aoFechar }: { evento: Evento; aoFechar: 
         botao={t.agenda.excluir}
         enviar={async ({ alcance, avisar }) => {
           await api('DELETE', `/eventos/${evento.id}?alcance=${alcance ?? 'UM'}&avisar=${Boolean(avisar)}`)
-          void memoria.invalidateQueries()
           aoFechar()
+          depois?.()
+          void memoria.invalidateQueries()
         }}
       >
         {evento.repete && <Alcance />}

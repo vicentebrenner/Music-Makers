@@ -2,7 +2,7 @@ import { api, type Banda } from '../api/cliente'
 import { Campo, CidadeEstado, Formulario } from '../componentes/Formulario'
 import { usePreferencias } from '../preferencias/contexto'
 
-type Props = { banda?: Banda; botao: string; aoSalvar: () => Promise<void> | void }
+type Props = { banda?: Banda; botao: string; aoSalvar: (id: number) => Promise<void> | void }
 
 export function FormularioBanda({ banda, botao, aoSalvar }: Props) {
   const { t } = usePreferencias()
@@ -10,8 +10,8 @@ export function FormularioBanda({ banda, botao, aoSalvar }: Props) {
     <Formulario
       botao={botao}
       enviar={async (dados) => {
-        await (banda ? api('PUT', `/bandas/${banda.id}`, dados) : api('POST', '/bandas', dados))
-        await aoSalvar()
+        const { id } = await (banda ? api<Banda>('PUT', `/bandas/${banda.id}`, dados) : api<Banda>('POST', '/bandas', dados))
+        await aoSalvar(id)
       }}
     >
       <Campo rotulo={t.perfil.nomeBanda} name="nome" defaultValue={banda?.nome} maxLength={255} />

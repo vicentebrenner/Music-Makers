@@ -1,5 +1,6 @@
-import { MapPin, Pencil, Trash2 } from 'lucide-react'
+import { ChevronRight, MapPin, Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { api, ErroApi, type Evento, type Resposta } from '../api/cliente'
 import { memoria } from '../api/useBusca'
 import { Erro } from '../componentes/Aviso'
@@ -9,9 +10,9 @@ import { cores, estiloIcone } from './estilos'
 
 const respostas: Resposta[] = ['VOU', 'TALVEZ', 'NAO_VOU']
 
-type Props = { evento: Evento; passou: boolean; podeEditar: boolean; aoEditar: () => void; aoExcluir: () => void }
+type Props = { evento: Evento; passou: boolean; podeEditar: boolean; naPagina?: boolean; aoEditar: () => void; aoExcluir: () => void }
 
-export function Cartao({ evento, passou, podeEditar, aoEditar, aoExcluir }: Props) {
+export function Cartao({ evento, passou, podeEditar, naPagina, aoEditar, aoExcluir }: Props) {
   const { t, idioma } = usePreferencias()
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState<Resposta>()
@@ -33,8 +34,8 @@ export function Cartao({ evento, passou, podeEditar, aoEditar, aoExcluir }: Prop
 
   return (
     <article
-      draggable={podeEditar}
-      className={`surge rounded-[28px] bg-aba p-5 ${podeEditar ? 'lg:cursor-grab' : ''}`}
+      draggable={podeEditar && !naPagina}
+      className={`surge rounded-[28px] bg-aba p-5 ${podeEditar && !naPagina ? 'lg:cursor-grab' : ''}`}
       onDragStart={(e) => e.dataTransfer.setData('text', String(evento.id))}
     >
       <div className="flex items-start gap-3">
@@ -44,7 +45,7 @@ export function Cartao({ evento, passou, podeEditar, aoEditar, aoExcluir }: Prop
             {evento.titulo && `${t.agenda.tipos[evento.tipo]} · `}
             {diaPorExtenso(evento.inicio, idioma)}
           </p>
-          <h2 className="mt-2 text-2xl break-words">{nome}</h2>
+          <h2 className="mt-2 text-2xl break-words">{naPagina ? nome : <Link className="hover:underline" to={`/agenda/${evento.id}`}>{nome}</Link>}</h2>
           <p className="mt-2">{hora(evento.inicio, idioma)} – {hora(evento.fim, idioma)}</p>
           {evento.local && (
             <p className="mt-1 flex items-start gap-1.5">
@@ -92,6 +93,11 @@ export function Cartao({ evento, passou, podeEditar, aoEditar, aoExcluir }: Prop
         </details>
       ) : (
         <p className="mt-3 font-semibold">{t.agenda.confirmados}: {evento.confirmados}</p>
+      )}
+      {!naPagina && (
+        <Link className="mt-1 inline-flex min-h-11 items-center gap-1 font-bold" to={`/agenda/${evento.id}`}>
+          {evento.tipo === 'SHOW' ? t.show.setlistECache : t.show.setlist} <ChevronRight size={18} />
+        </Link>
       )}
     </article>
   )
