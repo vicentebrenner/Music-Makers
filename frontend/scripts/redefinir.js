@@ -30,8 +30,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 mostrarErro('As senhas não coincidem.');
                 return;
             }
-            if (novaSenha.length < 6) {
-                mostrarErro('A senha deve ter pelo menos 6 caracteres.');
+            if (novaSenha.length < 8) {
+                mostrarErro('A senha deve ter pelo menos 8 caracteres.');
                 return;
             }
 
@@ -45,14 +45,14 @@ document.addEventListener('DOMContentLoaded', function() {
                     })
                 });
 
-                const mensagem = await response.text();
 
                 if (response.ok) {
                     showSuccessPopup('Senha redefinida com sucesso!', () => {
                         window.location.href = 'login.html';
                     });
                 } else {
-                    mostrarErro(mensagem || 'Ocorreu um erro ao redefinir a senha.');
+                    const erro = await response.json().catch(() => ({}));
+                    mostrarErro(erro.message || 'Ocorreu um erro ao redefinir a senha.');
                 }
             } catch (error) {
                 logger.error('Erro na requisição:', error);

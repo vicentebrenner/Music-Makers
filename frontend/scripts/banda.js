@@ -1250,7 +1250,7 @@ document.addEventListener('DOMContentLoaded', function() {
         );
         const filteredInvites = localInvitesList.filter(c => 
             c.usuarioConvidado.nome.toLowerCase().includes(query) || 
-            c.usuarioConvidado.email.toLowerCase().includes(query)
+            (c.usuarioConvidado.username || '').toLowerCase().includes(query)
         );
 
         if (filteredMembers.length === 0 && filteredInvites.length === 0) {
@@ -1334,7 +1334,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         <div class="member-premium-avatar" style="background: linear-gradient(135deg, #a1a1a1, #707070); color: #fff;">${escapeHtml(initials)}</div>
                         <div class="member-premium-info">
                             <h4>${escapeHtml(c.usuarioConvidado.nome)}</h4>
-                            <p>${escapeHtml(c.usuarioConvidado.email)}</p>
+                            <p>${c.usuarioConvidado.username ? '@' + escapeHtml(c.usuarioConvidado.username) : ''}</p>
                         </div>
                     </div>
                     <div class="member-premium-details">
@@ -1518,7 +1518,7 @@ document.addEventListener('DOMContentLoaded', function() {
         musicos.forEach(m => {
             if (m.id === usuarioLogado.id) return;
 
-            const isAlreadyMember = localMembersList.some(member => member.usuarioId === m.id || member.email === m.email);
+            const isAlreadyMember = localMembersList.some(member => member.usuarioId === m.id);
             if (isAlreadyMember) return;
 
             const isAlreadyInvited = localInvitesList.some(invite => invite.usuarioConvidado.id === m.id);
@@ -1541,7 +1541,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 <div>
                     <h4 style="color:#fff; font-weight:700; margin: 0; font-size: 0.95em;">${escapeHtml(m.nome)}</h4>
                     ${usernameLine}
-                    <p style="font-size:0.8em; color:var(--cor-texto-claro); margin: 3px 0 0 0;">${escapeHtml(m.email)}</p>
                 </div>
                 ${btnHTML}
             `;
@@ -1583,7 +1582,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         carregarConvitesPendentes();
                     } else {
                         const errData = await resp.json();
-                        showSnackbar(`Erro: ${errData.error || 'Não foi possível enviar o convite.'}`);
+                        showSnackbar(`Erro: ${errData.message || 'Não foi possível enviar o convite.'}`);
                         this.disabled = false;
                     }
                 } catch(e) {
@@ -1697,7 +1696,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     li.innerHTML = `
                         <span>
                             <i class="fas fa-user-clock"></i>
-                            <strong>${escapeHtml(c.usuarioConvidado.nome)}</strong> (${escapeHtml(c.usuarioConvidado.email)}) - Convidado em ${dataEnvio}
+                            <strong>${escapeHtml(c.usuarioConvidado.nome)}</strong> - Convidado em ${dataEnvio}
                         </span>
                         <div style="display:inline-flex; align-items:center; gap:10px;">
                             <span class="status-pendente" style="color:var(--cor-secundaria); font-weight:600; font-size:0.9em; margin-left:10px;">Pendente</span>

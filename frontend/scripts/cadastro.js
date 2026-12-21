@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (!nome) { mostrarErro('erroNome', 'Nome é obrigatório.'); temErro = true; }
             if (!email) { mostrarErro('erroEmail', 'E-mail é obrigatório.'); temErro = true; }
-            if (senha.length < 6) { mostrarErro('erroSenha', 'A senha deve ter no mínimo 6 caracteres.'); temErro = true; }
+            if (senha.length < 8) { mostrarErro('erroSenha', 'A senha deve ter no mínimo 8 caracteres.'); temErro = true; }
 
             if (temErro) return;
 
