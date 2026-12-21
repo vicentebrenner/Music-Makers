@@ -432,7 +432,7 @@ export const pt = {
       ['Por quanto tempo', 'Enquanto a conta existir. Avisos somem em 90 dias, e a sessão vence depois de 30 dias sem uso. Ao excluir a conta, tudo sai na hora; no caixa da banda, a sua parte do cachê fica sem o seu nome.'],
       ['Seus direitos', 'Em Configurações você baixa tudo o que guardamos sobre você e exclui a conta. Para corrigir um dado, edite no próprio app.'],
     ],
-    contato: 'Alguma dúvida? Fale com a gente',
+    contato: 'Dúvidas, ou quer corrigir ou apagar algo? Escreva para',
   },
   paginaSobre: {
     titulo: 'Menos planilha, mais música',

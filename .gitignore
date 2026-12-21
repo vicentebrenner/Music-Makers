@@ -22,6 +22,3 @@ SITUACAO.md
 web/e2e/.demo.json
 web/test-results/
 web/playwright-report/
-
-# Sobra do app Android antigo, fora do git
-mobile/

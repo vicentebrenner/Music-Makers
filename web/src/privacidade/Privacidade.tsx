@@ -17,9 +17,10 @@ export function Privacidade() {
               <p className="mt-3 text-wrap">{texto}</p>
             </section>
           ))}
-          <a className="font-bold underline" href="https://github.com/vicentebrenner/Music-Makers/issues" target="_blank" rel="noreferrer">
-            {t.privacidade.contato}
-          </a>
+          <p>
+            {t.privacidade.contato}{' '}
+            <a className="font-bold underline" href="mailto:contato@vicentebrenner.com">contato@vicentebrenner.com</a>
+          </p>
         </div>
       </main>
       <Rodape />

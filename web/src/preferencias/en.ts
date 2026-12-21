@@ -434,7 +434,7 @@ export const en: Textos = {
       ['How long', 'While the account exists. Notifications go away after 90 days, and a session ends after 30 days without use. When you delete the account, everything goes at once; in the band’s cash, your share of the fee stays without your name.'],
       ['Your rights', 'In Settings you can download everything we keep about you and delete the account. To fix some data, edit it in the app.'],
     ],
-    contato: 'Questions? Talk to us',
+    contato: 'Questions, or want to fix or delete something? Write to',
   },
   paginaSobre: {
     titulo: 'Fewer spreadsheets, more music',
