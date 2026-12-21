@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name">Music Makers</string>
-
-    <!-- Tela offline -->
-    <string name="offline_titulo">Sem conexão</string>
-    <string name="offline_descricao">Verifique sua conexão com a internet\ne tente novamente.</string>
-    <string name="offline_botao">Tentar novamente</string>
-</resources>
