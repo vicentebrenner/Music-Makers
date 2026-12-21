@@ -75,9 +75,9 @@ export function Resumo() {
             </Bloco>
           )}
           {membros != null && <Bloco cor={1} para="/membros" titulo={t.painel.membros} valor={membros} />}
-          {vagasAbertas != null && <Bloco cor={4} titulo={t.painel.vagas} valor={vagasAbertas} />}
+          {vagasAbertas != null && <Bloco cor={4} para="/vagas?aba=banda" titulo={t.painel.vagas} valor={vagasAbertas} />}
           {candidaturas != null && (
-            <Bloco cor={1} largo titulo={banda ? t.painel.candidatos : t.painel.minhasCandidaturas} valor={candidaturas} />
+            <Bloco cor={1} largo para={`/vagas?aba=${banda ? 'banda' : 'minhas'}`} titulo={banda ? t.painel.candidatos : t.painel.minhasCandidaturas} valor={candidaturas} />
           )}
           {banda && !proximo && !caixa && !repertorio && membros == null && <p className="col-span-full text-suave">{t.painel.nadaLiberado}</p>}
         </div>

@@ -1,9 +1,9 @@
 import { QueryClient, useQuery } from '@tanstack/react-query'
-import { api } from './cliente'
+import { api, ErroApi } from './cliente'
 
 export const memoria = new QueryClient({ defaultOptions: { queries: { retry: 1 } } })
 
 export function useBusca<T>(caminho: string | null) {
-  const { data, isError, refetch } = useQuery({ queryKey: [caminho], queryFn: () => api<T>('GET', caminho!), enabled: caminho !== null })
-  return { dados: data, falhou: isError, recarrega: refetch }
+  const { data, error, refetch } = useQuery({ queryKey: [caminho], queryFn: () => api<T>('GET', caminho!), enabled: caminho !== null })
+  return { dados: data, falhou: error !== null, sumiu: error instanceof ErroApi && error.status === 404, recarrega: refetch }
 }

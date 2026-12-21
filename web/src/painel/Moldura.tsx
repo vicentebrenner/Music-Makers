@@ -1,11 +1,14 @@
-import { CalendarDays, Home, LogOut, Music, Settings, Users, Wallet } from 'lucide-react'
+import { CalendarDays, CircleUserRound, Ellipsis, Home, LogOut, Megaphone, Music, Settings, Users, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import type { MinhaBanda, Modulo } from '../api/cliente'
 import { useBusca } from '../api/useBusca'
+import { Avisos, Sino } from '../avisos/Avisos'
+import { useAvisos } from '../avisos/useAvisos'
 import type { ValorBanda } from '../banda/contexto'
 import { SeletorBanda } from '../banda/SeletorBanda'
 import { Falha } from '../componentes/Falha'
+import { Janela } from '../componentes/Janela'
 import { useSessao } from '../conta/contexto'
 import { usePreferencias } from '../preferencias/contexto'
 
@@ -18,6 +21,8 @@ export function MolduraPainel() {
   const vai = useNavigate()
   const { dados: bandas, falhou, recarrega } = useBusca<MinhaBanda[]>(usuario?.pronto ? '/bandas' : null)
   const [escolhida, setEscolhida] = useState(() => Number(localStorage.getItem('banda')))
+  const avisos = useAvisos(usuario?.pronto ?? false)
+  const [janela, setJanela] = useState<'avisos' | 'mais'>()
   if (!usuario) return null
   if (!usuario.pronto) return <Navigate to="/comeco" replace />
 
@@ -38,18 +43,28 @@ export function MolduraPainel() {
     { para: '/agenda', nome: t.agenda.titulo, Icone: CalendarDays },
     ...(valor.pode('repertorio') ? [{ para: '/repertorio', nome: t.repertorio.titulo, Icone: Music }] : []),
     ...(valor.pode('financeiro') ? [{ para: '/caixa', nome: t.caixa.titulo, Icone: Wallet }] : []),
+    { para: '/vagas', nome: t.vagas.titulo, Icone: Megaphone },
     ...(banda ? [{ para: '/membros', nome: t.membros.titulo, Icone: Users }] : []),
+    { para: '/perfil', nome: t.perfil.titulo, Icone: CircleUserRound },
+    { para: '/configuracoes', nome: t.painel.configuracoes, Icone: Settings },
   ]
   const modulo = modulos[pathname]
-  const configuracoes = { para: '/configuracoes', nome: t.painel.configuracoes, Icone: Settings }
+  // No celular cabem quatro na barra; o resto fica em "Mais"
+  const resto = itens.slice(4)
+  const sino = <Sino naoLidos={avisos?.naoLidos ?? 0} aoAbrir={() => setJanela('avisos')} />
+  const estiloAba = 'group grid min-h-16 min-w-0 flex-1 place-content-center justify-items-center gap-0.5 text-[12px] font-semibold text-suave aria-[current=page]:text-tinta'
+  const estiloIcone = 'rounded-full px-4 py-1 transition-colors group-aria-[current=page]:bg-aba'
 
   return (
     <div className="min-h-svh md:grid md:grid-cols-[260px_1fr]">
       <aside className="sticky top-0 flex h-svh flex-col p-5 max-md:hidden">
-        <Link className="px-4 py-2 text-xl font-[850] tracking-tight" to="/">Music Makers</Link>
+        <div className="flex items-center justify-between gap-2">
+          <Link className="px-4 py-2 text-xl font-[850] tracking-tight" to="/">Music Makers</Link>
+          {sino}
+        </div>
         <div className="mt-5 grid"><SeletorBanda {...valor} /></div>
         <nav className="mt-5 grid gap-1">
-          {[...itens, configuracoes].map(({ para, nome, Icone }) => (
+          {itens.map(({ para, nome, Icone }) => (
             <NavLink
               key={para}
               to={para}
@@ -73,9 +88,7 @@ export function MolduraPainel() {
       <main className="mx-auto w-full max-w-[1100px] px-4 pt-4 pb-32 md:px-10 md:py-10">
         <div className="mb-5 flex items-center gap-2 md:hidden">
           <div className="grid min-w-0 flex-1">{banda ? <SeletorBanda {...valor} /> : <b className="px-2 text-lg font-[850] tracking-tight">Music Makers</b>}</div>
-          <NavLink to="/configuracoes" aria-label={t.painel.configuracoes} className="grid size-12 shrink-0 place-items-center rounded-full bg-aba transition-colors aria-[current=page]:bg-botao aria-[current=page]:text-botao-tinta">
-            <Settings size={20} />
-          </NavLink>
+          {sino}
         </div>
         {falhou && <Falha tentar={recarrega} />}
         {bandas && (modulo && !valor.pode(modulo) ? (
@@ -86,15 +99,30 @@ export function MolduraPainel() {
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-10 flex justify-around border-t border-aba bg-fundo pb-[env(safe-area-inset-bottom)] md:hidden">
-        {itens.map(({ para, nome, Icone }) => (
-          <NavLink key={para} to={para} className="group grid min-h-16 min-w-0 flex-1 place-content-center justify-items-center gap-0.5 text-[12px] font-semibold text-suave aria-[current=page]:text-tinta">
-            <span className="rounded-full px-4 py-1 transition-colors group-aria-[current=page]:bg-aba">
-              <Icone size={22} />
-            </span>
+        {itens.slice(0, 4).map(({ para, nome, Icone }) => (
+          <NavLink key={para} to={para} className={estiloAba}>
+            <span className={estiloIcone}><Icone size={22} /></span>
             {nome}
           </NavLink>
         ))}
+        <button className={estiloAba} aria-current={resto.some((i) => pathname.startsWith(i.para)) ? 'page' : undefined} onClick={() => setJanela('mais')}>
+          <span className={estiloIcone}><Ellipsis size={22} /></span>
+          {t.painel.mais}
+        </button>
       </nav>
+
+      {janela === 'avisos' && <Avisos avisos={avisos?.avisos ?? []} escolheBanda={valor.escolhe} aoFechar={() => setJanela(undefined)} />}
+      {janela === 'mais' && (
+        <Janela titulo={t.painel.mais} aoFechar={() => setJanela(undefined)}>
+          <nav className="grid gap-1">
+            {resto.map(({ para, nome, Icone }) => (
+              <NavLink key={para} to={para} className="flex min-h-14 items-center gap-4 rounded-full px-5 text-lg font-bold aria-[current=page]:bg-aba" onClick={() => setJanela(undefined)}>
+                <Icone size={22} /> {nome}
+              </NavLink>
+            ))}
+          </nav>
+        </Janela>
+      )}
     </div>
   )
 }

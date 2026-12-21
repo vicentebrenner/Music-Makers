@@ -13,6 +13,7 @@ export function FormularioEvento({ bandaId, evento, diaInicial, aoFechar }: Prop
   const [dia, setDia] = useState(diaInicial)
   const [comeca, setComeca] = useState(evento?.inicio.slice(11, 16) ?? '19:00')
   const [termina, setTermina] = useState(evento?.fim.slice(11, 16) ?? '21:00')
+  const [tipo, setTipo] = useState(evento?.tipo ?? 'ENSAIO')
   const [repete, setRepete] = useState('0')
 
   const completo = dia !== '' && comeca !== '' && termina !== ''
@@ -23,8 +24,8 @@ export function FormularioEvento({ bandaId, evento, diaInicial, aoFechar }: Prop
     completo ? `/eventos/banda/${bandaId}/conflitos?inicio=${inicio}&fim=${fim}${evento ? `&ignorar=${evento.id}` : ''}` : null,
   )
 
-  const salva = async ({ tipo, titulo, local, descricao, repeteAte, avisar, alcance }: Record<string, string>) => {
-    const corpo = { tipo, titulo, inicio, fim, local, descricao, avisar: Boolean(avisar) }
+  const salva = async ({ titulo, local, descricao, repeteAte, avisar, publico, alcance }: Record<string, string>) => {
+    const corpo = { tipo, titulo, inicio, fim, local, descricao, avisar: Boolean(avisar), publico: Boolean(publico) }
     if (evento) await api('PUT', `/eventos/${evento.id}?alcance=${alcance ?? 'UM'}`, corpo)
     else await api('POST', `/eventos/banda/${bandaId}`, repete === '0' ? corpo : { ...corpo, repeteSemanas: Number(repete), repeteAte })
     void memoria.invalidateQueries()
@@ -34,7 +35,7 @@ export function FormularioEvento({ bandaId, evento, diaInicial, aoFechar }: Prop
   return (
     <Janela titulo={evento ? t.agenda.editar : t.agenda.novo} aoFechar={aoFechar}>
       <Formulario botao={t.agenda.salvar} enviar={salva}>
-        <Opcoes rotulo={t.agenda.tipo} name="tipo" defaultValue={evento?.tipo ?? 'ENSAIO'}>
+        <Opcoes rotulo={t.agenda.tipo} name="tipo" value={tipo} onChange={(e) => setTipo(e.target.value as Evento['tipo'])}>
           {Object.entries(t.agenda.tipos).map(([valor, nome]) => (
             <option key={valor} value={valor}>{nome}</option>
           ))}
@@ -64,6 +65,7 @@ export function FormularioEvento({ bandaId, evento, diaInicial, aoFechar }: Prop
         {repete !== '0' && <Campo rotulo={t.agenda.ate} name="repeteAte" type="date" />}
         {evento?.repete && <Alcance />}
         {evento && <p className="text-[15px] text-suave">{t.agenda.mudaResposta}</p>}
+        {tipo === 'SHOW' && <Marca rotulo={t.agenda.publico} name="publico" defaultChecked={evento?.publico} />}
         <Marca rotulo={t.agenda.avisar} name="avisar" defaultChecked />
       </Formulario>
     </Janela>

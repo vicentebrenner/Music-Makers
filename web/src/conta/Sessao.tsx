@@ -1,23 +1,28 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Navigate, Outlet } from 'react-router'
 import { api, type Usuario } from '../api/cliente'
 import { memoria } from '../api/useBusca'
 import { usePreferencias } from '../preferencias/contexto'
 import { ContextoSessao, useSessao } from './contexto'
+import { volta } from './volta'
 
 export function Sessao({ children }: { children: ReactNode }) {
   const { tema, idioma, escolheTema, escolheIdioma } = usePreferencias()
   const [usuario, setUsuario] = useState<Usuario | null>()
+  const entrou = useRef(false)
 
   // Tema e idioma da conta valem mais que os do navegador
   const entra = (novo: Usuario) => {
     if (novo.tema) escolheTema(novo.tema)
     if (novo.idioma) escolheIdioma(novo.idioma)
+    entrou.current = true
     setUsuario(novo)
   }
 
   const esquece = () => {
-    memoria.clear()
+    // Só quem tinha entrado deixa algo na memória; para o visitante, limpar apagaria a página que está abrindo
+    if (entrou.current) memoria.clear()
+    entrou.current = false
     setUsuario(null)
   }
 
@@ -54,5 +59,5 @@ export function SoComConta() {
 export function SoSemConta() {
   const { usuario } = useSessao()
   if (usuario === undefined) return null
-  return usuario ? <Navigate to="/painel" replace /> : <Outlet />
+  return usuario ? <Navigate to={usuario.pronto ? volta() : '/comeco'} replace /> : <Outlet />
 }

@@ -114,6 +114,14 @@
 @keyframes sobe {
   from { opacity: 0; transform: translateY(40px); }
 }
+.toca {
+  transform-origin: top;
+  animation: toca 0.9s ease-in-out;
+}
+@keyframes toca {
+  20%, 60% { transform: rotate(16deg); }
+  40%, 80% { transform: rotate(-14deg); }
+}
 .balanca {
   animation: balanca 5s ease-in-out infinite alternate;
 }

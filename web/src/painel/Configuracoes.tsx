@@ -1,13 +1,14 @@
 import { useState, type ComponentProps, type ReactNode } from 'react'
-import { api, ErroApi, type Calendario, type PerfilMusico } from '../api/cliente'
+import { api, ErroApi, type Calendario } from '../api/cliente'
 import { useBanda } from '../banda/contexto'
 import { Escolha } from '../componentes/Escolha'
 import { Campo, Formulario } from '../componentes/Formulario'
+import { Salvo } from '../componentes/Salvo'
 import { estiloBotao } from '../componentes/estilos'
 import { memoria, useBusca } from '../api/useBusca'
 import { useSessao } from '../conta/contexto'
 import { FormularioBanda } from '../perfil/FormularioBanda'
-import { FormularioMusico } from '../perfil/FormularioMusico'
+import { FormularioPagina } from '../perfil/FormularioPagina'
 import { usePreferencias } from '../preferencias/contexto'
 
 const Secao = ({ titulo, texto, children }: { titulo: string; texto?: string; children: ReactNode }) => (
@@ -19,12 +20,6 @@ const Secao = ({ titulo, texto, children }: { titulo: string; texto?: string; ch
     <div className="max-w-md">{children}</div>
   </section>
 )
-
-function Musico({ id, aoSalvar }: { id: number; aoSalvar: () => void }) {
-  const { t } = usePreferencias()
-  const { dados } = useBusca<PerfilMusico>(`/musicos/usuario/${id}`)
-  return dados && <FormularioMusico perfil={dados} botao={t.config.salvar} aoSalvar={aoSalvar} />
-}
 
 function LinkCalendario() {
   const { t } = usePreferencias()
@@ -84,14 +79,13 @@ export function Configuracoes() {
   const { t, tema, idioma, escolheTema, escolheIdioma } = usePreferencias()
   const { usuario, atualiza, sai } = useSessao()
   const { banda: atual } = useBanda()
-  const [aviso, setAviso] = useState('')
+  const [salvos, setSalvos] = useState(0)
   if (!usuario) return null
   const banda = atual?.gestor && atual.banda
 
   const avisa = () => {
     void memoria.invalidateQueries()
-    setAviso(t.config.salvo)
-    setTimeout(() => setAviso(''), 3000)
+    setSalvos((n) => n + 1)
   }
   const rotaPerfil = usuario.tipoUsuario === 'GESTOR' ? 'gestores' : 'musicos'
 
@@ -124,15 +118,14 @@ export function Configuracoes() {
           </Excluir>
         </Secao>
       )}
+      {banda && (
+        <Secao key={`p${banda.id}`} titulo={t.pagina.titulo} texto={t.pagina.texto}>
+          <FormularioPagina bandaId={banda.id} aoSalvar={avisa} />
+        </Secao>
+      )}
       <Secao titulo={t.config.calendario} texto={t.config.calendarioTexto}>
         <LinkCalendario />
       </Secao>
-      {usuario.tipoUsuario === 'MUSICO' && (
-        <Secao titulo={t.config.perfil} texto={t.config.perfilTexto}>
-          <Musico id={usuario.id} aoSalvar={avisa} />
-        </Secao>
-      )}
-
       <Secao titulo={t.config.conta} texto={usuario.email}>
         <Formulario
           botao={t.config.salvar}
@@ -176,12 +169,7 @@ export function Configuracoes() {
         </div>
       </Secao>
 
-      <p
-        role="status"
-        className={`fixed bottom-24 left-1/2 z-20 -translate-x-1/2 rounded-full bg-tinta px-6 py-3 font-bold text-fundo transition-[opacity,translate] duration-300 md:bottom-8 ${aviso ? '' : 'pointer-events-none translate-y-6 opacity-0'}`}
-      >
-        {aviso}
-      </p>
+      <Salvo vezes={salvos} />
     </>
   )
 }

@@ -1,0 +1,67 @@
+import { ChevronRight } from 'lucide-react'
+import { Link, useParams } from 'react-router'
+import { diaPorExtenso, hora } from '../agenda/datas'
+import type { BandaPublica } from '../api/cliente'
+import { useBusca } from '../api/useBusca'
+import { Compartilhar } from '../componentes/Compartilhar'
+import { lugar } from '../perfil/listas'
+import { usePreferencias } from '../preferencias/contexto'
+import { Bloco, Capa, Pagina } from './Pagina'
+import { Videos } from './Videos'
+
+export function PaginaBanda() {
+  const { t, idioma } = usePreferencias()
+  const endereco = encodeURIComponent(useParams().endereco!)
+  const busca = useBusca<BandaPublica>(`/publico/bandas/${endereco}`)
+  const b = busca.dados
+  return (
+    <Pagina busca={busca} rascunho={b && !b.publica}>
+      {b && (
+        <>
+          <title>{`${b.nome} | Music Makers`}</title>
+          <Capa nome={b.nome} linhas={[[b.generoMusical, lugar(b)].filter(Boolean).join(' · ')]}>
+            {b.publica && <Compartilhar className="bg-black/10 dark:bg-white/15" titulo={b.nome} caminho={`/b/${endereco}`} />}
+          </Capa>
+          {/* Bloco sozinho na linha ocupa a largura toda */}
+          <div className="mt-3 flex flex-wrap gap-3 *:grow *:basis-full lg:*:basis-[45%]">
+            {b.shows.length > 0 && (
+              <Bloco titulo={t.publico.shows} cor={2}>
+                <ul className="grid gap-5">
+                  {b.shows.map((s) => (
+                    <li key={s.inicio}>
+                      <p className="opacity-80">{diaPorExtenso(s.inicio, idioma)}, {hora(s.inicio, idioma)}</p>
+                      <b className="block text-xl tracking-tight break-words">{s.titulo ?? t.agenda.tipos.SHOW}</b>
+                      {s.local && <p className="break-words">{s.local}</p>}
+                    </li>
+                  ))}
+                </ul>
+              </Bloco>
+            )}
+            <Bloco titulo={t.publico.integrantes} cor={1}>
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {b.integrantes.map((i, n) => (
+                  <li key={n} className="min-w-0">
+                    <b className="block truncate text-xl tracking-tight">{i.username ? <Link className="underline" to={`/m/${i.username}`}>{i.nome}</Link> : i.nome}</b>
+                    {i.funcao && <span className="block truncate opacity-80">{i.funcao}</span>}
+                  </li>
+                ))}
+              </ul>
+            </Bloco>
+            {b.descricao && <Bloco titulo={t.publico.sobre} cor={3}><p className="text-wrap break-words whitespace-pre-line">{b.descricao}</p></Bloco>}
+            {b.vagas.length > 0 && (
+              <Bloco titulo={t.publico.vagas} cor={1}>
+                <ul>
+                  {b.vagas.map((v) => (
+                    <li key={v.id}><Link className="flex min-h-12 items-center justify-between gap-3 font-bold hover:underline" to={`/v/${v.id}`}>{v.titulo} <ChevronRight size={20} className="shrink-0" /></Link></li>
+                  ))}
+                </ul>
+              </Bloco>
+            )}
+            {b.contato && <Bloco titulo={t.publico.contatoShows} cor={3}><p className="text-xl font-bold break-words">{b.contato}</p></Bloco>}
+            {b.videos.length > 0 && <div className="!basis-full"><Bloco titulo={t.publico.videos} cor={1}><Videos links={b.videos} /></Bloco></div>}
+          </div>
+        </>
+      )}
+    </Pagina>
+  )
+}

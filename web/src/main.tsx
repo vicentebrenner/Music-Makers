@@ -18,11 +18,17 @@ import { Configuracoes } from './painel/Configuracoes'
 import { Membros } from './membros/Membros'
 import { MolduraPainel } from './painel/Moldura'
 import { Resumo } from './painel/Resumo'
+import { MeuPerfil } from './perfil/MeuPerfil'
 import { PrimeiroAcesso } from './perfil/PrimeiroAcesso'
 import { Preferencias } from './preferencias/Preferencias'
+import { PaginaBanda } from './publico/PaginaBanda'
+import { PaginaMusico } from './publico/PaginaMusico'
+import { VagaCompartilhada } from './publico/PaginaVaga'
 import { Repertorio } from './repertorio/Repertorio'
 import { Show } from './show/Show'
 import { Sobre } from './sobre/Sobre'
+import { PaginaVaga } from './vagas/Vaga'
+import { Vagas } from './vagas/Vagas'
 
 const rotas = createBrowserRouter([
   {
@@ -37,6 +43,9 @@ const rotas = createBrowserRouter([
     children: [
       { path: '/', element: <Inicio /> },
       { path: '/sobre', element: <Sobre /> },
+      { path: '/m/:username', element: <PaginaMusico /> },
+      { path: '/b/:endereco', element: <PaginaBanda /> },
+      { path: '/v/:id', element: <VagaCompartilhada /> },
       { path: '/verificar', element: <Verificar /> },
       { path: '/redefinir', element: <Redefinir /> },
       {
@@ -60,6 +69,9 @@ const rotas = createBrowserRouter([
               { path: '/repertorio', element: <Repertorio /> },
               { path: '/caixa', element: <Caixa /> },
               { path: '/membros', element: <Membros /> },
+              { path: '/vagas', element: <Vagas /> },
+              { path: '/vagas/:id', element: <PaginaVaga /> },
+              { path: '/perfil', element: <MeuPerfil /> },
               { path: '/configuracoes', element: <Configuracoes /> },
             ],
           },

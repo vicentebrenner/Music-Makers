@@ -53,6 +53,52 @@ export type DadosCache = {
   partes: { lancamentoId: number; usuarioId: number; nome: string; valor: number; pago: boolean }[]
   pessoas: { usuarioId: number; nome: string }[] | null
 }
+export type Combina = Esquemas['CompatibilidadeResponse']
+export type StatusVaga = 'ABERTA' | 'PAUSADA' | 'PREENCHIDA'
+export type StatusCandidatura = 'PENDENTE' | 'APROVADO' | 'REJEITADO'
+type Local = { cidade: string | null; estado: string | null }
+// combina e candidatura são de quem procura; pendentes, de quem publicou
+export type Vaga = Pick<Esquemas['VagaResponse'], 'id' | 'titulo' | 'instrumento' | 'quantidade' | 'aberta'> & Local & {
+  descricao: string | null
+  nivel: string | null
+  dataLimite: string | null
+  status: StatusVaga
+  banda: { id: number; nome: string; generoMusical: string | null; endereco: string | null }
+  combina: Combina | null
+  candidatura: { id: number; status: StatusCandidatura } | null
+  pendentes: number | null
+}
+export type PerfilPublico = Pick<Esquemas['PerfilPublicoResponse'], 'nome' | 'publico' | 'instrumentos' | 'videos' | 'bandas'> & Local & {
+  username: string | null
+  nivel: string | null
+  estilos: string | null
+  biografia: string | null
+  email: string | null
+  whatsapp: string | null
+}
+export type Candidatura = {
+  id: number
+  status: StatusCandidatura
+  mensagem: string | null
+  vaga: Vaga | null
+  perfil: PerfilPublico | null
+  combina: Combina | null
+}
+export type BandaPublica = Pick<Esquemas['BandaPublicaResponse'], 'nome' | 'publica' | 'videos' | 'vagas'> & Local & {
+  generoMusical: string | null
+  descricao: string | null
+  contato: string | null
+  integrantes: { nome: string; funcao: string | null; username: string | null }[]
+  shows: { titulo: string | null; inicio: string; local: string | null }[]
+}
+export type PaginaDaBanda = { nome: string; publica: boolean; endereco: string | null; descricao: string | null; videos: string | null }
+export type Aviso = Pick<Esquemas['AvisoItem'], 'id' | 'tipo' | 'bandaId' | 'banda' | 'lido' | 'criadoEm'> & {
+  pessoa: string | null
+  alvoId: number | null
+  assunto: string | null
+  quando: string | null
+  resposta: Resposta | null
+}
 export type TipoConta = 'GESTOR' | 'MUSICO'
 
 export class ErroApi extends Error {
