@@ -105,18 +105,21 @@ Uma etapa por vez, na branch `fase-0-base-segura`. Cada uma termina com os teste
 
 **Objetivo:** site novo no ar na sua máquina, com identidade própria, da página inicial até entrar no painel.
 
-- **Identidade:** antes de programar, te mostro 2 ou 3 direções visuais para escolher (cores, letra, estilo). O logo e o laranja podem ficar ou mudar. Nome sempre "Music Makers". Tema claro e escuro.
+- **Identidade (escolhida em 21/12/2026):** gaita 3D na abertura, que abre, fecha e toca. Tema claro: fundo branco, gaita perolada, detalhes em laranja. Tema escuro: fundo preto, gaita preta, detalhes em vermelho. Nome sempre "Music Makers".
+- **Tema:** claro ou escuro, escolhido nas configurações. No primeiro acesso, segue o do aparelho.
+- **Idioma:** português ou inglês, escolhido nas configurações. No primeiro acesso, segue o do navegador. Vale para telas, mensagens de erro, e-mails, datas e valores. O que a banda escreve não é traduzido. Os textos já nascem separados do código.
+- **Onde fica a escolha:** tema e idioma ficam salvos na conta e valem em qualquer aparelho. Sem login, ficam no navegador, com um atalho na página inicial.
 - **Projeto:** pasta `web/`, com React, TypeScript, Vite, Tailwind e shadcn/ui. Organizado por funcionalidade (agenda, financeiro, repertório, membros, vagas), não por tipo de arquivo. Tipos da API gerados do Swagger. O `frontend/` antigo fica até a fase 5.
 - **Página inicial:** a vitrine do app e a tela com mais capricho. Abertura forte, telas do app que se revelam ao rolar, animações entre seções e chamada para criar conta. Só promete o que existe.
 - **Sobre:** refeita no mesmo visual.
 - **Conta:** login, cadastro, Google, esqueci a senha, redefinir e verificar e-mail. Os três últimos passam a funcionar de ponta a ponta.
 - **Links por e-mail:** token de uso único e validade curta (30 minutos para a senha, 1 hora para verificar o e-mail). A resposta é a mesma, exista ou não cadastro.
 - **Google:** só entra em conta já existente se o e-mail dela foi verificado.
-- **Sessão:** cookie seguro com renovação, no lugar do token no `localStorage`. Site e API em domínios diferentes podem quebrar o cookie (SameSite, Safari), então o navegador verá uma origem só: o site repassa `/api` para o backend. No desenvolvimento, o proxy do Vite faz isso. Em produção, quem repassa é o Cloudflare (fase 5).
+- **Sessão:** cookie seguro com renovação, no lugar do token no `localStorage`. Site e API em domínios diferentes podem quebrar o cookie (SameSite, Safari), então os dois saem do mesmo endereço: no ar, o próprio servidor entrega o site; no desenvolvimento, o proxy do Vite repassa `/api`.
 - **Primeiro acesso:** o gestor cria a banda com cidade e contato em campos próprios; o músico preenche o básico do perfil.
-- **Painel:** menu lateral no computador, barra embaixo no celular, e uma tela de resumo.
+- **Painel:** menu lateral no computador, barra embaixo no celular, uma tela de resumo e a tela de configurações, com tema e idioma.
 
-**Pronto quando:** dá para criar conta, confirmar o e-mail, recuperar a senha e entrar no painel pelo celular.
+**Pronto quando:** dá para criar conta, confirmar o e-mail, recuperar a senha e entrar no painel pelo celular, nos dois temas e nos dois idiomas.
 
 # Fase 2: agenda de verdade
 
@@ -160,7 +163,7 @@ Uma etapa por vez, na branch `fase-0-base-segura`. Cada uma termina com os teste
 - **Celular:** app instalável (PWA), com notificação no aparelho.
 - **Sem internet:** dá para ver a agenda e o repertório já baixados. Financeiro e qualquer edição, inclusive confirmar presença, exigem conexão. Não sincroniza edição feita offline por enquanto.
 - **Endereço:** `musicmakers.vicentebrenner.com`, no Cloudflare. Subdomínio em vez de `vicentebrenner.com/musicmakers` porque separa os cookies do seu site pessoal e o app da Play Store exige um arquivo na raiz do endereço. O outro link pode redirecionar para lá.
-- **Publicação:** site no Cloudflare, que repassa `/api` para o backend. Hospedagem da API e do banco em plano gratuito, se ainda atender; confiro limites e preços na hora. Deploy automático depois do CI.
+- **Publicação:** um projeto só no Render (decidido em 21/12/2026), com site e API na mesma imagem (`Dockerfile` da raiz). O Cloudflare só aponta o endereço. No plano gratuito o Render dorme sem uso, e aí a primeira visita espera o servidor acordar: decidir entre pagar ou deixar a página inicial guardada no Cloudflare. Confiro limites e preços na hora. Deploy automático depois do CI.
 - **Registro de erros:** Sentry, plano gratuito, no site e no backend. Entra aqui, junto com a publicação, sem enviar dado pessoal.
 - **Limpeza:** remover o site antigo, o WebView do Android e arquivos soltos (`git` e `master`, vazios na raiz).
 - **Qualidade:** Playwright nos fluxos principais, acessibilidade, velocidade e backup do banco.
