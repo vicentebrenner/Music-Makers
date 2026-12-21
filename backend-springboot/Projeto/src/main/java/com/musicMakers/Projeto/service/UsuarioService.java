@@ -22,6 +22,7 @@ public class UsuarioService {
     private final MembroBandaRepository membroRepository;
     private final PasswordEncoder passwordEncoder;
     private final AutorizacaoService autorizacao;
+    private final SessaoService sessoes;
 
     public List<UsuarioResumo> buscarMusicos(String termo) {
         autorizacao.exigirContaGestor();
@@ -33,6 +34,7 @@ public class UsuarioService {
     public void alterarSenha(Long id, AlterarSenhaRequest dados) {
         Usuario usuario = confirmarSenha(id, dados.senhaAtual(), "Senha atual incorreta.");
         usuario.setSenha(passwordEncoder.encode(dados.novaSenha()));
+        sessoes.encerrarTodas(id);
     }
 
     @Transactional

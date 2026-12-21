@@ -16,6 +16,7 @@ import javax.crypto.SecretKey;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -87,10 +88,10 @@ class ContaTest extends ApiTest {
         var conta = conta("MUSICO");
         String existe = pedirLink(conta.email());
         assertThat(pedirLink("ninguem@teste.com")).isEqualTo(existe);
-        verify(emailService, never()).enviarRedefinicaoSenha(eq("ninguem@teste.com"), any(), any());
+        verify(emailService, never()).enviar(any(), argThat(u -> u != null && u.getEmail().equals("ninguem@teste.com")), any());
 
         var link = ArgumentCaptor.forClass(String.class);
-        verify(emailService).enviarRedefinicaoSenha(eq(conta.email()), any(), link.capture());
+        verify(emailService).enviar(eq("REDEFINIR"), argThat(u -> u != null && u.getEmail().equals(conta.email())), link.capture());
         String json = """
                 {"token": "%s", "novaSenha": "%s"}""";
         String token = link.getValue().split("token=")[1];

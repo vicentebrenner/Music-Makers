@@ -13,5 +13,9 @@ public interface CandidaturaRepository extends JpaRepository<Candidatura, Long> 
     @EntityGraph(attributePaths = {"vaga", "perfilMusico.usuario"})
     List<Candidatura> findByPerfilMusico_UsuarioIdOrderById(Long usuarioId);
 
+    long countByPerfilMusico_UsuarioIdAndStatus(Long usuarioId, String status);
+
+    long countByVaga_Banda_IdAndStatus(Long bandaId, String status);
+
     boolean existsByVagaIdAndPerfilMusicoId(Long vagaId, Long perfilMusicoId);
 }

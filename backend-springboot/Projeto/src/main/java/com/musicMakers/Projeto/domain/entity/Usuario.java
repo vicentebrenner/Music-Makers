@@ -30,6 +30,12 @@ public class Usuario {
     @Column(name = "tipo_usuario")
     private String tipoUsuario;
 
+    @Column(name = "email_verificado", nullable = false)
+    private boolean emailVerificado;
+
+    private String tema;
+    private String idioma;
+
     @Column(name = "data_cadastro")
     private LocalDateTime dataCadastro = LocalDateTime.now();
 }

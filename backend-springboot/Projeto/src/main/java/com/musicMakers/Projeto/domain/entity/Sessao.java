@@ -3,13 +3,14 @@ package com.musicMakers.Projeto.domain.entity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+
 import java.time.LocalDateTime;
 
 @Entity
 @Getter
 @Setter
-@Table(name = "password_reset_token")
-public class PasswordResetToken {
+@Table(name = "sessao")
+public class Sessao {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -21,12 +22,9 @@ public class PasswordResetToken {
     @Column(name = "token_hash", nullable = false, unique = true)
     private String tokenHash;
 
-    @Column(name = "data_expiracao", nullable = false)
-    private LocalDateTime dataExpiracao;
+    @Column(name = "criada_em", nullable = false)
+    private LocalDateTime criadaEm;
 
-    @Column(nullable = false)
-    private Boolean usado = false;
-
-    @Column(name = "data_criacao", nullable = false)
-    private LocalDateTime dataCriacao = LocalDateTime.now();
+    @Column(name = "expira_em", nullable = false)
+    private LocalDateTime expiraEm;
 }

@@ -34,6 +34,9 @@ public class BandaService {
         banda.setGeneroMusical(dados.generoMusical());
         banda.setDescricao(dados.descricao());
         banda.setDataFormacao(dados.dataFormacao());
+        banda.setCidade(dados.cidade());
+        banda.setEstado(dados.estado());
+        banda.setContato(dados.contato());
         bandaRepository.save(banda);
 
         MembroBanda membro = new MembroBanda();
@@ -53,6 +56,9 @@ public class BandaService {
         Campos.seInformado(dados.generoMusical(), banda::setGeneroMusical);
         Campos.seInformado(dados.descricao(), banda::setDescricao);
         Campos.seInformado(dados.dataFormacao(), banda::setDataFormacao);
+        Campos.seInformado(dados.cidade(), banda::setCidade);
+        Campos.seInformado(dados.estado(), banda::setEstado);
+        Campos.seInformado(dados.contato(), banda::setContato);
         return banda;
     }
 

@@ -1,7 +1,9 @@
 package com.musicMakers.Projeto.exception;
 
 import com.musicMakers.Projeto.domain.dto.ErroResponse;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -18,7 +20,10 @@ import java.util.stream.Collectors;
 
 @Slf4j
 @RestControllerAdvice
+@RequiredArgsConstructor
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+
+    private final Tradutor tradutor;
 
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<Object> tratar(ApiException e) {
@@ -40,7 +45,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException e, HttpHeaders headers,
                                                                   HttpStatusCode status, WebRequest request) {
-        return responder(status, e.getFieldErrors().stream().map(FieldError::getDefaultMessage).distinct().collect(Collectors.joining(" ")));
+        return responder(status, e.getFieldErrors().stream().map(FieldError::getDefaultMessage).distinct()
+                .map(this::traduzir).collect(Collectors.joining(" ")));
     }
 
     @Override
@@ -50,6 +56,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     private ResponseEntity<Object> responder(HttpStatusCode status, String mensagem) {
-        return ResponseEntity.status(status).body(new ErroResponse(status.value(), mensagem));
+        return ResponseEntity.status(status).body(new ErroResponse(status.value(), traduzir(mensagem)));
+    }
+
+    private String traduzir(String mensagem) {
+        return tradutor.traduzir(mensagem, LocaleContextHolder.getLocale());
     }
 }

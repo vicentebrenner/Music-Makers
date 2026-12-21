@@ -44,10 +44,11 @@ public class AutorizacaoService {
     }
 
     public void exigirModulo(Long bandaId, String modulo) {
-        MembroBanda membro = exigirMembro(bandaId);
-        if (!ehGestor(membro) && !permissaoRepository.existsByMembroBandaIdAndModuloAndPermitidoTrue(membro.getId(), modulo)) {
-            throw ApiException.acessoNegado("Peça ao gestor acesso a este módulo.");
-        }
+        if (!podeVer(exigirMembro(bandaId), modulo)) throw ApiException.acessoNegado("Peça ao gestor acesso a este módulo.");
+    }
+
+    public boolean podeVer(MembroBanda membro, String modulo) {
+        return ehGestor(membro) || permissaoRepository.existsByMembroBandaIdAndModuloAndPermitidoTrue(membro.getId(), modulo);
     }
 
     private boolean ehGestor(MembroBanda membro) {

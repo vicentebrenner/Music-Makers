@@ -15,4 +15,6 @@ public interface PerfilMusicoRepository extends JpaRepository<PerfilMusico, Long
                 p.cidade, p.regiao, p.estado, p.nivelHabilidade, p.disponibilidade)
             FROM PerfilMusico p JOIN p.usuario u""")
     List<PerfilCompativel> listarParaCompatibilidade();
+
+    boolean existsByUsuarioIdAndInstrumentosPrincipaisIsNotNullAndCidadeIsNotNull(Long usuarioId);
 }

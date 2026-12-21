@@ -17,6 +17,8 @@ public interface MembroBandaRepository extends JpaRepository<MembroBanda, Long> 
 
     Optional<MembroBanda> findByBandaIdAndUsuarioId(Long bandaId, Long usuarioId);
 
+    long countByBandaId(Long bandaId);
+
     boolean existsByBandaIdAndUsuarioId(Long bandaId, Long usuarioId);
 
     @Query("""

@@ -23,4 +23,7 @@ public class Banda {
     private LocalDate dataFormacao;
     
     private String descricao;
+    private String cidade;
+    private String estado;
+    private String contato;
 }

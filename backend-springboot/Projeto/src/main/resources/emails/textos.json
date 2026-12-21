@@ -1,0 +1,34 @@
+{
+  "pt-BR": {
+    "VERIFICAR": {
+      "assunto": "Confirme seu e-mail no Music Makers",
+      "titulo": "Falta só confirmar",
+      "texto": "Oi, {{nome}}! Confirme este e-mail para entrar na sua conta do Music Makers. O link vale por 1 hora.",
+      "botao": "Confirmar e-mail",
+      "rodape": "Se não foi você que criou a conta, não clique: sem a confirmação, ninguém entra com este e-mail."
+    },
+    "REDEFINIR": {
+      "assunto": "Crie uma nova senha no Music Makers",
+      "titulo": "Crie uma nova senha",
+      "texto": "Oi, {{nome}}! Recebemos um pedido para entrar na conta que já existe com este e-mail. Para continuar, crie uma nova senha. O link vale por 30 minutos.",
+      "botao": "Criar nova senha",
+      "rodape": "Se não foi você, ignore este e-mail: sua senha continua a mesma."
+    }
+  },
+  "en": {
+    "VERIFICAR": {
+      "assunto": "Confirm your Music Makers email",
+      "titulo": "One last step",
+      "texto": "Hi, {{nome}}! Confirm this email to log in to your Music Makers account. The link is valid for 1 hour.",
+      "botao": "Confirm email",
+      "rodape": "If you didn't create this account, don't click: nobody can log in with this email until it is confirmed."
+    },
+    "REDEFINIR": {
+      "assunto": "Create a new Music Makers password",
+      "titulo": "Create a new password",
+      "texto": "Hi, {{nome}}! We got a request to access the account that already exists with this email. To continue, create a new password. The link is valid for 30 minutes.",
+      "botao": "Create new password",
+      "rodape": "If this wasn't you, ignore this email: your password stays the same."
+    }
+  }
+}
