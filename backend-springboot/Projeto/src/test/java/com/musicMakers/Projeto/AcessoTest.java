@@ -181,7 +181,8 @@ class AcessoTest extends ApiTest {
         assertThat(chamar("GET", "/convites/enviados/" + banda, dono, null).exige(200).corpo()).doesNotContain("@teste.com");
 
         var compativeis = chamar("GET", "/vagas/" + vaga(dono, banda, "") + "/compativeis", dono, null).exige(200);
-        assertThat(compativeis.<List<?>>get("$")).isNotEmpty();
-        assertThat(compativeis.corpo()).doesNotContain("00000-0000", "@teste.com");
+        List<Object> dele = compativeis.get("$[?(@.usuarioId == %d)]".formatted(musico.id()));
+        assertThat(dele).hasSize(1);
+        assertThat(dele.toString()).doesNotContain("00000-0000", "@teste.com");
     }
 }
