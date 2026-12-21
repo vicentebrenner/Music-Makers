@@ -9,7 +9,7 @@
 | 0. Base segura (feita em 20/12/2026) | Brechas fechadas, Spring atualizado, testes e CI |
 | 1. Cara nova | Identidade, página inicial, login e painel |
 | 2. Agenda de verdade | Eventos no servidor, presença e lembretes |
-| 3. Banda completa | Financeiro, partituras, setlist, permissões e divisão de cachê |
+| 3. Banda completa (feita em 21/12/2026) | Financeiro, partituras, setlist, permissões e divisão de cachê |
 | 4. Músicos e vagas | Perfil público, vagas e notificações |
 | 5. No ar | Publicação no domínio, PWA e limpeza |
 | 6. Play Store | App Android publicado |
@@ -145,6 +145,14 @@ Uma etapa por vez, na branch `fase-0-base-segura`. Cada uma termina com os teste
 - **Mais de uma banda:** seletor no topo do painel.
 - **Divisão de cachê** (por último): reparte o valor de um show entre os membros e marca quem já recebeu.
 
+Como ficou:
+
+- **Página do show:** cada compromisso tem a sua, com data, presença, setlist e cachê juntos.
+- **Setlist:** todo membro vê a ordem. Mudar a ordem e abrir partitura é de quem tem o repertório liberado.
+- **Cachê:** a parte de cada um vira uma saída no caixa, pendente até ser paga. Quem não cuida do caixa vê só a própria parte.
+- **Gestores:** pode ter vários, e a banda nunca fica sem nenhum.
+- **Arquivos:** qualquer serviço compatível com S3. No computador, o docker-compose sobe um local. Limites: 10 MB por arquivo, 10 por música ou lançamento e 200 MB por banda.
+
 **Pronto quando:** dá para cuidar de um show inteiro no app: data, presença, setlist, partituras e cachê.
 
 # Fase 4: músicos e vagas
@@ -202,7 +210,7 @@ Uma etapa por vez, na branch `fase-0-base-segura`. Cada uma termina com os teste
 
 - **Fase 0:** só a aprovação.
 - **Fase 1:** escolher o visual. Conferir a conta do Resend (e-mail) e o login do Google.
-- **Fase 3:** acesso ao Supabase, ou outro lugar para guardar arquivos.
+- **Fase 5 (era da 3):** um bucket privado no Supabase ou no Cloudflare R2, para guardar os arquivos no ar. As chaves vão no Render.
 - **Fase 5:** contas de hospedagem e do Sentry, e acesso ao Cloudflare.
 - **Fase 6:** acesso ao Play Console e pessoas para o teste fechado.
 
