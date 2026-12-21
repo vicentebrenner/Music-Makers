@@ -2,23 +2,30 @@ package com.musicMakers.Projeto.repository;
 
 import com.musicMakers.Projeto.domain.entity.Usuario;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
-
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import java.util.List;
 import java.util.Optional;
 
-@Repository
 public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
-    
-    // O retorno Optional é crucial para evitar NullPointerException e 
-    // permitir o uso de .isEmpty() ou .isPresent() nas verificações.
-    Optional<Usuario> findByEmail(String email);
 
-    Optional<Usuario> findByUsernameIgnoreCase(String username);
+    Optional<Usuario> findFirstByEmailIgnoreCase(String email);
 
-    java.util.List<Usuario> findByUsernameContainingIgnoreCaseAndTipoUsuario(String username, String tipoUsuario);
+    boolean existsByEmailIgnoreCase(String email);
 
-    java.util.List<Usuario> findByNomeContainingIgnoreCaseAndTipoUsuario(String nome, String tipoUsuario);
+    boolean existsByUsernameIgnoreCaseAndIdNot(String username, Long id);
 
-    // Se precisar verificar login de outra forma futuramente:
-    // Optional<Usuario> findByEmailAndSenha(String email, String senha);
+    @Query("""
+            SELECT u FROM Usuario u
+            WHERE u.tipoUsuario = 'MUSICO'
+              AND (LOWER(u.nome) LIKE LOWER(CONCAT('%', :termo, '%'))
+                OR LOWER(u.username) LIKE LOWER(CONCAT('%', :termo, '%'))
+                OR LOWER(u.email) = LOWER(:termo))
+            ORDER BY u.nome
+            LIMIT 20""")
+    List<Usuario> buscarMusicos(String termo);
+
+    @Modifying
+    @Query("DELETE FROM Usuario u WHERE u.id = :id")
+    void excluir(Long id);
 }

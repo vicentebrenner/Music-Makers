@@ -1,92 +1,68 @@
 package com.musicMakers.Projeto.service;
 
-import com.musicMakers.Projeto.domain.entity.Banda;
-import com.musicMakers.Projeto.domain.entity.Financeiro;
-import com.musicMakers.Projeto.domain.entity.Usuario;
+import com.musicMakers.Projeto.domain.dto.FinanceiroRequest;
 import com.musicMakers.Projeto.domain.dto.FinanceiroUpdateDTO;
+import com.musicMakers.Projeto.domain.entity.Financeiro;
+import com.musicMakers.Projeto.exception.ApiException;
 import com.musicMakers.Projeto.repository.BandaRepository;
 import com.musicMakers.Projeto.repository.FinanceiroRepository;
 import com.musicMakers.Projeto.security.AutorizacaoService;
-import com.musicMakers.Projeto.security.UsuarioAutenticadoProvider;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import java.util.List;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.time.LocalDate;
+import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class FinanceiroService {
 
-    @Autowired
-    private FinanceiroRepository financeiroRepository;
+    private static final String MODULO = "financeiro";
 
-    @Autowired
-    private BandaRepository bandaRepository;
+    private final FinanceiroRepository financeiroRepository;
+    private final BandaRepository bandaRepository;
+    private final AutorizacaoService autorizacao;
 
-    @Autowired
-    private UsuarioAutenticadoProvider usuarioAutenticadoProvider;
-
-    @Autowired
-    private AutorizacaoService autorizacaoService;
-
-    public List<Financeiro> listarTransacoes(Long bandaId) {
-        Usuario usuarioAtual = usuarioAutenticadoProvider.getUsuarioAutenticado();
-        autorizacaoService.exigirMembroDaBanda(bandaId, usuarioAtual);
-        return financeiroRepository.findByBandaId(bandaId);
+    public List<Financeiro> listar(Long bandaId) {
+        autorizacao.exigirModulo(bandaId, MODULO);
+        return financeiroRepository.findByBandaIdOrderByDataTransacaoDescIdDesc(bandaId);
     }
 
-    public Financeiro adicionarTransacao(Long bandaId, Financeiro financeiro) {
-        Banda banda = bandaRepository.findById(bandaId)
-                .orElseThrow(() -> new RuntimeException("Banda não encontrada"));
-
-        Usuario usuarioAtual = usuarioAutenticadoProvider.getUsuarioAutenticado();
-        autorizacaoService.exigirMembroDaBanda(bandaId, usuarioAtual);
-
-        financeiro.setBanda(banda);
-        if(financeiro.getDataTransacao() == null) {
-            financeiro.setDataTransacao(LocalDate.now());
-        }
-        if(financeiro.getStatus() == null) {
-            financeiro.setStatus("PAGO");
-        }
-        return financeiroRepository.save(financeiro);
+    @Transactional
+    public Financeiro adicionar(Long bandaId, FinanceiroRequest dados) {
+        autorizacao.exigirModulo(bandaId, MODULO);
+        Financeiro lancamento = new Financeiro();
+        lancamento.setBanda(bandaRepository.getReferenceById(bandaId));
+        lancamento.setTipo(dados.tipo());
+        lancamento.setDescricao(dados.descricao());
+        lancamento.setValor(dados.valor());
+        lancamento.setDataTransacao(dados.dataTransacao() == null ? LocalDate.now() : dados.dataTransacao());
+        lancamento.setCategoria(dados.categoria() == null || dados.categoria().isBlank() ? "Outros" : dados.categoria());
+        lancamento.setStatus(dados.status() == null ? "PAGO" : dados.status());
+        return financeiroRepository.save(lancamento);
     }
 
-    public void deletarTransacao(Long id) {
-        Financeiro financeiro = financeiroRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Transação não encontrada"));
-
-        Usuario usuarioAtual = usuarioAutenticadoProvider.getUsuarioAutenticado();
-        autorizacaoService.exigirMembroDaBanda(financeiro.getBanda().getId(), usuarioAtual);
-
-        financeiroRepository.deleteById(id);
+    @Transactional
+    public Financeiro atualizar(Long id, FinanceiroUpdateDTO dados) {
+        Financeiro lancamento = carregar(id);
+        Campos.seInformado(dados.tipo(), lancamento::setTipo);
+        Campos.seInformado(dados.descricao(), lancamento::setDescricao);
+        Campos.seInformado(dados.valor(), lancamento::setValor);
+        Campos.seInformado(dados.dataTransacao(), lancamento::setDataTransacao);
+        Campos.seInformado(dados.categoria(), lancamento::setCategoria);
+        Campos.seInformado(dados.status(), lancamento::setStatus);
+        return lancamento;
     }
 
-    public Financeiro atualizarTransacao(Long id, FinanceiroUpdateDTO dto) {
-        Financeiro financeiro = financeiroRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Transação não encontrada"));
+    @Transactional
+    public void excluir(Long id) {
+        financeiroRepository.delete(carregar(id));
+    }
 
-        Usuario usuarioAtual = usuarioAutenticadoProvider.getUsuarioAutenticado();
-        autorizacaoService.exigirMembroDaBanda(financeiro.getBanda().getId(), usuarioAtual);
-
-        if (dto.getTipo() != null) {
-            financeiro.setTipo(dto.getTipo());
-        }
-        if (dto.getDescricao() != null) {
-            financeiro.setDescricao(dto.getDescricao());
-        }
-        if (dto.getValor() != null) {
-            financeiro.setValor(dto.getValor());
-        }
-        if (dto.getDataTransacao() != null) {
-            financeiro.setDataTransacao(dto.getDataTransacao());
-        }
-        if (dto.getCategoria() != null) {
-            financeiro.setCategoria(dto.getCategoria());
-        }
-        if (dto.getStatus() != null) {
-            financeiro.setStatus(dto.getStatus());
-        }
-
-        return financeiroRepository.save(financeiro);
+    private Financeiro carregar(Long id) {
+        Financeiro lancamento = financeiroRepository.findById(id).orElseThrow(() -> ApiException.naoEncontrado("Lançamento não encontrado."));
+        autorizacao.exigirModulo(lancamento.getBanda().getId(), MODULO);
+        return lancamento;
     }
 }

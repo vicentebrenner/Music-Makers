@@ -1,114 +1,76 @@
 package com.musicMakers.Projeto.service;
 
+import com.musicMakers.Projeto.domain.dto.BandaRequest;
+import com.musicMakers.Projeto.domain.dto.BandaUpdateDTO;
 import com.musicMakers.Projeto.domain.entity.Banda;
 import com.musicMakers.Projeto.domain.entity.MembroBanda;
 import com.musicMakers.Projeto.domain.entity.Usuario;
-import com.musicMakers.Projeto.domain.dto.BandaUpdateDTO;
-import com.musicMakers.Projeto.exception.AcessoNegadoException;
+import com.musicMakers.Projeto.exception.ApiException;
 import com.musicMakers.Projeto.repository.BandaRepository;
 import com.musicMakers.Projeto.repository.MembroBandaRepository;
-import com.musicMakers.Projeto.repository.UsuarioRepository;
-import com.musicMakers.Projeto.repository.PermissaoMembroRepository;
 import com.musicMakers.Projeto.security.AutorizacaoService;
-import com.musicMakers.Projeto.security.UsuarioAutenticadoProvider;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-
 @Service
+@RequiredArgsConstructor
 public class BandaService {
 
-    @Autowired
-    private BandaRepository bandaRepository;
+    private final BandaRepository bandaRepository;
+    private final MembroBandaRepository membroRepository;
+    private final AutorizacaoService autorizacao;
 
-    @Autowired
-    private MembroBandaRepository membroBandaRepository;
-
-    @Autowired
-    private UsuarioRepository usuarioRepository;
-
-    @Autowired
-    private PermissaoMembroRepository permissaoMembroRepository;
-
-    @Autowired
-    private UsuarioAutenticadoProvider usuarioAutenticadoProvider;
-
-    @Autowired
-    private AutorizacaoService autorizacaoService;
-
-    public List<Banda> listarTodas() {
-        return bandaRepository.findAll();
-    }
-
-    public Banda buscarPorId(Long id) {
-        return bandaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Banda não encontrada"));
+    public Banda buscar(Long id) {
+        autorizacao.exigirMembro(id);
+        return carregar(id);
     }
 
     @Transactional
-    public Banda criarBanda(Banda banda, Long idUsuarioCriador) {
-        Usuario usuarioAtual = usuarioAutenticadoProvider.getUsuarioAutenticado();
-        autorizacaoService.exigirDonoRecurso(idUsuarioCriador, usuarioAtual);
-        if (!"GESTOR".equals(usuarioAtual.getTipoUsuario())) {
-            throw new AcessoNegadoException("Apenas gestores podem criar bandas.");
-        }
-
-        // Salva a banda
-        Banda novaBanda = bandaRepository.save(banda);
-
-        // CORREÇÃO: Passamos o Long direto, sem converter para int
-        Usuario criador = usuarioRepository.findById(idUsuarioCriador)
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
+    public Banda criar(BandaRequest dados) {
+        Usuario gestor = autorizacao.exigirContaGestor();
+        Banda banda = new Banda();
+        banda.setNome(dados.nome().trim());
+        banda.setGeneroMusical(dados.generoMusical());
+        banda.setDescricao(dados.descricao());
+        banda.setDataFormacao(dados.dataFormacao());
+        bandaRepository.save(banda);
 
         MembroBanda membro = new MembroBanda();
-        membro.setBanda(novaBanda);
-        membro.setUsuario(criador);
+        membro.setBanda(banda);
+        membro.setUsuario(gestor);
         membro.setFuncao("Fundador");
         membro.setGestor(true);
-        
-        membroBandaRepository.save(membro);
-
-        return novaBanda;
+        membroRepository.save(membro);
+        return banda;
     }
-    
-    public void deletarBanda(Long id) {
-        Usuario usuarioAtual = usuarioAutenticadoProvider.getUsuarioAutenticado();
-        autorizacaoService.exigirGestorDaBanda(id, usuarioAtual);
-        bandaRepository.deleteById(id);
+
+    @Transactional
+    public Banda atualizar(Long id, BandaUpdateDTO dados) {
+        autorizacao.exigirGestor(id);
+        Banda banda = carregar(id);
+        Campos.seInformado(dados.nome(), banda::setNome);
+        Campos.seInformado(dados.generoMusical(), banda::setGeneroMusical);
+        Campos.seInformado(dados.descricao(), banda::setDescricao);
+        Campos.seInformado(dados.dataFormacao(), banda::setDataFormacao);
+        return banda;
+    }
+
+    @Transactional
+    public void excluir(Long id) {
+        autorizacao.exigirGestor(id);
+        bandaRepository.excluir(id);
     }
 
     @Transactional
     public void removerMembro(Long membroId) {
-        MembroBanda membro = membroBandaRepository.findById(membroId)
-                .orElseThrow(() -> new RuntimeException("Membro não encontrado"));
-        Usuario usuarioAtual = usuarioAutenticadoProvider.getUsuarioAutenticado();
-        autorizacaoService.exigirGestorDaBanda(membro.getBanda().getId(), usuarioAtual);
-        permissaoMembroRepository.deleteAllByMembroBandaId(membroId);
-        membroBandaRepository.deleteById(membroId);
+        MembroBanda membro = membroRepository.findById(membroId).orElseThrow(() -> ApiException.naoEncontrado("Membro não encontrado."));
+        autorizacao.exigirGestor(membro.getBanda().getId());
+        if (Boolean.TRUE.equals(membro.getGestor())) throw ApiException.conflito("O gestor não pode ser removido da banda.");
+        membroRepository.excluir(membroId);
     }
 
-    @Transactional
-    public Banda atualizarBanda(Long id, BandaUpdateDTO dto) {
-        Banda banda = bandaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Banda não encontrada"));
-        Usuario usuarioAtual = usuarioAutenticadoProvider.getUsuarioAutenticado();
-        autorizacaoService.exigirGestorDaBanda(id, usuarioAtual);
-
-        if (dto.getNome() != null) {
-            banda.setNome(dto.getNome());
-        }
-        if (dto.getGeneroMusical() != null) {
-            banda.setGeneroMusical(dto.getGeneroMusical());
-        }
-        if (dto.getDescricao() != null) {
-            banda.setDescricao(dto.getDescricao());
-        }
-        if (dto.getDataFormacao() != null) {
-            banda.setDataFormacao(dto.getDataFormacao());
-        }
-
-        return bandaRepository.save(banda);
+    private Banda carregar(Long id) {
+        return bandaRepository.findById(id).orElseThrow(() -> ApiException.naoEncontrado("Banda não encontrada."));
     }
 }

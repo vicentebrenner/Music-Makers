@@ -1,14 +1,31 @@
 package com.musicMakers.Projeto.repository;
 
 import com.musicMakers.Projeto.domain.entity.MembroBanda;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
 import java.util.List;
 import java.util.Optional;
 
-@Repository
 public interface MembroBandaRepository extends JpaRepository<MembroBanda, Long> {
-    List<MembroBanda> findByBandaId(Long bandaId);
-    List<MembroBanda> findByUsuarioId(Long usuarioId);
+
+    @EntityGraph(attributePaths = "usuario")
+    List<MembroBanda> findByBandaIdOrderById(Long bandaId);
+
+    Optional<MembroBanda> findFirstByUsuarioIdOrderById(Long usuarioId);
+
     Optional<MembroBanda> findByBandaIdAndUsuarioId(Long bandaId, Long usuarioId);
+
+    boolean existsByBandaIdAndUsuarioId(Long bandaId, Long usuarioId);
+
+    @Query("""
+            SELECT COUNT(m) > 0 FROM MembroBanda m
+            WHERE m.usuario.id = :usuarioId AND m.gestor = true
+              AND NOT EXISTS (SELECT 1 FROM MembroBanda o WHERE o.banda = m.banda AND o.gestor = true AND o.usuario.id <> :usuarioId)""")
+    boolean ehUnicoGestorDeAlgumaBanda(Long usuarioId);
+
+    @Modifying
+    @Query("DELETE FROM MembroBanda m WHERE m.id = :id")
+    void excluir(Long id);
 }

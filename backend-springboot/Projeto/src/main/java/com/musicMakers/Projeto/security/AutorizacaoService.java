@@ -2,33 +2,55 @@ package com.musicMakers.Projeto.security;
 
 import com.musicMakers.Projeto.domain.entity.MembroBanda;
 import com.musicMakers.Projeto.domain.entity.Usuario;
-import com.musicMakers.Projeto.exception.AcessoNegadoException;
+import com.musicMakers.Projeto.exception.ApiException;
 import com.musicMakers.Projeto.repository.MembroBandaRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
+import com.musicMakers.Projeto.repository.PermissaoMembroRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
 
-@Component
+@Service
+@RequiredArgsConstructor
 public class AutorizacaoService {
 
-    @Autowired
-    private MembroBandaRepository membroBandaRepository;
+    private final MembroBandaRepository membroRepository;
+    private final PermissaoMembroRepository permissaoRepository;
 
-    public MembroBanda exigirMembroDaBanda(Long bandaId, Usuario usuario) {
-        return membroBandaRepository.findByBandaIdAndUsuarioId(bandaId, usuario.getId())
-                .orElseThrow(() -> new AcessoNegadoException("Você não é membro desta banda."));
+    public Usuario usuarioAtual() {
+        var autenticacao = SecurityContextHolder.getContext().getAuthentication();
+        if (autenticacao != null && autenticacao.getPrincipal() instanceof Usuario usuario) return usuario;
+        throw ApiException.naoAutenticado("Faça login para continuar.");
     }
 
-    public MembroBanda exigirGestorDaBanda(Long bandaId, Usuario usuario) {
-        MembroBanda membro = exigirMembroDaBanda(bandaId, usuario);
-        if (!Boolean.TRUE.equals(membro.getGestor())) {
-            throw new AcessoNegadoException("Apenas o gestor da banda pode realizar esta ação.");
+    public void exigirProprioUsuario(Long usuarioId) {
+        if (!usuarioAtual().getId().equals(usuarioId)) {
+            throw ApiException.acessoNegado("Você não tem permissão para acessar este recurso.");
         }
-        return membro;
     }
 
-    public void exigirDonoRecurso(Long usuarioIdDoRecurso, Usuario usuarioAutenticado) {
-        if (usuarioIdDoRecurso == null || !usuarioIdDoRecurso.equals(usuarioAutenticado.getId())) {
-            throw new AcessoNegadoException("Você não tem permissão para acessar este recurso.");
+    public Usuario exigirContaGestor() {
+        Usuario usuario = usuarioAtual();
+        if (!"GESTOR".equals(usuario.getTipoUsuario())) throw ApiException.acessoNegado("Disponível apenas para contas de gestor.");
+        return usuario;
+    }
+
+    public MembroBanda exigirMembro(Long bandaId) {
+        return membroRepository.findByBandaIdAndUsuarioId(bandaId, usuarioAtual().getId())
+                .orElseThrow(() -> ApiException.acessoNegado("Você não é membro desta banda."));
+    }
+
+    public void exigirGestor(Long bandaId) {
+        if (!ehGestor(exigirMembro(bandaId))) throw ApiException.acessoNegado("Apenas o gestor da banda pode realizar esta ação.");
+    }
+
+    public void exigirModulo(Long bandaId, String modulo) {
+        MembroBanda membro = exigirMembro(bandaId);
+        if (!ehGestor(membro) && !permissaoRepository.existsByMembroBandaIdAndModuloAndPermitidoTrue(membro.getId(), modulo)) {
+            throw ApiException.acessoNegado("Peça ao gestor acesso a este módulo.");
         }
+    }
+
+    private boolean ehGestor(MembroBanda membro) {
+        return Boolean.TRUE.equals(membro.getGestor());
     }
 }

@@ -1,55 +1,55 @@
 package com.musicMakers.Projeto.exception;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.ControllerAdvice;
-import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.context.request.WebRequest;
+import com.musicMakers.Projeto.domain.dto.ErroResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.hibernate.exception.ConstraintViolationException;
-import java.util.HashMap;
-import java.util.Map;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
-@ControllerAdvice
-public class GlobalExceptionHandler {
+import java.util.stream.Collectors;
 
-    @ExceptionHandler(AcessoNegadoException.class)
-    public ResponseEntity<Map<String, String>> handleAcessoNegadoException(AcessoNegadoException ex, WebRequest request) {
-        Map<String, String> response = new HashMap<>();
-        response.put("error", "Acesso Negado");
-        response.put("message", ex.getMessage());
-        return new ResponseEntity<>(response, HttpStatus.FORBIDDEN);
-    }
+@Slf4j
+@RestControllerAdvice
+public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
-    @ExceptionHandler(RuntimeException.class)
-    public ResponseEntity<Map<String, String>> handleRuntimeException(RuntimeException ex, WebRequest request) {
-        Map<String, String> response = new HashMap<>();
-        response.put("error", "Erro de Processamento");
-        response.put("message", ex.getMessage());
-        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    @ExceptionHandler(ApiException.class)
+    public ResponseEntity<Object> tratar(ApiException e) {
+        return responder(e.getStatus(), e.getMessage());
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
-    public ResponseEntity<Map<String, String>> handleDataIntegrityViolationException(DataIntegrityViolationException ex, WebRequest request) {
-        Map<String, String> response = new HashMap<>();
-        response.put("error", "Erro de Integridade de Dados");
-        response.put("message", "Erro ao salvar os dados. Verifique a integridade dos relacionamentos ou se as chaves estrangeiras são válidas.");
-        return new ResponseEntity<>(response, HttpStatus.CONFLICT);
-    }
-
-    @ExceptionHandler(ConstraintViolationException.class)
-    public ResponseEntity<Map<String, String>> handleConstraintViolationException(ConstraintViolationException ex, WebRequest request) {
-        Map<String, String> response = new HashMap<>();
-        response.put("error", "Erro de Validação");
-        response.put("message", "Campos obrigatórios não preenchidos ou com formato inválido.");
-        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    public ResponseEntity<Object> tratar(DataIntegrityViolationException e) {
+        log.warn("Dados recusados pelo banco: {}", e.getClass().getSimpleName());
+        return responder(HttpStatus.CONFLICT, "Não foi possível salvar: algum dado já existe ou passa do tamanho permitido.");
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<Map<String, String>> handleGlobalException(Exception ex, WebRequest request) {
-        Map<String, String> response = new HashMap<>();
-        response.put("error", "Erro Interno do Servidor");
-        response.put("message", "Ocorreu uma falha interna no servidor. Por favor, verifique os dados e tente novamente.");
-        return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
+    public ResponseEntity<Object> tratar(Exception e) {
+        log.error("Erro inesperado", e);
+        return responder(HttpStatus.INTERNAL_SERVER_ERROR, "Ocorreu uma falha no servidor. Tente novamente.");
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException e, HttpHeaders headers,
+                                                                  HttpStatusCode status, WebRequest request) {
+        return responder(status, e.getFieldErrors().stream().map(FieldError::getDefaultMessage).distinct().collect(Collectors.joining(" ")));
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleExceptionInternal(Exception e, Object body, HttpHeaders headers,
+                                                             HttpStatusCode status, WebRequest request) {
+        return responder(status, status.value() == 404 ? "Endereço não encontrado." : "Requisição inválida. Confira os dados enviados.");
+    }
+
+    private ResponseEntity<Object> responder(HttpStatusCode status, String mensagem) {
+        return ResponseEntity.status(status).body(new ErroResponse(status.value(), mensagem));
     }
 }

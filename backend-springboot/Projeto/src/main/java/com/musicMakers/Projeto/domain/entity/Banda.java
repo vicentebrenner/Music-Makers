@@ -1,15 +1,13 @@
 package com.musicMakers.Projeto.domain.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
-import lombok.ToString;
-import lombok.EqualsAndHashCode;
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import lombok.Getter;
+import lombok.Setter;
 import java.time.LocalDate;
-import java.util.List;
 
 @Entity
-@Data
+@Getter
+@Setter
 @Table(name = "banda")
 public class Banda {
     @Id
@@ -25,10 +23,4 @@ public class Banda {
     private LocalDate dataFormacao;
     
     private String descricao;
-
-    @JsonIgnore
-    @OneToMany(mappedBy = "banda")
-    @ToString.Exclude
-    @EqualsAndHashCode.Exclude
-    private List<MembroBanda> membros;
 }

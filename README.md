@@ -29,11 +29,10 @@ Java · Spring Boot · JavaScript · HTML/CSS · Android · Docker · Nginx
 ```bash
 git clone https://github.com/vicentebrenner/Music-Makers.git
 cd Music-Makers
+cp .env.example .env   # preencha JWT_SECRET / fill in JWT_SECRET
 docker compose up --build
 ```
 
-> 🇧🇷 Pode ser necessário configurar variáveis de ambiente antes de subir os serviços.
-> 🇺🇸 You may need to set environment variables before starting the services.
 
 ## 👥 Equipe / Team
 

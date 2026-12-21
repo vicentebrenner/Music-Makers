@@ -1,115 +1,58 @@
 package com.musicMakers.Projeto.controller;
 
-import com.musicMakers.Projeto.domain.entity.ConviteBanda;
+import com.musicMakers.Projeto.domain.dto.ConviteRequest;
+import com.musicMakers.Projeto.domain.dto.ConviteResponse;
 import com.musicMakers.Projeto.domain.entity.MembroBanda;
-import com.musicMakers.Projeto.domain.entity.Usuario;
-import com.musicMakers.Projeto.security.UsuarioAutenticadoProvider;
 import com.musicMakers.Projeto.service.ConviteService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 import java.util.Map;
 
 @RestController
 @RequestMapping("/api/convites")
+@RequiredArgsConstructor
 public class ConviteController {
 
-    @Autowired
-    private ConviteService conviteService;
+    private final ConviteService conviteService;
 
-    @Autowired
-    private UsuarioAutenticadoProvider usuarioAutenticadoProvider;
-
-    /**
-     * POST /api/convites
-     * Body: { "bandaId": 1, "usuarioConvidadoId": 3 }
-     */
-    @PostMapping
-    public ResponseEntity<?> enviarConvite(@RequestBody Map<String, Object> body) {
-        try {
-            Long bandaId = Long.valueOf(body.get("bandaId").toString());
-            Long usuarioConvidadoId = Long.valueOf(body.get("usuarioConvidadoId").toString());
-
-            Usuario usuarioAtual = usuarioAutenticadoProvider.getUsuarioAutenticado();
-            ConviteBanda convite = conviteService.enviarConvite(bandaId, usuarioAtual, usuarioConvidadoId);
-            return ResponseEntity.ok(convite);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-        }
-    }
-
-    /**
-     * GET /api/convites/pendentes
-     */
     @GetMapping("/pendentes")
-    public ResponseEntity<?> listarPendentes() {
-        try {
-            Usuario usuarioAtual = usuarioAutenticadoProvider.getUsuarioAutenticado();
-            List<ConviteBanda> pendentes = conviteService.listarPendentes(usuarioAtual.getId());
-            return ResponseEntity.ok(pendentes);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-        }
+    public List<ConviteResponse> listarPendentes() {
+        return conviteService.listarPendentes();
     }
 
-    /**
-     * GET /api/convites/enviados/{bandaId}
-     */
     @GetMapping("/enviados/{bandaId}")
-    public ResponseEntity<?> listarEnviados(@PathVariable Long bandaId) {
-        try {
-            List<ConviteBanda> enviados = conviteService.listarEnviados(bandaId);
-            return ResponseEntity.ok(enviados);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-        }
+    public List<ConviteResponse> listarEnviados(@PathVariable Long bandaId) {
+        return conviteService.listarEnviados(bandaId);
     }
 
-    /**
-     * PUT /api/convites/{id}/aceitar
-     */
+    @PostMapping
+    public ConviteResponse enviar(@Valid @RequestBody ConviteRequest dados) {
+        return conviteService.enviar(dados);
+    }
+
     @PutMapping("/{id}/aceitar")
-    public ResponseEntity<?> aceitarConvite(@PathVariable Long id) {
-        try {
-            Usuario usuarioAtual = usuarioAutenticadoProvider.getUsuarioAutenticado();
-            MembroBanda membro = conviteService.aceitarConvite(id, usuarioAtual.getId());
-            return ResponseEntity.ok(Map.of(
-                "message", "Convite aceito com sucesso!",
-                "membroId", membro.getId(),
-                "bandaId", membro.getBanda().getId(),
-                "gestor", Boolean.TRUE.equals(membro.getGestor())
-            ));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-        }
+    public Map<String, Object> aceitar(@PathVariable Long id) {
+        MembroBanda membro = conviteService.aceitar(id);
+        return Map.of("membroId", membro.getId(), "bandaId", membro.getBanda().getId(), "gestor", false);
     }
 
-    /**
-     * PUT /api/convites/{id}/recusar
-     */
     @PutMapping("/{id}/recusar")
-    public ResponseEntity<?> recusarConvite(@PathVariable Long id) {
-        try {
-            Usuario usuarioAtual = usuarioAutenticadoProvider.getUsuarioAutenticado();
-            conviteService.recusarConvite(id, usuarioAtual.getId());
-            return ResponseEntity.ok(Map.of("message", "Convite recusado com sucesso!"));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-        }
+    public void recusar(@PathVariable Long id) {
+        conviteService.recusar(id);
     }
 
-    /**
-     * DELETE /api/convites/{id}
-     */
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> cancelarConvite(@PathVariable Long id) {
-        try {
-            conviteService.cancelarConvite(id);
-            return ResponseEntity.ok(Map.of("message", "Convite cancelado com sucesso!"));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-        }
+    public void cancelar(@PathVariable Long id) {
+        conviteService.cancelar(id);
     }
 }

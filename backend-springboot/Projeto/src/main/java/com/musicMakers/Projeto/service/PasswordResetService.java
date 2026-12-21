@@ -1,10 +1,12 @@
 package com.musicMakers.Projeto.service;
 
+import com.musicMakers.Projeto.domain.dto.NovaSenhaRequest;
 import com.musicMakers.Projeto.domain.entity.PasswordResetToken;
-import com.musicMakers.Projeto.domain.entity.Usuario;
+import com.musicMakers.Projeto.exception.ApiException;
 import com.musicMakers.Projeto.repository.PasswordResetTokenRepository;
 import com.musicMakers.Projeto.repository.UsuarioRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.musicMakers.Projeto.security.LimiteTentativas;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -16,98 +18,57 @@ import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.Base64;
-import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
 public class PasswordResetService {
 
-    private static final int EXPIRACAO_MINUTOS = 30;
-    private static final String MENSAGEM_GENERICA =
-        "Se o e-mail informado estiver cadastrado, você receberá um link de redefinição em instantes.";
+    private static final int VALIDADE_MINUTOS = 30;
+    private static final SecureRandom ALEATORIO = new SecureRandom();
 
-    @Autowired
-    private UsuarioRepository usuarioRepository;
-
-    @Autowired
-    private PasswordResetTokenRepository tokenRepository;
-
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-
-    @Autowired
-    private EmailService emailService;
+    private final UsuarioRepository usuarioRepository;
+    private final PasswordResetTokenRepository tokenRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final EmailService emailService;
+    private final LimiteTentativas limite;
 
     @Value("${app.frontend-url}")
     private String frontendUrl;
 
-    /**
-     * Sempre retorna a mesma mensagem genérica, exista ou não o e-mail, para não permitir
-     * que alguém descubra quais e-mails estão cadastrados (enumeração de usuários).
-     */
     @Transactional
-    public String solicitarRecuperacao(String email) {
-        if (email != null && !email.trim().isEmpty()) {
-            Optional<Usuario> usuarioOpt = usuarioRepository.findByEmail(email.trim());
-            if (usuarioOpt.isPresent()) {
-                Usuario usuario = usuarioOpt.get();
-                String tokenBruto = gerarTokenSeguro();
+    public String solicitar(String email, String ip) {
+        limite.verificar(email, ip);
+        limite.registrar(email, ip);
+        usuarioRepository.findFirstByEmailIgnoreCase(email.trim()).ifPresent(usuario -> {
+            byte[] bytes = new byte[32];
+            ALEATORIO.nextBytes(bytes);
+            String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
 
-                PasswordResetToken resetToken = new PasswordResetToken();
-                resetToken.setUsuario(usuario);
-                resetToken.setTokenHash(hash(tokenBruto));
-                resetToken.setDataExpiracao(LocalDateTime.now().plusMinutes(EXPIRACAO_MINUTOS));
-                resetToken.setUsado(false);
-                tokenRepository.save(resetToken);
-
-                String link = frontendUrl + "/redefinir.html?token=" + tokenBruto;
-                emailService.enviarEmailRedefinicaoSenha(usuario.getEmail(), usuario.getNome(), link);
-            }
-        }
-        return MENSAGEM_GENERICA;
+            PasswordResetToken registro = new PasswordResetToken();
+            registro.setUsuario(usuario);
+            registro.setTokenHash(hash(token));
+            registro.setDataExpiracao(LocalDateTime.now().plusMinutes(VALIDADE_MINUTOS));
+            registro.setUsado(false);
+            tokenRepository.save(registro);
+            emailService.enviarRedefinicaoSenha(usuario.getEmail(), usuario.getNome(), frontendUrl + "/redefinir.html?token=" + token);
+        });
+        return "Se o e-mail informado estiver cadastrado, você receberá um link de redefinição em instantes.";
     }
 
     @Transactional
-    public String redefinirSenha(String tokenBruto, String novaSenha) {
-        if (tokenBruto == null || tokenBruto.trim().isEmpty()) {
-            throw new IllegalArgumentException("Link de redefinição inválido ou ausente.");
-        }
-        if (novaSenha == null || novaSenha.trim().length() < 6) {
-            throw new IllegalArgumentException("A nova senha deve ter pelo menos 6 caracteres.");
-        }
-
-        PasswordResetToken resetToken = tokenRepository.findByTokenHash(hash(tokenBruto.trim()))
-            .orElseThrow(() -> new IllegalArgumentException("Link de redefinição inválido ou já utilizado."));
-
-        if (Boolean.TRUE.equals(resetToken.getUsado())) {
-            throw new IllegalArgumentException("Este link de redefinição já foi utilizado.");
-        }
-        if (resetToken.getDataExpiracao().isBefore(LocalDateTime.now())) {
-            throw new IllegalArgumentException("Este link de redefinição expirou. Solicite um novo.");
-        }
-
-        Usuario usuario = resetToken.getUsuario();
-        usuario.setSenha(passwordEncoder.encode(novaSenha));
-        usuarioRepository.save(usuario);
-
-        resetToken.setUsado(true);
-        tokenRepository.save(resetToken);
-
-        return "Senha redefinida com sucesso!";
-    }
-
-    private String gerarTokenSeguro() {
-        byte[] bytes = new byte[32];
-        new SecureRandom().nextBytes(bytes);
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    public void redefinir(NovaSenhaRequest dados) {
+        PasswordResetToken token = tokenRepository.findByTokenHash(hash(dados.token().trim()))
+                .filter(t -> !t.getUsado() && t.getDataExpiracao().isAfter(LocalDateTime.now()))
+                .orElseThrow(() -> ApiException.invalido("Este link é inválido, já foi usado ou expirou. Peça um novo."));
+        token.getUsuario().setSenha(passwordEncoder.encode(dados.novaSenha()));
+        token.setUsado(true);
     }
 
     private String hash(String valor) {
         try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] hashBytes = digest.digest(valor.getBytes(StandardCharsets.UTF_8));
-            return Base64.getEncoder().encodeToString(hashBytes);
+            return Base64.getEncoder().encodeToString(MessageDigest.getInstance("SHA-256").digest(valor.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException e) {
-            throw new RuntimeException(e);
+            throw new IllegalStateException(e);
         }
     }
 }

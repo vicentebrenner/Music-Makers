@@ -1,145 +1,114 @@
 package com.musicMakers.Projeto.service;
 
-import com.musicMakers.Projeto.domain.entity.*;
-import com.musicMakers.Projeto.repository.*;
+import com.musicMakers.Projeto.domain.dto.ConviteRequest;
+import com.musicMakers.Projeto.domain.dto.ConviteResponse;
+import com.musicMakers.Projeto.domain.entity.ConviteBanda;
+import com.musicMakers.Projeto.domain.entity.MembroBanda;
+import com.musicMakers.Projeto.domain.entity.PerfilMusico;
+import com.musicMakers.Projeto.domain.entity.Usuario;
+import com.musicMakers.Projeto.exception.ApiException;
+import com.musicMakers.Projeto.repository.BandaRepository;
+import com.musicMakers.Projeto.repository.ConviteBandaRepository;
+import com.musicMakers.Projeto.repository.MembroBandaRepository;
+import com.musicMakers.Projeto.repository.PerfilMusicoRepository;
+import com.musicMakers.Projeto.repository.UsuarioRepository;
 import com.musicMakers.Projeto.security.AutorizacaoService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
 public class ConviteService {
 
-    @Autowired
-    private ConviteBandaRepository conviteRepository;
+    private static final String PENDENTE = "PENDENTE";
+    private static final int TAMANHO_FUNCAO = 100;
 
-    @Autowired
-    private BandaRepository bandaRepository;
+    private final ConviteBandaRepository conviteRepository;
+    private final BandaRepository bandaRepository;
+    private final UsuarioRepository usuarioRepository;
+    private final PerfilMusicoRepository perfilRepository;
+    private final MembroBandaRepository membroRepository;
+    private final AutorizacaoService autorizacao;
 
-    @Autowired
-    private UsuarioRepository usuarioRepository;
-
-    @Autowired
-    private MembroBandaRepository membroBandaRepository;
-
-    @Autowired
-    private PermissaoMembroRepository permissaoRepository;
-
-    @Autowired
-    private AutorizacaoService autorizacaoService;
-
-    public List<ConviteBanda> listarPendentes(Long usuarioId) {
-        return conviteRepository.findByUsuarioConvidadoIdAndStatus(usuarioId, "PENDENTE");
+    public List<ConviteResponse> listarPendentes() {
+        return conviteRepository.findByUsuarioConvidadoIdAndStatusOrderById(autorizacao.usuarioAtual().getId(), PENDENTE)
+                .stream().map(ConviteResponse::de).toList();
     }
 
-    public List<ConviteBanda> listarEnviados(Long bandaId) {
-        return conviteRepository.findByBandaId(bandaId);
+    public List<ConviteResponse> listarEnviados(Long bandaId) {
+        autorizacao.exigirModulo(bandaId, "membros");
+        return conviteRepository.findByBandaIdOrderById(bandaId).stream().map(ConviteResponse::de).toList();
     }
 
     @Transactional
-    public ConviteBanda enviarConvite(Long bandaId, Usuario usuarioAutenticado, Long usuarioConvidadoId) {
-        Banda banda = bandaRepository.findById(bandaId)
-                .orElseThrow(() -> new RuntimeException("Banda não encontrada"));
-
-        autorizacaoService.exigirGestorDaBanda(bandaId, usuarioAutenticado);
-
-        Usuario convidado = usuarioRepository.findById(usuarioConvidadoId)
-                .orElseThrow(() -> new RuntimeException("Músico convidado não encontrado"));
-
-        // Verificar se já é membro da banda
-        List<MembroBanda> membros = membroBandaRepository.findByBandaId(bandaId);
-        boolean jaEhMembro = membros.stream()
-                .anyMatch(m -> m.getUsuario().getId().equals(usuarioConvidadoId));
-        if (jaEhMembro) {
-            throw new RuntimeException("Este músico já é integrante da sua banda.");
+    public ConviteResponse enviar(ConviteRequest dados) {
+        autorizacao.exigirGestor(dados.bandaId());
+        Usuario convidado = usuarioRepository.findById(dados.usuarioConvidadoId())
+                .filter(u -> "MUSICO".equals(u.getTipoUsuario()))
+                .orElseThrow(() -> ApiException.naoEncontrado("Músico não encontrado."));
+        if (membroRepository.existsByBandaIdAndUsuarioId(dados.bandaId(), convidado.getId())) {
+            throw ApiException.conflito("Este músico já é integrante da sua banda.");
         }
-
-        // Verificar se já tem convite pendente
-        Optional<ConviteBanda> convitePendente = conviteRepository
-                .findFirstByBandaIdAndUsuarioConvidadoIdAndStatus(bandaId, usuarioConvidadoId, "PENDENTE");
-        if (convitePendente.isPresent()) {
-            throw new RuntimeException("Já existe um convite pendente para este músico.");
+        if (conviteRepository.existsByBandaIdAndUsuarioConvidadoIdAndStatus(dados.bandaId(), convidado.getId(), PENDENTE)) {
+            throw ApiException.conflito("Já existe um convite pendente para este músico.");
         }
-
         ConviteBanda convite = new ConviteBanda();
-        convite.setBanda(banda);
-        convite.setUsuarioGestor(usuarioAutenticado);
+        convite.setBanda(bandaRepository.findById(dados.bandaId()).orElseThrow());
+        convite.setUsuarioGestor(autorizacao.usuarioAtual());
         convite.setUsuarioConvidado(convidado);
-        convite.setStatus("PENDENTE");
-        convite.setDataEnvio(LocalDateTime.now());
-
-        return conviteRepository.save(convite);
+        return ConviteResponse.de(conviteRepository.save(convite));
     }
 
     @Transactional
-    public MembroBanda aceitarConvite(Long conviteId, Long usuarioId) {
-        ConviteBanda convite = conviteRepository.findById(conviteId)
-                .orElseThrow(() -> new RuntimeException("Convite não encontrado"));
-
-        if (!convite.getUsuarioConvidado().getId().equals(usuarioId)) {
-            throw new RuntimeException("Este convite não pertence a você.");
+    public MembroBanda aceitar(Long id) {
+        ConviteBanda convite = responder(id, "ACEITO");
+        Long usuarioId = convite.getUsuarioConvidado().getId();
+        if (membroRepository.existsByBandaIdAndUsuarioId(convite.getBanda().getId(), usuarioId)) {
+            throw ApiException.conflito("Você já faz parte desta banda.");
         }
+        PerfilMusico perfil = perfilRepository.findByUsuarioId(usuarioId);
+        String instrumentos = perfil == null ? null : perfil.getInstrumentosPrincipais();
 
-        if (!"PENDENTE".equals(convite.getStatus())) {
-            throw new RuntimeException("Este convite já foi respondido ou cancelado.");
-        }
-
-        convite.setStatus("ACEITO");
-        convite.setDataResposta(LocalDateTime.now());
-        conviteRepository.save(convite);
-
-        // Criar MembroBanda
         MembroBanda membro = new MembroBanda();
         membro.setBanda(convite.getBanda());
         membro.setUsuario(convite.getUsuarioConvidado());
         membro.setGestor(false);
-
-        String funcao = "Músico";
-        if (convite.getUsuarioConvidado().getPerfilMusico() != null &&
-                convite.getUsuarioConvidado().getPerfilMusico().getInstrumentosPrincipais() != null) {
-            funcao = convite.getUsuarioConvidado().getPerfilMusico().getInstrumentosPrincipais();
-        }
-        membro.setFuncao(funcao);
-
-        MembroBanda novoMembro = membroBandaRepository.save(membro);
-
-        // Criar permissões padrão (todas false)
-        List<String> modulos = List.of("agenda", "financeiro", "membros", "repertorio");
-        for (String modulo : modulos) {
-            PermissaoMembro p = new PermissaoMembro();
-            p.setMembroBanda(novoMembro);
-            p.setModulo(modulo);
-            p.setPermitido(false);
-            permissaoRepository.save(p);
-        }
-
-        return novoMembro;
+        membro.setFuncao(instrumentos == null || instrumentos.isBlank() ? "Músico"
+                : instrumentos.substring(0, Math.min(instrumentos.length(), TAMANHO_FUNCAO)));
+        return membroRepository.save(membro);
     }
 
     @Transactional
-    public void recusarConvite(Long conviteId, Long usuarioId) {
-        ConviteBanda convite = conviteRepository.findById(conviteId)
-                .orElseThrow(() -> new RuntimeException("Convite não encontrado"));
+    public void recusar(Long id) {
+        responder(id, "RECUSADO");
+    }
 
-        if (!convite.getUsuarioConvidado().getId().equals(usuarioId)) {
-            throw new RuntimeException("Este convite não pertence a você.");
-        }
+    @Transactional
+    public void cancelar(Long id) {
+        ConviteBanda convite = carregar(id);
+        autorizacao.exigirGestor(convite.getBanda().getId());
+        exigirPendente(convite);
+        conviteRepository.delete(convite);
+    }
 
-        if (!"PENDENTE".equals(convite.getStatus())) {
-            throw new RuntimeException("Este convite já foi respondido ou cancelado.");
-        }
-
-        convite.setStatus("RECUSADO");
+    private ConviteBanda responder(Long id, String status) {
+        ConviteBanda convite = carregar(id);
+        autorizacao.exigirProprioUsuario(convite.getUsuarioConvidado().getId());
+        exigirPendente(convite);
+        convite.setStatus(status);
         convite.setDataResposta(LocalDateTime.now());
-        conviteRepository.save(convite);
+        return convite;
     }
 
-    @Transactional
-    public void cancelarConvite(Long id) {
-        conviteRepository.deleteById(id);
+    private void exigirPendente(ConviteBanda convite) {
+        if (!PENDENTE.equals(convite.getStatus())) throw ApiException.conflito("Este convite já foi respondido.");
+    }
+
+    private ConviteBanda carregar(Long id) {
+        return conviteRepository.findById(id).orElseThrow(() -> ApiException.naoEncontrado("Convite não encontrado."));
     }
 }

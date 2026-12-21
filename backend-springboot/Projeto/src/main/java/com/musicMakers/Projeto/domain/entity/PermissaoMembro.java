@@ -1,10 +1,12 @@
 package com.musicMakers.Projeto.domain.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
-@Data
+@Getter
+@Setter
 @Table(name = "permissao_membro", uniqueConstraints = {
     @UniqueConstraint(columnNames = {"membro_banda_id", "modulo"})
 })
@@ -14,7 +16,7 @@ public class PermissaoMembro {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "membro_banda_id", nullable = false)
     private MembroBanda membroBanda;
 

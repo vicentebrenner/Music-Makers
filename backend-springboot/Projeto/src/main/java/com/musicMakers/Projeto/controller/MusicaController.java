@@ -1,38 +1,49 @@
 package com.musicMakers.Projeto.controller;
 
+import com.musicMakers.Projeto.domain.dto.MusicaRequest;
 import com.musicMakers.Projeto.domain.dto.MusicaUpdateDTO;
 import com.musicMakers.Projeto.domain.entity.Musica;
 import com.musicMakers.Projeto.service.MusicaService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/musicas")
+@RequiredArgsConstructor
 public class MusicaController {
 
-    @Autowired
-    private MusicaService musicaService;
+    private final MusicaService musicaService;
 
     @GetMapping("/banda/{bandaId}")
-    public List<Musica> listarPorBanda(@PathVariable Long bandaId) {
-        return musicaService.listarPorBanda(bandaId);
+    public List<Musica> listar(@PathVariable Long bandaId) {
+        return musicaService.listar(bandaId);
     }
 
     @PostMapping("/banda/{bandaId}")
-    public ResponseEntity<Musica> adicionarMusica(@PathVariable Long bandaId, @RequestBody Musica musica) {
-        return ResponseEntity.ok(musicaService.adicionarMusica(bandaId, musica));
+    public Musica adicionar(@PathVariable Long bandaId, @Valid @RequestBody MusicaRequest dados) {
+        return musicaService.adicionar(bandaId, dados);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Musica> atualizarMusica(@PathVariable Long id, @RequestBody MusicaUpdateDTO dto) {
-        return ResponseEntity.ok(musicaService.atualizarMusica(id, dto));
+    public Musica atualizar(@PathVariable Long id, @Valid @RequestBody MusicaUpdateDTO dados) {
+        return musicaService.atualizar(id, dados);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletarMusica(@PathVariable Long id) {
-        musicaService.deletarMusica(id);
-        return ResponseEntity.noContent().build();
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void excluir(@PathVariable Long id) {
+        musicaService.excluir(id);
     }
 }

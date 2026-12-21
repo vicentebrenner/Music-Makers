@@ -1,88 +1,62 @@
 package com.musicMakers.Projeto.service;
 
+import com.musicMakers.Projeto.domain.dto.CandidaturaResponseDTO;
 import com.musicMakers.Projeto.domain.entity.Candidatura;
 import com.musicMakers.Projeto.domain.entity.PerfilMusico;
-import com.musicMakers.Projeto.domain.entity.Usuario;
 import com.musicMakers.Projeto.domain.entity.Vaga;
+import com.musicMakers.Projeto.exception.ApiException;
 import com.musicMakers.Projeto.repository.CandidaturaRepository;
 import com.musicMakers.Projeto.repository.PerfilMusicoRepository;
 import com.musicMakers.Projeto.repository.VagaRepository;
 import com.musicMakers.Projeto.security.AutorizacaoService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class CandidaturaService {
 
-    @Autowired
-    private CandidaturaRepository candidaturaRepository;
-
-    @Autowired
-    private VagaRepository vagaRepository;
-
-    @Autowired
-    private PerfilMusicoRepository perfilMusicoRepository;
-
-    @Autowired
-    private AutorizacaoService autorizacaoService;
+    private final CandidaturaRepository candidaturaRepository;
+    private final VagaRepository vagaRepository;
+    private final PerfilMusicoRepository perfilRepository;
+    private final AutorizacaoService autorizacao;
 
     @Transactional
-    public Candidatura candidatar(Long vagaId, Usuario usuarioAutenticado) {
-        PerfilMusico perfilMusico = perfilMusicoRepository.findByUsuarioId(usuarioAutenticado.getId());
-        if (perfilMusico == null) {
-            throw new RuntimeException("Complete seu perfil de músico antes de se candidatar.");
+    public CandidaturaResponseDTO candidatar(Long vagaId) {
+        PerfilMusico perfil = perfilRepository.findByUsuarioId(autorizacao.usuarioAtual().getId());
+        if (perfil == null) throw ApiException.conflito("Complete seu perfil de músico antes de se candidatar.");
+        Vaga vaga = vagaRepository.findById(vagaId).orElseThrow(() -> ApiException.naoEncontrado("Vaga não encontrada."));
+        if (!vaga.aceitaCandidaturas()) throw ApiException.conflito("Esta vaga não está mais aberta para candidaturas.");
+        if (candidaturaRepository.existsByVagaIdAndPerfilMusicoId(vagaId, perfil.getId())) {
+            throw ApiException.conflito("Você já se candidatou a esta vaga.");
         }
-
-        Vaga vaga = vagaRepository.findById(vagaId)
-                .orElseThrow(() -> new RuntimeException("Vaga não encontrada"));
-
-        if (!"ABERTA".equals(vaga.getStatus())) {
-            throw new RuntimeException("Esta vaga não está mais aberta para candidaturas.");
-        }
-
-        candidaturaRepository.findByVagaIdAndPerfilMusicoId(vagaId, perfilMusico.getId())
-                .ifPresent(c -> {
-                    throw new RuntimeException("Você já se candidatou a esta vaga.");
-                });
-
         Candidatura candidatura = new Candidatura();
         candidatura.setVaga(vaga);
-        candidatura.setPerfilMusico(perfilMusico);
+        candidatura.setPerfilMusico(perfil);
         candidatura.setStatus("PENDENTE");
-        candidatura.setDataCandidatura(LocalDateTime.now());
-
-        return candidaturaRepository.save(candidatura);
+        return CandidaturaResponseDTO.fromEntity(candidaturaRepository.save(candidatura));
     }
 
-    public List<Candidatura> listarPorVaga(Long vagaId, Usuario usuarioAutenticado) {
-        Vaga vaga = vagaRepository.findById(vagaId)
-                .orElseThrow(() -> new RuntimeException("Vaga não encontrada"));
-
-        autorizacaoService.exigirGestorDaBanda(vaga.getBanda().getId(), usuarioAutenticado);
-
-        return candidaturaRepository.findByVagaId(vagaId);
+    public List<CandidaturaResponseDTO> listarPorVaga(Long vagaId) {
+        Vaga vaga = vagaRepository.findById(vagaId).orElseThrow(() -> ApiException.naoEncontrado("Vaga não encontrada."));
+        autorizacao.exigirGestor(vaga.getBandaId());
+        return candidaturaRepository.findByVagaIdOrderById(vagaId).stream().map(CandidaturaResponseDTO::fromEntity).toList();
     }
 
-    public List<Candidatura> listarMinhas(Usuario usuarioAutenticado) {
-        return candidaturaRepository.findByPerfilMusico_UsuarioId(usuarioAutenticado.getId());
+    public List<CandidaturaResponseDTO> listarMinhas() {
+        return candidaturaRepository.findByPerfilMusico_UsuarioIdOrderById(autorizacao.usuarioAtual().getId())
+                .stream().map(CandidaturaResponseDTO::fromEntity).toList();
     }
 
     @Transactional
-    public Candidatura atualizarStatus(Long candidaturaId, String novoStatus, Usuario usuarioAutenticado) {
-        Candidatura candidatura = candidaturaRepository.findById(candidaturaId)
-                .orElseThrow(() -> new RuntimeException("Candidatura não encontrada"));
-
-        autorizacaoService.exigirGestorDaBanda(candidatura.getVaga().getBanda().getId(), usuarioAutenticado);
-
-        if (!"PENDENTE".equals(candidatura.getStatus())) {
-            throw new RuntimeException("Esta candidatura já foi avaliada.");
-        }
-
-        candidatura.setStatus(novoStatus);
-        return candidaturaRepository.save(candidatura);
+    public CandidaturaResponseDTO avaliar(Long id, String status) {
+        Candidatura candidatura = candidaturaRepository.findById(id).orElseThrow(() -> ApiException.naoEncontrado("Candidatura não encontrada."));
+        autorizacao.exigirGestor(candidatura.getVaga().getBandaId());
+        if (!"PENDENTE".equals(candidatura.getStatus())) throw ApiException.conflito("Esta candidatura já foi avaliada.");
+        candidatura.setStatus(status);
+        return CandidaturaResponseDTO.fromEntity(candidatura);
     }
 }

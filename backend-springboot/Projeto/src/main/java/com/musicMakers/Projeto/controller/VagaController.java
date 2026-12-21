@@ -1,54 +1,64 @@
 package com.musicMakers.Projeto.controller;
 
-import com.musicMakers.Projeto.domain.entity.Vaga;
-import com.musicMakers.Projeto.domain.dto.VagaRequestDTO;
-import com.musicMakers.Projeto.service.VagaService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import com.musicMakers.Projeto.domain.dto.CandidatoCompativelDTO;
-import org.springframework.web.bind.annotation.*;
+import com.musicMakers.Projeto.domain.dto.VagaRequestDTO;
+import com.musicMakers.Projeto.domain.entity.Vaga;
+import com.musicMakers.Projeto.service.VagaService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/vagas")
+@RequiredArgsConstructor
 public class VagaController {
 
-    @Autowired
-    private VagaService vagaService;
+    private final VagaService vagaService;
 
     @GetMapping
     public List<Vaga> listarAbertas() {
         return vagaService.listarAbertas();
     }
 
-    @PostMapping("/banda/{bandaId}")
-    public ResponseEntity<Vaga> criarVaga(@PathVariable Long bandaId, @RequestBody VagaRequestDTO dto) {
-        return ResponseEntity.ok(vagaService.criarVaga(bandaId, dto));
+    @GetMapping("/{id}")
+    public Vaga buscar(@PathVariable Long id) {
+        return vagaService.buscar(id);
     }
 
     @GetMapping("/banda/{bandaId}")
-    public ResponseEntity<List<Vaga>> listarPorBanda(@PathVariable Long bandaId) {
-        return ResponseEntity.ok(vagaService.listarPorBanda(bandaId));
-    }
-
-    @GetMapping("/{id}")
-    public ResponseEntity<Vaga> buscarPorId(@PathVariable Long id) {
-        return ResponseEntity.ok(vagaService.buscarPorId(id));
-    }
-
-    @PutMapping("/{id}")
-    public ResponseEntity<Vaga> atualizarVaga(@PathVariable Long id, @RequestBody VagaRequestDTO dto) {
-        return ResponseEntity.ok(vagaService.atualizarVaga(id, dto));
+    public List<Vaga> listarPorBanda(@PathVariable Long bandaId) {
+        return vagaService.listarPorBanda(bandaId);
     }
 
     @GetMapping("/{id}/candidatos-compativeis")
-    public ResponseEntity<List<CandidatoCompativelDTO>> buscarCandidatosCompativeis(@PathVariable Long id) {
-        return ResponseEntity.ok(vagaService.buscarCandidatosCompativeis(id));
+    public List<CandidatoCompativelDTO> buscarCompativeis(@PathVariable Long id) {
+        return vagaService.buscarCompativeis(id);
+    }
+
+    @PostMapping("/banda/{bandaId}")
+    public Vaga criar(@PathVariable Long bandaId, @Valid @RequestBody VagaRequestDTO dados) {
+        return vagaService.criar(bandaId, dados);
+    }
+
+    @PutMapping("/{id}")
+    public Vaga atualizar(@PathVariable Long id, @Valid @RequestBody VagaRequestDTO dados) {
+        return vagaService.atualizar(id, dados);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletarVaga(@PathVariable Long id) {
-        vagaService.deletarVaga(id);
-        return ResponseEntity.noContent().build();
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void excluir(@PathVariable Long id) {
+        vagaService.excluir(id);
     }
 }

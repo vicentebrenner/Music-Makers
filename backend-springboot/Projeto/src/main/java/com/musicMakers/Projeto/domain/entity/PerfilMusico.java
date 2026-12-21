@@ -1,13 +1,13 @@
 package com.musicMakers.Projeto.domain.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
-import lombok.ToString;
-import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
-@Data
+@Getter
+@Setter
 @Table(name = "perfil_musico")
 public class PerfilMusico {
     @Id
@@ -15,10 +15,8 @@ public class PerfilMusico {
     private Long id;
 
     @JsonIgnore
-    @OneToOne
+    @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id", referencedColumnName = "id")
-    @ToString.Exclude
-    @EqualsAndHashCode.Exclude
     private Usuario usuario;
 
     @Column(name = "instrumentos_principais", columnDefinition = "TEXT")
