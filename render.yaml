@@ -1,13 +1,18 @@
 services:
-  # Backend Spring Boot (API REST)
-  - name: musicmakers-backend
+  # Site e API no mesmo endereço, em um projeto só
+  - name: musicmakers
     type: web
     runtime: docker
-    # plan: free
-    dockerfilePath: ./backend-springboot/Projeto/Dockerfile
-    dockerContext: ./backend-springboot/Projeto
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/sessao
     envVars:
-      # Banco de dados (Supabase) — preencha manualmente no dashboard do Render
+      # Endereço público, com https e sem barra no fim. Monta os links dos e-mails e liga o cookie seguro
+      - key: FRONTEND_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      # Banco (Supabase)
       - key: DB_HOST
         sync: false
       - key: DB_PORT
@@ -20,46 +25,10 @@ services:
         sync: false
       - key: DB_SSLMODE
         value: require
-      - key: SPRING_FLYWAY_ENABLED
-        value: "true"
-      - key: JPA_DDL_AUTO
-        value: validate
-      - key: JPA_SHOW_SQL
-        value: "false"
-      # Segurança
-      - key: JWT_SECRET
-        generateValue: true
-      # CORS — defina como a URL do frontend depois do primeiro deploy (ex: https://musicmakers-frontend.onrender.com)
-      - key: CORS_ALLOWED_ORIGINS
-        sync: false
-      # URL pública do frontend — usada para montar o link de redefinição de senha no e-mail
-      # (ex: https://musicmakers-frontend.onrender.com), defina depois do primeiro deploy
-      - key: FRONTEND_URL
-        sync: false
-      # E-mail via API HTTP do Resend (recuperação de senha) — SMTP não funciona no Render,
-      # que bloqueia conexões de saída nas portas 25/465/587
+      # E-mail (Resend). O domínio do remetente precisa estar verificado
       - key: RESEND_API_KEY
         sync: false
       - key: RESEND_FROM_EMAIL
-        value: "MusicMakers <onboarding@resend.dev>"
-      # Login com Google (opcional)
-      - key: GOOGLE_CLIENT_ID
         sync: false
-      # Logging
-      - key: LOG_LEVEL_SECURITY
-        value: INFO
-      - key: LOG_LEVEL_WEB
-        value: INFO
-
-  # Frontend estático (HTML/CSS/JS puro)
-  - name: musicmakers-frontend
-    type: web
-    runtime: static
-    # plan: free
-    rootDir: frontend
-    buildCommand: node generate-config.js
-    staticPublishPath: .
-    envVars:
-      # URL pública do backend (defina após o deploy do backend, ex: https://musicmakers-backend.onrender.com)
-      - key: API_BASE_URL
+      - key: GOOGLE_CLIENT_ID
         sync: false

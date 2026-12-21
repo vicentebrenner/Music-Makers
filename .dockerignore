@@ -1,0 +1,7 @@
+*
+!web
+!backend-springboot/Projeto/pom.xml
+!backend-springboot/Projeto/src
+web/node_modules
+web/dist
+**/.env*

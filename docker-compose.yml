@@ -9,7 +9,7 @@ services:
     ports:
       - "5433:5432"
     volumes:
-      - postgres_data_new:/var/lib/postgresql/data
+      - banco:/var/lib/postgresql/data
     networks:
       - musicmakers-network
     healthcheck:
@@ -20,7 +20,7 @@ services:
 
   backend:
     build: 
-      context: ./backend-springboot/Projeto
+      context: .
     container_name: musicmakers-backend
     ports:
       - "8081:8080"
@@ -32,7 +32,8 @@ services:
       - RESEND_FROM_EMAIL
       - GOOGLE_CLIENT_ID
       - SWAGGER_ENABLED
-      - FRONTEND_URL=http://localhost
+      - FRONTEND_URL=http://localhost:8081
+      - LOGIN_ANTIGO=true
     depends_on:
       db:
         condition: service_healthy
@@ -55,7 +56,7 @@ services:
     restart: always
 
 volumes:
-  postgres_data_new:
+  banco:
 
 networks:
   musicmakers-network:
