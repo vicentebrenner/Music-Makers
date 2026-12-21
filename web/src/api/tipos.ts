@@ -100,6 +100,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/eventos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["atualizar_3"];
+        post?: never;
+        delete: operations["excluir_3"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/eventos/{id}/presenca": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["responder"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/convites/{id}/recusar": {
         parameters: {
             query?: never;
@@ -204,9 +236,9 @@ export interface paths {
             cookie?: never;
         };
         get: operations["buscar_2"];
-        put: operations["atualizar_3"];
+        put: operations["atualizar_4"];
         post?: never;
-        delete: operations["excluir_3"];
+        delete: operations["excluir_4"];
         options?: never;
         head?: never;
         patch?: never;
@@ -318,6 +350,22 @@ export interface paths {
         get: operations["listar_1"];
         put?: never;
         post: operations["adicionar_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/eventos/banda/{bandaId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listar_2"];
+        put?: never;
+        post: operations["criar_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -436,6 +484,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/calendario": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["situacao"];
+        put?: never;
+        post: operations["criar_2"];
+        delete: operations["desligar"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/bandas": {
         parameters: {
             query?: never;
@@ -445,7 +509,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["criar_1"];
+        post: operations["criar_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -564,6 +628,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/eventos/banda/{bandaId}/conflitos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["conflitos"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/convites/pendentes": {
         parameters: {
             query?: never;
@@ -628,6 +708,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/calendario/{token}.ics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["exportar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/usuarios/{id}": {
         parameters: {
             query?: never;
@@ -638,7 +734,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["excluir_4"];
+        delete: operations["excluir_5"];
         options?: never;
         head?: never;
         patch?: never;
@@ -721,9 +817,9 @@ export interface components {
             cidade: string;
             bairro: string;
             funcao: string;
-            bandaNome: string;
             /** Format: int64 */
             bandaId: number;
+            bandaNome: string;
         };
         AlterarTipoRequest: {
             tipoUsuario: string;
@@ -765,6 +861,26 @@ export interface components {
             dataTransacao: string;
             categoria: string;
             status: string;
+        };
+        EventoRequest: {
+            /** @enum {string} */
+            tipo: "ENSAIO" | "SHOW" | "OUTRO";
+            titulo?: string;
+            /** Format: date-time */
+            inicio: string;
+            /** Format: date-time */
+            fim: string;
+            local?: string;
+            descricao?: string;
+            /** Format: int32 */
+            repeteSemanas?: number;
+            /** Format: date */
+            repeteAte?: string;
+            avisar?: boolean;
+        };
+        PresencaRequest: {
+            /** @enum {string} */
+            resposta: "VOU" | "TALVEZ" | "NAO_VOU";
         };
         PreferenciasRequest: {
             tema: string;
@@ -998,6 +1114,10 @@ export interface components {
             /** Format: int64 */
             vagaId: number;
         };
+        CalendarioResponse: {
+            ativo: boolean;
+            endereco: string;
+        };
         BandaRequest: {
             nome: string;
             generoMusical?: string;
@@ -1047,8 +1167,28 @@ export interface components {
             /** Format: int64 */
             pendentes: number;
         };
+        EventoResponse: {
+            /** Format: int64 */
+            id: number;
+            /** @enum {string} */
+            tipo: "ENSAIO" | "SHOW" | "OUTRO";
+            titulo: string;
+            /** Format: date-time */
+            inicio: string;
+            /** Format: date-time */
+            fim: string;
+            local: string;
+            descricao: string;
+            repete: boolean;
+            /** @enum {string} */
+            minhaResposta: "VOU" | "TALVEZ" | "NAO_VOU";
+            /** Format: int64 */
+            confirmados: number;
+            pessoas: components["schemas"]["Pessoa"][];
+        };
         PainelResponse: {
             banda: components["schemas"]["BandaResumo"];
+            proximo: components["schemas"]["EventoResponse"];
             caixa: components["schemas"]["Caixa"];
             repertorio: components["schemas"]["Repertorio"];
             /** Format: int64 */
@@ -1058,6 +1198,11 @@ export interface components {
             /** Format: int64 */
             candidaturas: number;
         };
+        Pessoa: {
+            nome: string;
+            /** @enum {string} */
+            resposta: "VOU" | "TALVEZ" | "NAO_VOU";
+        };
         Repertorio: {
             /** Format: int64 */
             novas: number;
@@ -1065,6 +1210,14 @@ export interface components {
             emEstudo: number;
             /** Format: int64 */
             prontas: number;
+        };
+        AgendaResponse: {
+            podeEditar: boolean;
+            eventos: components["schemas"]["EventoResponse"][];
+        };
+        ConflitoResponse: {
+            mesmaBanda: boolean;
+            ocupados: string[];
         };
         ExcluirContaRequest: {
             senha: string;
@@ -1340,6 +1493,79 @@ export interface operations {
             };
         };
     };
+    atualizar_3: {
+        parameters: {
+            query?: {
+                alcance?: "UM" | "SEGUINTES";
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventoRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    excluir_3: {
+        parameters: {
+            query: {
+                alcance?: "UM" | "SEGUINTES";
+                avisar: boolean;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    responder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PresencaRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     recusar: {
         parameters: {
             query?: never;
@@ -1494,7 +1720,7 @@ export interface operations {
             };
         };
     };
-    atualizar_3: {
+    atualizar_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -1520,7 +1746,7 @@ export interface operations {
             };
         };
     };
-    excluir_3: {
+    excluir_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -1822,6 +2048,55 @@ export interface operations {
             };
         };
     };
+    listar_2: {
+        parameters: {
+            query: {
+                de: string;
+                ate: string;
+            };
+            header?: never;
+            path: {
+                bandaId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AgendaResponse"];
+                };
+            };
+        };
+    };
+    criar_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bandaId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventoRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     enviar: {
         parameters: {
             query?: never;
@@ -1980,7 +2255,65 @@ export interface operations {
             };
         };
     };
-    criar_1: {
+    situacao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CalendarioResponse"];
+                };
+            };
+        };
+    };
+    criar_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CalendarioResponse"];
+                };
+            };
+        };
+    };
+    desligar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    criar_3: {
         parameters: {
             query?: {
                 idUsuario?: number;
@@ -2156,6 +2489,32 @@ export interface operations {
             };
         };
     };
+    conflitos: {
+        parameters: {
+            query: {
+                inicio: string;
+                fim: string;
+                ignorar?: number;
+            };
+            header?: never;
+            path: {
+                bandaId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ConflitoResponse"];
+                };
+            };
+        };
+    };
     listarPendentes: {
         parameters: {
             query?: never;
@@ -2240,7 +2599,29 @@ export interface operations {
             };
         };
     };
-    excluir_4: {
+    exportar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/calendar;charset=UTF-8": string;
+                };
+            };
+        };
+    };
+    excluir_5: {
         parameters: {
             query?: never;
             header?: never;

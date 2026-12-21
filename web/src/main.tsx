@@ -5,6 +5,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, Outlet, RouterProvider, ScrollRestoration } from 'react-router'
+import { Agenda } from './agenda/Agenda'
 import { memoria } from './api/useBusca'
 import { NaoEncontrada } from './componentes/NaoEncontrada'
 import { Cadastro } from './conta/Cadastro'
@@ -50,6 +51,7 @@ const rotas = createBrowserRouter([
             element: <MolduraPainel />,
             children: [
               { path: '/painel', element: <Resumo /> },
+              { path: '/agenda', element: <Agenda /> },
               { path: '/configuracoes', element: <Configuracoes /> },
             ],
           },

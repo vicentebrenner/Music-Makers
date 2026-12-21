@@ -93,6 +93,9 @@
   button {
     cursor: pointer;
   }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
   :focus-visible {
     outline: 3px solid #3f8cff;
     outline-offset: 3px;
@@ -104,6 +107,12 @@
 }
 @keyframes surge {
   from { opacity: 0; transform: scale(0.88); }
+}
+.janela[open] {
+  animation: sobe 0.35s cubic-bezier(0.2, 1, 0.3, 1);
+}
+@keyframes sobe {
+  from { opacity: 0; transform: translateY(40px); }
 }
 .balanca {
   animation: balanca 5s ease-in-out infinite alternate;

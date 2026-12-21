@@ -1,5 +1,5 @@
 import { useState, type ComponentProps, type ReactNode } from 'react'
-import { api, ErroApi, type Painel, type PerfilMusico } from '../api/cliente'
+import { api, ErroApi, type Calendario, type Painel, type PerfilMusico } from '../api/cliente'
 import { Campo, Formulario } from '../componentes/Formulario'
 import { estiloBotao } from '../componentes/estilos'
 import { memoria, useBusca } from '../api/useBusca'
@@ -41,6 +41,43 @@ function Musico({ id, aoSalvar }: { id: number; aoSalvar: () => void }) {
   const { t } = usePreferencias()
   const { dados } = useBusca<PerfilMusico>(`/musicos/usuario/${id}`)
   return dados && <FormularioMusico perfil={dados} botao={t.config.salvar} aoSalvar={aoSalvar} />
+}
+
+function LinkCalendario() {
+  const { t } = usePreferencias()
+  const { dados, recarrega } = useBusca<Calendario>('/calendario')
+  const [endereco, setEndereco] = useState('')
+  const [copiado, setCopiado] = useState(false)
+  if (!dados) return null
+
+  const cria = async () => {
+    const novo = await api<Calendario>('POST', '/calendario')
+    setEndereco(novo.endereco ?? '')
+    setCopiado(false)
+    await recarrega()
+  }
+  const desliga = async () => {
+    await api('DELETE', '/calendario').catch(() => {})
+    setEndereco('')
+    await recarrega()
+  }
+  const copia = () => navigator.clipboard.writeText(endereco).then(() => setCopiado(true), () => {})
+
+  return (
+    <>
+      {endereco ? (
+        <>
+          <Campo rotulo={t.config.enderecoCalendario} dica={t.config.comoUsar} value={endereco} readOnly onFocus={(e) => e.target.select()} />
+          <button className={`${estiloBotao} mt-4`} onClick={copia}>{copiado ? t.config.copiado : t.config.copiar}</button>
+        </>
+      ) : (
+        <Formulario botao={dados.ativo ? t.config.trocarEndereco : t.config.criarEndereco} enviar={cria}>
+          {dados.ativo && <p className="text-wrap text-suave">{t.config.calendarioAtivo}</p>}
+        </Formulario>
+      )}
+      {dados.ativo && <button className="mt-3 block min-h-11 font-semibold text-suave underline" onClick={desliga}>{t.config.desligar}</button>}
+    </>
+  )
 }
 
 type ExcluirProps = { rotulo: string; texto: string; enviar: ComponentProps<typeof Formulario>['enviar']; children: ReactNode }
@@ -104,6 +141,9 @@ export function Configuracoes() {
           </Excluir>
         </Secao>
       )}
+      <Secao titulo={t.config.calendario} texto={t.config.calendarioTexto}>
+        <LinkCalendario />
+      </Secao>
       {usuario.tipoUsuario === 'MUSICO' && (
         <Secao titulo={t.config.perfil} texto={t.config.perfilTexto}>
           <Musico id={usuario.id} aoSalvar={avisa} />

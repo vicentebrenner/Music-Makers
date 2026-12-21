@@ -4,7 +4,7 @@ import { ErroApi } from '../api/cliente'
 import { estados } from '../perfil/listas'
 import { usePreferencias } from '../preferencias/contexto'
 import { Erro } from './Aviso'
-import { estiloBotao } from './estilos'
+import { estiloBotao, estiloCampo } from './estilos'
 
 type FormularioProps = {
   botao: string
@@ -57,9 +57,6 @@ export function Formulario({ botao, enviar, children, limpa }: FormularioProps) 
     </form>
   )
 }
-
-const estiloCampo =
-  'h-13 w-full rounded-2xl border-2 border-transparent bg-aba px-4 text-base transition-colors outline-none focus:border-tinta group-data-tentou/form:invalid:border-destaque'
 
 type OpcoesProps = ComponentProps<'select'> & { rotulo: string }
 
@@ -133,5 +130,23 @@ export function Campo({ rotulo, dica, type = 'text', className = '', ...props }:
         </p>
       )}
     </div>
+  )
+}
+
+export function Texto({ rotulo, ...props }: ComponentProps<'textarea'> & { rotulo: string }) {
+  return (
+    <label className="block font-semibold">
+      <span className="mb-1.5 block">{rotulo}</span>
+      <textarea rows={3} className={`${estiloCampo} min-h-24 py-3 font-medium`} {...props} />
+    </label>
+  )
+}
+
+export function Marca({ rotulo, ...props }: ComponentProps<'input'> & { rotulo: string }) {
+  return (
+    <label className="flex min-h-11 items-center gap-3 font-semibold">
+      <input type="checkbox" className="size-5 accent-destaque" {...props} />
+      {rotulo}
+    </label>
   )
 }

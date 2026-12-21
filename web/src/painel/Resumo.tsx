@@ -1,4 +1,6 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
+import { Link } from 'react-router'
+import { diaPorExtenso, hora, nomeDoEvento } from '../agenda/datas'
 import { api, type Convite, type Painel } from '../api/cliente'
 import { estiloBotao } from '../componentes/estilos'
 import { memoria, useBusca } from '../api/useBusca'
@@ -47,7 +49,7 @@ export function Resumo() {
   const reais = (valor: number) => new Intl.NumberFormat(idioma, { style: 'currency', currency: 'BRL' }).format(valor)
   const [hoje] = useState(() => new Date())
   const mes = new Intl.DateTimeFormat(idioma, { month: 'long' }).format(hoje)
-  const { banda, caixa, repertorio, membros, vagasAbertas, candidaturas } = dados ?? {}
+  const { banda, proximo, caixa, repertorio, membros, vagasAbertas, candidaturas } = dados ?? {}
 
   return (
     <>
@@ -65,6 +67,19 @@ export function Resumo() {
       <Convites />
       {dados && (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {proximo && (
+            <Link to="/agenda" className="surge col-span-full flex flex-wrap items-end justify-between gap-x-6 gap-y-3 rounded-[28px] bg-destaque p-5 text-destaque-tinta sm:rounded-[32px] sm:p-6">
+              <div>
+                <h2 className="text-base !leading-snug !font-semibold !tracking-normal">{t.painel.proximo}</h2>
+                <strong className="mt-3 block text-[clamp(1.75rem,4vw,2.75rem)] leading-none font-[850] tracking-tight">{nomeDoEvento(proximo, t)}</strong>
+                <p className="mt-2">
+                  {diaPorExtenso(proximo.inicio, idioma)}, {hora(proximo.inicio, idioma)}
+                  {proximo.local && ` · ${proximo.local}`}
+                </p>
+              </div>
+              <b>{proximo.minhaResposta ? t.agenda.respostas[proximo.minhaResposta] : t.agenda.responda}</b>
+            </Link>
+          )}
           {caixa && (
             <Bloco cor={2} largo titulo={`${t.painel.saldo} ${mes}`} valor={reais(caixa.entradas - caixa.saidas)}>
               {t.painel.entrou} {reais(caixa.entradas)}, {t.painel.saiu} {reais(caixa.saidas)}
@@ -81,7 +96,7 @@ export function Resumo() {
           {candidaturas != null && (
             <Bloco cor={1} largo titulo={banda ? t.painel.candidatos : t.painel.minhasCandidaturas} valor={candidaturas} />
           )}
-          {banda && !caixa && !repertorio && membros == null && <p className="col-span-full text-suave">{t.painel.nadaLiberado}</p>}
+          {banda && !proximo && !caixa && !repertorio && membros == null && <p className="col-span-full text-suave">{t.painel.nadaLiberado}</p>}
         </div>
       )}
     </>

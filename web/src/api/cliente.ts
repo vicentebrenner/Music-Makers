@@ -9,7 +9,20 @@ export type Banda = Esquemas['BandaResumo']
 export type Convite = Esquemas['ConviteResponse']
 export type PerfilMusico = Partial<Esquemas['PerfilCompletoResponseDTO']>
 // Cada parte só vem para quem tem acesso a ela
-export type Painel = { [Parte in keyof Esquemas['PainelResponse']]: Esquemas['PainelResponse'][Parte] | null }
+export type Painel = {
+  [Parte in keyof Esquemas['PainelResponse']]: (Parte extends 'proximo' ? Evento : Esquemas['PainelResponse'][Parte]) | null
+}
+export type Resposta = Esquemas['PresencaRequest']['resposta']
+export type Evento = Omit<Esquemas['EventoResponse'], 'titulo' | 'local' | 'descricao' | 'minhaResposta' | 'pessoas'> & {
+  titulo: string | null
+  local: string | null
+  descricao: string | null
+  minhaResposta: Resposta | null
+  pessoas: { nome: string; resposta: Resposta | null }[] | null
+}
+export type Agenda = { podeEditar: boolean; eventos: Evento[] }
+export type Conflito = Esquemas['ConflitoResponse']
+export type Calendario = { ativo: boolean; endereco: string | null }
 export type TipoConta = 'GESTOR' | 'MUSICO'
 
 export class ErroApi extends Error {

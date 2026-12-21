@@ -1,0 +1,29 @@
+import type { Evento } from '../api/cliente'
+import type { Idioma } from '../preferencias/contexto'
+import type { Textos } from '../preferencias/pt'
+
+// O servidor manda a data e a hora do relógio da banda, sem fuso: "2026-12-31T20:00:00"
+const dois = (n: number) => String(n).padStart(2, '0')
+export const chave = (d: Date) => `${d.getFullYear()}-${dois(d.getMonth() + 1)}-${dois(d.getDate())}`
+export const diaDe = (texto: string) => texto.slice(0, 10)
+export const somaDias = (d: Date, dias: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + dias)
+
+// O sueco escreve a data no mesmo formato do servidor
+export const agora = () => new Date().toLocaleString('sv', { timeZone: 'America/Sao_Paulo' }).replace(' ', 'T')
+
+export const hora = (texto: string, idioma: Idioma) =>
+  new Intl.DateTimeFormat(idioma, { hour: idioma === 'en' ? 'numeric' : '2-digit', minute: '2-digit' }).format(new Date(texto))
+
+export function diaPorExtenso(texto: string, idioma: Idioma) {
+  const nome = new Intl.DateTimeFormat(idioma, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${diaDe(texto)}T12:00`))
+  return nome[0].toUpperCase() + nome.slice(1)
+}
+
+export const nomeDoEvento = (evento: Evento, t: Textos) => evento.titulo ?? t.agenda.tipos[evento.tipo]
+
+// As semanas inteiras que cobrem o mês, começando no domingo. Recebe o dia 1º
+export function diasDoMes(mes: Date) {
+  const inicio = somaDias(mes, -mes.getDay())
+  const ultimo = new Date(mes.getFullYear(), mes.getMonth() + 1, 0).getDate()
+  return Array.from({ length: Math.ceil((mes.getDay() + ultimo) / 7) * 7 }, (_, i) => somaDias(inicio, i))
+}

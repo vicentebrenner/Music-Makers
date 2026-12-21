@@ -1,4 +1,4 @@
-import { Home, LogOut, Settings } from 'lucide-react'
+import { CalendarDays, Home, LogOut, Settings } from 'lucide-react'
 import { Link, Navigate, NavLink, Outlet } from 'react-router'
 import { useSessao } from '../conta/contexto'
 import { usePreferencias } from '../preferencias/contexto'
@@ -11,6 +11,7 @@ export function MolduraPainel() {
 
   const itens = [
     { para: '/painel', nome: t.painel.inicio, Icone: Home },
+    { para: '/agenda', nome: t.agenda.titulo, Icone: CalendarDays },
     { para: '/configuracoes', nome: t.painel.configuracoes, Icone: Settings },
   ]
 
