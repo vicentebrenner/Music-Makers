@@ -1,0 +1,97 @@
+.palavra {
+  display: inline-block;
+  animation: palavra 0.8s calc(var(--n) * 70ms) cubic-bezier(0.2, 1.2, 0.3, 1) backwards;
+}
+@keyframes palavra {
+  from { opacity: 0; transform: translateY(0.6em) rotate(4deg); }
+}
+
+.palco {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.palco::before {
+  content: '';
+  position: absolute;
+  width: min(480px, 84vw);
+  aspect-ratio: 1;
+  background: var(--forma);
+  border-radius: var(--raio);
+  rotate: 40deg;
+  transition: background-color 0.5s;
+}
+
+/* Movimento preso à rolagem, sem JavaScript. Onde não há suporte, tudo aparece parado */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .palco::before, .palco .fone, .tela .item {
+      animation: gira linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+    .palco .fone {
+      animation-name: sobe;
+    }
+    .tela .item {
+      animation-name: entra;
+      animation-range: entry 20% cover 28%;
+    }
+  }
+}
+@keyframes gira {
+  from { rotate: 0deg; }
+  to { rotate: 80deg; }
+}
+@keyframes sobe {
+  from { translate: 0 45px; }
+  to { translate: 0 -45px; }
+}
+@keyframes entra {
+  from { opacity: 0; transform: translateX(18%); }
+}
+
+/* Telas de exemplo: tudo em cqw e em, para crescer junto com o aparelho */
+.fone {
+  container-type: inline-size;
+  position: relative;
+  width: min(290px, 64vw);
+  aspect-ratio: 9 / 17.6;
+}
+.casco {
+  position: absolute;
+  inset: 0;
+  border-radius: 14cqw;
+  background: var(--casco);
+  box-shadow: var(--sombra);
+}
+.tela {
+  position: absolute;
+  inset: 2.6cqw;
+  overflow: clip;
+  border-radius: 11.6cqw;
+  padding: 11cqw 5.5cqw 0;
+  background: var(--t-fundo);
+  color: var(--t-tinta);
+  font-size: 4.4cqw;
+  line-height: 1.3;
+  text-align: left;
+}
+.tela h3 { font-size: 2em; font-weight: 850; line-height: 1.1; letter-spacing: -0.02em; }
+.tela p, .tela small { color: var(--t-suave); }
+.tela small { display: block; font-size: 0.86em; }
+.tela b { display: block; font-weight: 650; }
+.tela .item { display: flex; align-items: center; gap: 0.8em; margin-top: 0.6em; padding: 0.85em; border-radius: 1.2em; background: var(--t-cartao); }
+.tela .item > .meio { flex: 1; min-width: 0; }
+.tela .dia { flex: none; width: 2.4em; text-align: center; font-weight: 700; line-height: 1.05; }
+.tela .selo { padding: 0.3em 0.7em; border-radius: 9em; background: var(--t-selo); color: var(--t-selo-tinta); font-size: 0.78em; font-weight: 650; white-space: nowrap; }
+.tela .valor { font-weight: 650; white-space: nowrap; }
+.tela .foto { display: grid; flex: none; place-items: center; width: 2.6em; height: 2.6em; border-radius: 50%; background: var(--t-forte); color: #fff; font-weight: 700; }
+.tela .cartaz { margin-top: 0.9em; padding: 1.1em; border-radius: 1.4em; background: var(--t-forte); color: #fff; }
+.tela .cartaz p { color: inherit; }
+.tela .cartaz strong { display: block; font-size: 1.9em; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+.tela .barras { display: flex; align-items: end; gap: 0.5em; height: 5.6em; margin-top: 0.8em; }
+.tela .barras i { flex: 1; border-radius: 0.4em 0.4em 0 0; background: currentColor; opacity: 0.4; }
+.tela .barras i:last-child { opacity: 1; }
+.tela .menu { position: absolute; inset: auto 0 0; display: flex; justify-content: space-around; padding: 0.9em 0.4em 1.7em; background: var(--t-fundo); color: var(--t-suave); font-size: 0.78em; }
+.tela .menu .atual { color: var(--t-tinta); font-weight: 700; }

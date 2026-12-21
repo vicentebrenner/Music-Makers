@@ -1,0 +1,34 @@
+import { Navigate } from 'react-router'
+import { api } from '../api/cliente'
+import { useSessao } from '../conta/contexto'
+import { PaginaConta } from '../conta/PaginaConta'
+import { usePreferencias } from '../preferencias/contexto'
+import { FormularioBanda } from './FormularioBanda'
+import { FormularioMusico } from './FormularioMusico'
+
+export function PrimeiroAcesso() {
+  const { t } = usePreferencias()
+  const { usuario, atualiza } = useSessao()
+  if (!usuario) return null
+  if (usuario.pronto) return <Navigate to="/painel" replace />
+
+  const gestor = usuario.tipoUsuario === 'GESTOR'
+  const textos = gestor ? t.perfil.comecoGestor : t.perfil.comecoMusico
+  const trocaTipo = async () => {
+    await api('PUT', `/usuarios/${usuario.id}/tipo`, { tipoUsuario: gestor ? 'MUSICO' : 'GESTOR' })
+    await atualiza()
+  }
+
+  return (
+    <PaginaConta key={usuario.tipoUsuario} titulo={textos.titulo} texto={textos.texto}>
+      {gestor ? (
+        <FormularioBanda botao={textos.botao} aoSalvar={atualiza} />
+      ) : (
+        <FormularioMusico botao={textos.botao} aoSalvar={atualiza} />
+      )}
+      <button className="justify-self-center py-1 font-semibold underline" onClick={trocaTipo}>
+        {textos.trocar}
+      </button>
+    </PaginaConta>
+  )
+}

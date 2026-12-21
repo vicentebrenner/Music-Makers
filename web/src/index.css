@@ -1,0 +1,136 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-tema='escuro'] *));
+
+@theme {
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --text-capa: clamp(2.875rem, 5.7vw, 5.5rem);
+  --text-titulo: clamp(2.5rem, 6vw, 5.5rem);
+  --text-chamada: clamp(2.875rem, 8vw, 7rem);
+  --text-apoio: clamp(1.0625rem, 1.6vw, 1.375rem);
+  --radius-secao: clamp(2rem, 5vw, 4.5rem);
+}
+
+@theme inline {
+  --color-fundo: var(--fundo);
+  --color-tinta: var(--tinta);
+  --color-suave: var(--suave);
+  --color-aba: var(--aba);
+  --color-botao: var(--botao);
+  --color-botao-tinta: var(--botao-tinta);
+  --color-erro: var(--erro);
+  --color-erro-tinta: var(--erro-tinta);
+  --color-destaque: var(--destaque);
+  --color-destaque-tinta: var(--destaque-tinta);
+}
+
+/* s = fundo, i = texto e f = forma de cada bloco da página inicial. t = telas de exemplo */
+:root {
+  color-scheme: light;
+  --fundo: #fff;
+  --tinta: #17181c;
+  --suave: #5b5e68;
+  --aba: #eef0f4;
+  --botao: #17181c;
+  --botao-tinta: #fff;
+  --erro: #ffe3df;
+  --erro-tinta: #8c1210;
+  --destaque: #ff7a2f;
+  --destaque-tinta: #17181c;
+  --s1: #eef0f4; --i1: #17181c; --f1: #ff7a2f;
+  --s2: #17181c; --i2: #fff; --f2: #ff7a2f;
+  --s3: #ffdfcb; --i3: #17181c; --f3: #ff7a2f;
+  --s4: #eef0f4; --i4: #17181c; --f4: #c9ced9;
+  --t-fundo: #fff; --t-tinta: #17181c; --t-suave: #5b5e68; --t-cartao: #f1f2f5;
+  --t-selo: #ffdfcb; --t-selo-tinta: #6d2b05; --t-forte: #17181c;
+  --casco: #2b2d33;
+  --sombra: 0 30px 50px #0003;
+}
+
+[data-tema='escuro'] {
+  color-scheme: dark;
+  --fundo: #111113;
+  --tinta: #f7f3f1;
+  --suave: #b5adab;
+  --aba: #232327;
+  --botao: #d8323a;
+  --botao-tinta: #fff;
+  --erro: #4a161a;
+  --erro-tinta: #ffd0d0;
+  --destaque: #c4262f;
+  --destaque-tinta: #fff;
+  --s1: #1e1e22; --i1: #f7f3f1; --f1: #d8323a;
+  --s2: #7a1620; --i2: #fff; --f2: #e5545a;
+  --s3: #1e1e22; --i3: #f7f3f1; --f3: #55555e;
+  --s4: #ece7e4; --i4: #17181c; --f4: #d8323a;
+  --t-fundo: #17171a; --t-tinta: #f7f3f1; --t-suave: #b5adab; --t-cartao: #26262b;
+  --t-selo: #5b1a20; --t-selo-tinta: #ffd0d0; --t-forte: #c4262f;
+  --casco: #3b3b42;
+  --sombra: 0 30px 60px #0008;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    overflow-x: clip;
+    background: var(--fundo);
+    color: var(--tinta);
+    font-size: 17px;
+    font-weight: 500;
+    transition: background-color 0.5s, color 0.5s;
+  }
+  h1, h2 {
+    font-weight: 850;
+    line-height: 0.98 !important;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: balance;
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid #3f8cff;
+    outline-offset: 3px;
+  }
+}
+
+.surge {
+  animation: surge 0.7s calc(var(--n, 0) * 70ms) cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+@keyframes surge {
+  from { opacity: 0; transform: scale(0.88); }
+}
+.balanca {
+  animation: balanca 5s ease-in-out infinite alternate;
+}
+@keyframes balanca {
+  from { transform: rotate(-5deg) scaleX(0.96); }
+  to { transform: rotate(4deg) scaleX(1.05); }
+}
+
+/* Aparece ao rolar, sem JavaScript. Onde não há suporte, já vem visível */
+@supports (animation-timeline: view()) {
+  .rola {
+    animation: revela linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 100%;
+  }
+}
+@keyframes revela {
+  from { opacity: 0; transform: translateY(50px) scale(0.94); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, ::before, ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

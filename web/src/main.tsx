@@ -1,0 +1,69 @@
+import '@fontsource-variable/figtree/wght.css'
+import '@fontsource/yellowtail/latin-400.css'
+import './index.css'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { createBrowserRouter, Outlet, RouterProvider, ScrollRestoration } from 'react-router'
+import { memoria } from './api/useBusca'
+import { NaoEncontrada } from './componentes/NaoEncontrada'
+import { Cadastro } from './conta/Cadastro'
+import { Entrar } from './conta/Entrar'
+import { Esqueci, Redefinir, Verificar } from './conta/Links'
+import { Sessao, SoComConta, SoSemConta } from './conta/Sessao'
+import { Inicio } from './inicio/Inicio'
+import { Configuracoes } from './painel/Configuracoes'
+import { MolduraPainel } from './painel/Moldura'
+import { Resumo } from './painel/Resumo'
+import { PrimeiroAcesso } from './perfil/PrimeiroAcesso'
+import { Preferencias } from './preferencias/Preferencias'
+import { Sobre } from './sobre/Sobre'
+
+const rotas = createBrowserRouter([
+  {
+    element: (
+      <Preferencias>
+        <Sessao>
+          <Outlet />
+          <ScrollRestoration />
+        </Sessao>
+      </Preferencias>
+    ),
+    children: [
+      { path: '/', element: <Inicio /> },
+      { path: '/sobre', element: <Sobre /> },
+      { path: '/verificar', element: <Verificar /> },
+      { path: '/redefinir', element: <Redefinir /> },
+      {
+        element: <SoSemConta />,
+        children: [
+          { path: '/entrar', element: <Entrar /> },
+          { path: '/cadastro', element: <Cadastro /> },
+          { path: '/esqueci', element: <Esqueci /> },
+        ],
+      },
+      {
+        element: <SoComConta />,
+        children: [
+          { path: '/comeco', element: <PrimeiroAcesso /> },
+          {
+            element: <MolduraPainel />,
+            children: [
+              { path: '/painel', element: <Resumo /> },
+              { path: '/configuracoes', element: <Configuracoes /> },
+            ],
+          },
+        ],
+      },
+      { path: '*', element: <NaoEncontrada /> },
+    ],
+  },
+])
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <QueryClientProvider client={memoria}>
+      <RouterProvider router={rotas} />
+    </QueryClientProvider>
+  </StrictMode>,
+)
