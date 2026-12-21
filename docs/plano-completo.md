@@ -126,7 +126,7 @@ Uma etapa por vez, na branch `fase-0-base-segura`. Cada uma termina com os teste
 **Objetivo:** resolver a maior dor da pesquisa. É o coração do app.
 
 - **No servidor:** a tabela `evento` já existe, mas nada usa. Ganha título, fim, observação e quem criou.
-- **Tela:** no celular, lista por dia. No computador, mês e semana, com arrastar para mudar a data.
+- **Tela:** no celular, lista por dia. No computador, mês e lista lado a lado, com arrastar para mudar a data.
 - **Presença:** vou, não vou ou talvez. O gestor vê quem falta responder.
 - **Ensaio que se repete:** toda semana ou a cada 15 dias. Dá para mudar só um dia ou todos os próximos.
 - **Conflito:** avisa quando alguém já tem compromisso, sem mostrar de qual banda é.
