@@ -10,7 +10,7 @@
 | 1. Cara nova | Identidade, página inicial, login e painel |
 | 2. Agenda de verdade | Eventos no servidor, presença e lembretes |
 | 3. Banda completa (feita em 21/12/2026) | Financeiro, partituras, setlist, permissões e divisão de cachê |
-| 4. Músicos e vagas | Perfil público, vagas e notificações |
+| 4. Músicos e vagas (feita em 21/12/2026) | Perfil público, vagas e notificações |
 | 5. No ar | Publicação no domínio, PWA e limpeza |
 | 6. Play Store | App Android publicado |
 
@@ -163,6 +163,15 @@ Como ficou:
 - **Compatibilidade:** mostra o motivo ("mesmo instrumento, mesma cidade"), não só a porcentagem.
 - **Candidatura:** mensagem junto do pedido. Ao aprovar, o músico recebe o convite e entra quando aceitar.
 - **Notificações na hora:** convite, candidatura, evento e resposta, dentro do app.
+
+Como ficou:
+
+- **Páginas públicas:** `/m/usuario`, `/b/banda` e `/v/vaga`, com título próprio na prévia do WhatsApp. Músico e banda começam com a página desligada.
+- **Contato do músico:** só aparece se ele quiser, e só para quem está com a conta aberta.
+- **Página da banda:** quem não ligou a própria página aparece só com o primeiro nome. Show só aparece se for marcado para isso.
+- **Vaga aberta é pública:** quem chega pelo link cria a conta e volta para a mesma vaga.
+- **Quem combina:** o gestor vê músicos do mesmo instrumento que ainda não se candidataram e pode convidar.
+- **Avisos:** o site pergunta ao servidor a cada 20 segundos, com a aba aberta. No aparelho, com o app fechado, fica para a fase 5.
 
 **Pronto quando:** um músico acha a vaga, se candidata, é aprovado e aparece na banda.
 
