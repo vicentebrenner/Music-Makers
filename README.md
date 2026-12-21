@@ -1,4 +1,4 @@
-# 🎵 Projeto Integrador — Music Makers
+# 🎵 Music Makers
 
 🇧🇷 Projeto integrador do curso Técnico em Informática do Colégio Sinodal Progresso (turma TI22), desenvolvido em equipe por **Vicente, Jean e Murilo**.
 🇺🇸 Capstone project of the IT Technician course at Colégio Sinodal Progresso (class TI22), built as a team by **Vicente, Jean and Murilo**.
@@ -27,8 +27,8 @@ Java · Spring Boot · JavaScript · HTML/CSS · Android · Docker · Nginx
 ## ▶️ Como executar / How to run
 
 ```bash
-git clone https://github.com/vicentebrenner/Projeto-Integrador.git
-cd Projeto-Integrador
+git clone https://github.com/vicentebrenner/Music-Makers.git
+cd Music-Makers
 docker compose up --build
 ```
 
