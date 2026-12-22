@@ -1,15 +1,8 @@
 import { Pause, Play, SkipBack, SkipForward } from 'lucide-react'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { usePreferencias } from '../preferencias/contexto'
-import { tocaTrecho } from './instrumentos/som'
-
-const musicas = [
-  { nome: 'Estrada de chão', tom: 'G', bpm: 96, situacao: 'pronta', capa: ['#f2a600', '#c81f2a'], acordes: ['G', 'D', 'Em', 'C'] },
-  { nome: 'Noite no galpão', tom: 'Am', bpm: 84, situacao: 'emEstudo', capa: ['#257de0', '#2f1478'], acordes: ['Am', 'F', 'C', 'G'] },
-  { nome: 'Vento norte', tom: 'Em', bpm: 112, situacao: 'pronta', capa: ['#00b894', '#0b4f6c'], acordes: ['Em', 'C', 'G', 'D'] },
-  { nome: 'Valsa da serra', tom: 'D', bpm: 104, situacao: 'nova', capa: ['#ee7fac', '#6a4ce2'], acordes: ['D', 'Bm', 'G', 'A'] },
-  { nome: 'Lua de abril', tom: 'C', bpm: 76, situacao: 'pronta', capa: ['#9b7bff', '#17181c'], acordes: ['C', 'Am', 'F', 'G'] },
-] as const
+import { tocaMusica } from './instrumentos/som'
+import { musicas } from './musicas'
 
 const Capa = ({ cores: [de, ate], className }: { cores: readonly [string, string]; className: string }) => (
   <span className={`relative shrink-0 overflow-hidden ${className}`} style={{ background: `linear-gradient(135deg, ${de}, ${ate})` }}>
@@ -33,8 +26,7 @@ export function Tocador() {
   }
   const toca = (i: number) => {
     pausa()
-    const { bpm, acordes } = musicas[i]
-    const trecho = tocaTrecho(bpm, acordes)
+    const trecho = tocaMusica(musicas[i])
     para.current = trecho.para
     setAtual(i)
     setTocando({ vez: Date.now(), dura: trecho.dura })
@@ -54,7 +46,7 @@ export function Tocador() {
 
   return (
     <div className="overflow-hidden rounded-[32px] bg-fundo text-left text-tinta">
-      <ul className="grid gap-1 p-3 sm:p-4">
+      <ul className="grid grid-cols-1 gap-1 p-3 sm:p-4 lg:max-h-[396px] lg:overflow-y-auto">
         {musicas.map(({ nome, tom, bpm, situacao, capa }, i) => {
           const esta = i === atual && tocando
           return (

@@ -55,10 +55,13 @@ function corda(audio: AudioContext, nota: number) {
   return som
 }
 
-export function tocaCorda(nota: number, espera = 0, saida?: AudioNode) {
+export function tocaCorda(nota: number, espera = 0, saida?: AudioNode, volume = 0.32) {
   const audio = ligaSom()
-  const fonte = new AudioBufferSourceNode(audio, { buffer: corda(audio, nota) })
-  fonte.connect(new GainNode(audio, { gain: 0.32 })).connect(saida ?? audio.destination)
+  const buffer = corda(audio, nota)
+  // A volta tem um número inteiro de amostras: a velocidade corrige a afinação que se perde no arredondamento
+  const afina = (frequenciaDa(nota) * (Math.round(audio.sampleRate / frequenciaDa(nota)) + 0.5)) / audio.sampleRate
+  const fonte = new AudioBufferSourceNode(audio, { buffer, playbackRate: afina })
+  fonte.connect(new GainNode(audio, { gain: volume })).connect(saida ?? audio.destination)
   fonte.start(audio.currentTime + espera)
 }
 
@@ -110,19 +113,47 @@ export function tocaBateria(peca: Peca) {
   }
 }
 
-// Os acordes no braço do violão, da corda grossa para a fina
-const ACORDES = {
-  C: [48, 52, 55, 60, 64, 67], D: [50, 57, 62, 66, 69, 74], Em: [40, 47, 52, 55, 59, 64], F: [41, 48, 53, 57, 60, 65],
-  G: [43, 47, 50, 55, 59, 67], A: [45, 52, 57, 61, 64, 69], Am: [45, 52, 57, 60, 64, 69], Bm: [47, 54, 59, 62, 66, 71],
+// Cada compasso traz os acordes, que o dividem em partes iguais, e a melodia: nota:duração, com traço para pausa.
+// A duração conta em partes da batida e vale 1 quando não aparece
+export type Musica = {
+  bpm: number
+  partes: number
+  compassos: [acordes: string, melodia: string][]
+  // As notas do acorde que o acompanhamento toca, uma por parte (ou por colcheia, com quatro partes)
+  dedilhado: number[]
+  // Toca o dedilhado uma vez por acorde, em vez de repetir
+  umaVez?: boolean
 }
 
-// Dedilha a sequência duas vezes, em colcheias
-export function tocaTrecho(bpm: number, acordes: readonly (keyof typeof ACORDES)[]) {
+const NOTAS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+const notaDe = (nome: string) => NOTAS.indexOf(nome.slice(0, -1)) + 12 * (Number(nome.at(-1)) + 1)
+
+function acorde(nome: string) {
+  const [, tom, tipo] = /^([A-G][#b]?)(.*)$/.exec(nome)!
+  const baixo = 40 + ((NOTAS.indexOf(tom === 'Bb' ? 'A#' : tom) + 8) % 12)
+  return [0, 7, tipo === '7' ? 10 : 12, tipo === 'm' ? 15 : 16].map((distancia) => baixo + distancia)
+}
+
+export function tocaMusica({ bpm, partes, compassos, dedilhado, umaVez }: Musica) {
   const audio = ligaSom()
   const saida = new GainNode(audio, { gain: 1 })
   saida.connect(audio.destination)
-  const colcheia = 30 / bpm
-  const notas = [...acordes, ...acordes].flatMap((nome) => [0, 2, 3, 4, 5, 4, 3, 2].map((corda) => ACORDES[nome][corda]))
-  notas.forEach((nota, i) => tocaCorda(nota, 0.05 + i * colcheia, saida))
-  return { dura: notas.length * colcheia, para: () => saida.disconnect() }
+  const parte = 60 / bpm / partes
+  const passo = partes === 4 && !umaVez ? 2 : 1
+  let agora = 0
+  for (const [acordes, melodia] of compassos) {
+    const inicio = agora
+    for (const [nota, dura = '1'] of melodia.split(' ').map((n) => n.split(':'))) {
+      if (nota !== '-') tocaCorda(notaDe(nota), 0.05 + agora * parte, saida, 0.34)
+      agora += Number(dura)
+    }
+    const nomes = acordes.split(' ').filter(Boolean)
+    const espaco = (agora - inicio) / nomes.length
+    nomes.forEach((nome, i) => {
+      const notas = acorde(nome)
+      const toques = umaVez ? dedilhado.length : espaco / passo
+      for (let k = 0; k < toques; k++) tocaCorda(notas[dedilhado[k % dedilhado.length]], 0.05 + (inicio + i * espaco + k * passo) * parte, saida, 0.17)
+    })
+  }
+  return { dura: agora * parte + 0.6, para: () => saida.disconnect() }
 }
