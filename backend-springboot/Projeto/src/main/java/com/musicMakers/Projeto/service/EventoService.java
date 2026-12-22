@@ -187,6 +187,7 @@ public class EventoService {
     }
 
     private static void exigirPeriodo(LocalDateTime inicio, LocalDateTime fim) {
+        Campos.data(inicio.toLocalDate());
         if (!fim.isAfter(inicio) || fim.isAfter(inicio.plusDays(7))) throw ApiException.invalido("O fim deve ser depois do começo.");
     }
 

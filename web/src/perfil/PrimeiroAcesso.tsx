@@ -1,5 +1,6 @@
 import { Navigate } from 'react-router'
 import { api, tenta } from '../api/cliente'
+import { estiloLeve } from '../componentes/estilos'
 import { useSessao } from '../conta/contexto'
 import { volta } from '../conta/volta'
 import { PaginaConta } from '../conta/PaginaConta'
@@ -28,7 +29,7 @@ export function PrimeiroAcesso() {
       ) : (
         <FormularioMusico botao={textos.botao} aoSalvar={atualiza} />
       )}
-      <button className="justify-self-center py-1 font-semibold underline" onClick={trocaTipo}>
+      <button className={`${estiloLeve} bg-aba`} onClick={trocaTipo}>
         {textos.trocar}
       </button>
     </PaginaConta>

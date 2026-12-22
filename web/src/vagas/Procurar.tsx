@@ -1,10 +1,13 @@
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
+import { Megaphone } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { api, type Vaga } from '../api/cliente'
+import { Carregando } from '../componentes/Carregando'
 import { estiloBotao } from '../componentes/estilos'
 import { Falha } from '../componentes/Falha'
 import { Campo, Opcoes } from '../componentes/Formulario'
 import { instrumentos, niveis, noIdioma } from '../perfil/listas'
+import { Vazio } from '../componentes/Vazio'
 import { usePreferencias } from '../preferencias/contexto'
 import { CartaoVaga } from './CartaoVaga'
 
@@ -47,10 +50,11 @@ export function Procurar() {
         <Campo rotulo={t.perfil.estilo} type="search" required={false} value={campos.estilo} onChange={(e) => setCampos({ ...campos, estilo: e.target.value })} />
       </div>
       {isError && <Falha tentar={() => void refetch()} />}
-      <ul className="grid gap-3 lg:grid-cols-2">
+      {!vagas && !isError && <Carregando />}
+      <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {vagas?.map((v) => <CartaoVaga key={v.id} vaga={v} />)}
       </ul>
-      {vagas?.length === 0 && <p className="rounded-[28px] bg-aba p-6 text-suave">{filtrado ? t.vagas.nada : t.vagas.nenhuma}</p>}
+      {vagas?.length === 0 && <Vazio Icone={Megaphone} texto={filtrado ? t.vagas.nada : t.vagas.nenhuma} />}
       {hasNextPage && (
         <button className={`${estiloBotao} mt-6 disabled:opacity-60`} disabled={isFetchingNextPage} onClick={() => void fetchNextPage()}>{t.vagas.mais}</button>
       )}

@@ -1,17 +1,20 @@
-import { ArrowDownLeft, ArrowUpRight, Download, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, Download, Pencil, Plus, Trash2, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { agora, chave, diaDe, somaDias } from '../agenda/datas'
-import { estiloIcone } from '../agenda/estilos'
 import { api, tenta, type Lancamento } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
 import { useBanda } from '../banda/contexto'
 import { Arquivos } from '../componentes/Arquivos'
+import { BotaoIcone } from '../componentes/BotaoIcone'
+import { Carregando } from '../componentes/Carregando'
+import { CampoData } from '../componentes/DataHora'
 import { estiloBotao } from '../componentes/estilos'
 import { Excluir } from '../componentes/Excluir'
 import { Falha } from '../componentes/Falha'
-import { Campo, Opcoes } from '../componentes/Formulario'
+import { Opcoes } from '../componentes/Formulario'
 import { Titulo } from '../componentes/Titulo'
+import { Vazio } from '../componentes/Vazio'
 import { usePreferencias } from '../preferencias/contexto'
 import { baixaCsv, paraCampo, reais } from './dinheiro'
 import { FormularioLancamento } from './FormularioLancamento'
@@ -48,25 +51,27 @@ export function Caixa() {
   const [entrou, saiu] = [soma('RECEITA', false), soma('DESPESA', false)]
   const dia = (texto: string) => new Intl.DateTimeFormat(idioma, { dateStyle: 'short' }).format(new Date(`${texto}T12:00`))
 
+  const lancar = <button className={estiloBotao} onClick={() => setEditando('novo')}><Plus size={20} /> {t.caixa.lancar}</button>
+
   const quadros: [string, number, string][] = [
     [t.caixa.saldo, entrou - saiu, 'col-span-2 bg-(--s2) text-(--i2)'],
-    [t.painel.entrou, entrou, 'bg-aba'],
-    [t.caixa.saiu, saiu, 'bg-aba'],
+    [t.painel.entrou, entrou, 'bg-aba *:last:text-entrada'],
+    [t.caixa.saiu, saiu, 'bg-aba *:last:text-erro-tinta'],
     [t.caixa.aReceber, soma('RECEITA', true), 'bg-aba'],
     [t.caixa.aPagar, soma('DESPESA', true), 'bg-aba'],
   ]
 
   return (
     <>
-      <Titulo texto={t.caixa.titulo}>
-        <button className={estiloBotao} onClick={() => setEditando('novo')}><Plus size={20} /> {t.caixa.lancar}</button>
+      <Titulo texto={t.caixa.titulo} descricao={t.caixa.sobre}>
+        {lancar}
       </Titulo>
       {falhou && <Falha tentar={recarrega} />}
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-6">
         {quadros.map(([nome, valor, estilo]) => (
-          <section key={nome} className={`min-w-0 rounded-[28px] p-5 ${estilo}`}>
+          <section key={nome} className={`min-w-0 rounded-[28px] p-5 max-sm:px-4 ${estilo}`}>
             <h2 className="text-base !leading-snug !font-semibold !tracking-normal">{nome}</h2>
-            <strong className={`mt-2 block font-[850] tracking-tight ${estilo.startsWith('col') ? 'text-[clamp(1.75rem,4vw,2.5rem)] leading-none' : 'text-xl break-words'}`}>
+            <strong className={`mt-2 block font-[850] tracking-tight ${estilo.startsWith('col') ? 'text-[clamp(1.75rem,4vw,2.5rem)] leading-none' : 'text-[clamp(0.8rem,4.2vw,1.25rem)] whitespace-nowrap lg:text-[clamp(0.95rem,1.45vw,1.25rem)]'}`}>
               {reais(valor, idioma)}
             </strong>
           </section>
@@ -108,16 +113,17 @@ export function Caixa() {
         </button>
         {periodo === 'datas' && (
           <div className="col-span-full grid grid-cols-2 gap-3">
-            <Campo rotulo={t.caixa.de} type="date" value={de} onChange={(e) => setDatas([e.target.value, ate])} />
-            <Campo rotulo={t.agenda.ate} type="date" value={ate} onChange={(e) => setDatas([de, e.target.value])} />
+            <CampoData opcional rotulo={t.caixa.de} inicial={de} aoMudar={(dia) => setDatas([dia, ate])} />
+            <CampoData opcional rotulo={t.agenda.ate} inicial={ate} min={de} aoMudar={(dia) => setDatas([de, dia])} />
           </div>
         )}
       </div>
-      <ul className="grid gap-3">
+      {!dados && !falhou && <Carregando className="" />}
+      <ul className="grid grid-cols-1 gap-3">
         {lista?.map((l) => (
           <li key={l.id} className="surge rounded-[28px] bg-aba p-4 sm:p-5">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-              <span className={`grid size-11 shrink-0 place-items-center rounded-full ${l.tipo === 'RECEITA' ? 'bg-destaque text-destaque-tinta' : 'bg-fundo'}`}>
+              <span className={`grid size-11 shrink-0 place-items-center rounded-full ${l.tipo === 'RECEITA' ? 'bg-entrada text-fundo' : 'bg-erro text-erro-tinta'}`}>
                 {l.tipo === 'RECEITA' ? <ArrowDownLeft size={20} /> : <ArrowUpRight size={20} />}
               </span>
               <div className="min-w-0 flex-1">
@@ -128,21 +134,21 @@ export function Caixa() {
                 </span>
               </div>
               <div className="flex items-center gap-4 max-sm:order-1 max-sm:w-full max-sm:justify-between">
-                <strong className="text-lg font-[850] tracking-tight whitespace-nowrap">
+                <strong className={`text-lg font-[850] tracking-tight whitespace-nowrap ${l.tipo === 'RECEITA' ? 'text-entrada' : 'text-erro-tinta'}`}>
                   {l.tipo === 'RECEITA' ? '+' : '−'} {reais(l.valor, idioma)}
                 </strong>
                 <Situacao lancamento={l} />
               </div>
               <div className="flex max-sm:-mr-2">
-                <button className={estiloIcone} aria-label={`${t.agenda.editar}: ${l.descricao || l.categoria}`} onClick={() => setEditando(l)}><Pencil size={18} /></button>
-                <button className={estiloIcone} aria-label={`${t.agenda.excluir}: ${l.descricao || l.categoria}`} onClick={() => setExcluindo(l)}><Trash2 size={18} /></button>
+                <BotaoIcone nome={t.agenda.editar} alvo={l.descricao || l.categoria} Icone={Pencil} aoClicar={() => setEditando(l)} />
+                <BotaoIcone nome={t.agenda.excluir} alvo={l.descricao || l.categoria} Icone={Trash2} aoClicar={() => setExcluindo(l)} />
               </div>
             </div>
             <div className="mt-3 sm:ml-15"><Arquivos arquivos={l.arquivos} dono={l.id} comprovante /></div>
           </li>
         ))}
       </ul>
-      {lista?.length === 0 && <p className="rounded-[28px] bg-aba p-6 text-suave">{t.caixa.vazio}</p>}
+      {lista?.length === 0 && <Vazio Icone={Wallet} texto={dados?.length ? t.caixa.vazio : t.caixa.semNada}>{!dados?.length && lancar}</Vazio>}
       {editando && banda && <FormularioLancamento bandaId={banda.banda.id} lancamento={editando === 'novo' ? undefined : editando} aoFechar={() => setEditando(undefined)} />}
       {excluindo && (
         <Excluir

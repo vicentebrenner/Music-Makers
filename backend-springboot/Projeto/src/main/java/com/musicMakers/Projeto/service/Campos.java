@@ -3,6 +3,7 @@ package com.musicMakers.Projeto.service;
 import com.musicMakers.Projeto.exception.ApiException;
 
 import java.text.Normalizer;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -19,6 +20,15 @@ final class Campos {
 
     static String limpar(String texto) {
         return texto == null || texto.isBlank() ? null : texto.trim();
+    }
+
+    // Ano digitado errado, como 0026, some do período que a tela mostra.
+    static LocalDate data(LocalDate data) {
+        LocalDate hoje = LocalDate.now();
+        if (data != null && (data.isBefore(hoje.minusYears(10)) || data.isAfter(hoje.plusYears(5)))) {
+            throw ApiException.invalido("Confira a data.");
+        }
+        return data;
     }
 
     static String semAcento(String texto) {

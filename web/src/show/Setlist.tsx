@@ -4,6 +4,7 @@ import { api, type DadosSetlist, type Musica } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
 import { Arquivos } from '../componentes/Arquivos'
 import { Erro } from '../componentes/Aviso'
+import { BotaoIcone } from '../componentes/BotaoIcone'
 import { estiloBotao, estiloCampo } from '../componentes/estilos'
 import { Janela } from '../componentes/Janela'
 import { Ordenavel } from '../componentes/Ordenavel'
@@ -62,9 +63,7 @@ export function Setlist({ eventoId, bandaId }: { eventoId: number; bandaId: numb
             </button>
             {m.arquivos && m.arquivos.length > 0 && <FileText size={18} className="shrink-0 text-suave" aria-label={t.show.temArquivo} />}
             {podeEditar && (
-              <button className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-fundo" aria-label={`${t.show.tirar} ${m.nome}`} onClick={() => muda(musicas.filter((outra) => outra.id !== m.id))}>
-                <X size={18} />
-              </button>
+              <BotaoIcone nome={t.show.tirar} alvo={m.nome} Icone={X} aoClicar={() => muda(musicas.filter((outra) => outra.id !== m.id))} />
             )}
           </>
         )}

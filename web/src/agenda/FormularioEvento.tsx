@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { api, type Conflito, type Evento } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
+import { CampoData, CampoHora } from '../componentes/DataHora'
 import { Campo, Formulario, Marca, Opcoes, Texto } from '../componentes/Formulario'
 import { Janela } from '../componentes/Janela'
 import { usePreferencias } from '../preferencias/contexto'
@@ -16,12 +17,11 @@ export function FormularioEvento({ bandaId, evento, diaInicial, aoFechar }: Prop
   const [tipo, setTipo] = useState(evento?.tipo ?? 'ENSAIO')
   const [repete, setRepete] = useState('0')
 
-  const completo = dia !== '' && comeca !== '' && termina !== ''
-  const viraODia = completo && termina <= comeca
+  const viraODia = termina <= comeca
   const inicio = `${dia}T${comeca}`
-  const fim = completo ? `${viraODia ? chave(somaDias(new Date(`${dia}T12:00`), 1)) : dia}T${termina}` : ''
+  const fim = `${viraODia ? chave(somaDias(new Date(`${dia}T12:00`), 1)) : dia}T${termina}`
   const { dados: conflito } = useBusca<Conflito>(
-    completo ? `/eventos/banda/${bandaId}/conflitos?inicio=${inicio}&fim=${fim}${evento ? `&ignorar=${evento.id}` : ''}` : null,
+    `/eventos/banda/${bandaId}/conflitos?inicio=${inicio}&fim=${fim}${evento ? `&ignorar=${evento.id}` : ''}`,
   )
 
   const salva = async ({ titulo, local, descricao, repeteAte, avisar, publico, alcance }: Record<string, string>) => {
@@ -41,10 +41,10 @@ export function FormularioEvento({ bandaId, evento, diaInicial, aoFechar }: Prop
           ))}
         </Opcoes>
         <Campo rotulo={t.agenda.nome} name="titulo" required={false} maxLength={255} defaultValue={evento?.titulo ?? ''} />
-        <Campo rotulo={t.agenda.dia} name="dia" type="date" value={dia} onChange={(e) => setDia(e.target.value)} />
+        <CampoData rotulo={t.agenda.dia} inicial={dia} aoMudar={setDia} />
         <div className="grid grid-cols-2 gap-3">
-          <Campo rotulo={t.agenda.comeca} name="comeca" type="time" value={comeca} onChange={(e) => setComeca(e.target.value)} />
-          <Campo rotulo={t.agenda.termina} name="termina" type="time" value={termina} onChange={(e) => setTermina(e.target.value)} />
+          <CampoHora rotulo={t.agenda.comeca} valor={comeca} aoMudar={setComeca} />
+          <CampoHora rotulo={t.agenda.termina} valor={termina} aoMudar={setTermina} />
         </div>
         {viraODia && <p className="text-[15px] text-suave">{t.agenda.diaSeguinte}</p>}
         {conflito && (conflito.mesmaBanda || conflito.ocupados.length > 0) && (
@@ -62,7 +62,7 @@ export function FormularioEvento({ bandaId, evento, diaInicial, aoFechar }: Prop
             ))}
           </Opcoes>
         )}
-        {repete !== '0' && <Campo rotulo={t.agenda.ate} name="repeteAte" type="date" />}
+        {repete !== '0' && <CampoData rotulo={t.agenda.ate} name="repeteAte" min={dia} inicial={chave(somaDias(new Date(`${dia}T12:00`), 90))} />}
         {evento?.repete && <Alcance />}
         {evento && <p className="text-[15px] text-suave">{t.agenda.mudaResposta}</p>}
         {tipo === 'SHOW' && <Marca rotulo={t.agenda.publico} name="publico" defaultChecked={evento?.publico} />}
@@ -78,6 +78,7 @@ export function ExcluirEvento({ evento, aoFechar, depois }: { evento: Evento; ao
     <Janela titulo={t.agenda.excluirTitulo} aoFechar={aoFechar}>
       <p className="mb-5">{t.agenda.excluirTexto}</p>
       <Formulario
+        perigo
         botao={t.agenda.excluir}
         enviar={async ({ alcance, avisar }) => {
           await api('DELETE', `/eventos/${evento.id}?alcance=${alcance ?? 'UM'}&avisar=${Boolean(avisar)}`)

@@ -112,7 +112,7 @@ public class VagaService {
         vaga.setCidade(Campos.limpar(dados.cidade()));
         vaga.setEstado(Campos.limpar(dados.estado()));
         vaga.setQuantidade(dados.quantidade() == null ? 1 : dados.quantidade());
-        vaga.setDataLimite(dados.dataLimite());
+        vaga.setDataLimite(Campos.data(dados.dataLimite()));
         Campos.seInformado(dados.status(), vaga::setStatus);
     }
 

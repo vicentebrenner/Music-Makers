@@ -4,9 +4,10 @@ import { Link } from 'react-router'
 import { api, ErroApi, type Evento, type Resposta } from '../api/cliente'
 import { memoria } from '../api/useBusca'
 import { Erro } from '../componentes/Aviso'
+import { BotaoIcone } from '../componentes/BotaoIcone'
 import { usePreferencias } from '../preferencias/contexto'
 import { diaPorExtenso, hora, nomeDoEvento } from './datas'
-import { cores, estiloIcone } from './estilos'
+import { cores } from './estilos'
 
 const respostas: Resposta[] = ['VOU', 'TALVEZ', 'NAO_VOU']
 
@@ -56,8 +57,8 @@ export function Cartao({ evento, passou, podeEditar, naPagina, aoEditar, aoExclu
         </div>
         {podeEditar && (
           <div className="flex">
-            <button className={estiloIcone} aria-label={`${t.agenda.editar}: ${nome}`} onClick={aoEditar}><Pencil size={18} /></button>
-            <button className={estiloIcone} aria-label={`${t.agenda.excluir}: ${nome}`} onClick={aoExcluir}><Trash2 size={18} /></button>
+            <BotaoIcone nome={t.agenda.editar} alvo={nome} Icone={Pencil} aoClicar={aoEditar} />
+            <BotaoIcone nome={t.agenda.excluir} alvo={nome} Icone={Trash2} aoClicar={aoExcluir} />
           </div>
         )}
       </div>
@@ -82,7 +83,7 @@ export function Cartao({ evento, passou, podeEditar, naPagina, aoEditar, aoExclu
           <summary className="min-h-11 cursor-pointer content-center font-semibold">
             {t.agenda.confirmados}: {evento.confirmados} / {evento.pessoas.length}
           </summary>
-          <ul className="grid gap-1.5 pt-1">
+          <ul className="grid grid-cols-1 gap-1.5 pt-1">
             {evento.pessoas.map(({ nome: pessoa, resposta }, i) => (
               <li key={i} className="flex justify-between gap-4">
                 <span className="min-w-0 truncate">{pessoa}</span>

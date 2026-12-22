@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
+import { Carregando } from '../componentes/Carregando'
 import { Falha } from '../componentes/Falha'
 import { Rodape, Topo } from '../componentes/Moldura'
 import { NaoEncontrada } from '../componentes/NaoEncontrada'
 import { usePreferencias } from '../preferencias/contexto'
 
-type Props = { busca: { falhou: boolean; sumiu: boolean; recarrega: () => void }; rascunho?: boolean; children: ReactNode }
+type Props = { busca: { dados?: unknown; falhou: boolean; sumiu: boolean; recarrega: () => void }; rascunho?: boolean; children: ReactNode }
 
 export function Pagina({ busca, rascunho, children }: Props) {
   const { t } = usePreferencias()
@@ -14,6 +15,7 @@ export function Pagina({ busca, rascunho, children }: Props) {
       <Topo />
       <main className="mx-auto min-h-[70svh] max-w-[1340px] px-3">
         {busca.falhou && <Falha tentar={busca.recarrega} />}
+        {!busca.dados && !busca.falhou && <Carregando className="*:first:col-span-full *:first:!h-64 lg:grid-cols-2" quantos={3} />}
         {rascunho && <p className="mb-3 rounded-[28px] bg-(--t-selo) px-6 py-4 font-semibold text-(--t-selo-tinta)">{t.publico.rascunho}</p>}
         {children}
       </main>

@@ -5,6 +5,7 @@ import { ErroApi, type Arquivo } from '../api/cliente'
 import { memoria } from '../api/useBusca'
 import { usePreferencias } from '../preferencias/contexto'
 import { Erro } from './Aviso'
+import { BotaoIcone } from './BotaoIcone'
 import { Excluir } from './Excluir'
 import { Campo, Formulario, Opcoes } from './Formulario'
 import { Janela } from './Janela'
@@ -57,9 +58,7 @@ export function Arquivos({ arquivos, dono, comprovante }: { arquivos: Arquivo[];
               <span className="truncate">{comprovante ? arquivo.nome : `${t.arquivos.tipos[arquivo.tipo]}: ${arquivo.nome}`}</span>
             </button>
             {dono && (
-              <button className="grid size-9 shrink-0 place-items-center rounded-full hover:bg-aba" aria-label={`${t.agenda.excluir}: ${arquivo.nome}`} onClick={() => setExcluindo(arquivo)}>
-                <X size={16} />
-              </button>
+              <BotaoIcone nome={t.agenda.excluir} alvo={arquivo.nome} Icone={X} className="!size-9 hover:bg-aba" aoClicar={() => setExcluindo(arquivo)} />
             )}
           </li>
         ))}

@@ -3,7 +3,8 @@ import { Link } from 'react-router'
 import { api, ErroApi, type Candidatura, type Combina as DadosCombina, type PerfilPublico, type Vaga } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
 import { Erro } from '../componentes/Aviso'
-import { estiloBotao } from '../componentes/estilos'
+import { Confirma } from '../componentes/Confirma'
+import { estiloBotao, estiloLeve } from '../componentes/estilos'
 import { instrumentos, lugar, niveis, noIdioma } from '../perfil/listas'
 import { usePreferencias } from '../preferencias/contexto'
 import { Contato } from '../publico/Contato'
@@ -19,11 +20,13 @@ export function Candidatos({ vaga }: { vaga: Vaga }) {
   const [erro, setErro] = useState('')
   const [ocupado, setOcupado] = useState(false)
 
-  const manda = async (metodo: 'PUT' | 'POST', caminho: string, corpo?: object) => {
+  const [avaliando, setAvaliando] = useState<{ candidato: Candidatura; aprova: boolean }>()
+
+  const convida = async (usuarioConvidadoId: number) => {
     setErro('')
     setOcupado(true)
     try {
-      await api(metodo, caminho, corpo)
+      await api('POST', '/convites', { bandaId: vaga.banda.id, usuarioConvidadoId })
     } catch (e) {
       setErro((e instanceof ErroApi && e.message) || t.formulario.semConexao)
     }
@@ -36,7 +39,7 @@ export function Candidatos({ vaga }: { vaga: Vaga }) {
       <h2 className="mt-12 mb-5 text-3xl">{t.vagas.candidatos}</h2>
       <Erro texto={erro} />
       {candidatos?.length === 0 && <p className="rounded-[28px] bg-aba p-6 text-suave">{t.vagas.semCandidatos}</p>}
-      <ul className="grid gap-3">
+      <ul className="grid grid-cols-1 gap-3">
         {candidatos?.map((c) => (
           <Musico key={c.id} perfil={c.perfil!} combina={c.combina!}>
             {c.mensagem && <blockquote className="mt-4 rounded-3xl bg-fundo p-4 break-words whitespace-pre-line">{c.mensagem}</blockquote>}
@@ -46,8 +49,8 @@ export function Candidatos({ vaga }: { vaga: Vaga }) {
             <div className="mt-5 flex flex-wrap items-center gap-2">
               {c.status === 'PENDENTE' ? (
                 <>
-                  <button className={`${estiloBotao} disabled:opacity-60`} disabled={ocupado} onClick={() => manda('PUT', `/candidaturas/${c.id}/aprovar`)}>{t.vagas.aprovar}</button>
-                  <button className="min-h-11 px-3 font-bold underline" disabled={ocupado} onClick={() => manda('PUT', `/candidaturas/${c.id}/rejeitar`)}>{t.vagas.recusar}</button>
+                  <button className={`${estiloBotao} disabled:opacity-60`} disabled={ocupado} onClick={() => setAvaliando({ candidato: c, aprova: true })}>{t.vagas.aprovar}</button>
+                  <button className={`${estiloLeve} min-h-12 bg-fundo`} disabled={ocupado} onClick={() => setAvaliando({ candidato: c, aprova: false })}>{t.vagas.recusar}</button>
                 </>
               ) : (
                 <b>{t.vagas.avaliacoes[c.status]}</b>
@@ -56,19 +59,32 @@ export function Candidatos({ vaga }: { vaga: Vaga }) {
           </Musico>
         ))}
       </ul>
+      {avaliando && (
+        <Confirma
+          perigo={!avaliando.aprova}
+          titulo={avaliando.aprova ? t.vagas.aprovarTitulo : t.vagas.recusarTitulo}
+          texto={`${avaliando.candidato.perfil!.nome} ${avaliando.aprova ? t.vagas.aprovarTexto : t.vagas.recusarTexto}`}
+          botao={avaliando.aprova ? t.vagas.aprovar : t.vagas.recusar}
+          aoFechar={() => setAvaliando(undefined)}
+          enviar={async () => {
+            await api('PUT', `/candidaturas/${avaliando.candidato.id}/${avaliando.aprova ? 'aprovar' : 'rejeitar'}`)
+            await memoria.invalidateQueries()
+          }}
+        />
+      )}
       {compativeis && (
         <>
           <h2 className="mt-12 mb-2 text-3xl">{t.vagas.quemCombina}</h2>
           <p className="mb-5 text-suave">{t.vagas.quemCombinaTexto}</p>
           {compativeis.length === 0 && <p className="rounded-[28px] bg-aba p-6 text-suave">{t.vagas.ninguem}</p>}
-          <ul className="grid gap-3 lg:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             {compativeis.map(({ usuarioId, perfil, combina, convidado }) => (
               <Musico key={usuarioId} perfil={perfil} combina={combina}>
                 <div className="mt-auto pt-4">
                   {convidado ? (
                     <b className="block min-h-11 content-center">{t.membros.convidado}</b>
                   ) : (
-                    <button className="min-h-11 font-bold underline" disabled={ocupado} onClick={() => manda('POST', '/convites', { bandaId: vaga.banda.id, usuarioConvidadoId: usuarioId })}>
+                    <button className={`${estiloLeve} bg-fundo`} disabled={ocupado} onClick={() => convida(usuarioId)}>
                       {t.vagas.chamar}
                     </button>
                   )}

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import type { PerfilMusico } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
+import { Carregando } from '../componentes/Carregando'
 import { Compartilhar } from '../componentes/Compartilhar'
 import { Falha } from '../componentes/Falha'
 import { Salvo } from '../componentes/Salvo'
@@ -18,7 +19,7 @@ export function MeuPerfil() {
   const [salvos, setSalvos] = useState(0)
   return (
     <>
-      <Titulo texto={t.perfil.titulo}>
+      <Titulo texto={t.perfil.titulo} descricao={t.config.perfilTexto}>
         {dados?.username && (
           <div className="flex flex-wrap gap-2">
             <Link className="inline-flex min-h-12 items-center gap-2 rounded-full bg-aba px-5 font-bold" to={`/m/${dados.username}`}><ExternalLink size={18} /> {t.perfil.verPagina}</Link>
@@ -27,7 +28,7 @@ export function MeuPerfil() {
         )}
       </Titulo>
       {falhou && <Falha tentar={recarrega} />}
-      <p className="-mt-4 mb-8 max-w-xl text-wrap text-suave">{t.config.perfilTexto}</p>
+      {!dados && !falhou && <Carregando />}
       {dados && (
         <div className="max-w-xl">
           <FormularioMusico

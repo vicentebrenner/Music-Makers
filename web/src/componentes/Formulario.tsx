@@ -8,13 +8,14 @@ import { estiloBotao, estiloCampo } from './estilos'
 
 type FormularioProps = {
   botao: string
+  perigo?: boolean
   enviar: (dados: Record<string, string>) => Promise<void>
   children?: ReactNode
   // Esvazia os campos depois de enviar
   limpa?: boolean
 }
 
-export function Formulario({ botao, enviar, children, limpa }: FormularioProps) {
+export function Formulario({ botao, perigo, enviar, children, limpa }: FormularioProps) {
   const { t } = usePreferencias()
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
@@ -52,7 +53,7 @@ export function Formulario({ botao, enviar, children, limpa }: FormularioProps) 
     <form noValidate className="group/form grid gap-4" onSubmit={aoEnviar} onInput={() => setErro('')}>
       {children}
       <Erro texto={erro} />
-      <button className={`${estiloBotao} justify-center disabled:opacity-60`} disabled={enviando}>
+      <button className={`${estiloBotao} justify-center disabled:opacity-60 ${perigo ? '!bg-perigo !text-white' : ''}`} disabled={enviando}>
         {enviando && <LoaderCircle size={20} className="animate-spin" />}
         {botao}
       </button>

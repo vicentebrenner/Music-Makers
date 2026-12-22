@@ -16,3 +16,20 @@ export function useSessao() {
   if (!valor) throw new Error('useSessao fora de <Sessao>')
   return valor
 }
+
+// Até o servidor responder, o topo do site já mostra o botão certo
+export const pareceLogado = () => {
+  try {
+    return localStorage.getItem('conta') !== null
+  } catch {
+    return false
+  }
+}
+export const lembraConta = (entrou: boolean) => {
+  try {
+    if (entrou) localStorage.setItem('conta', '1')
+    else localStorage.removeItem('conta')
+  } catch {
+    // Navegador sem armazenamento
+  }
+}

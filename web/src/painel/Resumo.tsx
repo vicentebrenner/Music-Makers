@@ -1,3 +1,4 @@
+import { CalendarDays } from 'lucide-react'
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { diaPorExtenso, hora, nomeDoEvento } from '../agenda/datas'
@@ -5,7 +6,10 @@ import type { Painel } from '../api/cliente'
 import { useBusca } from '../api/useBusca'
 import { useBanda } from '../banda/contexto'
 import { reais } from '../caixa/dinheiro'
+import { BotaoLink } from '../componentes/Botao'
+import { Carregando } from '../componentes/Carregando'
 import { Falha } from '../componentes/Falha'
+import { Vazio } from '../componentes/Vazio'
 import { useSessao } from '../conta/contexto'
 import { usePreferencias } from '../preferencias/contexto'
 import { Convites } from './Convites'
@@ -48,6 +52,7 @@ export function Resumo() {
       </p>
       {falhou && <Falha tentar={recarrega} />}
       <Convites />
+      {!dados && !falhou && <Carregando />}
       {dados && (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {proximo && (
@@ -62,6 +67,11 @@ export function Resumo() {
               </div>
               <b>{proximo.minhaResposta ? t.agenda.respostas[proximo.minhaResposta] : t.agenda.responda}</b>
             </Link>
+          )}
+          {banda && !proximo && (
+            <div className="col-span-full">
+              <Vazio Icone={CalendarDays} texto={t.painel.semCompromisso}><BotaoLink to="/agenda">{t.painel.abrirAgenda}</BotaoLink></Vazio>
+            </div>
           )}
           {caixa && (
             <Bloco cor={2} largo para="/caixa" titulo={`${t.painel.saldo} ${mes}`} valor={reais(caixa.entradas - caixa.saidas, idioma)}>

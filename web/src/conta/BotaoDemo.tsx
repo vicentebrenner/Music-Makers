@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { api, ErroApi, type Usuario } from '../api/cliente'
+import { estiloLeve } from '../componentes/estilos'
 import { usePreferencias } from '../preferencias/contexto'
 import { useSessao } from './contexto'
 
@@ -20,7 +21,7 @@ export function BotaoDemo({ className = '' }: { className?: string }) {
   }
   return (
     <>
-      <button className={`min-h-12 px-4 font-bold underline ${className}`} onClick={abre}>{t.demo.ver}</button>
+      <button className={`${estiloLeve} min-h-12 bg-aba ${className}`} onClick={abre}>{t.demo.ver}</button>
       {erro && <p role="alert" className="text-[15px] text-suave">{erro}</p>}
     </>
   )

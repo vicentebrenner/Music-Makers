@@ -29,6 +29,20 @@ class RegrasTest extends ApiTest {
     }
 
     @Test
+    void dataSemSentidoERecusada() {
+        var gestor = conta("GESTOR");
+        long banda = banda(gestor);
+        for (String ano : List.of("0026", "2199")) {
+            chamar("POST", "/financeiro/banda/" + banda, gestor, """
+                    {"tipo": "RECEITA", "valor": 10, "dataTransacao": "%s-01-10"}""".formatted(ano)).exige(400);
+            chamar("POST", "/eventos/banda/" + banda, gestor, """
+                    {"tipo": "ENSAIO", "inicio": "%s-01-10T19:00", "fim": "%s-01-10T21:00"}""".formatted(ano, ano)).exige(400);
+            chamar("POST", "/vagas/banda/" + banda, gestor, """
+                    {"titulo": "Baixista", "instrumento": "Baixo", "dataLimite": "%s-01-10"}""".formatted(ano)).exige(400);
+        }
+    }
+
+    @Test
     void lancamentoSemCategoriaViraOutros() {
         var gestor = conta("GESTOR");
         assertThat(chamar("POST", "/financeiro/banda/" + banda(gestor), gestor, """

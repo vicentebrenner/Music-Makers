@@ -1,5 +1,6 @@
 import './inicio.css'
 import { useState, type CSSProperties } from 'react'
+import { Atalhos } from '../componentes/Atalhos'
 import { BotaoLink } from '../componentes/Botao'
 import { BotaoDemo } from '../conta/BotaoDemo'
 import { Chamada, Rodape, Topo } from '../componentes/Moldura'
@@ -109,14 +110,13 @@ export function Inicio() {
       <Topo>
         <a className="hidden py-2.5 font-semibold md:block" href="#app">{t.inicio.menuApp}</a>
         <a className="hidden py-2.5 font-semibold md:block" href="#quem">{t.inicio.menuQuem}</a>
+        <Atalhos />
       </Topo>
       <Abertura />
       <Recursos />
       <ParaQuem />
       <Chamada />
-      <Rodape>
-        <span className="text-suave">{t.inicio.exemplo}</span>
-      </Rodape>
+      <Rodape />
     </>
   )
 }

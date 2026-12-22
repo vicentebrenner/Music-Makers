@@ -1,5 +1,7 @@
+import { agora, diaDe } from '../agenda/datas'
 import { api, type Banda, type Vaga } from '../api/cliente'
 import { memoria } from '../api/useBusca'
+import { CampoData } from '../componentes/DataHora'
 import { Campo, CidadeEstado, Formulario, Opcoes, Texto } from '../componentes/Formulario'
 import { Janela } from '../componentes/Janela'
 import { instrumentos, niveis, noIdioma } from '../perfil/listas'
@@ -42,7 +44,7 @@ export function FormularioVaga({ banda, vaga, aoFechar, aoSalvar }: Props) {
         <Texto rotulo={t.vagas.descricao} placeholder={t.vagas.dicaDescricao} name="descricao" rows={4} maxLength={3000} defaultValue={vaga?.descricao ?? ''} />
         <div className="grid grid-cols-2 items-end gap-3">
           <Campo rotulo={t.vagas.quantas} name="quantidade" type="number" min={1} max={50} defaultValue={vaga?.quantidade ?? 1} />
-          <Campo rotulo={t.vagas.ate} name="dataLimite" type="date" required={false} defaultValue={vaga?.dataLimite ?? ''} />
+          <CampoData opcional rotulo={t.vagas.ate} name="dataLimite" min={diaDe(agora())} inicial={vaga?.dataLimite} />
         </div>
       </Formulario>
     </Janela>

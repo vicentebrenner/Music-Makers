@@ -3,7 +3,7 @@ import { Navigate, Outlet } from 'react-router'
 import { api, tenta, type Usuario } from '../api/cliente'
 import { memoria } from '../api/useBusca'
 import { usePreferencias } from '../preferencias/contexto'
-import { ContextoSessao, useSessao } from './contexto'
+import { ContextoSessao, lembraConta, useSessao } from './contexto'
 import { desligaNotificacoes, religaNotificacoes } from '../painel/push'
 import { volta } from './volta'
 
@@ -14,6 +14,7 @@ export function Sessao({ children }: { children: ReactNode }) {
 
   const entra = (novo: Usuario) => {
     entrou.current = true
+    lembraConta(true)
     setUsuario(novo)
   }
 
@@ -21,6 +22,7 @@ export function Sessao({ children }: { children: ReactNode }) {
     // Só quem tinha entrado deixa algo na memória; para o visitante, limpar apagaria a página que está abrindo
     if (entrou.current) memoria.clear()
     entrou.current = false
+    lembraConta(false)
     setUsuario(null)
   }
 

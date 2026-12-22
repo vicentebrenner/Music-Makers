@@ -5,7 +5,7 @@ import { memoria } from '../api/useBusca'
 import { diaPorExtenso } from '../agenda/datas'
 import { BotaoLink } from '../componentes/Botao'
 import { Compartilhar } from '../componentes/Compartilhar'
-import { estiloBotao } from '../componentes/estilos'
+import { estiloBotao, estiloLeve } from '../componentes/estilos'
 import { Excluir } from '../componentes/Excluir'
 import { Formulario, Texto } from '../componentes/Formulario'
 import { Janela } from '../componentes/Janela'
@@ -63,7 +63,7 @@ function Candidatar({ vaga }: { vaga: Vaga }) {
     return (
       <>
         <p className="mr-2 font-bold">{t.vagas.situacoesLongas[candidatura.status]}</p>
-        {candidatura.status === 'PENDENTE' && <button className="min-h-11 px-2 font-semibold underline" onClick={() => setDesistindo(true)}>{t.vagas.desistir}</button>}
+        {candidatura.status === 'PENDENTE' && <button className={`${estiloLeve} bg-fundo`} onClick={() => setDesistindo(true)}>{t.vagas.desistir}</button>}
         {desistindo && (
           <Excluir nome={t.vagas.desistir} texto={t.vagas.desistirTexto} botao={t.vagas.desistir} caminho={`/candidaturas/${candidatura.id}`} aoFechar={() => setDesistindo(false)} />
         )}

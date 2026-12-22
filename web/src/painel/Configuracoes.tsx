@@ -1,11 +1,13 @@
 import { useState, type ComponentProps, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { api, ErroApi, tenta, type Calendario } from '../api/cliente'
+import { api, ErroApi, type Calendario } from '../api/cliente'
 import { useBanda } from '../banda/contexto'
+import { Confirma } from '../componentes/Confirma'
 import { Escolha } from '../componentes/Escolha'
 import { Campo, Formulario } from '../componentes/Formulario'
 import { Salvo } from '../componentes/Salvo'
-import { estiloBotao } from '../componentes/estilos'
+import { Titulo } from '../componentes/Titulo'
+import { estiloBotao, estiloLeve } from '../componentes/estilos'
 import { memoria, useBusca } from '../api/useBusca'
 import { useSessao } from '../conta/contexto'
 import { FormularioBanda } from '../perfil/FormularioBanda'
@@ -29,6 +31,7 @@ function LinkCalendario() {
   const { dados, recarrega } = useBusca<Calendario>('/calendario')
   const [endereco, setEndereco] = useState('')
   const [copiado, setCopiado] = useState(false)
+  const [pergunta, setPergunta] = useState<'trocar' | 'desligar'>()
   if (!dados) return null
 
   const cria = async () => {
@@ -38,7 +41,7 @@ function LinkCalendario() {
     await recarrega()
   }
   const desliga = async () => {
-    await tenta(api('DELETE', '/calendario'))
+    await api('DELETE', '/calendario')
     setEndereco('')
     await recarrega()
   }
@@ -52,11 +55,21 @@ function LinkCalendario() {
           <button className={`${estiloBotao} mt-4`} onClick={copia}>{copiado ? t.config.copiado : t.config.copiar}</button>
         </>
       ) : (
-        <Formulario botao={dados.ativo ? t.config.trocarEndereco : t.config.criarEndereco} enviar={cria}>
+        <Formulario botao={dados.ativo ? t.config.trocarEndereco : t.config.criarEndereco} enviar={async () => (dados.ativo ? setPergunta('trocar') : cria())}>
           {dados.ativo && <p className="text-wrap text-suave">{t.config.calendarioAtivo}</p>}
         </Formulario>
       )}
-      {dados.ativo && <button className="mt-3 block min-h-11 font-semibold text-suave underline" onClick={desliga}>{t.config.desligar}</button>}
+      {dados.ativo && <button className={`${estiloLeve} mt-3 bg-aba`} onClick={() => setPergunta('desligar')}>{t.config.desligar}</button>}
+      {pergunta && (
+        <Confirma
+          perigo={pergunta === 'desligar'}
+          titulo={pergunta === 'desligar' ? t.config.desligarTitulo : t.config.trocarTitulo}
+          texto={pergunta === 'desligar' ? t.config.desligarTexto : t.config.trocarTexto}
+          botao={pergunta === 'desligar' ? t.config.desligar : t.config.trocarEndereco}
+          enviar={pergunta === 'desligar' ? desliga : cria}
+          aoFechar={() => setPergunta(undefined)}
+        />
+      )}
     </>
   )
 }
@@ -67,13 +80,13 @@ function Excluir({ rotulo, texto, enviar, children }: ExcluirProps) {
   const { t } = usePreferencias()
   const [aberto, setAberto] = useState(false)
   if (!aberto) {
-    return <button className="mt-3 min-h-11 font-semibold text-suave underline" onClick={() => setAberto(true)}>{rotulo}</button>
+    return <button className={`${estiloLeve} mt-3 bg-erro text-erro-tinta`} onClick={() => setAberto(true)}>{rotulo}</button>
   }
   return (
     <div className="mt-5 w-full rounded-[28px] bg-aba p-5">
       <p className="mb-4">{texto}</p>
-      <Formulario botao={t.config.excluirDeVez} enviar={enviar}>{children}</Formulario>
-      <button className="mt-3 min-h-11 font-semibold underline" onClick={() => setAberto(false)}>{t.config.cancelar}</button>
+      <Formulario perigo botao={t.config.excluirDeVez} enviar={enviar}>{children}</Formulario>
+      <button className={`${estiloLeve} mt-3 w-full bg-fundo`} onClick={() => setAberto(false)}>{t.config.cancelar}</button>
     </div>
   )
 }
@@ -83,6 +96,7 @@ export function Configuracoes() {
   const { usuario, atualiza, sai } = useSessao()
   const { banda: atual } = useBanda()
   const [salvos, setSalvos] = useState(0)
+  const [saindo, setSaindo] = useState(false)
   if (!usuario) return null
   const banda = atual?.gestor && atual.banda
 
@@ -93,8 +107,7 @@ export function Configuracoes() {
 
   return (
     <>
-      <title>{`${t.painel.configuracoes} | Music Makers`}</title>
-      <h1 className="mb-8 text-[clamp(2.5rem,6vw,4.5rem)]">{t.painel.configuracoes}</h1>
+      <Titulo texto={t.painel.configuracoes} descricao={t.config.sobre} />
 
       <Secao titulo={t.config.tema}>
         <Escolha rotulo={t.config.tema} atual={temaEscolhido} opcoes={[['sistema', t.config.sistema], ['claro', t.config.claro], ['escuro', t.config.escuro]]} aoEscolher={escolheTema} />
@@ -167,7 +180,7 @@ export function Configuracoes() {
 
       <Secao titulo={t.config.sair}>
         <div className="grid justify-items-start gap-2">
-          <button className={estiloBotao} onClick={sai}>{t.painel.sair}</button>
+          <button className={estiloBotao} onClick={() => setSaindo(true)}>{t.painel.sair}</button>
           <Excluir
             rotulo={t.config.excluir}
             texto={t.config.excluirTexto}
@@ -181,6 +194,7 @@ export function Configuracoes() {
         </div>
       </Secao>
 
+      {saindo && <Confirma titulo={t.painel.sairTitulo} texto={t.painel.sairTexto} botao={t.painel.sair} enviar={sai} aoFechar={() => setSaindo(false)} />}
       <Salvo vezes={salvos} />
     </>
   )

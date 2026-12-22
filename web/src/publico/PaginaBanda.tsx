@@ -26,7 +26,7 @@ export function PaginaBanda() {
           <div className="mt-3 flex flex-wrap gap-3 *:grow *:basis-full lg:*:basis-[45%]">
             {b.shows.length > 0 && (
               <Bloco titulo={t.publico.shows} cor={2}>
-                <ul className="grid gap-5">
+                <ul className="grid grid-cols-1 gap-5">
                   {b.shows.map((s) => (
                     <li key={s.inicio}>
                       <p className="opacity-80">{diaPorExtenso(s.inicio, idioma)}, {hora(s.inicio, idioma)}</p>
@@ -38,7 +38,7 @@ export function PaginaBanda() {
               </Bloco>
             )}
             <Bloco titulo={t.publico.integrantes} cor={1}>
-              <ul className="grid gap-3 sm:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {b.integrantes.map((i, n) => (
                   <li key={n} className="min-w-0">
                     <b className="block truncate text-xl tracking-tight">{i.username ? <Link className="underline" to={`/m/${i.username}`}>{i.nome}</Link> : i.nome}</b>

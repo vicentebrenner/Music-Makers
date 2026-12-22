@@ -1,8 +1,10 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Evento } from '../api/cliente'
+import { BotaoIcone } from '../componentes/BotaoIcone'
+import { estiloLeve } from '../componentes/estilos'
 import { usePreferencias } from '../preferencias/contexto'
 import { chave, diaDe, diaPorExtenso, nomeDoEvento } from './datas'
-import { cores, estiloIcone } from './estilos'
+import { cores } from './estilos'
 
 type Props = {
   mes: Date
@@ -24,10 +26,10 @@ export function Mes({ mes, dias, hoje, escolhido, eventos, aoEscolher, aoMudar, 
   return (
     <section className="rounded-[32px] bg-aba p-4 sm:p-5 lg:sticky lg:top-10">
       <div className="mb-3 flex items-center">
-        <h2 className="flex-1 pl-2 text-xl first-letter:uppercase">{nome}</h2>
-        <button className="min-h-11 px-3 font-bold" onClick={() => aoMudar(0)}>{t.agenda.hoje}</button>
-        <button className={estiloIcone} aria-label={t.agenda.mesAnterior} onClick={() => aoMudar(-1)}><ChevronLeft size={20} /></button>
-        <button className={estiloIcone} aria-label={t.agenda.mesSeguinte} onClick={() => aoMudar(1)}><ChevronRight size={20} /></button>
+        <h2 className="min-w-0 flex-1 pl-2 text-xl first-letter:uppercase max-[359px]:pl-0 max-[359px]:text-base">{nome}</h2>
+        <button className={`${estiloLeve} mr-1 bg-fundo !px-4`} onClick={() => aoMudar(0)}>{t.agenda.hoje}</button>
+        <BotaoIcone nome={t.agenda.mesAnterior} Icone={ChevronLeft} aoClicar={() => aoMudar(-1)} />
+        <BotaoIcone nome={t.agenda.mesSeguinte} Icone={ChevronRight} aoClicar={() => aoMudar(1)} />
       </div>
       <div className="grid grid-cols-7 text-center">
         {dias.slice(0, 7).map((d) => (

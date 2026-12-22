@@ -1,18 +1,20 @@
-import { ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ExternalLink, Music, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { estiloIcone } from '../agenda/estilos'
 import { enviaArquivo } from '../api/arquivos'
 import { api, tenta, ErroApi, type Arquivo, type Musica, type StatusMusica } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
 import { useBanda } from '../banda/contexto'
 import { Arquivos, CampoArquivo, TipoArquivo } from '../componentes/Arquivos'
+import { BotaoIcone } from '../componentes/BotaoIcone'
+import { Carregando } from '../componentes/Carregando'
 import { Escolha } from '../componentes/Escolha'
-import { estiloBotao, estiloCampo } from '../componentes/estilos'
+import { estiloBotao, estiloCampo, estiloIcone } from '../componentes/estilos'
 import { Excluir } from '../componentes/Excluir'
 import { Falha } from '../componentes/Falha'
 import { Campo, Formulario, Opcoes } from '../componentes/Formulario'
 import { Janela } from '../componentes/Janela'
 import { Titulo } from '../componentes/Titulo'
+import { Vazio } from '../componentes/Vazio'
 import { usePreferencias } from '../preferencias/contexto'
 import { detalhes, leTempo, semAcento, tempo } from './tempo'
 
@@ -29,11 +31,12 @@ export function Repertorio() {
   const lista = dados?.filter(
     (m) => (situacao === 'TODAS' || m.status === situacao) && semAcento(`${m.nome} ${m.origem ?? ''}`).includes(semAcento(busca)),
   )
+  const nova = <button className={estiloBotao} onClick={() => setEditando('nova')}><Plus size={20} /> {t.repertorio.nova}</button>
 
   return (
     <>
-      <Titulo texto={t.repertorio.titulo}>
-        <button className={estiloBotao} onClick={() => setEditando('nova')}><Plus size={20} /> {t.repertorio.nova}</button>
+      <Titulo texto={t.repertorio.titulo} descricao={t.repertorio.sobre}>
+        {nova}
       </Titulo>
       {falhou && <Falha tentar={recarrega} />}
       {dados && dados.length > 0 && (
@@ -48,12 +51,13 @@ export function Repertorio() {
           />
         </div>
       )}
-      <ul className="grid gap-3 lg:grid-cols-2">
+      {!dados && !falhou && <Carregando />}
+      <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {lista?.map((musica) => (
           <Cartao key={musica.id} musica={musica} aoEditar={() => setEditando(musica)} aoExcluir={() => setExcluindo(musica)} />
         ))}
       </ul>
-      {lista?.length === 0 && <p className="rounded-[28px] bg-aba p-6 text-suave">{dados?.length ? t.repertorio.nada : t.repertorio.vazio}</p>}
+      {lista?.length === 0 && <Vazio Icone={Music} texto={dados?.length ? t.repertorio.nada : t.repertorio.vazio}>{!dados?.length && nova}</Vazio>}
       {editando && banda && <FormularioMusica bandaId={banda.banda.id} musica={editando === 'nova' ? undefined : editando} aoFechar={() => setEditando(undefined)} />}
       {excluindo && (
         <Excluir nome={t.repertorio.excluir} texto={`${excluindo.nome}. ${t.repertorio.excluirTexto}`} caminho={`/musicas/${excluindo.id}`} aoFechar={() => setExcluindo(undefined)} />
@@ -81,8 +85,8 @@ function Cartao({ musica, aoEditar, aoExcluir }: { musica: Musica; aoEditar: () 
               <ExternalLink size={18} />
             </a>
           )}
-          <button className={estiloIcone} aria-label={`${t.agenda.editar}: ${musica.nome}`} onClick={aoEditar}><Pencil size={18} /></button>
-          <button className={estiloIcone} aria-label={`${t.agenda.excluir}: ${musica.nome}`} onClick={aoExcluir}><Trash2 size={18} /></button>
+          <BotaoIcone nome={t.agenda.editar} alvo={musica.nome} Icone={Pencil} aoClicar={aoEditar} />
+          <BotaoIcone nome={t.agenda.excluir} alvo={musica.nome} Icone={Trash2} aoClicar={aoExcluir} />
         </div>
       </div>
       <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2">

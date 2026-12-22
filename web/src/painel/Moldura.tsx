@@ -7,6 +7,9 @@ import { Avisos, Sino } from '../avisos/Avisos'
 import { useAvisos } from '../avisos/useAvisos'
 import type { ValorBanda } from '../banda/contexto'
 import { SeletorBanda } from '../banda/SeletorBanda'
+import { BotaoIcone } from '../componentes/BotaoIcone'
+import { Carregando } from '../componentes/Carregando'
+import { Confirma } from '../componentes/Confirma'
 import { Falha } from '../componentes/Falha'
 import { Janela } from '../componentes/Janela'
 import { AvisoDemo } from '../conta/BotaoDemo'
@@ -30,7 +33,7 @@ export function MolduraPainel() {
     if (banda) localStorage.setItem('banda', String(banda.banda.id))
   }, [banda])
   const avisos = useAvisos(usuario?.pronto ?? false)
-  const [janela, setJanela] = useState<'avisos' | 'mais'>()
+  const [janela, setJanela] = useState<'avisos' | 'mais' | 'sair'>()
   if (!usuario) return null
   if (!usuario.pronto) return <Navigate to="/comeco" replace />
 
@@ -56,6 +59,8 @@ export function MolduraPainel() {
     { para: '/configuracoes', nome: t.painel.configuracoes, Icone: Settings },
   ]
   const modulo = modulos[pathname]
+  // O menu depende da banda: antes dela, os itens entrariam aos poucos
+  const pronto = bandas !== undefined || falhou
   // No celular cabem quatro na barra; o resto fica em "Mais"
   const resto = itens.slice(4)
   const sino = <Sino naoLidos={avisos?.naoLidos ?? 0} aoAbrir={() => setJanela('avisos')} />
@@ -71,7 +76,8 @@ export function MolduraPainel() {
         </div>
         <div className="mt-5 grid"><SeletorBanda {...valor} /></div>
         <nav className="mt-5 grid gap-1">
-          {itens.map(({ para, nome, Icone }) => (
+          {!pronto && <Carregando quantos={6} className="*:!h-12" />}
+          {pronto && itens.map(({ para, nome, Icone }) => (
             <NavLink
               key={para}
               to={para}
@@ -86,9 +92,7 @@ export function MolduraPainel() {
             <b className="block truncate">{usuario.nome}</b>
             <span className="block truncate text-[15px] text-suave">{usuario.email}</span>
           </div>
-          <button className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-fundo" aria-label={t.painel.sair} title={t.painel.sair} onClick={sai}>
-            <LogOut size={20} />
-          </button>
+          <BotaoIcone nome={t.painel.sair} Icone={LogOut} aoClicar={() => setJanela('sair')} />
         </div>
       </aside>
 
@@ -100,6 +104,7 @@ export function MolduraPainel() {
         <AvisoDemo />
         <SemInternet />
         {falhou && <Falha tentar={recarrega} />}
+        {!pronto && <Carregando />}
         {bandas && (modulo && !valor.pode(modulo) ? (
           <p className="rounded-[28px] bg-aba p-6 text-suave">{banda ? t.painel.pecaAcesso : t.painel.semBanda}</p>
         ) : (
@@ -108,19 +113,20 @@ export function MolduraPainel() {
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-10 flex justify-around border-t border-aba bg-fundo pb-[env(safe-area-inset-bottom)] md:hidden">
-        {itens.slice(0, 4).map(({ para, nome, Icone }) => (
+        {pronto && itens.slice(0, 4).map(({ para, nome, Icone }) => (
           <NavLink key={para} to={para} className={estiloAba}>
             <span className={estiloIcone}><Icone size={22} /></span>
             {nome}
           </NavLink>
         ))}
-        <button className={estiloAba} aria-current={resto.some((i) => pathname.startsWith(i.para)) ? 'page' : undefined} onClick={() => setJanela('mais')}>
+        <button className={`${estiloAba} ${pronto ? '' : 'invisible'}`} aria-current={resto.some((i) => pathname.startsWith(i.para)) ? 'page' : undefined} onClick={() => setJanela('mais')}>
           <span className={estiloIcone}><Ellipsis size={22} /></span>
           {t.painel.mais}
         </button>
       </nav>
 
       {janela === 'avisos' && <Avisos avisos={avisos?.avisos ?? []} escolheBanda={valor.escolhe} aoFechar={() => setJanela(undefined)} />}
+      {janela === 'sair' && <Confirma titulo={t.painel.sairTitulo} texto={t.painel.sairTexto} botao={t.painel.sair} enviar={sai} aoFechar={() => setJanela(undefined)} />}
       {janela === 'mais' && (
         <Janela titulo={t.painel.mais} aoFechar={() => setJanela(undefined)}>
           <nav className="grid gap-1">

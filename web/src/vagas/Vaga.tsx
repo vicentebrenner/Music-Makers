@@ -1,11 +1,13 @@
-import { ArrowLeft, Pencil, Trash2 } from 'lucide-react'
+import { ArrowLeft, Megaphone, Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import type { Vaga } from '../api/cliente'
 import { useBusca } from '../api/useBusca'
 import { useBanda } from '../banda/contexto'
+import { Carregando } from '../componentes/Carregando'
 import { Excluir } from '../componentes/Excluir'
 import { Falha } from '../componentes/Falha'
+import { Vazio } from '../componentes/Vazio'
 import { usePreferencias } from '../preferencias/contexto'
 import { Candidatos } from './Candidatos'
 import { DetalheVaga } from './Detalhe'
@@ -24,7 +26,8 @@ export function PaginaVaga() {
   return (
     <>
       <Link to="/vagas" className="mb-4 inline-flex min-h-11 items-center gap-2 font-bold"><ArrowLeft size={20} /> {t.vagas.titulo}</Link>
-      {sumiu ? <p className="rounded-[28px] bg-aba p-6 text-suave">{t.vagas.sumiu}</p> : falhou && <Falha tentar={recarrega} />}
+      {sumiu ? <Vazio Icone={Megaphone} texto={t.vagas.sumiu} /> : falhou && <Falha tentar={recarrega} />}
+      {!vaga && !falhou && <Carregando quantos={1} className="" />}
       {vaga && (
         <DetalheVaga vaga={vaga}>
           {gestor && (

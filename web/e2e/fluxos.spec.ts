@@ -39,6 +39,18 @@ test('demonstração mostra a banda e não deixa mudar nada', async ({ page }) =
   await expect(page.getByText('Na demonstração dá só para olhar')).toBeVisible()
 })
 
+test('janela abre o calendário e fecha ao clicar fora', async ({ page }) => {
+  await page.goto('/caixa')
+  await page.getByRole('button', { name: 'Lançar' }).first().click()
+  const lancar = page.getByRole('dialog', { name: 'Lançar' })
+  await lancar.getByRole('button', { name: /^Dia/ }).click()
+  await semFalhasDeAcessibilidade(page)
+  await page.getByRole('dialog', { name: 'Dia' }).getByRole('button', { name: /, 15 de/ }).click()
+  await expect(lancar.getByRole('button', { name: /^Dia: 15\// })).toBeVisible()
+  await page.mouse.click(5, 5)
+  await expect(lancar).toBeHidden()
+})
+
 for (const [locale, colorScheme, titulo] of [['pt-PT', 'dark', 'Configurações'], ['es-ES', 'light', 'Settings']] as const) {
   test(`tema e idioma seguem o sistema em ${locale}`, async ({ browser }) => {
     const contexto = await browser.newContext({ locale, colorScheme, storageState: 'e2e/.demo.json' })
@@ -93,6 +105,7 @@ test('sair apaga o que estava guardado no aparelho', async ({ browser }) => {
   await expect(page.getByText('Festival de Verão').first()).toBeVisible()
   await page.goto('/configuracoes')
   await page.getByRole('main').getByRole('button', { name: 'Sair', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Sair', exact: true }).click()
   await expect(page).toHaveURL(/\/entrar|\/$/)
   expect(await page.evaluate(() => caches.has('dados'))).toBe(false)
 })

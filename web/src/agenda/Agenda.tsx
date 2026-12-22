@@ -1,11 +1,13 @@
-import { Plus } from 'lucide-react'
+import { CalendarDays, Plus } from 'lucide-react'
 import { useState } from 'react'
 import type { Agenda as DadosAgenda, Evento } from '../api/cliente'
 import { useBusca } from '../api/useBusca'
 import { useBanda } from '../banda/contexto'
-import { estiloBotao } from '../componentes/estilos'
+import { Carregando } from '../componentes/Carregando'
+import { estiloBotao, estiloLeve } from '../componentes/estilos'
 import { Falha } from '../componentes/Falha'
 import { Titulo } from '../componentes/Titulo'
+import { Vazio } from '../componentes/Vazio'
 import { usePreferencias } from '../preferencias/contexto'
 import { Cartao } from './Cartao'
 import { agora, chave, diaDe, diasDoMes } from './datas'
@@ -18,8 +20,8 @@ export function Agenda() {
   if (banda) return <AgendaDaBanda key={banda.banda.id} bandaId={banda.banda.id} />
   return (
     <>
-      <Titulo texto={t.agenda.titulo} />
-      <p className="text-suave">{t.painel.semBanda}</p>
+      <Titulo texto={t.agenda.titulo} descricao={t.agenda.sobre} />
+      <Vazio Icone={CalendarDays} texto={t.painel.semBanda} />
     </>
   )
 }
@@ -47,17 +49,19 @@ function AgendaDaBanda({ bandaId }: { bandaId: number }) {
     setEscolhido('')
   }
 
+  const marcar = dados?.podeEditar && (
+    <button className={estiloBotao} onClick={() => setFormulario({ dia: escolhido || (mesAtual ? hoje : chave(mes)) })}>
+      <Plus size={20} /> {t.agenda.marcar}
+    </button>
+  )
+
   return (
     <>
-      <Titulo texto={t.agenda.titulo}>
-        {dados?.podeEditar && (
-          <button className={estiloBotao} onClick={() => setFormulario({ dia: escolhido || (mesAtual ? hoje : chave(mes)) })}>
-            <Plus size={20} /> {t.agenda.marcar}
-          </button>
-        )}
+      <Titulo texto={t.agenda.titulo} descricao={t.agenda.sobre}>
+        {marcar}
       </Titulo>
       {falhou && <Falha tentar={recarrega} />}
-      <div className="grid items-start gap-6 lg:grid-cols-[380px_1fr]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[380px_1fr]">
         <Mes
           mes={mes}
           dias={dias}
@@ -71,10 +75,11 @@ function AgendaDaBanda({ bandaId }: { bandaId: number }) {
             if (evento) setFormulario({ evento, dia })
           }}
         />
-        <div className="grid min-w-0 gap-3">
+        <div className="grid min-w-0 grid-cols-1 gap-3">
           {escolhido && (
-            <button className="min-h-11 justify-self-start font-bold underline" onClick={() => setEscolhido('')}>{t.agenda.mesTodo}</button>
+            <button className={`${estiloLeve} justify-self-start bg-aba`} onClick={() => setEscolhido('')}>{t.agenda.mesTodo}</button>
           )}
+          {!dados && !falhou && <Carregando quantos={3} className="" />}
           {lista?.map((evento) => (
             <Cartao
               key={evento.id}
@@ -85,7 +90,7 @@ function AgendaDaBanda({ bandaId }: { bandaId: number }) {
               aoExcluir={() => setExcluindo(evento)}
             />
           ))}
-          {lista?.length === 0 && <p className="rounded-[28px] bg-aba p-6 text-suave">{t.agenda.vazio}</p>}
+          {lista?.length === 0 && <Vazio Icone={CalendarDays} texto={t.agenda.vazio}>{marcar}</Vazio>}
         </div>
       </div>
       {formulario && (

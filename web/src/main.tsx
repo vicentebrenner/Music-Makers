@@ -10,6 +10,7 @@ import { memoria } from './api/useBusca'
 import { Caixa } from './caixa/Caixa'
 import { Falhou } from './componentes/Falhou'
 import { NaoEncontrada } from './componentes/NaoEncontrada'
+import { Quebrou } from './componentes/Quebrou'
 import { Cadastro } from './conta/Cadastro'
 import { Entrar } from './conta/Entrar'
 import { registraErro, vigiaErros } from './erros'
@@ -45,44 +46,49 @@ const rotas = createBrowserRouter([
       </Preferencias>
     ),
     children: [
-      { path: '/', element: <Inicio /> },
-      { path: '/sobre', element: <Sobre /> },
-      { path: '/privacidade', element: <Privacidade /> },
-      { path: '/m/:username', element: <PaginaMusico /> },
-      { path: '/b/:endereco', element: <PaginaBanda /> },
-      { path: '/v/:id', element: <VagaCompartilhada /> },
-      { path: '/verificar', element: <Verificar /> },
-      { path: '/redefinir', element: <Redefinir /> },
       {
-        element: <SoSemConta />,
+        errorElement: <Quebrou />,
         children: [
-          { path: '/entrar', element: <Entrar /> },
-          { path: '/cadastro', element: <Cadastro /> },
-          { path: '/esqueci', element: <Esqueci /> },
-        ],
-      },
-      {
-        element: <SoComConta />,
-        children: [
-          { path: '/comeco', element: <PrimeiroAcesso /> },
+          { path: '/', element: <Inicio /> },
+          { path: '/sobre', element: <Sobre /> },
+          { path: '/privacidade', element: <Privacidade /> },
+          { path: '/m/:username', element: <PaginaMusico /> },
+          { path: '/b/:endereco', element: <PaginaBanda /> },
+          { path: '/v/:id', element: <VagaCompartilhada /> },
+          { path: '/verificar', element: <Verificar /> },
+          { path: '/redefinir', element: <Redefinir /> },
           {
-            element: <MolduraPainel />,
+            element: <SoSemConta />,
             children: [
-              { path: '/painel', element: <Resumo /> },
-              { path: '/agenda', element: <Agenda /> },
-              { path: '/agenda/:id', element: <Show /> },
-              { path: '/repertorio', element: <Repertorio /> },
-              { path: '/caixa', element: <Caixa /> },
-              { path: '/membros', element: <Membros /> },
-              { path: '/vagas', element: <Vagas /> },
-              { path: '/vagas/:id', element: <PaginaVaga /> },
-              { path: '/perfil', element: <MeuPerfil /> },
-              { path: '/configuracoes', element: <Configuracoes /> },
+              { path: '/entrar', element: <Entrar /> },
+              { path: '/cadastro', element: <Cadastro /> },
+              { path: '/esqueci', element: <Esqueci /> },
             ],
           },
+          {
+            element: <SoComConta />,
+            children: [
+              { path: '/comeco', element: <PrimeiroAcesso /> },
+              {
+                element: <MolduraPainel />,
+                children: [
+                  { path: '/painel', element: <Resumo /> },
+                  { path: '/agenda', element: <Agenda /> },
+                  { path: '/agenda/:id', element: <Show /> },
+                  { path: '/repertorio', element: <Repertorio /> },
+                  { path: '/caixa', element: <Caixa /> },
+                  { path: '/membros', element: <Membros /> },
+                  { path: '/vagas', element: <Vagas /> },
+                  { path: '/vagas/:id', element: <PaginaVaga /> },
+                  { path: '/perfil', element: <MeuPerfil /> },
+                  { path: '/configuracoes', element: <Configuracoes /> },
+                ],
+              },
+            ],
+          },
+          { path: '*', element: <NaoEncontrada /> },
         ],
       },
-      { path: '*', element: <NaoEncontrada /> },
     ],
   },
 ])

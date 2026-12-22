@@ -5,7 +5,7 @@ import { memoria, useBusca } from '../api/useBusca'
 import { leValor, paraCampo, reais, reparte } from '../caixa/dinheiro'
 import { FormularioLancamento } from '../caixa/FormularioLancamento'
 import { Erro } from '../componentes/Aviso'
-import { estiloBotao, estiloCampo } from '../componentes/estilos'
+import { estiloBotao, estiloCampo, estiloLeve } from '../componentes/estilos'
 import { Campo, Formulario } from '../componentes/Formulario'
 import { Janela } from '../componentes/Janela'
 import { usePreferencias } from '../preferencias/contexto'
@@ -60,7 +60,7 @@ export function Cache({ evento, bandaId }: { evento: Evento; bandaId: number }) 
       {podeEditar && (
         <div className="mt-4 flex flex-wrap gap-3">
           <button className={`${estiloBotao} !bg-white !text-[#17181c]`} onClick={() => setDividindo(true)}>{partes.length ? t.show.refazer : t.show.dividir}</button>
-          <button className="min-h-12 px-2 font-bold underline" onClick={() => setLancando(true)}>{t.show.lancar}</button>
+          <button className={`${estiloLeve} min-h-12 bg-white/15`} onClick={() => setLancando(true)}>{t.show.lancar}</button>
         </div>
       )}
       {lancando && <FormularioLancamento bandaId={bandaId} evento={evento} aoFechar={() => setLancando(false)} />}
@@ -114,7 +114,7 @@ function Dividir({ caminho, dados, aoFechar }: { caminho: string; dados: DadosCa
           }}
         />
         {pagos.length > 0 && <p className="text-[15px] text-wrap text-suave">{t.show.jaPagos}: {pagos.map((p) => p.nome).join(', ')}.</p>}
-        <ul className="grid gap-2">
+        <ul className="grid grid-cols-1 gap-2">
           {pessoas.map(({ usuarioId, nome }) => {
             const participa = usuarioId in valores
             return (

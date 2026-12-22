@@ -46,7 +46,7 @@ export function FormularioMusico({ perfil, completo, botao, aoSalvar }: Props) {
           ))}
         </div>
         {/* Deixa o formulário inválido enquanto nada foi escolhido */}
-        <input className="sr-only" tabIndex={-1} aria-hidden="true" required readOnly value={escolhidos.join()} />
+        <input className="sr-only" tabIndex={-1} aria-hidden="true" required value={escolhidos.join()} onChange={() => {}} />
       </fieldset>
       <CidadeEstado cidade={perfil?.cidade} estado={perfil?.estado} />
       <Opcoes rotulo={t.perfil.nivel} name="nivelHabilidade" defaultValue={perfil?.nivelHabilidade ?? ''}>

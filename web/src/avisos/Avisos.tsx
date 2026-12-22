@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import { api, type Aviso } from '../api/cliente'
 import { Janela } from '../componentes/Janela'
+import { Vazio } from '../componentes/Vazio'
 import { usePreferencias } from '../preferencias/contexto'
 import type { Idioma } from '../preferencias/contexto'
 import { destino, texto } from './texto'
@@ -13,6 +14,7 @@ export function Sino({ naoLidos, aoAbrir }: { naoLidos: number; aoAbrir: () => v
   return (
     <button
       className="relative grid size-12 shrink-0 place-items-center rounded-full bg-aba"
+      title={t.avisos.titulo}
       aria-label={naoLidos ? `${t.avisos.titulo}: ${naoLidos} ${t.avisos.novos}` : t.avisos.titulo}
       onClick={aoAbrir}
     >
@@ -51,8 +53,8 @@ export function Avisos({ avisos, escolheBanda, aoFechar }: Props) {
 
   return (
     <Janela titulo={t.avisos.titulo} aoFechar={fecha}>
-      {avisos.length === 0 && <p className="text-suave">{t.avisos.vazio}</p>}
-      <ul className="-mx-3 grid gap-1">
+      {avisos.length === 0 && <Vazio Icone={Bell} texto={t.avisos.vazio} />}
+      <ul className="-mx-3 grid grid-cols-1 gap-1">
         {avisos.map((a) => (
           <li key={a.id}>
             <button

@@ -24,18 +24,19 @@ export function Vagas() {
     ['minhas', t.vagas.minhas],
   ]
   const aba = opcoes.find(([valor]) => valor === busca.get('aba'))?.[0] ?? opcoes[0][0]
+  const publicar = banda?.gestor && <button className={estiloBotao} onClick={() => setCriando(true)}><Plus size={20} /> {t.vagas.publicar}</button>
 
   return (
     <>
-      <Titulo texto={t.vagas.titulo}>
-        {banda?.gestor && <button className={estiloBotao} onClick={() => setCriando(true)}><Plus size={20} /> {t.vagas.publicar}</button>}
+      <Titulo texto={t.vagas.titulo} descricao={t.vagas.sobre}>
+        {publicar}
       </Titulo>
       <div className="mb-6 max-w-xl">
         <Escolha rotulo={t.vagas.titulo} atual={aba} opcoes={opcoes} aoEscolher={(valor) => setBusca({ aba: valor }, { replace: true })} />
       </div>
       {aba === 'procurar' && <Procurar />}
       {aba === 'minhas' && <Minhas />}
-      {aba === 'banda' && <DaBanda bandaId={banda!.banda.id} />}
+      {aba === 'banda' && <DaBanda bandaId={banda!.banda.id}>{publicar}</DaBanda>}
       {criando && (
         <FormularioVaga
           banda={banda!.banda}

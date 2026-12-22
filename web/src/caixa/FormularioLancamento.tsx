@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { agora, chave, diaDe, diaPorExtenso, nomeDoEvento, somaDias } from '../agenda/datas'
 import { api, ErroApi, type Agenda, type Lancamento } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
+import { CampoData } from '../componentes/DataHora'
 import { Escolha } from '../componentes/Escolha'
 import { Campo, Formulario, Marca, Opcoes } from '../componentes/Formulario'
 import { Janela } from '../componentes/Janela'
@@ -35,7 +36,7 @@ export function FormularioLancamento({ bandaId, lancamento, evento = lancamento?
         <Escolha rotulo={t.agenda.tipo} atual={tipo} opcoes={[['RECEITA', t.caixa.tipos.RECEITA], ['DESPESA', t.caixa.tipos.DESPESA]]} aoEscolher={setTipo} />
         <div className="grid grid-cols-2 gap-3">
           <Campo rotulo={t.caixa.valor} name="valor" inputMode="decimal" maxLength={16} placeholder={paraCampo(0, idioma)} defaultValue={lancamento && paraCampo(lancamento.valor, idioma)} />
-          <Campo rotulo={t.agenda.dia} name="dataTransacao" type="date" defaultValue={lancamento?.dataTransacao ?? (evento ? diaDe(evento.inicio) : hoje)} />
+          <CampoData rotulo={t.agenda.dia} name="dataTransacao" inicial={lancamento?.dataTransacao ?? (evento ? diaDe(evento.inicio) : hoje)} />
         </div>
         <Campo rotulo={t.caixa.descricao} name="descricao" required={false} maxLength={255} defaultValue={lancamento?.descricao ?? ''} />
         <Campo rotulo={t.caixa.categoria} name="categoria" list="categorias" maxLength={100} autoComplete="off" defaultValue={lancamento?.categoria ?? (evento ? t.caixa.categorias[0] : '')} />

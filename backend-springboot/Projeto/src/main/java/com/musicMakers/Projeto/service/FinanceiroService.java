@@ -47,7 +47,7 @@ public class FinanceiroService {
         lancamento.setTipo(dados.tipo());
         lancamento.setDescricao(dados.descricao());
         lancamento.setValor(dados.valor());
-        lancamento.setDataTransacao(dados.dataTransacao() == null ? LocalDate.now() : dados.dataTransacao());
+        lancamento.setDataTransacao(dados.dataTransacao() == null ? LocalDate.now() : Campos.data(dados.dataTransacao()));
         lancamento.setCategoria(dados.categoria() == null || dados.categoria().isBlank() ? "Outros" : dados.categoria());
         lancamento.setStatus(dados.status() == null ? "PAGO" : dados.status());
         ligarAoEvento(lancamento, dados.eventoId());
@@ -60,7 +60,7 @@ public class FinanceiroService {
         Campos.seInformado(dados.tipo(), lancamento::setTipo);
         Campos.seInformado(dados.descricao(), lancamento::setDescricao);
         Campos.seInformado(dados.valor(), lancamento::setValor);
-        Campos.seInformado(dados.dataTransacao(), lancamento::setDataTransacao);
+        Campos.seInformado(Campos.data(dados.dataTransacao()), lancamento::setDataTransacao);
         Campos.seInformado(dados.categoria(), lancamento::setCategoria);
         Campos.seInformado(dados.status(), lancamento::setStatus);
         ligarAoEvento(lancamento, dados.eventoId());

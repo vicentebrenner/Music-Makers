@@ -1,12 +1,13 @@
 import { LogOut, Pencil, Search, Trash2, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { estiloIcone } from '../agenda/estilos'
 import { api, ErroApi, type Convite, type Integrante, type Modulo } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
 import { useBanda } from '../banda/contexto'
 import { Erro } from '../componentes/Aviso'
-import { estiloBotao, estiloCampo } from '../componentes/estilos'
+import { BotaoIcone } from '../componentes/BotaoIcone'
+import { Carregando } from '../componentes/Carregando'
+import { estiloBotao, estiloCampo, estiloLeve } from '../componentes/estilos'
 import { Excluir } from '../componentes/Excluir'
 import { Falha } from '../componentes/Falha'
 import { Campo, Formulario, Marca } from '../componentes/Formulario'
@@ -31,22 +32,16 @@ export function Membros() {
   const [removendo, setRemovendo] = useState<Integrante>()
   const [convidando, setConvidando] = useState(false)
   const [saindo, setSaindo] = useState(false)
-  const [erro, setErro] = useState('')
-
-  const cancela = async (convite: number) => {
-    setErro('')
-    await api('DELETE', `/convites/${convite}`).catch((e: ErroApi) => setErro(e.message || t.formulario.semConexao))
-    void memoria.invalidateQueries()
-  }
+  const [cancelando, setCancelando] = useState<Convite>()
 
   return (
     <>
-      <Titulo texto={t.membros.titulo}>
+      <Titulo texto={t.membros.titulo} descricao={t.membros.sobre}>
         {banda?.gestor && <button className={estiloBotao} onClick={() => setConvidando(true)}><UserPlus size={20} /> {t.membros.convidar}</button>}
       </Titulo>
       {falhou && <Falha tentar={recarrega} />}
-      <Erro texto={erro} />
-      <ul className="grid gap-3 lg:grid-cols-2">
+      {!dados && !falhou && <Carregando />}
+      <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {dados?.map((m) => (
           <li key={m.id} className="surge flex items-center gap-4 rounded-[28px] bg-aba p-5">
             <Inicial nome={m.nome} />
@@ -61,8 +56,8 @@ export function Membros() {
             </div>
             {banda?.gestor && (
               <div className="flex">
-                <button className={estiloIcone} aria-label={`${t.agenda.editar}: ${m.nome}`} onClick={() => setEditando(m)}><Pencil size={18} /></button>
-                {!m.gestor && <button className={estiloIcone} aria-label={`${t.membros.remover}: ${m.nome}`} onClick={() => setRemovendo(m)}><Trash2 size={18} /></button>}
+                <BotaoIcone nome={t.agenda.editar} alvo={m.nome} Icone={Pencil} aoClicar={() => setEditando(m)} />
+                {!m.gestor && <BotaoIcone nome={t.membros.remover} alvo={m.nome} Icone={Trash2} aoClicar={() => setRemovendo(m)} />}
               </div>
             )}
           </li>
@@ -73,12 +68,12 @@ export function Membros() {
               <h2 className="truncate text-xl !leading-tight">{c.usuarioConvidado.nome}</h2>
               <p className="text-suave">{t.membros.esperando}</p>
             </div>
-            {banda?.gestor && <button className="min-h-11 px-3 font-bold underline" onClick={() => cancela(c.id)}>{t.config.cancelar}</button>}
+            {banda?.gestor && <button className={`${estiloLeve} bg-aba`} onClick={() => setCancelando(c)}>{t.config.cancelar}</button>}
           </li>
         ))}
       </ul>
       {banda && (
-        <button className="mt-8 flex min-h-11 items-center gap-2 font-semibold text-suave underline" onClick={() => setSaindo(true)}>
+        <button className={`${estiloLeve} mt-8 bg-aba`} onClick={() => setSaindo(true)}>
           <LogOut size={18} /> {t.membros.sair}
         </button>
       )}
@@ -86,6 +81,15 @@ export function Membros() {
       {convidando && id && <Convidar bandaId={id} aoFechar={() => setConvidando(false)} />}
       {removendo && (
         <Excluir nome={t.membros.remover} texto={`${removendo.nome} ${t.membros.removerTexto}`} botao={t.membros.remover} caminho={`/bandas/membros/${removendo.id}`} aoFechar={() => setRemovendo(undefined)} />
+      )}
+      {cancelando && (
+        <Excluir
+          nome={t.membros.cancelar}
+          texto={`${cancelando.usuarioConvidado.nome} ${t.membros.cancelarTexto}`}
+          botao={t.membros.cancelarBotao}
+          caminho={`/convites/${cancelando.id}`}
+          aoFechar={() => setCancelando(undefined)}
+        />
       )}
       {saindo && (
         <Excluir
@@ -172,7 +176,7 @@ function Convidar({ bandaId, aoFechar }: { bandaId: number; aoFechar: () => void
       </form>
       <p className="mt-2 mb-4 text-[15px] text-wrap text-suave">{t.membros.precisaConta}</p>
       <Erro texto={erro} />
-      <ul className="grid gap-1">
+      <ul className="grid grid-cols-1 gap-1">
         {dados?.map(({ id, nome, username }) => (
           <li key={id} className="flex min-h-14 items-center gap-3">
             <Inicial nome={nome} />
@@ -180,7 +184,7 @@ function Convidar({ bandaId, aoFechar }: { bandaId: number; aoFechar: () => void
             {enviados.includes(id) ? (
               <span className="font-semibold text-suave">{t.membros.convidado}</span>
             ) : (
-              <button className="min-h-11 px-2 font-bold underline" onClick={() => convida(id)}>{t.membros.chamar}</button>
+              <button className={`${estiloLeve} bg-aba`} onClick={() => convida(id)}>{t.membros.chamar}</button>
             )}
           </li>
         ))}

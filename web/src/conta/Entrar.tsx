@@ -37,7 +37,7 @@ export function Entrar() {
         <Link className="justify-self-start py-1 font-semibold underline" to="/esqueci">{t.conta.esqueci}</Link>
       </Formulario>
       <BotaoGoogle />
-      <BotaoDemo className="mt-4 -ml-4" />
+      <BotaoDemo />
     </PaginaConta>
   )
 }

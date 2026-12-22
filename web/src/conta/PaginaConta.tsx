@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { Atalhos } from '../componentes/Atalhos'
 import { usePreferencias } from '../preferencias/contexto'
 
 export function PaginaConta({ titulo, texto, children }: { titulo: string; texto?: ReactNode; children?: ReactNode }) {
@@ -9,10 +8,7 @@ export function PaginaConta({ titulo, texto, children }: { titulo: string; texto
     <div className="grid min-h-svh lg:grid-cols-2">
       <title>{`${titulo} | Music Makers`}</title>
       <div className="flex flex-col px-[max(5vw,20px)] py-4">
-        <div className="flex items-center justify-between">
-          <Link className="py-2 text-xl font-[850] tracking-tight" to="/">Music Makers</Link>
-          <Atalhos />
-        </div>
+        <Link className="self-start py-2 text-xl font-[850] tracking-tight" to="/">Music Makers</Link>
         <main className="surge mx-auto my-auto w-full max-w-md py-10">
           <h1 className="text-[clamp(2.5rem,5vw,3.75rem)]">{titulo}</h1>
           {texto && <p className="mt-3 text-suave">{texto}</p>}
