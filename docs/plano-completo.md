@@ -1,6 +1,6 @@
 # Music Makers: plano completo
 
-20/12/2026. O diagnóstico do app está em `plano-renovacao.md`.
+20/12/2026.
 
 **Caminho escolhido:** site novo em React + TypeScript, backend Spring Boot aproveitado e corrigido.
 

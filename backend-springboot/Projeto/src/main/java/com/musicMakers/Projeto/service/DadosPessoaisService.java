@@ -18,9 +18,8 @@ public class DadosPessoaisService {
     private static final Map<String, String> CONSULTAS = new LinkedHashMap<>();
 
     static {
-        CONSULTAS.put("conta", "SELECT nome, email, username, tipo_usuario, email_verificado, tema, idioma, foto, data_cadastro FROM usuario WHERE id = ?");
+        CONSULTAS.put("conta", "SELECT nome, email, username, tipo_usuario, email_verificado, idioma, foto, data_cadastro FROM usuario WHERE id = ?");
         CONSULTAS.put("perfilMusico", "SELECT * FROM perfil_musico WHERE usuario_id = ?");
-        CONSULTAS.put("perfilGestor", "SELECT * FROM perfil_gestor WHERE usuario_id = ?");
         CONSULTAS.put("bandas", "SELECT b.nome AS banda, m.funcao, m.gestor FROM membro_banda m JOIN banda b ON b.id = m.banda_id WHERE m.usuario_id = ? ORDER BY m.id");
         CONSULTAS.put("presencas", """
                 SELECT b.nome AS banda, e.tipo, e.titulo, e.inicio, p.resposta FROM presenca p
