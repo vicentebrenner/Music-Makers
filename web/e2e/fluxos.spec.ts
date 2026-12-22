@@ -59,9 +59,13 @@ test('demonstração mostra a banda e não deixa mudar nada', async ({ page }) =
   const musica = page.getByRole('listitem').filter({ hasText: 'Paradise City' }).first()
   await expect(musica.getByRole('button', { name: 'Letra · Vocal: letra.pdf', exact: true })).toBeVisible()
   await expect(musica.getByText('Tablatura · Guitarra')).toBeHidden()
-  const [pdf] = await Promise.all([page.waitForEvent('popup'), musica.getByRole('button', { name: 'Letra · Vocal: letra.pdf', exact: true }).click()])
-  await pdf.waitForURL('**/demo/letra.pdf?musica=*')
-  await pdf.close()
+  const [pdf] = await Promise.all([
+    page.context().waitForEvent('response', (r) => r.url().includes('/demo/letra.pdf?musica=')),
+    musica.getByRole('button', { name: 'Letra · Vocal: letra.pdf', exact: true }).click(),
+  ])
+  expect(pdf.status()).toBe(200)
+  expect(pdf.headers()['content-type']).toBe('application/pdf')
+  await page.bringToFront()
   await musica.getByRole('button', { name: /^Dos outros/ }).click()
   await expect(musica.getByText('Tablatura · Guitarra')).toBeVisible()
   await page.goto('/caixa')
