@@ -51,7 +51,7 @@ self.addEventListener('push', (e) => {
     self.registration.showNotification('Music Makers', {
       body: texto(aviso, idioma === 'en' ? en : pt, idioma),
       icon: '/icone-192.png',
-      badge: '/icone-192.png',
+      badge: '/insignia.png',
       tag: `aviso-${aviso.id}`,
       data: destino(aviso),
     }),

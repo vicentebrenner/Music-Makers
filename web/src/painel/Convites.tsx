@@ -19,7 +19,7 @@ export function Convites() {
         <p className="mt-1">{usuarioGestor.nome} {t.painel.convidou}</p>
       </div>
       <button className="min-h-12 px-3 font-bold underline" onClick={() => responde(id, 'recusar')}>{t.painel.recusar}</button>
-      <button className={`${estiloBotao} dark:bg-white dark:text-destaque`} onClick={() => responde(id, 'aceitar')}>{t.painel.aceitar}</button>
+      <button className={`${estiloBotao} !bg-white !text-destaque`} onClick={() => responde(id, 'aceitar')}>{t.painel.aceitar}</button>
     </section>
   ))
 }

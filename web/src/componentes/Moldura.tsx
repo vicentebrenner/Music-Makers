@@ -31,7 +31,7 @@ export function Chamada() {
     <section className="m-3 rounded-secao bg-destaque px-5 py-[clamp(70px,11vw,160px)] text-center text-destaque-tinta transition-colors duration-500">
       <div className="rola">
         <h2 className="mx-auto mb-8 max-w-[11ch] text-chamada">{t.inicio.chamada}</h2>
-        <BotaoLink className="dark:bg-white dark:text-destaque" to="/cadastro">{t.criarContaGratis}</BotaoLink>
+        <BotaoLink className="!bg-white !text-destaque" to="/cadastro">{t.criarContaGratis}</BotaoLink>
       </div>
     </section>
   )
