@@ -32,7 +32,9 @@ export function Instrumentos() {
         palco.current = montaPalco(canvas.current)
         palco.current.pinta(temaAtual.current)
         await palco.current.troca('gaita')
-        if (!saiu) setEstado('pronto')
+        if (saiu) return
+        setEstado('pronto')
+        void palco.current.adianta().catch(() => {})
       })
       .catch(() => !saiu && setEstado('falhou'))
     return () => {

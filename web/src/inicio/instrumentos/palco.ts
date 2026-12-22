@@ -62,17 +62,44 @@ export function montaPalco(canvas: HTMLCanvasElement) {
   let mudou = true
   const redesenha = () => (mudou = true)
   const prontos: Partial<Record<NomeInstrumento, Instrumento>> = {}
+  const preparos: Partial<Record<NomeInstrumento, Promise<Instrumento>>> = {}
   let atual: Instrumento | undefined
   let pedido: NomeInstrumento | undefined
   let tema: Tema = 'claro'
   let entrada = 1
 
-  // Prepara os materiais sem travar a página e só então troca o que está no palco
+  const prepara = (nome: NomeInstrumento) =>
+    (preparos[nome] ??= (async () => {
+      const novo = (prontos[nome] = CRIA[nome](redesenha))
+      novo.pinta(tema)
+      await renderizador.compileAsync(novo.objeto, camera, cena)
+      return novo
+    })())
+
+  // Deixa os outros prontos em segundo plano, um por vez. O desenho escondido manda tudo para a placa de vídeo,
+  // e o atual volta por cima antes de a tela atualizar
+  const adianta = async () => {
+    for (const nome of Object.keys(CRIA) as NomeInstrumento[]) {
+      if (preparos[nome]) continue
+      await new Promise((segue) => setTimeout(segue, 400))
+      if (fim.signal.aborted) return
+      const novo = await prepara(nome)
+      if (fim.signal.aborted) return
+      if (!atual || novo === atual) continue
+      giro.remove(atual.objeto)
+      giro.add(novo.objeto)
+      renderizador.render(cena, camera)
+      giro.remove(novo.objeto)
+      giro.add(atual.objeto)
+      renderizador.render(cena, camera)
+    }
+  }
+
+  // Só troca o que está no palco quando o novo já está preparado
   const troca = async (nome: NomeInstrumento) => {
     pedido = nome
-    const novo = (prontos[nome] ??= CRIA[nome](redesenha))
+    const novo = await prepara(nome)
     novo.pinta(tema)
-    await renderizador.compileAsync(novo.objeto, camera, cena)
     if (pedido !== nome || fim.signal.aborted) return
     if (atual) {
       giro.remove(atual.objeto)
@@ -170,6 +197,7 @@ export function montaPalco(canvas: HTMLCanvasElement) {
 
   return {
     troca,
+    adianta,
     pinta(novo: Tema) {
       tema = novo
       atual?.pinta(tema)
