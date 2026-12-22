@@ -10,7 +10,6 @@ import com.musicMakers.Projeto.repository.UsuarioRepository;
 import com.musicMakers.Projeto.security.AutorizacaoService;
 import com.musicMakers.Projeto.security.LimiteTentativas;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,7 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class ContaService {
 
     private final UsuarioRepository usuarioRepository;
-    private final PasswordEncoder passwordEncoder;
     private final LinkEmailService links;
     private final SessaoService sessoes;
     private final UsuarioService usuarios;
@@ -30,20 +28,13 @@ public class ContaService {
     @Transactional
     public void cadastrar(CadastroRequest dados, String ip) {
         contarPedido(dados.email(), ip);
-        String senha = passwordEncoder.encode(dados.senha());
+        String senha = usuarios.cifrar(dados.senha());
         var existente = usuarioRepository.findFirstByEmailIgnoreCase(dados.email().trim());
         if (existente.isPresent()) {
             links.enviar(existente.get(), Tipo.REDEFINIR);
             return;
         }
-        Usuario usuario = new Usuario();
-        usuario.setNome(dados.nome().trim());
-        usuario.setEmail(dados.email().trim().toLowerCase());
-        usuario.setSenha(senha);
-        usuario.setTipoUsuario(dados.tipoUsuario() == null ? "MUSICO" : dados.tipoUsuario());
-        usuario.setIdioma(dados.idioma());
-        usuario.setTema(dados.tema());
-        links.enviar(usuarioRepository.save(usuario), Tipo.VERIFICAR);
+        links.enviar(usuarios.criar(dados.nome(), dados.email(), senha, dados.tipoUsuario(), dados.idioma(), false), Tipo.VERIFICAR);
     }
 
     @Transactional
@@ -68,15 +59,15 @@ public class ContaService {
     @Transactional
     public void redefinirSenha(NovaSenhaRequest dados) {
         Usuario usuario = links.usar(dados.token(), Tipo.REDEFINIR);
-        usuario.setSenha(passwordEncoder.encode(dados.novaSenha()));
+        usuario.setSenha(usuarios.cifrar(dados.novaSenha()));
         usuario.setEmailVerificado(true);
         sessoes.encerrarTodas(usuario.getId());
     }
 
     public Usuario trocarSenha(AlterarSenhaRequest dados) {
         Usuario usuario = autorizacao.usuarioAtual();
-        limite.verificar(usuario.getEmail(), "troca");
-        limite.registrar(usuario.getEmail(), "troca");
+        limite.verificar(usuario.getEmail(), "troca" + usuario.getId());
+        limite.registrar(usuario.getEmail(), "troca" + usuario.getId());
         usuarios.alterarSenha(usuario.getId(), dados);
         return usuario;
     }
@@ -84,12 +75,13 @@ public class ContaService {
     @Transactional
     public void salvarPreferencias(PreferenciasRequest dados) {
         Usuario usuario = usuarioRepository.findById(autorizacao.usuarioAtual().getId()).orElseThrow();
-        Campos.seInformado(dados.tema(), usuario::setTema);
+        Campos.seInformado(dados.nome(), n -> usuario.setNome(n.trim()));
         Campos.seInformado(dados.idioma(), usuario::setIdioma);
     }
 
     private void contarPedido(String email, String ip) {
         limite.verificar(email, ip);
         limite.registrar(email, ip);
+        limite.registrarEmail(ip);
     }
 }

@@ -33,7 +33,7 @@ public class PublicoService {
                 .orElseThrow(PublicoService::naoEncontrada);
         var bandas = membroRepository.findByUsuarioIdOrderById(perfil.getUsuario().getId()).stream()
                 .map(MembroBanda::getBanda).filter(Banda::isPublica).map(b -> new PerfilPublicoResponse.BandaDoMusico(b.getNome(), b.getEndereco())).toList();
-        return PerfilPublicoResponse.de(perfil, eu != null, bandas);
+        return PerfilPublicoResponse.de(perfil, autorizacao.usuarioOpcional().filter(u -> !u.isDemonstracao()).isPresent(), bandas);
     }
 
     @Transactional(readOnly = true)

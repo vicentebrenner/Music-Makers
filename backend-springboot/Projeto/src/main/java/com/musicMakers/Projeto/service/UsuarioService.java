@@ -1,8 +1,5 @@
 package com.musicMakers.Projeto.service;
 
-import com.musicMakers.Projeto.security.LimiteTentativas;
-import org.springframework.jdbc.core.JdbcTemplate;
-
 import com.musicMakers.Projeto.domain.dto.AlterarSenhaRequest;
 import com.musicMakers.Projeto.domain.dto.UsuarioResumo;
 import com.musicMakers.Projeto.domain.entity.Usuario;
@@ -10,11 +7,14 @@ import com.musicMakers.Projeto.exception.ApiException;
 import com.musicMakers.Projeto.repository.MembroBandaRepository;
 import com.musicMakers.Projeto.repository.UsuarioRepository;
 import com.musicMakers.Projeto.security.AutorizacaoService;
+import com.musicMakers.Projeto.security.LimiteTentativas;
 import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 @Service
@@ -32,13 +32,31 @@ public class UsuarioService {
     public List<UsuarioResumo> buscarMusicos(String termo) {
         autorizacao.exigirQueOrganize();
         String busca = termo == null ? "" : termo.trim().replaceFirst("^@", "");
-        return busca.isEmpty() ? List.of() : usuarioRepository.buscarMusicos(busca).stream().map(UsuarioResumo::de).toList();
+        // Na demonstração entra qualquer um, sem conta
+        return busca.isEmpty() || autorizacao.usuarioAtual().isDemonstracao() ? List.of() : usuarioRepository.buscarMusicos(busca).stream().map(UsuarioResumo::de).toList();
+    }
+
+    Usuario criar(String nome, String email, String senhaCifrada, String tipo, String idioma, boolean emailVerificado) {
+        Usuario usuario = new Usuario();
+        usuario.setNome(nome.trim());
+        usuario.setEmail(email.trim().toLowerCase());
+        usuario.setSenha(senhaCifrada);
+        usuario.setTipoUsuario(tipo == null ? "MUSICO" : tipo);
+        usuario.setIdioma(idioma);
+        usuario.setEmailVerificado(emailVerificado);
+        return usuarioRepository.save(usuario);
+    }
+
+    // O BCrypt vai até 72 bytes, e letra com acento ocupa dois.
+    String cifrar(String senha) {
+        if (senha.getBytes(StandardCharsets.UTF_8).length > 72) throw ApiException.invalido("Senha muito longa. Use menos letras com acento.");
+        return passwordEncoder.encode(senha);
     }
 
     @Transactional
     public void alterarSenha(Long id, AlterarSenhaRequest dados) {
         Usuario usuario = confirmarSenha(id, dados.senhaAtual(), "Senha atual incorreta.");
-        usuario.setSenha(passwordEncoder.encode(dados.novaSenha()));
+        usuario.setSenha(cifrar(dados.novaSenha()));
         sessoes.encerrarTodas(id);
     }
 
@@ -52,11 +70,11 @@ public class UsuarioService {
     public void excluir(Long id, String senha) {
         autorizacao.exigirProprioUsuario(id);
         String email = buscar(id).getEmail();
-        limite.verificar(email, "excluir");
+        limite.verificar(email, "excluir" + id);
         try {
             confirmarSenha(id, senha, "Senha incorreta.");
         } catch (ApiException e) {
-            limite.registrar(email, "excluir");
+            limite.registrar(email, "excluir" + id);
             throw e;
         }
         if (membroRepository.ehUnicoGestorDeAlgumaBanda(id)) {

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Navigate, Outlet } from 'react-router'
-import { api, type Usuario } from '../api/cliente'
+import { api, tenta, type Usuario } from '../api/cliente'
 import { memoria } from '../api/useBusca'
 import { usePreferencias } from '../preferencias/contexto'
 import { ContextoSessao, useSessao } from './contexto'
-import { desligaNotificacoes } from '../painel/push'
+import { desligaNotificacoes, religaNotificacoes } from '../painel/push'
 import { volta } from './volta'
 
 export function Sessao({ children }: { children: ReactNode }) {
@@ -28,8 +28,7 @@ export function Sessao({ children }: { children: ReactNode }) {
 
   const sai = async () => {
     await desligaNotificacoes()
-    await api('DELETE', '/sessao')
-    esquece()
+    await tenta(api('DELETE', '/sessao').then(esquece))
   }
 
   useEffect(() => {
@@ -38,6 +37,11 @@ export function Sessao({ children }: { children: ReactNode }) {
     return () => removeEventListener('sessao-expirada', esquece)
     // oxlint-disable-next-line react/exhaustive-deps -- só ao abrir o site
   }, [])
+
+  const id = usuario?.demonstracao ? undefined : usuario?.id
+  useEffect(() => {
+    if (id) void religaNotificacoes()
+  }, [id])
 
   // A conta guarda o idioma para os e-mails e as notificações
   useEffect(() => {

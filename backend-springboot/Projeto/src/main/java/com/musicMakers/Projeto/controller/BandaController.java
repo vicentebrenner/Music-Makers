@@ -8,7 +8,6 @@ import java.util.List;
 import com.musicMakers.Projeto.domain.dto.BandaRequest;
 import com.musicMakers.Projeto.domain.dto.BandaUpdateDTO;
 import com.musicMakers.Projeto.domain.entity.Banda;
-import com.musicMakers.Projeto.security.AutorizacaoService;
 import com.musicMakers.Projeto.service.BandaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -31,7 +30,6 @@ public class BandaController {
 
     private final BandaService bandaService;
     private final MembroService membroService;
-    private final AutorizacaoService autorizacao;
 
     @GetMapping
     public List<MinhaBandaResponse> minhas() {
@@ -60,8 +58,7 @@ public class BandaController {
     }
 
     @PostMapping
-    public Banda criar(@Valid @RequestBody BandaRequest dados, @RequestParam(required = false) Long idUsuario) {
-        if (idUsuario != null) autorizacao.exigirProprioUsuario(idUsuario);
+    public Banda criar(@Valid @RequestBody BandaRequest dados) {
         return bandaService.criar(dados);
     }
 

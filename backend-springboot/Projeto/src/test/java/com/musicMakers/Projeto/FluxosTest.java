@@ -46,17 +46,17 @@ class FluxosTest extends ApiTest {
         long membro = chamar("PUT", "/convites/" + pendentes.id("$[0].id") + "/aceitar", musico, null).exige(200).id("$.membroId");
 
         permitir(gestor, membro, "financeiro");
-        var membros = chamar("GET", "/permissoes/banda/" + banda, gestor, null).exige(200);
-        assertThat(membros.id("$[0].membroId")).isEqualTo(membro);
-        assertThat(membros.<Boolean>get("$[0].permissoes.financeiro")).isTrue();
-        assertThat(membros.<Boolean>get("$[0].permissoes.agenda")).isFalse();
+        var membros = chamar("GET", "/bandas/" + banda + "/membros", gestor, null).exige(200);
+        assertThat(membros.id("$[1].id")).isEqualTo(membro);
+        assertThat(membros.<Boolean>get("$[1].permissoes.financeiro")).isTrue();
+        assertThat(membros.<Boolean>get("$[1].permissoes.agenda")).isFalse();
 
         chamar("PUT", "/bandas/" + banda, gestor, """
                 {"nome": "Nome Novo"}""").exige(200);
         assertThat(chamar("GET", "/bandas/" + banda, gestor, null).exige(200).<String>get("$.nome")).isEqualTo("Nome Novo");
 
         chamar("DELETE", "/bandas/membros/" + membro, gestor, null).exige(204);
-        assertThat(chamar("GET", "/permissoes/banda/" + banda, gestor, null).<List<?>>get("$")).isEmpty();
+        assertThat(chamar("GET", "/bandas/" + banda + "/membros", gestor, null).<List<?>>get("$")).hasSize(1);
         chamar("DELETE", "/bandas/" + banda, gestor, null).exige(204);
     }
 
@@ -110,10 +110,9 @@ class FluxosTest extends ApiTest {
         perfilDeGuitarrista(musico);
         assertThat(chamar("GET", "/musicos/usuario/" + musico.id(), musico, null).exige(200).<String>get("$.cidade")).isEqualTo("Montenegro");
 
-        var gestor = conta("GESTOR");
-        chamar("POST", "/gestores/usuario/" + gestor.id() + "/completo", gestor, """
-                {"nomeProdutora": "Produtora Teste"}""").exige(200);
-        assertThat(chamar("GET", "/gestores/usuario/" + gestor.id(), gestor, null).exige(200).<String>get("$.nomeProdutora")).isEqualTo("Produtora Teste");
+        chamar("PUT", "/conta/preferencias", musico, "{\"nome\": \" Ana Souza \"}").exige(200);
+        assertThat(chamar("GET", "/sessao", musico, null).exige(200).<String>get("$.nome")).isEqualTo("Ana Souza");
+        chamar("PUT", "/conta/preferencias", musico, "{\"nome\": \"  \"}").exige(400);
     }
 
     @Test
@@ -149,7 +148,14 @@ class FluxosTest extends ApiTest {
 
         chamarComToken("POST", "/bandas", demo, "{\"nome\": \"Outra\"}").exige(403);
         chamarComToken("DELETE", "/musicas/" + chamarComToken("GET", "/musicas/banda/" + banda, demo, null).id("$[0].id"), demo, null).exige(403);
-        chamarComToken("PUT", "/conta/preferencias", demo, "{\"tema\": \"escuro\"}").exige(403);
+        chamarComToken("PUT", "/conta/preferencias", demo, "{\"idioma\": \"en\"}").exige(403);
+
+        // Quem entra sem conta não procura pessoas nem vê o contato delas
+        var pessoa = conta("MUSICO");
+        chamar("POST", "/musicos/usuario/" + pessoa.id() + "/completo", pessoa, """
+                {"username": "pessoa%d", "publico": true, "mostraWhatsapp": true, "whatsapp": "(00) 00000-0000"}""".formatted(pessoa.id())).exige(200);
+        assertThat(chamarComToken("GET", "/usuarios/buscar?nome=Conta", demo, null).exige(200).<List<?>>get("$")).isEmpty();
+        assertThat(chamarComToken("GET", "/publico/musicos/pessoa" + pessoa.id(), demo, null).exige(200).<Object>get("$.whatsapp")).isNull();
         chamarComToken("DELETE", "/sessao", demo, null).exige(200);
 
         var gestor = conta("GESTOR");

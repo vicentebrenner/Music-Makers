@@ -36,38 +36,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/usuarios/{id}/senha": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["alterarSenha"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/permissoes/membro/{membroId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["buscar"];
-        put: operations["salvar"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/musicas/{id}": {
         parameters: {
             query?: never;
@@ -107,7 +75,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["buscar_1"];
+        get: operations["buscar"];
         put: operations["atualizar_3"];
         post?: never;
         delete: operations["excluir_3"];
@@ -267,7 +235,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["buscar_2"];
+        get: operations["buscar_1"];
         put: operations["atualizar_4"];
         post?: never;
         delete: operations["excluir_4"];
@@ -372,6 +340,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sessao/demonstracao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["entrarNaDemonstracao"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/push": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["inscrever"];
+        delete: operations["cancelar"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/musicos/usuario/{usuarioId}/completo": {
         parameters: {
             query?: never;
@@ -381,7 +381,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["salvar_1"];
+        post: operations["salvar"];
         delete?: never;
         options?: never;
         head?: never;
@@ -398,22 +398,6 @@ export interface paths {
         get: operations["listar"];
         put?: never;
         post: operations["adicionar"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/gestores/usuario/{usuarioId}/completo": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["salvar_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -446,6 +430,22 @@ export interface paths {
         get: operations["listar_2"];
         put?: never;
         post: operations["criar_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/erros": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["registrar"];
         delete?: never;
         options?: never;
         head?: never;
@@ -708,6 +708,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/push/chave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["chave"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/publico/vagas/{id}": {
         parameters: {
             query?: never;
@@ -756,22 +772,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/permissoes/banda/{bandaId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listarDaBanda"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/painel": {
         parameters: {
             query?: never;
@@ -795,23 +795,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["buscar_3"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/gestores/usuario/{usuarioId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["buscar_4"];
+        get: operations["buscar_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -868,6 +852,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/conta/dados": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["exportar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/candidaturas/vaga/{vagaId}": {
         parameters: {
             query?: never;
@@ -907,7 +907,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["exportar"];
+        get: operations["exportar_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -990,7 +990,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["cancelar"];
+        delete: operations["cancelar_1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1048,15 +1048,10 @@ export interface components {
         AlterarTipoRequest: {
             tipoUsuario: string;
         };
-        AlterarSenhaRequest: {
-            senhaAtual: string;
-            novaSenha: string;
-        };
         MusicaUpdateDTO: {
             nome: string;
             origem: string;
             status: string;
-            partituraUrl: string;
             tom: string;
             /** Format: int32 */
             bpm: number;
@@ -1079,7 +1074,6 @@ export interface components {
             nome: string;
             origem: string;
             status: string;
-            partituraUrl: string;
             tom: string;
             /** Format: int32 */
             bpm: number;
@@ -1153,16 +1147,18 @@ export interface components {
             usuarioId: number;
             valor: number;
         };
+        AlterarSenhaRequest: {
+            senhaAtual: string;
+            novaSenha: string;
+        };
         PreferenciasRequest: {
-            tema: string;
+            nome: string;
             idioma: string;
         };
         BandaUpdateDTO: {
             nome: string;
             generoMusical: string;
             descricao: string;
-            /** Format: date */
-            dataFormacao: string;
             cidade: string;
             estado: string;
             contato: string;
@@ -1175,8 +1171,6 @@ export interface components {
             id: number;
             nome: string;
             generoMusical: string;
-            /** Format: date */
-            dataFormacao: string;
             descricao: string;
             cidade: string;
             estado: string;
@@ -1240,7 +1234,6 @@ export interface components {
             nome: string;
             username: string;
             email: string;
-            corAvatar: string;
             tipoUsuario: string;
             /** Format: int64 */
             membroId: number;
@@ -1249,7 +1242,6 @@ export interface components {
             gestor: boolean;
             /** Format: int64 */
             convitesPendentes: number;
-            tema: string;
             idioma: string;
             pronto: boolean;
             demonstracao: boolean;
@@ -1257,68 +1249,40 @@ export interface components {
         GoogleRequest: {
             credential: string;
             tipoUsuario?: string;
-            tema?: string;
             idioma?: string;
         };
+        Chaves: {
+            p256dh: string;
+            auth: string;
+        };
+        InscricaoPushRequest: {
+            endpoint: string;
+            keys: components["schemas"]["Chaves"];
+        };
         PerfilUpdateDTO: {
-            nome: string;
             username: string;
-            whatsapp: string;
-            dataNascimento: string;
-            corAvatar: string;
-            localizacao: string;
-            pais: string;
-            estado: string;
-            regiao: string;
-            cidade: string;
-            bairro: string;
-            funcao: string;
-            ministeriosInteresse: string;
-            formacaoMusical: string;
             instrumentosPrincipais: string;
+            nivelHabilidade: string;
+            generosMusicais: string;
+            cidade: string;
+            estado: string;
             biografia: string;
             linkVideos: string;
-            nivelHabilidade: string;
-            tempoExperiencia: string;
-            generosMusicais: string;
-            influencias: string;
-            statusBusca: string;
-            disponibilidade: string;
-            equipamento: string;
-            redesSociais: string;
+            whatsapp: string;
             publico: boolean;
             mostraEmail: boolean;
             mostraWhatsapp: boolean;
         };
         PerfilCompletoResponseDTO: {
-            /** Format: int64 */
-            usuarioId: number;
-            nome: string;
             username: string;
-            email: string;
-            corAvatar: string;
-            localizacao: string;
-            pais: string;
-            estado: string;
-            regiao: string;
-            cidade: string;
-            bairro: string;
-            funcao: string;
-            ministeriosInteresse: string;
-            formacaoMusical: string;
             instrumentosPrincipais: string;
             nivelHabilidade: string;
-            tempoExperiencia: string;
             generosMusicais: string;
-            influencias: string;
-            statusBusca: string;
-            disponibilidade: string;
-            equipamento: string;
-            redesSociais: string;
+            cidade: string;
+            estado: string;
             biografia: string;
             linkVideos: string;
             whatsapp: string;
-            dataNascimento: string;
             publico: boolean;
             mostraEmail: boolean;
             mostraWhatsapp: boolean;
@@ -1327,42 +1291,12 @@ export interface components {
             nome: string;
             origem?: string;
             status?: string;
-            partituraUrl?: string;
             tom?: string;
             /** Format: int32 */
             bpm?: number;
             /** Format: int32 */
             duracao?: number;
             link?: string;
-        };
-        PerfilGestorUpdateDTO: {
-            nome: string;
-            username: string;
-            corAvatar: string;
-            whatsapp: string;
-            estado: string;
-            cidade: string;
-            nomeProdutora: string;
-            tempoExperienciaGestao: string;
-            generosMusicais: string;
-            bio: string;
-            linksProfissionais: string;
-        };
-        PerfilGestorCompletoResponseDTO: {
-            /** Format: int64 */
-            usuarioId: number;
-            nome: string;
-            username: string;
-            email: string;
-            corAvatar: string;
-            whatsapp: string;
-            estado: string;
-            cidade: string;
-            nomeProdutora: string;
-            tempoExperienciaGestao: string;
-            generosMusicais: string;
-            bio: string;
-            linksProfissionais: string;
         };
         FinanceiroRequest: {
             tipo: string;
@@ -1374,6 +1308,11 @@ export interface components {
             status?: string;
             /** Format: int64 */
             eventoId?: number;
+        };
+        ErroSiteRequest: {
+            mensagem: string;
+            pilha: string;
+            pagina: string;
         };
         ConviteRequest: {
             /** Format: int64 */
@@ -1408,7 +1347,6 @@ export interface components {
             id: number;
             nome: string;
             username: string;
-            corAvatar: string;
         };
         CadastroRequest: {
             nome: string;
@@ -1416,7 +1354,6 @@ export interface components {
             email: string;
             senha: string;
             tipoUsuario?: string;
-            tema?: string;
             idioma?: string;
         };
         LinkRequest: {
@@ -1442,8 +1379,6 @@ export interface components {
             nome: string;
             generoMusical?: string;
             descricao?: string;
-            /** Format: date */
-            dataFormacao?: string;
             cidade?: string;
             estado?: string;
             contato?: string;
@@ -1522,18 +1457,6 @@ export interface components {
             /** Format: int64 */
             id: number;
             titulo: string;
-        };
-        MembroResponse: {
-            /** Format: int64 */
-            membroId: number;
-            /** Format: int64 */
-            usuarioId: number;
-            nome: string;
-            email: string;
-            funcao: string;
-            permissoes: {
-                [key: string]: boolean;
-            };
         };
         Caixa: {
             entradas: number;
@@ -1739,84 +1662,6 @@ export interface operations {
             };
         };
     };
-    alterarSenha: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AlterarSenhaRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    buscar: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                membroId: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": {
-                        [key: string]: boolean;
-                    };
-                };
-            };
-        };
-    };
-    salvar: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                membroId: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    [key: string]: boolean;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": {
-                        [key: string]: boolean;
-                    };
-                };
-            };
-        };
-    };
     atualizar_1: {
         parameters: {
             query?: never;
@@ -1909,7 +1754,7 @@ export interface operations {
             };
         };
     };
-    buscar_1: {
+    buscar: {
         parameters: {
             query?: never;
             header?: never;
@@ -2224,7 +2069,7 @@ export interface operations {
             };
         };
     };
-    buscar_2: {
+    buscar_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -2512,7 +2357,69 @@ export interface operations {
             };
         };
     };
-    salvar_1: {
+    entrarNaDemonstracao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StatusResponse"];
+                };
+            };
+        };
+    };
+    inscrever: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InscricaoPushRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cancelar: {
+        parameters: {
+            query: {
+                endpoint: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    salvar: {
         parameters: {
             query?: never;
             header?: never;
@@ -2582,32 +2489,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MusicaResponse"];
-                };
-            };
-        };
-    };
-    salvar_2: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                usuarioId: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PerfilGestorUpdateDTO"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PerfilGestorCompletoResponseDTO"];
                 };
             };
         };
@@ -2705,6 +2586,28 @@ export interface operations {
         responses: {
             /** @description Created */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    registrar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ErroSiteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2948,9 +2851,7 @@ export interface operations {
     };
     criar_3: {
         parameters: {
-            query?: {
-                idUsuario?: number;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -3132,6 +3033,28 @@ export interface operations {
             };
         };
     };
+    chave: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": {
+                        [key: string]: string;
+                    };
+                };
+            };
+        };
+    };
     vaga_1: {
         parameters: {
             query?: never;
@@ -3198,28 +3121,6 @@ export interface operations {
             };
         };
     };
-    listarDaBanda: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                bandaId: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["MembroResponse"][];
-                };
-            };
-        };
-    };
     resumo: {
         parameters: {
             query?: {
@@ -3242,7 +3143,7 @@ export interface operations {
             };
         };
     };
-    buscar_3: {
+    buscar_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -3260,28 +3161,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PerfilCompletoResponseDTO"];
-                };
-            };
-        };
-    };
-    buscar_4: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                usuarioId: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PerfilGestorCompletoResponseDTO"];
                 };
             };
         };
@@ -3354,6 +3233,30 @@ export interface operations {
             };
         };
     };
+    exportar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": {
+                        [key: string]: {
+                            [key: string]: unknown;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
     listarPorVaga: {
         parameters: {
             query?: never;
@@ -3396,7 +3299,7 @@ export interface operations {
             };
         };
     };
-    exportar: {
+    exportar_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -3526,7 +3429,7 @@ export interface operations {
             };
         };
     };
-    cancelar: {
+    cancelar_1: {
         parameters: {
             query?: never;
             header?: never;

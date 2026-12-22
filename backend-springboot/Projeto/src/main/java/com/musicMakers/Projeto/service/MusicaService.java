@@ -47,9 +47,8 @@ public class MusicaService {
         autorizacao.exigirModulo(bandaId, MODULO);
         Musica musica = new Musica();
         musica.setBanda(bandaRepository.getReferenceById(bandaId));
-        musica.setNome(dados.nome());
+        musica.setNome(dados.nome().trim());
         musica.setOrigem(dados.origem());
-        musica.setPartituraUrl(dados.partituraUrl());
         musica.setStatus(dados.status() == null ? "NOVA" : dados.status());
         preencher(musica, dados.tom(), dados.bpm(), dados.duracao(), dados.link());
         return montar(List.of(musicaRepository.save(musica)), true).getFirst();
@@ -58,10 +57,9 @@ public class MusicaService {
     @Transactional
     public MusicaResponse atualizar(Long id, MusicaUpdateDTO dados) {
         Musica musica = carregar(id);
-        Campos.seInformado(dados.nome(), musica::setNome);
+        Campos.seInformado(dados.nome(), n -> musica.setNome(n.trim()));
         Campos.seInformado(dados.origem(), musica::setOrigem);
         Campos.seInformado(dados.status(), musica::setStatus);
-        Campos.seInformado(dados.partituraUrl(), musica::setPartituraUrl);
         preencher(musica, dados.tom(), dados.bpm(), dados.duracao(), dados.link());
         return montar(List.of(musica), true).getFirst();
     }

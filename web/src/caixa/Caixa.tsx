@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { agora, chave, diaDe, somaDias } from '../agenda/datas'
 import { estiloIcone } from '../agenda/estilos'
-import { api, type Lancamento } from '../api/cliente'
+import { api, tenta, type Lancamento } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
 import { useBanda } from '../banda/contexto'
 import { Arquivos } from '../componentes/Arquivos'
@@ -160,7 +160,7 @@ function Situacao({ lancamento: { id, status, tipo } }: { lancamento: Lancamento
   const { t } = usePreferencias()
   const pendente = status === 'PENDENTE'
   const troca = async () => {
-    await api('PUT', `/financeiro/${id}`, { status: pendente ? 'PAGO' : 'PENDENTE' }).catch(() => {})
+    await tenta(api('PUT', `/financeiro/${id}`, { status: pendente ? 'PAGO' : 'PENDENTE' }))
     void memoria.invalidateQueries()
   }
   return (

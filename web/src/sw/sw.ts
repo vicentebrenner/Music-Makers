@@ -38,7 +38,10 @@ async function primeiroRede(request: Request, cache: string, chave: string | Req
     // 503 é o Render acordando o servidor: melhor o app já guardado que a tela dele
     if (resposta.status === 503) throw resposta
     if (resposta.status === 204 && cache === DADOS) await caches.delete(DADOS)
-    else if (resposta.ok) await (await caches.open(cache)).put(chave, resposta.clone())
+    else if (resposta.ok) {
+      if (chave === '/') await limpaVersaoAntiga(resposta.clone())
+      await (await caches.open(cache)).put(chave, resposta.clone())
+    }
     return resposta
   } catch (erro) {
     const salvo = await caches.match(chave, { cacheName: cache })
@@ -46,6 +49,13 @@ async function primeiroRede(request: Request, cache: string, chave: string | Req
     if (erro instanceof Response) return erro
     throw erro
   }
+}
+
+// Quando sai versão nova, o código da anterior deixa de ocupar o aparelho
+async function limpaVersaoAntiga(nova: Response) {
+  const html = await nova.text()
+  const site = await caches.open(SITE)
+  for (const { url } of await site.keys()) if (url.includes('/assets/index-') && !html.includes(new URL(url).pathname)) await site.delete(url)
 }
 
 self.addEventListener('push', (e) => {

@@ -1,8 +1,7 @@
 import type { components } from './tipos'
 
 type Esquemas = components['schemas']
-export type Usuario = Omit<Esquemas['StatusResponse'], 'tema' | 'idioma'> & {
-  tema: 'claro' | 'escuro' | null
+export type Usuario = Omit<Esquemas['StatusResponse'], 'idioma'> & {
   idioma: 'pt-BR' | 'en' | null
 }
 export type Banda = Esquemas['BandaResumo']
@@ -123,3 +122,7 @@ export async function api<T = void>(metodo: 'GET' | 'POST' | 'PUT' | 'DELETE', c
   if (!resposta.ok) throw new ErroApi(resposta.status, dados?.message)
   return dados as T
 }
+
+// Para o toque que não tem formulário onde mostrar o erro
+export const tenta = (acao: Promise<unknown>) =>
+  acao.then(() => {}, (e) => void dispatchEvent(new CustomEvent('falhou', { detail: e instanceof ErroApi ? e.message : '' })))

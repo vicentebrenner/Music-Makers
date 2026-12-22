@@ -1,6 +1,6 @@
 import { useState, type ComponentProps, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { api, ErroApi, type Calendario } from '../api/cliente'
+import { api, ErroApi, tenta, type Calendario } from '../api/cliente'
 import { useBanda } from '../banda/contexto'
 import { Escolha } from '../componentes/Escolha'
 import { Campo, Formulario } from '../componentes/Formulario'
@@ -12,6 +12,7 @@ import { FormularioBanda } from '../perfil/FormularioBanda'
 import { FormularioPagina } from '../perfil/FormularioPagina'
 import { usePreferencias } from '../preferencias/contexto'
 import { Notificacoes } from './Notificacoes'
+import { religaNotificacoes } from './push'
 
 const Secao = ({ titulo, texto, children }: { titulo: string; texto?: string; children: ReactNode }) => (
   <section className="grid gap-x-10 gap-y-5 border-t-2 border-aba py-8 lg:grid-cols-[260px_1fr]">
@@ -37,7 +38,7 @@ function LinkCalendario() {
     await recarrega()
   }
   const desliga = async () => {
-    await api('DELETE', '/calendario').catch(() => {})
+    await tenta(api('DELETE', '/calendario'))
     setEndereco('')
     await recarrega()
   }
@@ -89,7 +90,6 @@ export function Configuracoes() {
     void memoria.invalidateQueries()
     setSalvos((n) => n + 1)
   }
-  const rotaPerfil = usuario.tipoUsuario === 'GESTOR' ? 'gestores' : 'musicos'
 
   return (
     <>
@@ -132,7 +132,7 @@ export function Configuracoes() {
         <Formulario
           botao={t.config.salvar}
           enviar={async ({ nome }) => {
-            await api('POST', `/${rotaPerfil}/usuario/${usuario.id}/completo`, { nome })
+            await api('PUT', '/conta/preferencias', { nome })
             await atualiza()
             avisa()
           }}
@@ -147,6 +147,7 @@ export function Configuracoes() {
           botao={t.config.trocarSenha}
           enviar={async ({ senhaAtual, novaSenha }) => {
             await api('PUT', '/conta/senha', { senhaAtual, novaSenha })
+            void religaNotificacoes()
             avisa()
           }}
         >

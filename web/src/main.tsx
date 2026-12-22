@@ -8,6 +8,7 @@ import { createBrowserRouter, Outlet, RouterProvider, ScrollRestoration } from '
 import { Agenda } from './agenda/Agenda'
 import { memoria } from './api/useBusca'
 import { Caixa } from './caixa/Caixa'
+import { Falhou } from './componentes/Falhou'
 import { NaoEncontrada } from './componentes/NaoEncontrada'
 import { Cadastro } from './conta/Cadastro'
 import { Entrar } from './conta/Entrar'
@@ -39,6 +40,7 @@ const rotas = createBrowserRouter([
         <Sessao>
           <Outlet />
           <ScrollRestoration />
+          <Falhou />
         </Sessao>
       </Preferencias>
     ),

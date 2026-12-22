@@ -2,7 +2,7 @@ import { ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { estiloIcone } from '../agenda/estilos'
 import { enviaArquivo } from '../api/arquivos'
-import { api, ErroApi, type Arquivo, type Musica, type StatusMusica } from '../api/cliente'
+import { api, tenta, ErroApi, type Arquivo, type Musica, type StatusMusica } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
 import { useBanda } from '../banda/contexto'
 import { Arquivos, CampoArquivo, TipoArquivo } from '../componentes/Arquivos'
@@ -65,7 +65,7 @@ export function Repertorio() {
 function Cartao({ musica, aoEditar, aoExcluir }: { musica: Musica; aoEditar: () => void; aoExcluir: () => void }) {
   const { t } = usePreferencias()
   const mudaSituacao = async (status: string) => {
-    await api('PUT', `/musicas/${musica.id}`, { status }).catch(() => {})
+    await tenta(api('PUT', `/musicas/${musica.id}`, { status }))
     void memoria.invalidateQueries()
   }
   return (

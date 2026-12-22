@@ -8,7 +8,7 @@ import { ConfiraEmail } from './ConfiraEmail'
 import { PaginaConta } from './PaginaConta'
 
 export function Cadastro() {
-  const { t, tema, idioma } = usePreferencias()
+  const { t, idioma } = usePreferencias()
   const [tipo, setTipo] = useState<TipoConta>('GESTOR')
   const [enviadoPara, setEnviadoPara] = useState('')
 
@@ -22,7 +22,7 @@ export function Cadastro() {
       <Formulario
         botao={t.criarConta}
         enviar={async ({ nome, email, senha }) => {
-          await api('POST', '/conta', { nome, email, senha, tipoUsuario: tipo, tema, idioma })
+          await api('POST', '/conta', { nome, email, senha, tipoUsuario: tipo, idioma })
           setEnviadoPara(email)
         }}
       >

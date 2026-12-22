@@ -5,6 +5,7 @@ import com.musicMakers.Projeto.domain.entity.Usuario;
 import com.musicMakers.Projeto.repository.SessaoRepository;
 import com.musicMakers.Projeto.security.TokenAleatorio;
 import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
@@ -19,6 +20,7 @@ public class SessaoService {
     private static final Duration LIMITE = Duration.ofDays(90);
 
     private final SessaoRepository repository;
+    private final JdbcTemplate banco;
 
     public String abrir(Usuario usuario) {
         LocalDateTime agora = LocalDateTime.now();
@@ -51,7 +53,9 @@ public class SessaoService {
         repository.encerrar(TokenAleatorio.hash(token));
     }
 
+    // Aparelho que perdeu a sessão também para de receber as notificações.
     public void encerrarTodas(Long usuarioId) {
+        banco.update("DELETE FROM inscricao_push WHERE usuario_id = ?", usuarioId);
         repository.encerrarTodas(usuarioId);
     }
 }

@@ -6,6 +6,7 @@ import com.musicMakers.Projeto.domain.entity.PerfilMusico;
 import com.musicMakers.Projeto.domain.entity.Usuario;
 import com.musicMakers.Projeto.exception.ApiException;
 import com.musicMakers.Projeto.repository.PerfilMusicoRepository;
+import com.musicMakers.Projeto.repository.UsuarioRepository;
 import com.musicMakers.Projeto.security.AutorizacaoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -18,46 +19,43 @@ import java.util.Optional;
 public class PerfilMusicoService {
 
     private final PerfilMusicoRepository perfilRepository;
-    private final DadosUsuarioService dadosUsuario;
+    private final UsuarioRepository usuarioRepository;
     private final AutorizacaoService autorizacao;
 
     public PerfilCompletoResponseDTO buscar(Long usuarioId) {
         autorizacao.exigirProprioUsuario(usuarioId);
-        return PerfilCompletoResponseDTO.fromEntities(autorizacao.usuarioAtual(), perfilRepository.findByUsuarioId(usuarioId));
+        return PerfilCompletoResponseDTO.de(autorizacao.usuarioAtual().getUsername(), carregar(usuarioId));
     }
 
     @Transactional
     public PerfilCompletoResponseDTO salvar(Long usuarioId, PerfilUpdateDTO dados) {
         autorizacao.exigirProprioUsuario(usuarioId);
-        Usuario usuario = dadosUsuario.atualizar(usuarioId, dados.getNome(), dados.getUsername(), dados.getCorAvatar());
-        PerfilMusico perfil = Optional.ofNullable(perfilRepository.findByUsuarioId(usuarioId)).orElseGet(PerfilMusico::new);
+        Usuario usuario = usuarioRepository.findById(usuarioId).orElseThrow();
+        Campos.seInformado(dados.username(), texto -> {
+            String username = Campos.endereco(texto);
+            if (username != null && usuarioRepository.existsByUsernameIgnoreCaseAndIdNot(username, usuarioId)) {
+                throw ApiException.conflito("Username já está em uso.");
+            }
+            usuario.setUsername(username);
+        });
+        PerfilMusico perfil = carregar(usuarioId);
         perfil.setUsuario(usuario);
-        Campos.seInformado(dados.getWhatsapp(), perfil::setWhatsapp);
-        Campos.seInformado(dados.getDataNascimento(), perfil::setDataNascimento);
-        Campos.seInformado(dados.getLocalizacao(), perfil::setLocalizacao);
-        Campos.seInformado(dados.getPais(), perfil::setPais);
-        Campos.seInformado(dados.getEstado(), perfil::setEstado);
-        Campos.seInformado(dados.getRegiao(), perfil::setRegiao);
-        Campos.seInformado(dados.getCidade(), perfil::setCidade);
-        Campos.seInformado(dados.getBairro(), perfil::setBairro);
-        Campos.seInformado(dados.getFuncao(), perfil::setFuncao);
-        Campos.seInformado(dados.getMinisteriosInteresse(), perfil::setMinisteriosInteresse);
-        Campos.seInformado(dados.getFormacaoMusical(), perfil::setFormacaoMusical);
-        Campos.seInformado(dados.getInstrumentosPrincipais(), perfil::setInstrumentosPrincipais);
-        Campos.seInformado(dados.getBiografia(), perfil::setBiografia);
-        Campos.seInformado(dados.getLinkVideos(), v -> perfil.setLinkVideos(Campos.videos(v)));
-        Campos.seInformado(dados.getNivelHabilidade(), perfil::setNivelHabilidade);
-        Campos.seInformado(dados.getTempoExperiencia(), perfil::setTempoExperiencia);
-        Campos.seInformado(dados.getGenerosMusicais(), perfil::setGenerosMusicais);
-        Campos.seInformado(dados.getInfluencias(), perfil::setInfluencias);
-        Campos.seInformado(dados.getStatusBusca(), perfil::setStatusBusca);
-        Campos.seInformado(dados.getDisponibilidade(), perfil::setDisponibilidade);
-        Campos.seInformado(dados.getEquipamento(), perfil::setEquipamento);
-        Campos.seInformado(dados.getRedesSociais(), perfil::setRedesSociais);
-        Campos.seInformado(dados.getPublico(), perfil::setPublico);
-        Campos.seInformado(dados.getMostraEmail(), perfil::setMostraEmail);
-        Campos.seInformado(dados.getMostraWhatsapp(), perfil::setMostraWhatsapp);
+        Campos.seInformado(dados.instrumentosPrincipais(), perfil::setInstrumentosPrincipais);
+        Campos.seInformado(dados.nivelHabilidade(), perfil::setNivelHabilidade);
+        Campos.seInformado(dados.generosMusicais(), perfil::setGenerosMusicais);
+        Campos.seInformado(dados.cidade(), perfil::setCidade);
+        Campos.seInformado(dados.estado(), perfil::setEstado);
+        Campos.seInformado(dados.biografia(), perfil::setBiografia);
+        Campos.seInformado(dados.whatsapp(), perfil::setWhatsapp);
+        Campos.seInformado(dados.publico(), perfil::setPublico);
+        Campos.seInformado(dados.mostraEmail(), perfil::setMostraEmail);
+        Campos.seInformado(dados.mostraWhatsapp(), perfil::setMostraWhatsapp);
+        Campos.seInformado(dados.linkVideos(), v -> perfil.setLinkVideos(Campos.videos(v)));
         if (perfil.isPublico() && usuario.getUsername() == null) throw ApiException.invalido("Escolha um @usuário para ligar sua página.");
-        return PerfilCompletoResponseDTO.fromEntities(usuario, perfilRepository.save(perfil));
+        return PerfilCompletoResponseDTO.de(usuario.getUsername(), perfilRepository.save(perfil));
+    }
+
+    private PerfilMusico carregar(Long usuarioId) {
+        return Optional.ofNullable(perfilRepository.findByUsuarioId(usuarioId)).orElseGet(PerfilMusico::new);
     }
 }

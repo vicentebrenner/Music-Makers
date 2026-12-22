@@ -67,10 +67,9 @@ public class Push {
     }
 
     public void inscrever(InscricaoPushRequest dados) {
-        URI endereco = URI.create(dados.endpoint());
-        if (!permitido(endereco)) throw ApiException.invalido("Aparelho inválido.");
         try {
-            if (LER_B64.decode(dados.keys().p256dh()).length != 65 || LER_B64.decode(dados.keys().auth()).length != 16) throw new IllegalArgumentException();
+            if (!permitido(URI.create(dados.endpoint())) || LER_B64.decode(dados.keys().p256dh()).length != 65
+                    || LER_B64.decode(dados.keys().auth()).length != 16) throw new IllegalArgumentException();
         } catch (IllegalArgumentException e) {
             throw ApiException.invalido("Aparelho inválido.");
         }

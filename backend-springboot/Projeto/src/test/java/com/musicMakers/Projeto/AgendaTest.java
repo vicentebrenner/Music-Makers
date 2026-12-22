@@ -101,6 +101,20 @@ class AgendaTest extends ApiTest {
     }
 
     @Test
+    void mudarSoONomeDaSerieNaoMexeNoHorarioDeQuemFoiRemarcado() {
+        var gestor = conta("GESTOR");
+        long banda = banda(gestor);
+        criar(gestor, banda, "ENSAIO", DIA, "19:00", "21:00", ", \"repeteSemanas\": 1, \"repeteAte\": \"%s\"".formatted(DIA.plusWeeks(1))).exige(201);
+        var agenda = listar(gestor, banda);
+        chamar("PUT", "/eventos/" + agenda.id("$.eventos[1].id"), gestor, corpo("ENSAIO", DIA.plusWeeks(1), "15:00", "16:00", "")).exige(200);
+
+        chamar("PUT", "/eventos/" + agenda.id("$.eventos[0].id") + "?alcance=SEGUINTES", gestor, corpo("OUTRO", DIA, "19:00", "21:00", "")).exige(200);
+        var mudou = listar(gestor, banda);
+        assertThat(mudou.<List<String>>get("$.eventos[*].tipo")).containsExactly("OUTRO", "OUTRO");
+        assertThat(mudou.<List<String>>get("$.eventos[*].inicio")).containsExactly(DIA + "T19:00:00", DIA.plusWeeks(1) + "T15:00:00");
+    }
+
+    @Test
     void recusaDadosErrados() {
         var gestor = conta("GESTOR");
         long banda = banda(gestor);

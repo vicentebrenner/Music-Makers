@@ -132,11 +132,11 @@ class SessaoTest extends ApiTest {
     @Test
     void outroSiteNaoUsaASessao() {
         String sessao = entrarComCookie(contaVerificada(), SENHA).token();
-        String json = "{\"tema\": \"escuro\", \"idioma\": \"en\"}";
+        String json = "{\"idioma\": \"en\"}";
         assertThat(pedir("PUT", "/conta/preferencias", sessao, json, "Sec-Fetch-Site", "same-site").status()).isEqualTo(401);
         assertThat(pedir("PUT", "/conta/preferencias", sessao, json, "Sec-Fetch-Site", "same-origin").status()).isEqualTo(200);
-        assertThat(pedir("GET", "/sessao", sessao, null).corpo()).contains("\"tema\":\"escuro\"", "\"idioma\":\"en\"");
-        assertThat(pedir("PUT", "/conta/preferencias", sessao, "{\"tema\": \"rosa\"}").status()).isEqualTo(400);
+        assertThat(pedir("GET", "/sessao", sessao, null).corpo()).contains("\"idioma\":\"en\"");
+        assertThat(pedir("PUT", "/conta/preferencias", sessao, "{\"idioma\": \"rosa\"}").status()).isEqualTo(400);
         assertThat(pedir("PUT", "/conta/preferencias", null, json).status()).isEqualTo(401);
     }
 

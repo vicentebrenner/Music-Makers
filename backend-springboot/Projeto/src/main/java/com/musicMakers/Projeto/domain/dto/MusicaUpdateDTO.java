@@ -7,10 +7,9 @@ import jakarta.validation.constraints.Size;
 
 // O que não vier fica como está. Texto vazio ou zero limpa o campo.
 public record MusicaUpdateDTO(
-        @Size(min = 1, max = 255, message = "Informe um nome de até 255 caracteres.") String nome,
+        @Pattern(regexp = "(?s).*\\S.*", message = "Informe um nome de até 255 caracteres.") @Size(max = 255, message = "Informe um nome de até 255 caracteres.") String nome,
         @Size(max = 100, message = "Origem muito longa.") String origem,
         @Pattern(regexp = "NOVA|EM_ESTUDO|PRONTA", message = "Status inválido.") String status,
-        @Pattern(regexp = "(blob:)?https?://.*", message = "Link da partitura inválido.") String partituraUrl,
         @Size(max = 10, message = "Tom muito longo.") String tom,
         @Min(value = 0, message = "Andamento inválido.") @Max(value = 400, message = "Andamento inválido.") Integer bpm,
         @Min(value = 0, message = "Duração inválida.") @Max(value = 36000, message = "Duração inválida.") Integer duracao,

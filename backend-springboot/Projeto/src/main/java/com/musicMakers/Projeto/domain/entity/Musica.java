@@ -24,9 +24,6 @@ public class Musica {
 
     private String origem; // Ex: autoral, cover, etc.
 
-    @Column(name = "partitura_url", columnDefinition = "TEXT")
-    private String partituraUrl;
-
     private String tom;
     private Integer bpm;
     private Integer duracao; // em segundos

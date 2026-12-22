@@ -44,7 +44,7 @@ export function BotaoGoogle({ tipoUsuario }: { tipoUsuario?: TipoConta }) {
   const aoEntrar = async (credential: string) => {
     setErro('')
     try {
-      entra(await api<Usuario>('POST', '/sessao/google', { credential, tipoUsuario, tema, idioma }))
+      entra(await api<Usuario>('POST', '/sessao/google', { credential, tipoUsuario, idioma }))
     } catch (e) {
       setErro((e instanceof ErroApi && e.message) || t.formulario.semConexao)
     }

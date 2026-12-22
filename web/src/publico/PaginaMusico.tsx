@@ -38,7 +38,7 @@ export function PaginaMusico() {
             )}
             {(p.email || p.whatsapp) && <Bloco titulo={t.publico.contato} cor={1}><Contato {...p} /></Bloco>}
           </div>
-          {usuario === null && <p className="px-5 pt-6 text-[15px] text-suave">{t.publico.contatoComConta}</p>}
+          {(usuario === null || usuario?.demonstracao) && <p className="px-5 pt-6 text-[15px] text-suave">{t.publico.contatoComConta}</p>}
         </>
       )}
     </Pagina>

@@ -1,4 +1,4 @@
-import { api, type Convite } from '../api/cliente'
+import { api, tenta, type Convite } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
 import { estiloBotao } from '../componentes/estilos'
 import { useSessao } from '../conta/contexto'
@@ -9,7 +9,7 @@ export function Convites() {
   const { atualiza } = useSessao()
   const { dados } = useBusca<Convite[]>('/convites/pendentes')
   const responde = async (id: number, resposta: 'aceitar' | 'recusar') => {
-    await api('PUT', `/convites/${id}/${resposta}`).catch(() => {})
+    await tenta(api('PUT', `/convites/${id}/${resposta}`))
     await Promise.all([memoria.invalidateQueries(), atualiza()])
   }
   return dados?.map(({ id, banda, usuarioGestor }) => (

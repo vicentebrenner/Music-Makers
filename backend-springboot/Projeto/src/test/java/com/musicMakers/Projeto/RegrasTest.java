@@ -36,10 +36,10 @@ class RegrasTest extends ApiTest {
     }
 
     @Test
-    void partituraNaoAceitaScript() {
+    void linkNaoAceitaScript() {
         var gestor = conta("GESTOR");
         chamar("POST", "/musicas/banda/" + banda(gestor), gestor, """
-                {"nome": "X", "partituraUrl": "javascript:alert(1)"}""").exige(400);
+                {"nome": "X", "link": "javascript:alert(1)"}""").exige(400);
     }
 
     @Test

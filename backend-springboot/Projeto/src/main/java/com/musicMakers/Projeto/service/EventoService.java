@@ -121,9 +121,11 @@ public class EventoService {
         List<Evento> eventos = noAlcance(alvo, alcance);
         for (Evento evento : eventos) {
             preencher(evento, dados);
+            // Data remarcada à parte não volta para o horário da série só porque o nome mudou.
+            if (!mudouHorario) continue;
             evento.setInicio(evento.getInicio().toLocalDate().plusDays(dias).atTime(hora));
             evento.setFim(evento.getInicio().plus(duracao));
-            if (mudouHorario) evento.setLembreteEnviado(false);
+            evento.setLembreteEnviado(false);
         }
         // Quem disse "vou" em um horário precisa responder de novo no outro.
         if (mudouHorario) presencaRepository.apagarDosEventos(eventos.stream().map(Evento::getId).toList());

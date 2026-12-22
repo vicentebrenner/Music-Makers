@@ -25,9 +25,6 @@ public class Usuario {
     @Column(unique = true)
     private String username;
 
-    @Column(name = "cor_avatar")
-    private String corAvatar;
-    
     @Column(name = "tipo_usuario")
     private String tipoUsuario;
 
@@ -37,7 +34,6 @@ public class Usuario {
     // Conta de demonstração: só olha
     private boolean demonstracao;
 
-    private String tema;
     private String idioma;
 
     @JsonIgnore

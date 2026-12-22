@@ -41,8 +41,6 @@ class AcessoTest extends ApiTest {
                 {"senha": "%s"}""".formatted(SENHA));
         negado(intruso, "GET", "/musicos/usuario/" + musico.id(), null);
         negado(intruso, "POST", "/musicos/usuario/" + musico.id() + "/completo", "{}");
-        negado(intruso, "GET", "/gestores/usuario/" + dono.id(), null);
-        negado(intruso, "POST", "/gestores/usuario/" + dono.id() + "/completo", "{}");
         entrar(musico.email());
     }
 
@@ -52,8 +50,6 @@ class AcessoTest extends ApiTest {
         negado(intruso, "PUT", "/bandas/" + banda, """
                 {"nome": "Tomada"}""");
         negado(intruso, "DELETE", "/bandas/" + banda, null);
-        negado(intruso, "POST", "/bandas?idUsuario=" + dono.id(), """
-                {"nome": "Em nome de outro"}""");
         negado(musico, "POST", "/bandas", """
                 {"nome": "Músico não cria"}""");
 
@@ -89,12 +85,11 @@ class AcessoTest extends ApiTest {
                 {"bandaId": %d, "usuarioConvidadoId": %d}""".formatted(banda, intruso.id()));
 
         long membro = chamar("PUT", "/convites/" + convite + "/aceitar", musico, null).exige(200).id("$.membroId");
-        negado(intruso, "GET", "/permissoes/banda/" + banda, null);
-        negado(intruso, "GET", "/permissoes/membro/" + membro, null);
-        negado(intruso, "PUT", "/permissoes/membro/" + membro, "{}");
-        negado(musico, "PUT", "/permissoes/membro/" + membro, """
-                {"financeiro": true}""");
-        chamar("GET", "/permissoes/membro/" + membro, musico, null).exige(200);
+        String permissoes = """
+                {"gestor": false, "permissoes": {"financeiro": true}}""";
+        negado(intruso, "GET", "/bandas/" + banda + "/membros", null);
+        negado(intruso, "PUT", "/bandas/membros/" + membro, permissoes);
+        negado(musico, "PUT", "/bandas/membros/" + membro, permissoes);
     }
 
     @Test
@@ -129,7 +124,7 @@ class AcessoTest extends ApiTest {
         negado(musico, "DELETE", "/financeiro/" + lancamento, null);
         negado(musico, "GET", "/musicas/banda/" + banda, null);
         negado(musico, "DELETE", "/musicas/" + musica, null);
-        negado(musico, "GET", "/permissoes/banda/" + banda, null);
+        negado(musico, "GET", "/convites/enviados/" + banda, null);
 
         permitir(dono, membro, "financeiro");
         chamar("GET", "/financeiro/banda/" + banda, musico, null).exige(200);
@@ -137,7 +132,7 @@ class AcessoTest extends ApiTest {
         negado(musico, "GET", "/musicas/banda/" + banda, null);
 
         permitir(dono, membro, "membros");
-        chamar("GET", "/permissoes/banda/" + banda, musico, null).exige(200);
+        chamar("GET", "/convites/enviados/" + banda, musico, null).exige(200);
         negado(musico, "GET", "/financeiro/banda/" + banda, null);
     }
 

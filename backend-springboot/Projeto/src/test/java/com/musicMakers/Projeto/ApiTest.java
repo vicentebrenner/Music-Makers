@@ -105,7 +105,7 @@ abstract class ApiTest {
     }
 
     long banda(Conta gestor) {
-        return chamar("POST", "/bandas?idUsuario=" + gestor.id(), gestor, """
+        return chamar("POST", "/bandas", gestor, """
                 {"nome": "Banda Teste", "generoMusical": "Rock", "descricao": "Teste"}""").exige(200).id("$.id");
     }
 
@@ -120,8 +120,8 @@ abstract class ApiTest {
     }
 
     void permitir(Conta gestor, long membro, String modulo) {
-        chamar("PUT", "/permissoes/membro/" + membro, gestor, """
-                {"%s": true}""".formatted(modulo)).exige(200);
+        chamar("PUT", "/bandas/membros/" + membro, gestor, """
+                {"gestor": false, "permissoes": {"%s": true}}""".formatted(modulo)).exige(200);
     }
 
     long lancamento(Conta conta, long banda) {
@@ -142,7 +142,6 @@ abstract class ApiTest {
 
     void perfilDeGuitarrista(Conta musico) {
         chamar("POST", "/musicos/usuario/" + musico.id() + "/completo", musico, """
-                {"instrumentosPrincipais": "Violão, Guitarra", "cidade": "Montenegro", "estado": "RS", "nivelHabilidade": "Intermediário", "generosMusicais": "Rock e pop",
-                 "disponibilidade": "Fins de semana", "whatsapp": "(00) 00000-0000"}""").exige(200);
+                {"instrumentosPrincipais": "Violão, Guitarra", "cidade": "Montenegro", "estado": "RS", "nivelHabilidade": "Intermediário", "generosMusicais": "Rock e pop", "whatsapp": "(00) 00000-0000"}""").exige(200);
     }
 }

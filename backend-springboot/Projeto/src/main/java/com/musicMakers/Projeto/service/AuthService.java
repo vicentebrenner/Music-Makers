@@ -1,6 +1,5 @@
 package com.musicMakers.Projeto.service;
 
-import com.musicMakers.Projeto.domain.dto.CadastroRequest;
 import com.musicMakers.Projeto.domain.dto.GoogleRequest;
 import com.musicMakers.Projeto.domain.dto.LoginRequest;
 import com.musicMakers.Projeto.domain.dto.StatusResponse;
@@ -26,6 +25,7 @@ import java.util.UUID;
 public class AuthService {
 
     private final UsuarioRepository usuarioRepository;
+    private final UsuarioService usuarios;
     private final MembroBandaRepository membroRepository;
     private final ConviteBandaRepository conviteRepository;
     private final PerfilMusicoRepository perfilRepository;
@@ -61,30 +61,17 @@ public class AuthService {
             }
             return existente.get();
         }
-        Usuario novo = criar(pessoa.nome() == null ? pessoa.email() : pessoa.nome(), pessoa.email(), UUID.randomUUID().toString(),
-                dados.tipoUsuario() == null ? "MUSICO" : dados.tipoUsuario());
-        novo.setEmailVerificado(true);
-        novo.setTema(dados.tema());
-        novo.setIdioma(dados.idioma());
-        return usuarioRepository.save(novo);
+        return usuarios.criar(pessoa.nome() == null ? pessoa.email() : pessoa.nome(), pessoa.email(),
+                passwordEncoder.encode(UUID.randomUUID().toString()), dados.tipoUsuario(), dados.idioma(), true);
     }
 
     public StatusResponse status(Usuario u) {
         var membro = membroRepository.findFirstByUsuarioIdOrderById(u.getId());
-        return new StatusResponse(u.getId(), u.getNome(), u.getUsername(), u.getEmail(), u.getCorAvatar(), u.getTipoUsuario(),
+        return new StatusResponse(u.getId(), u.getNome(), u.getUsername(), u.getEmail(), u.getTipoUsuario(),
                 membro.map(MembroBanda::getId).orElse(null), membro.map(m -> m.getBanda().getId()).orElse(null),
                 membro.map(MembroBanda::getGestor).orElse(false),
-                conviteRepository.countByUsuarioConvidadoIdAndStatus(u.getId(), "PENDENTE"), u.getTema(), u.getIdioma(),
+                conviteRepository.countByUsuarioConvidadoIdAndStatus(u.getId(), "PENDENTE"), u.getIdioma(),
                 membro.isPresent() || perfilRepository.existsByUsuarioIdAndInstrumentosPrincipaisIsNotNullAndCidadeIsNotNull(u.getId()),
                 u.isDemonstracao());
-    }
-
-    private Usuario criar(String nome, String email, String senha, String tipo) {
-        Usuario usuario = new Usuario();
-        usuario.setNome(nome.trim());
-        usuario.setEmail(email.trim().toLowerCase());
-        usuario.setSenha(passwordEncoder.encode(senha));
-        usuario.setTipoUsuario(tipo);
-        return usuarioRepository.save(usuario);
     }
 }

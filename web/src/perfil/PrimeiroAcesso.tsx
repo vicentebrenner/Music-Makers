@@ -1,5 +1,5 @@
 import { Navigate } from 'react-router'
-import { api } from '../api/cliente'
+import { api, tenta } from '../api/cliente'
 import { useSessao } from '../conta/contexto'
 import { volta } from '../conta/volta'
 import { PaginaConta } from '../conta/PaginaConta'
@@ -17,8 +17,7 @@ export function PrimeiroAcesso() {
   const gestor = usuario.tipoUsuario === 'GESTOR'
   const textos = gestor ? t.perfil.comecoGestor : t.perfil.comecoMusico
   const trocaTipo = async () => {
-    await api('PUT', `/usuarios/${usuario.id}/tipo`, { tipoUsuario: gestor ? 'MUSICO' : 'GESTOR' })
-    await atualiza()
+    await tenta(api('PUT', `/usuarios/${usuario.id}/tipo`, { tipoUsuario: gestor ? 'MUSICO' : 'GESTOR' }).then(atualiza))
   }
 
   return (
