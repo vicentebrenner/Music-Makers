@@ -6,14 +6,16 @@
   from { opacity: 0; transform: translateY(0.6em) rotate(4deg); }
 }
 
+/* Mais baixo que o telefone, que sai cortado no pé do bloco */
 .palco {
   position: relative;
   display: grid;
-  place-items: center;
+  justify-items: center;
 }
 .palco::before {
   content: '';
   position: absolute;
+  top: 4%;
   width: min(480px, 84vw);
   aspect-ratio: 1;
   background: var(--forma);
@@ -85,8 +87,9 @@
 .tela .item > .meio { flex: 1; min-width: 0; }
 .tela .dia { flex: none; width: 2.4em; text-align: center; font-weight: 700; line-height: 1.05; }
 .tela .selo { padding: 0.3em 0.7em; border-radius: 9em; background: var(--t-selo); color: var(--t-selo-tinta); font-size: 0.78em; font-weight: 650; white-space: nowrap; }
+.tela .selo { animation: surge 0.5s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.tela .selo.pronta { background: var(--entrada); color: var(--t-fundo); }
 .tela .valor { font-weight: 650; white-space: nowrap; }
-.tela .foto { display: grid; flex: none; place-items: center; width: 2.6em; height: 2.6em; border-radius: 50%; background: var(--t-forte); color: #fff; font-weight: 700; }
 .tela .cartaz { margin-top: 0.9em; padding: 1.1em; border-radius: 1.4em; background: var(--t-forte); color: #fff; }
 .tela .cartaz p { color: inherit; }
 .tela .cartaz strong { display: block; font-size: 1.9em; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }

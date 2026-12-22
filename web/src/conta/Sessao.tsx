@@ -58,8 +58,13 @@ export function Sessao({ children }: { children: ReactNode }) {
 
 // Só aparece se demorar: no plano grátis o servidor dorme sem acesso
 function Abrindo() {
-  const { t } = usePreferencias()
-  return <p role="status" className="aparece-depois grid min-h-svh place-items-center px-6 text-center text-xl font-bold">{t.abrindo}</p>
+  const { t, tema } = usePreferencias()
+  return (
+    <div role="status" className="aparece-depois grid min-h-svh place-content-center justify-items-center gap-6 px-6 text-center">
+      <img className="balanca w-56" src={`/gaita-${tema}.webp`} alt="" width={852} height={571} />
+      <p className="max-w-md text-xl font-bold">{t.abrindo}</p>
+    </div>
+  )
 }
 
 export function SoComConta() {

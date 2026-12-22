@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { usePreferencias } from '../preferencias/contexto'
+import { useVisivel } from './useVisivel'
 
 const abas = ['agenda', 'caixa', 'repertorio', 'vagas'] as const
-export type NomeTela = (typeof abas)[number]
 
 type ItemProps = { titulo: string; detalhe: string; antes?: ReactNode; depois?: ReactNode }
 
@@ -16,8 +16,6 @@ const Item = ({ titulo, detalhe, antes, depois }: ItemProps) => (
     {depois}
   </div>
 )
-
-const Selo = ({ children }: { children: ReactNode }) => <span className="selo">{children}</span>
 
 function Agenda() {
   const { t, idioma } = usePreferencias()
@@ -55,8 +53,22 @@ function Agenda() {
   )
 }
 
+const SALDO = 2310
+
 function Caixa() {
   const { t, idioma } = usePreferencias()
+  const [lugar, vendo] = useVisivel<HTMLDivElement>()
+  const [saldo, setSaldo] = useState(SALDO)
+  useEffect(() => {
+    if (!vendo) return
+    const comeco = performance.now()
+    let quadro = requestAnimationFrame(function conta(agora) {
+      const parte = Math.min(1, (agora - comeco) / 1400)
+      setSaldo(Math.round(SALDO * (1 - (1 - parte) ** 3)))
+      if (parte < 1) quadro = requestAnimationFrame(conta)
+    })
+    return () => cancelAnimationFrame(quadro)
+  }, [vendo])
   const reais = new Intl.NumberFormat(idioma, { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
   const comSinal = new Intl.NumberFormat(idioma, { signDisplay: 'always' })
   const lancamentos = [
@@ -68,12 +80,12 @@ function Caixa() {
   return (
     <>
       <p>{new Intl.DateTimeFormat(idioma, { month: 'long' }).format(new Date(2027, 0))}</p>
-      <div className="cartaz">
+      <div ref={lugar} className="cartaz">
         <p>{t.telas.saldo}</p>
-        <strong>{reais.format(2310)}</strong>
+        <strong>{reais.format(saldo)}</strong>
         <div className="barras">
           {[35, 52, 44, 70, 58, 92].map((altura) => (
-            <i key={altura} style={{ height: `${altura}%` }} />
+            <i key={altura} style={{ height: `${(altura * saldo) / SALDO}%` }} />
           ))}
         </div>
       </div>
@@ -86,6 +98,14 @@ function Caixa() {
 
 function Repertorio() {
   const { autoral, cover, pronta, emEstudo, nova, totalMusicas } = usePreferencias().t.telas
+  const [lugar, vendo] = useVisivel<HTMLDivElement>()
+  // As músicas que faltam vão ficando prontas, uma por vez, e recomeçam
+  const [ensaiadas, setEnsaiadas] = useState(0)
+  useEffect(() => {
+    if (!vendo) return
+    const relogio = setInterval(() => setEnsaiadas((n) => (n + 1) % 5), 1300)
+    return () => clearInterval(relogio)
+  }, [vendo])
   const musicas = [
     ['Estrada de chão', autoral, pronta],
     ['Noite no galpão', autoral, emEstudo],
@@ -94,42 +114,23 @@ function Repertorio() {
     ['Fim de tarde', autoral, pronta],
     ['Lua de abril', cover, emEstudo],
   ]
+  const faltam = musicas.filter(([, , situacao]) => situacao !== pronta).map(([titulo]) => titulo)
   return (
     <>
       <p>{totalMusicas}</p>
-      {musicas.map(([titulo, tipo, situacao]) => (
-        <Item key={titulo} titulo={titulo} detalhe={tipo} depois={<Selo>{situacao}</Selo>} />
-      ))}
-    </>
-  )
-}
-
-function Vagas() {
-  const { t } = usePreferencias()
-  const candidatos = [
-    ['Lia Prado', 'São Leopoldo', '100%'],
-    ['Teo Lima', 'Canoas', '82%'],
-    ['Nina Reis', 'Novo Hamburgo', '74%'],
-    ['Davi Rosa', 'Esteio', '68%'],
-  ]
-  return (
-    <>
-      <p>{t.telas.quemCombina}</p>
-      <div className="cartaz">
-        <p>{t.telas.vagaAberta}</p>
-        <strong>{t.telas.baterista}</strong>
-        <p>São Leopoldo, RS</p>
+      <div ref={lugar}>
+        {musicas.map(([titulo, tipo, antes]) => {
+          const situacao = faltam.indexOf(titulo) < ensaiadas ? pronta : antes
+          return <Item key={titulo} titulo={titulo} detalhe={tipo} depois={<span key={situacao} className={`selo ${situacao === pronta ? 'pronta' : ''}`}>{situacao}</span>} />
+        })}
       </div>
-      {candidatos.map(([nome, cidade, nota]) => (
-        <Item key={nome} titulo={nome} detalhe={cidade} antes={<div className="foto">{nome[0]}</div>} depois={<Selo>{nota}</Selo>} />
-      ))}
     </>
   )
 }
 
-const conteudos = { agenda: Agenda, caixa: Caixa, repertorio: Repertorio, vagas: Vagas }
+const conteudos = { agenda: Agenda, caixa: Caixa, repertorio: Repertorio }
 
-export function Telefone({ tela }: { tela: NomeTela }) {
+export function Telefone({ tela }: { tela: keyof typeof conteudos }) {
   const { t } = usePreferencias()
   const Conteudo = conteudos[tela]
   return (

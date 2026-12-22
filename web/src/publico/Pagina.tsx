@@ -2,14 +2,15 @@ import type { ReactNode } from 'react'
 import { Carregando } from '../componentes/Carregando'
 import { Falha } from '../componentes/Falha'
 import { Rodape, Topo } from '../componentes/Moldura'
+import { Inicial } from '../componentes/Inicial'
 import { NaoEncontrada } from '../componentes/NaoEncontrada'
 import { usePreferencias } from '../preferencias/contexto'
 
-type Props = { busca: { dados?: unknown; falhou: boolean; sumiu: boolean; recarrega: () => void }; rascunho?: boolean; children: ReactNode }
+type Props = { busca: { dados?: unknown; falhou: boolean; sumiu: boolean; recarrega: () => void }; semPagina: string; rascunho?: boolean; children: ReactNode }
 
-export function Pagina({ busca, rascunho, children }: Props) {
+export function Pagina({ busca, semPagina, rascunho, children }: Props) {
   const { t } = usePreferencias()
-  if (busca.sumiu) return <NaoEncontrada />
+  if (busca.sumiu) return <NaoEncontrada texto={semPagina} />
   return (
     <>
       <Topo />
@@ -27,17 +28,26 @@ export function Pagina({ busca, rascunho, children }: Props) {
 // A faixa grande do topo, igual para músico e banda
 export function Capa({ nome, linhas, children }: { nome: string; linhas: string[]; children?: ReactNode }) {
   return (
-    <header className="surge rounded-secao bg-destaque p-[clamp(28px,5vw,72px)] text-destaque-tinta">
-      <h1 className="text-chamada break-words">{nome}</h1>
-      {linhas.filter(Boolean).map((linha) => <p key={linha} className="mt-4 text-apoio font-semibold text-wrap">{linha}</p>)}
-      <div className="mt-8 flex flex-wrap gap-2">{children}</div>
+    <header className="surge flex items-center justify-between gap-8 rounded-secao bg-destaque p-[clamp(28px,4.5vw,64px)] text-destaque-tinta">
+      <div className="min-w-0">
+        <Inicial nome={nome} className="mb-6 size-20 !bg-white text-4xl !text-destaque md:hidden" />
+        <h1 className="text-titulo break-words">{nome}</h1>
+        {linhas.filter(Boolean).map((linha) => <p key={linha} className="mt-4 text-apoio font-semibold text-wrap">{linha}</p>)}
+        <div className="mt-8 flex flex-wrap items-center gap-2">{children}</div>
+      </div>
+      <Inicial nome={nome} className="size-[clamp(160px,20vw,260px)] !bg-white text-[clamp(5rem,10vw,8rem)] !text-destaque max-md:hidden" />
     </header>
   )
 }
 
+// Lado a lado na tela grande. Bloco sozinho na linha ocupa a largura toda
+export const Blocos = ({ children }: { children: ReactNode }) => <div className="mt-3 flex flex-wrap gap-3 *:grow *:basis-full lg:*:basis-[45%]">{children}</div>
+
+export const estiloChamar = 'inline-flex min-h-13 items-center gap-2 rounded-full bg-white px-7 text-lg font-bold text-destaque transition-opacity hover:opacity-85'
+
 export function Bloco({ titulo, cor, children }: { titulo: string; cor: 1 | 2 | 3; children: ReactNode }) {
   return (
-    <section className="rola min-w-0 rounded-[clamp(2rem,3vw,3rem)] p-[clamp(24px,3.5vw,48px)]" style={{ background: `var(--s${cor})`, color: `var(--i${cor})` }}>
+    <section className="rola min-w-0 rounded-[clamp(2rem,3vw,3rem)] p-[clamp(24px,2.8vw,40px)]" style={{ background: `var(--s${cor})`, color: `var(--i${cor})` }}>
       <h2 className="mb-5 text-[clamp(1.75rem,2.8vw,2.5rem)]">{titulo}</h2>
       {children}
     </section>

@@ -19,6 +19,30 @@ test.describe('sem conta', () => {
   await page.goto('/pagina-que-nao-existe')
   await expect(page.getByText('saiu do tom')).toBeVisible()
   })
+
+  test('cadastro pede o tipo de conta e a mesma senha duas vezes', async ({ page }) => {
+    let enviados = 0
+    await page.route('**/api/conta', (rota) => {
+      enviados++
+      return rota.fulfill({ status: 204 })
+    })
+    await page.goto('/cadastro')
+    await page.getByLabel('Nome').fill('Ana Teste')
+    await page.getByLabel('E-mail').fill('ana@exemplo.invalid')
+    await page.getByLabel('Senha', { exact: true }).fill('uma-senha-boa')
+    await page.getByLabel('Repita a senha').fill('outra-senha')
+    const criar = page.getByRole('button', { name: 'Criar conta' })
+    await criar.click()
+    await expect(page.getByText('Preencha o campo que falta')).toBeVisible()
+    await page.getByText('Toco ou busco banda').click()
+    await criar.click()
+    await expect(page.getByText('As senhas não são iguais')).toBeVisible()
+    expect(enviados).toBe(0)
+    await page.getByLabel('Repita a senha').fill('uma-senha-boa')
+    await criar.click()
+    await expect(page.getByRole('heading', { name: 'Confira seu e-mail' })).toBeVisible()
+    await semFalhasDeAcessibilidade(page)
+  })
 })
 
 test('demonstração mostra a banda e não deixa mudar nada', async ({ page }) => {

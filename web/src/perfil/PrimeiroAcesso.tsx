@@ -1,6 +1,6 @@
-import { Navigate } from 'react-router'
-import { api, tenta } from '../api/cliente'
-import { estiloLeve } from '../componentes/estilos'
+import { Link, Navigate } from 'react-router'
+import { api, tenta, type TipoConta } from '../api/cliente'
+import { Escolha } from '../componentes/Escolha'
 import { useSessao } from '../conta/contexto'
 import { volta } from '../conta/volta'
 import { PaginaConta } from '../conta/PaginaConta'
@@ -17,21 +17,25 @@ export function PrimeiroAcesso() {
 
   const gestor = usuario.tipoUsuario === 'GESTOR'
   const textos = gestor ? t.perfil.comecoGestor : t.perfil.comecoMusico
-  const trocaTipo = async () => {
-    await tenta(api('PUT', `/usuarios/${usuario.id}/tipo`, { tipoUsuario: gestor ? 'MUSICO' : 'GESTOR' }).then(atualiza))
+  const trocaTipo = async (tipoUsuario: TipoConta) => {
+    if (tipoUsuario !== usuario.tipoUsuario) await tenta(api('PUT', `/usuarios/${usuario.id}/tipo`, { tipoUsuario }).then(atualiza))
   }
 
   return (
-    <PaginaConta key={usuario.tipoUsuario} titulo={textos.titulo} texto={textos.texto}>
+    <PaginaConta key={usuario.tipoUsuario} passo={2} titulo={textos.titulo} texto={textos.texto}>
+      <Escolha
+        rotulo={t.conta.voceE}
+        atual={gestor ? 'GESTOR' : 'MUSICO'}
+        opcoes={[['GESTOR', t.inicio.gestor], ['MUSICO', t.inicio.musico]]}
+        aoEscolher={trocaTipo}
+      />
       <Convites />
       {gestor ? (
         <FormularioBanda botao={textos.botao} aoSalvar={atualiza} />
       ) : (
         <FormularioMusico botao={textos.botao} aoSalvar={atualiza} />
       )}
-      <button className={`${estiloLeve} bg-aba`} onClick={trocaTipo}>
-        {textos.trocar}
-      </button>
+      <Link className="justify-self-center py-1 text-[15px] text-suave underline" to="/configuracoes">{t.perfil.sairOuExcluir}</Link>
     </PaginaConta>
   )
 }

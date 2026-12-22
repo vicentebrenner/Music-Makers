@@ -1,0 +1,27 @@
+.desmontada {
+  display: grid;
+  width: min(400px, 72vw);
+}
+.desmontada img {
+  grid-area: 1 / 1;
+  animation: solta 3.2s ease-in-out infinite alternate;
+}
+/* Os cortes acompanham o desenho da gaita, que tem o lado direito inclinado */
+.desmontada .teclado {
+  clip-path: polygon(0 0, 43.2% 0, 43.2% 85%, 0 85%);
+  transform: translateX(-9%) rotate(-7deg);
+}
+.desmontada .fole {
+  clip-path: polygon(43.2% 0, 70.6% 0, 60.4% 87%, 43.2% 84%);
+  transform: translateY(9%) rotate(3deg);
+  animation-delay: -1.4s;
+}
+.desmontada .baixos {
+  clip-path: polygon(71% 0, 100% 0, 100% 80%, 77% 93%, 60.6% 93%, 60.6% 87%);
+  transform: translateX(10%) rotate(9deg);
+  animation-delay: -2.3s;
+}
+@keyframes solta {
+  from { translate: 0 -8px; rotate: -1.5deg; }
+  to { translate: 0 10px; rotate: 2deg; }
+}

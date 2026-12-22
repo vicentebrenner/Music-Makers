@@ -24,7 +24,7 @@ export function MolduraPainel() {
   const { usuario, sai } = useSessao()
   const { pathname } = useLocation()
   const vai = useNavigate()
-  const { dados: bandas, falhou, recarrega } = useBusca<MinhaBanda[]>(usuario?.pronto ? '/bandas' : null)
+  const { dados: bandas, falhou, recarrega } = useBusca<MinhaBanda[]>(usuario ? '/bandas' : null)
   const [escolhida, setEscolhida] = useState(() => Number(localStorage.getItem('banda')))
   // Já pede o painel da última banda usada, sem esperar a lista de bandas
   useBusca(usuario?.pronto && escolhida && pathname === '/painel' ? `/painel?banda=${escolhida}` : null)
@@ -35,7 +35,8 @@ export function MolduraPainel() {
   const avisos = useAvisos(usuario?.pronto ?? false)
   const [janela, setJanela] = useState<'avisos' | 'mais' | 'sair'>()
   if (!usuario) return null
-  if (!usuario.pronto) return <Navigate to="/comeco" replace />
+  // Sem banda nem perfil ainda dá para sair ou excluir a conta
+  if (!usuario.pronto && pathname !== '/configuracoes') return <Navigate to="/comeco" replace />
 
   const valor: ValorBanda = {
     banda,

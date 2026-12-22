@@ -1,4 +1,4 @@
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, Send } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import { diaPorExtenso, hora } from '../agenda/datas'
 import type { BandaPublica } from '../api/cliente'
@@ -6,7 +6,8 @@ import { useBusca } from '../api/useBusca'
 import { Compartilhar } from '../componentes/Compartilhar'
 import { lugar } from '../perfil/listas'
 import { usePreferencias } from '../preferencias/contexto'
-import { Bloco, Capa, Pagina } from './Pagina'
+import { linkDoContato } from './linkContato'
+import { Bloco, Blocos, Capa, estiloChamar, Pagina } from './Pagina'
 import { Videos } from './Videos'
 
 export function PaginaBanda() {
@@ -14,16 +15,17 @@ export function PaginaBanda() {
   const endereco = encodeURIComponent(useParams().endereco!)
   const busca = useBusca<BandaPublica>(`/publico/bandas/${endereco}`)
   const b = busca.dados
+  const chamar = b?.contato && linkDoContato(b.contato)
   return (
-    <Pagina busca={busca} rascunho={b && !b.publica}>
+    <Pagina busca={busca} semPagina={t.publico.semBanda} rascunho={b && !b.publica}>
       {b && (
         <>
           <title>{`${b.nome} | Music Makers`}</title>
           <Capa nome={b.nome} linhas={[[b.generoMusical, lugar(b)].filter(Boolean).join(' · ')]}>
+            {chamar && <a className={estiloChamar} href={chamar} target="_blank" rel="noreferrer"><Send size={20} /> {t.publico.chamar}</a>}
             {b.publica && <Compartilhar className="bg-black/10 dark:bg-white/15" titulo={b.nome} caminho={`/b/${endereco}`} />}
           </Capa>
-          {/* Bloco sozinho na linha ocupa a largura toda */}
-          <div className="mt-3 flex flex-wrap gap-3 *:grow *:basis-full lg:*:basis-[45%]">
+          <Blocos>
             {b.shows.length > 0 && (
               <Bloco titulo={t.publico.shows} cor={2}>
                 <ul className="grid grid-cols-1 gap-5">
@@ -59,7 +61,7 @@ export function PaginaBanda() {
             )}
             {b.contato && <Bloco titulo={t.publico.contatoShows} cor={3}><p className="text-xl font-bold break-words">{b.contato}</p></Bloco>}
             {b.videos.length > 0 && <div className="!basis-full"><Bloco titulo={t.publico.videos} cor={1}><Videos links={b.videos} /></Bloco></div>}
-          </div>
+          </Blocos>
         </>
       )}
     </Pagina>

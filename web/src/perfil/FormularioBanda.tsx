@@ -17,7 +17,8 @@ export function FormularioBanda({ banda, botao, aoSalvar }: Props) {
       <Campo rotulo={t.perfil.nomeBanda} name="nome" defaultValue={banda?.nome} maxLength={255} />
       <Campo rotulo={t.perfil.estilo} dica={t.perfil.dicaEstilo} name="generoMusical" defaultValue={banda?.generoMusical ?? ''} maxLength={100} />
       <CidadeEstado cidade={banda?.cidade} estado={banda?.estado} />
-      <Campo rotulo={t.perfil.contato} dica={t.perfil.dicaContato} name="contato" defaultValue={banda?.contato ?? ''} maxLength={255} required={false} />
+      {/* Banda nova começa só com o básico */}
+      {banda && <Campo rotulo={t.perfil.contato} dica={t.perfil.dicaContato} name="contato" defaultValue={banda.contato ?? ''} maxLength={255} required={false} />}
     </Formulario>
   )
 }

@@ -1,3 +1,4 @@
+import { MailCheck } from 'lucide-react'
 import { useState } from 'react'
 import { api } from '../api/cliente'
 import { Formulario } from '../componentes/Formulario'
@@ -8,7 +9,7 @@ export function ConfiraEmail({ email, titulo, texto }: { email: string; titulo: 
   const { t } = usePreferencias()
   const [reenviado, setReenviado] = useState(false)
   return (
-    <PaginaConta titulo={titulo} texto={<>{texto} <b className="break-words text-tinta">{email}</b>. {t.conta.vejaSpam}</>}>
+    <PaginaConta voltar Icone={MailCheck} titulo={titulo} texto={<>{texto} <b className="break-words text-tinta">{email}</b>. {t.conta.vejaSpam}</>}>
       <Formulario
         botao={t.conta.reenviar}
         enviar={async () => {

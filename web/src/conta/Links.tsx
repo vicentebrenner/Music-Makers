@@ -1,6 +1,7 @@
+import { Check, Mail, MailCheck } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { api } from '../api/cliente'
+import { api, ErroApi } from '../api/cliente'
 import { BotaoLink } from '../componentes/Botao'
 import { Campo, Formulario } from '../componentes/Formulario'
 import { usePreferencias } from '../preferencias/contexto'
@@ -25,13 +26,13 @@ export function Esqueci() {
 
   if (enviadoPara) {
     return (
-      <PaginaConta titulo={t.conta.confiraEmail} texto={<>{t.conta.seTiverConta} <b className="break-words text-tinta">{enviadoPara}</b>. {t.conta.vejaSpam}</>}>
+      <PaginaConta Icone={MailCheck} titulo={t.conta.confiraEmail} texto={<>{t.conta.seTiverConta} <b className="break-words text-tinta">{enviadoPara}</b>. {t.conta.vejaSpam}</>}>
         <BotaoLink className="justify-center" to="/entrar">{t.conta.voltarEntrar}</BotaoLink>
       </PaginaConta>
     )
   }
   return (
-    <PaginaConta titulo={t.conta.esqueci} texto={t.conta.esqueciTexto}>
+    <PaginaConta voltar titulo={t.conta.esqueci} texto={t.conta.esqueciTexto}>
       <Formulario
         botao={t.conta.enviarLink}
         enviar={async ({ email }) => {
@@ -41,7 +42,6 @@ export function Esqueci() {
       >
         <Campo rotulo={t.conta.email} name="email" type="email" autoComplete="email" />
       </Formulario>
-      <Link className="justify-self-center py-1 font-semibold underline" to="/entrar">{t.conta.voltarEntrar}</Link>
     </PaginaConta>
   )
 }
@@ -53,21 +53,23 @@ export function Redefinir() {
 
   if (pronto) {
     return (
-      <PaginaConta titulo={t.conta.senhaTrocada} texto={t.conta.senhaTrocadaTexto}>
+      <PaginaConta Icone={Check} titulo={t.conta.senhaTrocada} texto={t.conta.senhaTrocadaTexto}>
         <BotaoLink className="justify-center" to="/entrar">{t.entrar}</BotaoLink>
       </PaginaConta>
     )
   }
   return (
-    <PaginaConta titulo={t.conta.novaSenha} texto={t.conta.novaSenhaTexto}>
+    <PaginaConta voltar titulo={t.conta.novaSenhaTitulo} texto={t.conta.novaSenhaTexto}>
       <Formulario
         botao={t.conta.salvarSenha}
-        enviar={async ({ senha }) => {
+        enviar={async ({ senha, confirma }) => {
+          if (senha !== confirma) throw new ErroApi(0, t.conta.senhasDiferentes)
           await api('POST', '/conta/senha/redefinir', { token, novaSenha: senha })
           setPronto(true)
         }}
       >
         <Campo rotulo={t.conta.novaSenha} dica={t.conta.dicaSenha} name="senha" type="password" autoComplete="new-password" minLength={8} maxLength={72} />
+        <Campo rotulo={t.conta.confirmaSenha} name="confirma" type="password" autoComplete="new-password" maxLength={72} />
       </Formulario>
       <Link className="justify-self-center py-1 font-semibold underline" to="/esqueci">{t.conta.pedirOutro}</Link>
     </PaginaConta>
@@ -81,13 +83,13 @@ export function Verificar() {
 
   if (pronto) {
     return (
-      <PaginaConta titulo={t.conta.emailConfirmado} texto={t.conta.emailConfirmadoTexto}>
+      <PaginaConta Icone={Check} titulo={t.conta.emailConfirmado} texto={t.conta.emailConfirmadoTexto}>
         <BotaoLink className="justify-center" to="/entrar">{t.entrar}</BotaoLink>
       </PaginaConta>
     )
   }
   return (
-    <PaginaConta titulo={t.conta.confirmeEmail} texto={t.conta.confirmeEmailTexto}>
+    <PaginaConta Icone={Mail} titulo={t.conta.confirmeEmail} texto={t.conta.confirmeEmailTexto}>
       <Formulario
         botao={t.conta.confirmarEmail}
         enviar={async () => {
@@ -95,7 +97,6 @@ export function Verificar() {
           setPronto(true)
         }}
       />
-      <Link className="justify-self-center py-1 font-semibold underline" to="/entrar">{t.conta.voltarEntrar}</Link>
     </PaginaConta>
   )
 }

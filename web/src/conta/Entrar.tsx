@@ -7,7 +7,7 @@ import { BotaoDemo } from './BotaoDemo'
 import { BotaoGoogle } from './BotaoGoogle'
 import { ConfiraEmail } from './ConfiraEmail'
 import { useSessao } from './contexto'
-import { PaginaConta } from './PaginaConta'
+import { OutraPagina, PaginaConta } from './PaginaConta'
 
 export function Entrar() {
   const { t } = usePreferencias()
@@ -19,7 +19,7 @@ export function Entrar() {
   return (
     <PaginaConta
       titulo={t.conta.entrarTitulo}
-      texto={<>{t.conta.semConta} <Link className="font-bold text-tinta underline" to="/cadastro">{t.criarConta}</Link></>}
+      texto={t.conta.entrarTexto}
     >
       <Formulario
         botao={t.entrar}
@@ -38,6 +38,7 @@ export function Entrar() {
       </Formulario>
       <BotaoGoogle />
       <BotaoDemo />
+      <OutraPagina pergunta={t.conta.semConta} para="/cadastro" nome={t.criarConta} />
     </PaginaConta>
   )
 }
