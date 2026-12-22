@@ -41,7 +41,7 @@ It started as the capstone project of the IT Technician course at Colégio Sinod
 | **Repertoire** | **Gig and fee** |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/repertorio-escuro.jpg"><img src="docs/screenshots/repertorio.jpg" alt="Repertoire"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/show-escuro.jpg"><img src="docs/screenshots/show.jpg" alt="Gig and fee"></picture> |
 | **Cash** | **Openings** |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/caixa-escuro.jpg"><img src="docs/screenshots/caixa.jpg" alt="Cash"></picture> | ![Openings](docs/screenshots/vagas.jpg) |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/caixa-escuro.jpg"><img src="docs/screenshots/caixa.jpg" alt="Cash"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/vagas-escuro.jpg"><img src="docs/screenshots/vagas.jpg" alt="Openings"></picture> |
 
 ![On the phone: dashboard, repertoire, stage mode and cash](docs/screenshots/celular.jpg)
 
@@ -59,27 +59,7 @@ It started as the capstone project of the IT Technician course at Colégio Sinod
 
 The website and the API ship in the same Docker image and share one address, so there is no CORS between them and the session cookie can be `SameSite=Strict`.
 
-```mermaid
-flowchart LR
-    pessoa["Browser or phone<br/>React 19 + PWA"]
-    subgraph cf["Cloudflare"]
-        worker["Worker<br/>waiting page and uptime check"]
-    end
-    subgraph render["Render (Docker)"]
-        api["Spring Boot 4<br/>REST API + website"]
-    end
-    subgraph supabase["Supabase"]
-        banco[("PostgreSQL 17")]
-        bucket[("Private bucket")]
-    end
-    externos["Google · Resend<br/>Deezer · Web Push · Sentry"]
-
-    pessoa -->|HTTPS| cf --> api
-    api -->|JPA + Flyway| banco
-    api -->|signs links| bucket
-    pessoa <-->|uploads and downloads files| bucket
-    api --> externos
-```
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/diagramas/arquitetura-en-escuro.png"><img src="docs/diagramas/arquitetura-en.png" alt="Browser, Cloudflare, Render, Supabase and external services"></picture>
 
 ### Decisions
 
@@ -111,107 +91,11 @@ There are 20 PostgreSQL tables, with the schema versioned in [22 Flyway migratio
 
 **Band day to day**
 
-```mermaid
-erDiagram
-    usuario ||--o{ membro_banda : "joins"
-    banda ||--o{ membro_banda : "has"
-    membro_banda ||--o{ permissao_membro : "unlocks module"
-    membro_banda ||--o{ presenca : "answers"
-    evento ||--o{ presenca : "gets"
-    banda ||--o{ evento : "books"
-    banda ||--o{ musica : "rehearses"
-    evento ||--o{ agenda_musica : "setlist"
-    musica ||--o{ agenda_musica : "is part of"
-    banda ||--o{ financeiro : "moves"
-    evento |o--o{ financeiro : "generates"
-    usuario |o--o{ financeiro : "gets paid"
-    musica |o--o{ arquivo : "sheet music"
-    financeiro |o--o{ arquivo : "receipt"
-
-    usuario {
-        bigint id PK
-        varchar email UK
-        varchar username UK
-        varchar senha "BCrypt"
-    }
-    banda {
-        bigint id PK
-        varchar nome
-        varchar endereco UK
-        boolean publica
-    }
-    membro_banda {
-        bigint id PK
-        bigint usuario_id FK
-        bigint banda_id FK
-        varchar funcao
-        boolean gestor
-    }
-    permissao_membro {
-        bigint membro_banda_id FK
-        varchar modulo
-        boolean permitido
-    }
-    evento {
-        bigint id PK
-        bigint banda_id FK
-        varchar tipo
-        timestamp inicio
-        timestamp fim
-        uuid serie
-    }
-    presenca {
-        bigint evento_id FK
-        bigint membro_banda_id FK
-        varchar resposta
-    }
-    musica {
-        bigint id PK
-        bigint banda_id FK
-        varchar nome
-        varchar tom
-        int bpm
-        int duracao
-    }
-    agenda_musica {
-        bigint evento_id PK, FK
-        int ordem_execucao PK
-        bigint musica_id FK
-    }
-    financeiro {
-        bigint id PK
-        bigint banda_id FK
-        bigint evento_id FK
-        bigint pessoa_id FK
-        numeric valor
-        varchar status
-    }
-    arquivo {
-        bigint id PK
-        bigint musica_id FK
-        bigint financeiro_id FK
-        varchar chave UK
-        varchar instrumento
-    }
-```
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/diagramas/banco-escuro.png"><img src="docs/diagramas/banco.png" alt="usuario, banda, membro_banda, evento, musica, financeiro, arquivo"></picture>
 
 **Accounts, openings and alerts**
 
-```mermaid
-erDiagram
-    usuario ||--o{ sessao : "signs in"
-    usuario ||--o{ link_email : "confirms email"
-    usuario ||--o{ inscricao_push : "devices"
-    usuario ||--o{ aviso : "gets"
-    usuario ||--o| foto : "has"
-    banda ||--o| foto : "has"
-    usuario ||--o| perfil_musico : "plays"
-    banda ||--o{ vaga : "posts"
-    vaga ||--o{ candidatura : "gets"
-    perfil_musico ||--o{ candidatura : "sends"
-    banda ||--o{ convite_banda : "invites"
-    usuario ||--o{ convite_banda : "is invited"
-```
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/diagramas/banco-contas-escuro.png"><img src="docs/diagramas/banco-contas.png" alt="usuario, sessao, aviso, perfil_musico, vaga, candidatura"></picture>
 
 - Foreign keys handle cleanup: deleting a band takes its data with it. Files are only detached, and an hourly job removes them from the bucket.
 - `UNIQUE` constraints prevent duplicate applications, answers or members, even with two simultaneous clicks.

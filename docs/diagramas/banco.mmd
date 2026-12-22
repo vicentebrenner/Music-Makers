@@ -1,0 +1,81 @@
+erDiagram
+    usuario ||--o{ membro_banda : ""
+    banda ||--o{ membro_banda : ""
+    membro_banda ||--o{ permissao_membro : ""
+    membro_banda ||--o{ presenca : ""
+    evento ||--o{ presenca : ""
+    banda ||--o{ evento : ""
+    banda ||--o{ musica : ""
+    evento ||--o{ agenda_musica : ""
+    musica ||--o{ agenda_musica : ""
+    banda ||--o{ financeiro : ""
+    evento |o--o{ financeiro : ""
+    usuario |o--o{ financeiro : ""
+    musica |o--o{ arquivo : ""
+    financeiro |o--o{ arquivo : ""
+
+    usuario {
+        bigint id PK
+        varchar email UK
+        varchar username UK
+        varchar senha "BCrypt"
+    }
+    banda {
+        bigint id PK
+        varchar nome
+        varchar endereco UK
+        boolean publica
+    }
+    membro_banda {
+        bigint id PK
+        bigint usuario_id FK
+        bigint banda_id FK
+        varchar funcao
+        boolean gestor
+    }
+    permissao_membro {
+        bigint membro_banda_id FK
+        varchar modulo
+        boolean permitido
+    }
+    evento {
+        bigint id PK
+        bigint banda_id FK
+        varchar tipo
+        timestamp inicio
+        timestamp fim
+        uuid serie
+    }
+    presenca {
+        bigint evento_id FK
+        bigint membro_banda_id FK
+        varchar resposta
+    }
+    musica {
+        bigint id PK
+        bigint banda_id FK
+        varchar nome
+        varchar tom
+        int bpm
+        int duracao
+    }
+    agenda_musica {
+        bigint evento_id PK, FK
+        int ordem_execucao PK
+        bigint musica_id FK
+    }
+    financeiro {
+        bigint id PK
+        bigint banda_id FK
+        bigint evento_id FK
+        bigint pessoa_id FK
+        numeric valor
+        varchar status
+    }
+    arquivo {
+        bigint id PK
+        bigint musica_id FK
+        bigint financeiro_id FK
+        varchar chave UK
+        varchar instrumento
+    }

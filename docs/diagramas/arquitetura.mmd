@@ -1,0 +1,19 @@
+flowchart LR
+    pessoa["Navegador ou celular<br/>React 19 + PWA"]
+    subgraph cf["Cloudflare"]
+        worker["Worker<br/>tela de espera e checagem"]
+    end
+    subgraph render["Render (Docker)"]
+        api["Spring Boot 4<br/>API REST + site"]
+    end
+    subgraph supabase["Supabase"]
+        banco[("PostgreSQL 17")]
+        bucket[("Bucket privado")]
+    end
+    externos["Google · Resend<br/>Deezer · Web Push · Sentry"]
+
+    pessoa -->|HTTPS| cf --> api
+    api -->|JPA + Flyway| banco
+    api -->|assina links| bucket
+    pessoa <-->|envia e baixa arquivos| bucket
+    api --> externos

@@ -41,7 +41,7 @@ Nasceu como projeto integrador do curso Técnico em Informática do Colégio Sin
 | **Repertório** | **Show e cachê** |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/repertorio-escuro.jpg"><img src="docs/screenshots/repertorio.jpg" alt="Repertório"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/show-escuro.jpg"><img src="docs/screenshots/show.jpg" alt="Show e cachê"></picture> |
 | **Caixa** | **Vagas** |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/caixa-escuro.jpg"><img src="docs/screenshots/caixa.jpg" alt="Caixa"></picture> | ![Vagas](docs/screenshots/vagas.jpg) |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/caixa-escuro.jpg"><img src="docs/screenshots/caixa.jpg" alt="Caixa"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/vagas-escuro.jpg"><img src="docs/screenshots/vagas.jpg" alt="Vagas"></picture> |
 
 ![No celular: painel, repertório, modo palco e caixa](docs/screenshots/celular.jpg)
 
@@ -59,27 +59,7 @@ Nasceu como projeto integrador do curso Técnico em Informática do Colégio Sin
 
 O site e a API saem da mesma imagem Docker e do mesmo endereço, então não há CORS entre eles e o cookie de sessão pode ser `SameSite=Strict`.
 
-```mermaid
-flowchart LR
-    pessoa["Navegador ou celular<br/>React 19 + PWA"]
-    subgraph cf["Cloudflare"]
-        worker["Worker<br/>tela de espera e checagem"]
-    end
-    subgraph render["Render (Docker)"]
-        api["Spring Boot 4<br/>API REST + site"]
-    end
-    subgraph supabase["Supabase"]
-        banco[("PostgreSQL 17")]
-        bucket[("Bucket privado")]
-    end
-    externos["Google · Resend<br/>Deezer · Web Push · Sentry"]
-
-    pessoa -->|HTTPS| cf --> api
-    api -->|JPA + Flyway| banco
-    api -->|assina links| bucket
-    pessoa <-->|envia e baixa arquivos| bucket
-    api --> externos
-```
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/diagramas/arquitetura-escuro.png"><img src="docs/diagramas/arquitetura.png" alt="Navegador, Cloudflare, Render, Supabase e serviços externos"></picture>
 
 ### Decisões
 
@@ -111,107 +91,11 @@ São 20 tabelas em PostgreSQL, com o esquema versionado em [22 migrações do Fl
 
 **Dia a dia da banda**
 
-```mermaid
-erDiagram
-    usuario ||--o{ membro_banda : "participa"
-    banda ||--o{ membro_banda : "tem"
-    membro_banda ||--o{ permissao_membro : "libera módulo"
-    membro_banda ||--o{ presenca : "responde"
-    evento ||--o{ presenca : "recebe"
-    banda ||--o{ evento : "marca"
-    banda ||--o{ musica : "ensaia"
-    evento ||--o{ agenda_musica : "setlist"
-    musica ||--o{ agenda_musica : "entra em"
-    banda ||--o{ financeiro : "movimenta"
-    evento |o--o{ financeiro : "gera"
-    usuario |o--o{ financeiro : "recebe cachê"
-    musica |o--o{ arquivo : "partitura"
-    financeiro |o--o{ arquivo : "comprovante"
-
-    usuario {
-        bigint id PK
-        varchar email UK
-        varchar username UK
-        varchar senha "BCrypt"
-    }
-    banda {
-        bigint id PK
-        varchar nome
-        varchar endereco UK
-        boolean publica
-    }
-    membro_banda {
-        bigint id PK
-        bigint usuario_id FK
-        bigint banda_id FK
-        varchar funcao
-        boolean gestor
-    }
-    permissao_membro {
-        bigint membro_banda_id FK
-        varchar modulo
-        boolean permitido
-    }
-    evento {
-        bigint id PK
-        bigint banda_id FK
-        varchar tipo
-        timestamp inicio
-        timestamp fim
-        uuid serie
-    }
-    presenca {
-        bigint evento_id FK
-        bigint membro_banda_id FK
-        varchar resposta
-    }
-    musica {
-        bigint id PK
-        bigint banda_id FK
-        varchar nome
-        varchar tom
-        int bpm
-        int duracao
-    }
-    agenda_musica {
-        bigint evento_id PK, FK
-        int ordem_execucao PK
-        bigint musica_id FK
-    }
-    financeiro {
-        bigint id PK
-        bigint banda_id FK
-        bigint evento_id FK
-        bigint pessoa_id FK
-        numeric valor
-        varchar status
-    }
-    arquivo {
-        bigint id PK
-        bigint musica_id FK
-        bigint financeiro_id FK
-        varchar chave UK
-        varchar instrumento
-    }
-```
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/diagramas/banco-escuro.png"><img src="docs/diagramas/banco.png" alt="usuario, banda, membro_banda, evento, musica, financeiro, arquivo"></picture>
 
 **Contas, vagas e avisos**
 
-```mermaid
-erDiagram
-    usuario ||--o{ sessao : "entra"
-    usuario ||--o{ link_email : "confirma e-mail"
-    usuario ||--o{ inscricao_push : "aparelhos"
-    usuario ||--o{ aviso : "recebe"
-    usuario ||--o| foto : "tem"
-    banda ||--o| foto : "tem"
-    usuario ||--o| perfil_musico : "toca"
-    banda ||--o{ vaga : "anuncia"
-    vaga ||--o{ candidatura : "recebe"
-    perfil_musico ||--o{ candidatura : "envia"
-    banda ||--o{ convite_banda : "convida"
-    usuario ||--o{ convite_banda : "é convidado"
-```
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/diagramas/banco-contas-escuro.png"><img src="docs/diagramas/banco-contas.png" alt="usuario, sessao, aviso, perfil_musico, vaga, candidatura"></picture>
 
 - Chaves estrangeiras cuidam da limpeza: apagar a banda leva junto o que é dela. Os arquivos só ficam soltos, e uma tarefa de hora em hora apaga do bucket.
 - Restrições `UNIQUE` impedem candidatura, presença ou membro repetido, mesmo com dois cliques ao mesmo tempo.
