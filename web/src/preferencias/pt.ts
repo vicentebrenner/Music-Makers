@@ -188,6 +188,7 @@ export const pt = {
     duracaoErrada: 'Escreva a duração como 3:35.',
     link: 'Link de referência (opcional)',
     dicaLink: 'YouTube, Spotify ou onde a banda ouve.',
+    anexo: 'Partitura, cifra ou letra (opcional)',
     ouvir: 'Ouvir',
     vazio: 'Nenhuma música ainda. Comece pela que a banda mais toca.',
     nada: 'Nenhuma música com esse filtro.',

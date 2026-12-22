@@ -190,6 +190,7 @@ export const en: Textos = {
     duracaoErrada: 'Write the length like 3:35.',
     link: 'Reference link (optional)',
     dicaLink: 'YouTube, Spotify or wherever the band listens.',
+    anexo: 'Sheet music, chords or lyrics (optional)',
     ouvir: 'Listen',
     vazio: 'No songs yet. Start with the one the band plays most.',
     nada: 'No songs match this filter.',

@@ -1,10 +1,11 @@
 import { ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { estiloIcone } from '../agenda/estilos'
-import { api, ErroApi, type Musica, type StatusMusica } from '../api/cliente'
+import { enviaArquivo } from '../api/arquivos'
+import { api, ErroApi, type Arquivo, type Musica, type StatusMusica } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
 import { useBanda } from '../banda/contexto'
-import { Arquivos } from '../componentes/Arquivos'
+import { Arquivos, CampoArquivo, TipoArquivo } from '../componentes/Arquivos'
 import { Escolha } from '../componentes/Escolha'
 import { estiloBotao, estiloCampo } from '../componentes/estilos'
 import { Excluir } from '../componentes/Excluir'
@@ -102,16 +103,24 @@ function Cartao({ musica, aoEditar, aoExcluir }: { musica: Musica; aoEditar: () 
 
 function FormularioMusica({ bandaId, musica, aoFechar }: { bandaId: number; musica?: Musica; aoFechar: () => void }) {
   const { t } = usePreferencias()
+  // Se só o envio do arquivo falhar, tentar de novo não cria a música outra vez
+  const [salva, setSalva] = useState(musica)
+  const [temArquivo, setTemArquivo] = useState(false)
   return (
     <Janela titulo={musica ? t.agenda.editar : t.repertorio.nova} aoFechar={aoFechar}>
       <Formulario
         botao={t.agenda.salvar}
-        enviar={async (dados) => {
+        enviar={async ({ tipo, arquivo, ...dados }) => {
           const duracao = leTempo(dados.duracao)
           if (duracao === undefined) throw new ErroApi(0, t.repertorio.duracaoErrada)
           const corpo = { ...dados, duracao, bpm: Number(dados.bpm) }
-          await (musica ? api('PUT', `/musicas/${musica.id}`, corpo) : api('POST', `/musicas/banda/${bandaId}`, corpo))
-          void memoria.invalidateQueries()
+          const nova = await (salva ? api<Musica>('PUT', `/musicas/${salva.id}`, corpo) : api<Musica>('POST', `/musicas/banda/${bandaId}`, corpo))
+          setSalva(nova)
+          try {
+            if (temArquivo) await enviaArquivo(tipo as Arquivo['tipo'], nova.id, arquivo as unknown as File)
+          } finally {
+            void memoria.invalidateQueries()
+          }
           aoFechar()
         }}
       >
@@ -126,6 +135,8 @@ function FormularioMusica({ bandaId, musica, aoFechar }: { bandaId: number; musi
           <Campo rotulo={t.repertorio.duracao} name="duracao" required={false} maxLength={8} placeholder="3:35" defaultValue={musica?.duracao ? tempo(musica.duracao) : ''} />
         </div>
         <Campo rotulo={t.repertorio.link} dica={t.repertorio.dicaLink} name="link" required={false} maxLength={500} inputMode="url" placeholder="https://" defaultValue={musica?.link ?? ''} />
+        {!musica && <CampoArquivo rotulo={t.repertorio.anexo} required={false} onChange={(e) => setTemArquivo(!!e.target.files?.length)} />}
+        {temArquivo && <TipoArquivo />}
       </Formulario>
     </Janela>
   )

@@ -1,5 +1,5 @@
 import { FileText, Paperclip, X } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ComponentProps } from 'react'
 import { abreArquivo, enviaArquivo } from '../api/arquivos'
 import { ErroApi, type Arquivo } from '../api/cliente'
 import { memoria } from '../api/useBusca'
@@ -10,6 +10,31 @@ import { Campo, Formulario, Opcoes } from './Formulario'
 import { Janela } from './Janela'
 
 const estilo = 'flex min-h-11 max-w-full items-center gap-2 rounded-full px-4 text-[15px] font-semibold'
+
+export function TipoArquivo() {
+  const { t } = usePreferencias()
+  return (
+    <Opcoes rotulo={t.agenda.tipo} name="tipo" defaultValue="PARTITURA">
+      {(['PARTITURA', 'CIFRA', 'LETRA'] as const).map((tipo) => (
+        <option key={tipo} value={tipo}>{t.arquivos.tipos[tipo]}</option>
+      ))}
+    </Opcoes>
+  )
+}
+
+export function CampoArquivo(props: ComponentProps<typeof Campo>) {
+  const { t } = usePreferencias()
+  return (
+    <Campo
+      dica={t.arquivos.dica}
+      name="arquivo"
+      type="file"
+      accept="application/pdf,image/jpeg,image/png,image/webp"
+      className="content-center file:mr-3 file:rounded-full file:bg-fundo file:px-3 file:py-1.5 file:font-bold"
+      {...props}
+    />
+  )
+}
 
 // Sem dono, a lista é só para abrir
 export function Arquivos({ arquivos, dono, comprovante }: { arquivos: Arquivo[]; dono?: number; comprovante?: boolean }) {
@@ -57,21 +82,8 @@ export function Arquivos({ arquivos, dono, comprovante }: { arquivos: Arquivo[];
               setEnviando(false)
             }}
           >
-            {!comprovante && (
-              <Opcoes rotulo={t.agenda.tipo} name="tipo" defaultValue="PARTITURA">
-                {(['PARTITURA', 'CIFRA', 'LETRA'] as const).map((tipo) => (
-                  <option key={tipo} value={tipo}>{t.arquivos.tipos[tipo]}</option>
-                ))}
-              </Opcoes>
-            )}
-            <Campo
-              rotulo={t.arquivos.arquivo}
-              dica={t.arquivos.dica}
-              name="arquivo"
-              type="file"
-              accept="application/pdf,image/jpeg,image/png,image/webp"
-              className="content-center file:mr-3 file:rounded-full file:bg-fundo file:px-3 file:py-1.5 file:font-bold"
-            />
+            {!comprovante && <TipoArquivo />}
+            <CampoArquivo rotulo={t.arquivos.arquivo} />
           </Formulario>
         </Janela>
       )}
