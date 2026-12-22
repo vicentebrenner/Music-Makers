@@ -1,9 +1,16 @@
 import { useState } from 'react'
 import { api, type PerfilMusico } from '../api/cliente'
+import { CampoVideos } from '../componentes/CampoVideos'
+import { estiloLeve } from '../componentes/estilos'
 import { Campo, CidadeEstado, Formulario, Marca, Opcoes, Texto } from '../componentes/Formulario'
 import { useSessao } from '../conta/contexto'
 import { usePreferencias } from '../preferencias/contexto'
 import { instrumentos, niveis, noIdioma } from './listas'
+
+const COMUNS = 9
+// Dentro do cartão cinza, os campos ficam com a cor do fundo da página
+const estiloCartao =
+  'grid min-w-0 content-start gap-4 rounded-[28px] bg-aba p-5 [&_[aria-pressed=false]]:bg-fundo [&_input]:bg-fundo [&_select]:bg-fundo [&_textarea]:bg-fundo'
 
 type Props = { perfil?: PerfilMusico; completo?: boolean; botao: string; aoSalvar: () => Promise<void> | void }
 
@@ -13,23 +20,15 @@ export function FormularioMusico({ perfil, completo, botao, aoSalvar }: Props) {
   const [escolhidos, setEscolhidos] = useState(() => perfil?.instrumentosPrincipais?.split(', ').filter(Boolean) ?? [])
   const [publica, setPublica] = useState(perfil?.publico ?? false)
   // Instrumento salvo pelo site antigo que não está na lista continua aparecendo
-  const lista = [...new Set([...Object.keys(instrumentos), ...escolhidos])]
+  const conhecidos = Object.keys(instrumentos)
+  const [todos, setTodos] = useState(false)
+  const lista = [...new Set([...(todos ? conhecidos : conhecidos.slice(0, COMUNS)), ...escolhidos])]
 
   const alterna = (item: string) =>
     setEscolhidos((atuais) => (atuais.includes(item) ? atuais.filter((i) => i !== item) : [...atuais, item]))
 
-  return (
-    <Formulario
-      botao={botao}
-      enviar={async ({ publico, mostraWhatsapp, mostraEmail, ...campos }) => {
-        await api('POST', `/musicos/usuario/${usuario!.id}/completo`, {
-          instrumentosPrincipais: escolhidos.join(', '),
-          ...campos,
-          ...(completo && { publico: Boolean(publico), mostraWhatsapp: Boolean(mostraWhatsapp), mostraEmail: Boolean(mostraEmail) }),
-        })
-        await aoSalvar()
-      }}
-    >
+  const toca = (
+    <>
       <fieldset>
         <legend className="mb-2 font-semibold">{t.perfil.oQueToca}</legend>
         <div className="flex flex-wrap gap-2">
@@ -44,6 +43,7 @@ export function FormularioMusico({ perfil, completo, botao, aoSalvar }: Props) {
               {noIdioma(item, instrumentos, idioma)}
             </button>
           ))}
+          {!todos && <button type="button" className={`${estiloLeve} underline`} onClick={() => setTodos(true)}>{t.perfil.verTodos}</button>}
         </div>
         {/* Deixa o formulário inválido enquanto nada foi escolhido */}
         <input className="sr-only" tabIndex={-1} aria-hidden="true" required value={escolhidos.join()} onChange={() => {}} />
@@ -54,24 +54,46 @@ export function FormularioMusico({ perfil, completo, botao, aoSalvar }: Props) {
           <option key={nivel} value={nivel}>{noIdioma(nivel, niveis, idioma)}</option>
         ))}
       </Opcoes>
+    </>
+  )
+
+  return (
+    <Formulario
+      botao={botao}
+      enviar={async ({ publico, mostraWhatsapp, mostraEmail, ...campos }) => {
+        await api('POST', `/musicos/usuario/${usuario!.id}/completo`, {
+          instrumentosPrincipais: escolhidos.join(', '),
+          ...campos,
+          ...(completo && { publico: Boolean(publico), mostraWhatsapp: Boolean(mostraWhatsapp), mostraEmail: Boolean(mostraEmail) }),
+        })
+        await aoSalvar()
+      }}
+    >
+      {!completo && toca}
       {completo && (
-        <>
-          <Campo rotulo={t.perfil.estilo} dica={t.perfil.dicaEstilo} name="generosMusicais" required={false} maxLength={255} defaultValue={perfil?.generosMusicais ?? ''} />
-          <Texto rotulo={t.perfil.sobre} placeholder={t.perfil.dicaSobre} name="biografia" rows={4} maxLength={3000} defaultValue={perfil?.biografia ?? ''} />
-          <Texto rotulo={t.perfil.videos} placeholder={t.perfil.dicaVideos} name="linkVideos" defaultValue={perfil?.linkVideos ?? ''} />
-          <fieldset className="mt-4 grid gap-4 rounded-[28px] bg-aba p-5">
-            <legend className="float-left text-2xl font-[850] tracking-tight">{t.perfil.pagina}</legend>
-            <p className="clear-both text-[15px] text-wrap text-suave">{t.perfil.paginaTexto}</p>
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          <section className={estiloCartao}>
+            <h2 className="text-2xl">{t.perfil.comecoMusico.titulo}</h2>
+            {toca}
+            <Campo rotulo={t.perfil.estilo} dica={t.perfil.dicaEstilo} name="generosMusicais" required={false} maxLength={255} defaultValue={perfil?.generosMusicais ?? ''} />
+          </section>
+          <section className={estiloCartao}>
+            <div>
+              <h2 className="text-2xl">{t.perfil.pagina}</h2>
+              <p className="mt-2 text-[15px] text-wrap text-suave">{t.perfil.paginaTexto}</p>
+            </div>
             <Marca rotulo={t.perfil.ligada} name="publico" checked={publica} onChange={(e) => setPublica(e.target.checked)} />
-            <Campo rotulo={t.perfil.usuario} dica={`${location.host}/m/...`} name="username" className="bg-fundo" autoCapitalize="none" minLength={3} maxLength={30} required={publica} defaultValue={perfil?.username ?? ''} />
-            <Campo rotulo={t.perfil.whatsapp} name="whatsapp" type="tel" className="bg-fundo" required={false} maxLength={30} defaultValue={perfil?.whatsapp ?? ''} />
+            <Campo rotulo={t.perfil.usuario} dica={`${location.host}/m/...`} name="username" autoCapitalize="none" minLength={3} maxLength={30} required={publica} defaultValue={perfil?.username ?? ''} />
+            <Texto rotulo={t.perfil.sobre} placeholder={t.perfil.dicaSobre} name="biografia" rows={4} maxLength={3000} defaultValue={perfil?.biografia ?? ''} />
+            <CampoVideos name="linkVideos" inicial={perfil?.linkVideos} />
+            <Campo rotulo={t.perfil.whatsapp} name="whatsapp" type="tel" required={false} maxLength={30} defaultValue={perfil?.whatsapp ?? ''} />
             <div>
               <Marca rotulo={t.perfil.mostraWhatsapp} name="mostraWhatsapp" defaultChecked={perfil?.mostraWhatsapp} />
               <Marca rotulo={t.perfil.mostraEmail} name="mostraEmail" defaultChecked={perfil?.mostraEmail} />
               <p className="mt-1 text-[15px] text-wrap text-suave">{t.perfil.contatoTexto}</p>
             </div>
-          </fieldset>
-        </>
+          </section>
+        </div>
       )}
     </Formulario>
   )

@@ -1,19 +1,25 @@
+import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { api, type Conflito, type Evento } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
 import { CampoData, CampoHora } from '../componentes/DataHora'
+import { Escolha } from '../componentes/Escolha'
+import { estiloLeve } from '../componentes/estilos'
 import { Campo, Formulario, Marca, Opcoes, Texto } from '../componentes/Formulario'
 import { Janela } from '../componentes/Janela'
 import { usePreferencias } from '../preferencias/contexto'
 import { chave, somaDias } from './datas'
 
-type Props = { bandaId: number; evento?: Evento; diaInicial: string; aoFechar: () => void }
+type Props = { bandaId: number; evento?: Evento; diaInicial: string; ultimo?: Evento; aoFechar: () => void }
 
-export function FormularioEvento({ bandaId, evento, diaInicial, aoFechar }: Props) {
+export function FormularioEvento({ bandaId, evento, diaInicial, ultimo, aoFechar }: Props) {
   const { t } = usePreferencias()
+  // Compromisso novo já vem com a hora e o lugar do último ensaio
+  const base = evento ?? ultimo
+  const [mais, setMais] = useState(evento !== undefined)
   const [dia, setDia] = useState(diaInicial)
-  const [comeca, setComeca] = useState(evento?.inicio.slice(11, 16) ?? '19:00')
-  const [termina, setTermina] = useState(evento?.fim.slice(11, 16) ?? '21:00')
+  const [comeca, setComeca] = useState(base?.inicio.slice(11, 16) ?? '19:00')
+  const [termina, setTermina] = useState(base?.fim.slice(11, 16) ?? '21:00')
   const [tipo, setTipo] = useState(evento?.tipo ?? 'ENSAIO')
   const [repete, setRepete] = useState('0')
 
@@ -35,12 +41,11 @@ export function FormularioEvento({ bandaId, evento, diaInicial, aoFechar }: Prop
   return (
     <Janela titulo={evento ? t.agenda.editar : t.agenda.novo} aoFechar={aoFechar}>
       <Formulario botao={t.agenda.salvar} enviar={salva}>
-        <Opcoes rotulo={t.agenda.tipo} name="tipo" value={tipo} onChange={(e) => setTipo(e.target.value as Evento['tipo'])}>
-          {Object.entries(t.agenda.tipos).map(([valor, nome]) => (
-            <option key={valor} value={valor}>{nome}</option>
-          ))}
-        </Opcoes>
-        <Campo rotulo={t.agenda.nome} name="titulo" required={false} maxLength={255} defaultValue={evento?.titulo ?? ''} />
+        <Escolha rotulo={t.agenda.tipo} atual={tipo} opcoes={Object.entries(t.agenda.tipos) as [Evento['tipo'], string][]} aoEscolher={setTipo} />
+        {/* Escondido, o campo continua no formulário e não perde o que foi escrito */}
+        <div hidden={tipo === 'ENSAIO' && !mais}>
+          <Campo rotulo={t.agenda.nome} name="titulo" required={false} maxLength={255} defaultValue={evento?.titulo ?? ''} />
+        </div>
         <CampoData rotulo={t.agenda.dia} inicial={dia} aoMudar={setDia} />
         <div className="grid grid-cols-2 gap-3">
           <CampoHora rotulo={t.agenda.comeca} valor={comeca} aoMudar={setComeca} />
@@ -53,16 +58,19 @@ export function FormularioEvento({ bandaId, evento, diaInicial, aoFechar }: Prop
             {conflito.ocupados.length > 0 && <p>{t.agenda.ocupados} {conflito.ocupados.join(', ')}.</p>}
           </div>
         )}
-        <Campo rotulo={t.agenda.local} name="local" required={false} maxLength={255} defaultValue={evento?.local ?? ''} />
-        <Texto rotulo={t.agenda.observacao} name="descricao" maxLength={2000} defaultValue={evento?.descricao ?? ''} />
-        {!evento && (
-          <Opcoes rotulo={t.agenda.repete} value={repete} onChange={(e) => setRepete(e.target.value)}>
-            {t.agenda.repeteOpcoes.map((nome, i) => (
-              <option key={nome} value={i}>{nome}</option>
-            ))}
-          </Opcoes>
-        )}
-        {repete !== '0' && <CampoData rotulo={t.agenda.ate} name="repeteAte" min={dia} inicial={chave(somaDias(new Date(`${dia}T12:00`), 90))} />}
+        <Campo rotulo={t.agenda.local} name="local" required={false} maxLength={255} defaultValue={base?.local ?? ''} />
+        <div className="grid gap-4" hidden={!mais}>
+          <Texto rotulo={t.agenda.observacao} name="descricao" maxLength={2000} defaultValue={evento?.descricao ?? ''} />
+          {!evento && (
+            <Opcoes rotulo={t.agenda.repete} value={repete} onChange={(e) => setRepete(e.target.value)}>
+              {t.agenda.repeteOpcoes.map((nome, i) => (
+                <option key={nome} value={i}>{nome}</option>
+              ))}
+            </Opcoes>
+          )}
+          {repete !== '0' && <CampoData rotulo={t.agenda.ate} name="repeteAte" min={dia} inicial={chave(somaDias(new Date(`${dia}T12:00`), 90))} />}
+        </div>
+        {!mais && <button type="button" className={`${estiloLeve} justify-self-start bg-aba`} onClick={() => setMais(true)}><Plus size={18} /> {t.agenda.maisOpcoes}</button>}
         {evento?.repete && <Alcance />}
         {evento && <p className="text-[15px] text-suave">{t.agenda.mudaResposta}</p>}
         {tipo === 'SHOW' && <Marca rotulo={t.agenda.publico} name="publico" defaultChecked={evento?.publico} />}

@@ -1,18 +1,30 @@
 import { useState } from 'react'
 import { agora, chave, diaDe, diaPorExtenso, nomeDoEvento, somaDias } from '../agenda/datas'
+import { enviaArquivo } from '../api/arquivos'
 import { api, ErroApi, type Agenda, type Lancamento } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
+import { CampoArquivo } from '../componentes/Arquivos'
 import { CampoData } from '../componentes/DataHora'
 import { Escolha } from '../componentes/Escolha'
-import { Campo, Formulario, Marca, Opcoes } from '../componentes/Formulario'
+import { Campo, Formulario, Opcoes } from '../componentes/Formulario'
 import { Janela } from '../componentes/Janela'
 import { usePreferencias } from '../preferencias/contexto'
-import { leValor, paraCampo } from './dinheiro'
+import { corDaCategoria } from './cores'
+import { leValor, mascara, paraCampo } from './dinheiro'
+
+const estiloCategoria = 'flex min-h-11 items-center gap-2 rounded-full bg-aba px-4 font-semibold transition-colors aria-pressed:bg-botao aria-pressed:text-botao-tinta'
 
 type Props = { bandaId: number; lancamento?: Lancamento; evento?: Lancamento['evento']; aoFechar: () => void }
 
 export function FormularioLancamento({ bandaId, lancamento, evento = lancamento?.evento, aoFechar }: Props) {
   const { t, idioma } = usePreferencias()
+  // Se só o envio do comprovante falhar, tentar de novo não lança outra vez
+  const [salvo, setSalvo] = useState(lancamento)
+  const [temArquivo, setTemArquivo] = useState(false)
+  const [valor, setValor] = useState(lancamento ? mascara(lancamento.valor.toFixed(2), idioma) : '')
+  const [status, setStatus] = useState(lancamento?.status ?? 'PAGO')
+  const [categoria, setCategoria] = useState(lancamento?.categoria ?? (evento ? t.caixa.categorias[0] : ''))
+  const [outra, setOutra] = useState(categoria !== '' && !t.caixa.categorias.includes(categoria))
   const [tipo, setTipo] = useState(lancamento?.tipo ?? 'RECEITA')
   const [hoje] = useState(() => diaDe(agora()))
   const perto = (dias: number) => chave(somaDias(new Date(`${hoje}T12:00`), dias))
@@ -24,31 +36,81 @@ export function FormularioLancamento({ bandaId, lancamento, evento = lancamento?
     <Janela titulo={lancamento ? t.agenda.editar : t.caixa.lancar} aoFechar={aoFechar}>
       <Formulario
         botao={t.agenda.salvar}
-        enviar={async ({ valor, pendente, eventoId, ...dados }) => {
+        enviar={async ({ eventoId, arquivo, ...dados }) => {
           const numero = leValor(valor)
           if (!(numero > 0)) throw new ErroApi(0, t.caixa.valorErrado)
-          const corpo = { ...dados, tipo, valor: numero, status: pendente ? 'PENDENTE' : 'PAGO', eventoId: Number(eventoId) }
-          await (lancamento ? api('PUT', `/financeiro/${lancamento.id}`, corpo) : api('POST', `/financeiro/banda/${bandaId}`, corpo))
-          void memoria.invalidateQueries()
+          const corpo = { ...dados, tipo, valor: numero, status, eventoId: Number(eventoId) }
+          const novo = await (salvo ? api<Lancamento>('PUT', `/financeiro/${salvo.id}`, corpo) : api<Lancamento>('POST', `/financeiro/banda/${bandaId}`, corpo))
+          setSalvo(novo)
+          try {
+            if (temArquivo) await enviaArquivo('COMPROVANTE', novo.id, arquivo as unknown as File)
+          } finally {
+            void memoria.invalidateQueries()
+          }
           aoFechar()
         }}
       >
         <Escolha rotulo={t.agenda.tipo} atual={tipo} opcoes={[['RECEITA', t.caixa.tipos.RECEITA], ['DESPESA', t.caixa.tipos.DESPESA]]} aoEscolher={setTipo} />
+        <Campo
+          rotulo={`${t.caixa.valor} (R$)`}
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder={paraCampo(0, idioma)}
+          className="!h-20 text-[2.25rem] font-[850] tracking-tight"
+          value={valor}
+          onChange={(e) => setValor(mascara(e.target.value, idioma))}
+        />
+        <Escolha
+          rotulo={t.repertorio.situacao}
+          atual={status}
+          opcoes={tipo === 'RECEITA' ? [['PAGO', t.caixa.jaRecebi], ['PENDENTE', t.caixa.vouReceber]] : [['PAGO', t.caixa.jaPaguei], ['PENDENTE', t.caixa.vouPagar]]}
+          aoEscolher={setStatus}
+        />
         <div className="grid grid-cols-2 gap-3">
-          <Campo rotulo={t.caixa.valor} name="valor" inputMode="decimal" maxLength={16} placeholder={paraCampo(0, idioma)} defaultValue={lancamento && paraCampo(lancamento.valor, idioma)} />
           <CampoData rotulo={t.agenda.dia} name="dataTransacao" inicial={lancamento?.dataTransacao ?? (evento ? diaDe(evento.inicio) : hoje)} />
+          <Opcoes rotulo={t.caixa.show} name="eventoId" defaultValue={evento?.id ?? 0}>
+            <option value={0}>{t.caixa.nenhum}</option>
+            {evento && <option value={evento.id}>{nome(evento)}</option>}
+            {shows.map((e) => <option key={e.id} value={e.id}>{nome(e)}</option>)}
+          </Opcoes>
         </div>
         <Campo rotulo={t.caixa.descricao} name="descricao" required={false} maxLength={255} defaultValue={lancamento?.descricao ?? ''} />
-        <Campo rotulo={t.caixa.categoria} name="categoria" list="categorias" maxLength={100} autoComplete="off" defaultValue={lancamento?.categoria ?? (evento ? t.caixa.categorias[0] : '')} />
-        <datalist id="categorias">
-          {t.caixa.categorias.map((c) => <option key={c} value={c} />)}
-        </datalist>
-        <Opcoes rotulo={t.caixa.show} name="eventoId" defaultValue={evento?.id ?? 0}>
-          <option value={0}>{t.caixa.nenhum}</option>
-          {evento && <option value={evento.id}>{nome(evento)}</option>}
-          {shows.map((e) => <option key={e.id} value={e.id}>{nome(e)}</option>)}
-        </Opcoes>
-        <Marca rotulo={tipo === 'RECEITA' ? t.caixa.faltaReceber : t.caixa.faltaPagar} name="pendente" defaultChecked={lancamento?.status === 'PENDENTE'} />
+        <fieldset className="min-w-0">
+          <legend className="mb-2 font-semibold">{t.caixa.categoria}</legend>
+          <div className="flex flex-wrap gap-2">
+            {t.caixa.categorias.map((c) => (
+              <button
+                key={c}
+                type="button"
+                aria-pressed={!outra && c === categoria}
+                className={estiloCategoria}
+                onClick={() => {
+                  setCategoria(c)
+                  setOutra(false)
+                }}
+              >
+                <i className="size-3 rounded-full" style={{ background: corDaCategoria(c, t) }} /> {c}
+              </button>
+            ))}
+            <button
+              type="button"
+              aria-pressed={outra}
+              className={estiloCategoria}
+              onClick={() => {
+                if (!outra) setCategoria('')
+                setOutra(true)
+              }}
+            >
+              <i className="size-3 rounded-full bg-suave" /> {t.caixa.outra}
+            </button>
+          </div>
+          {outra ? (
+            <div className="mt-3"><Campo rotulo={t.caixa.qualCategoria} name="categoria" maxLength={100} autoComplete="off" value={categoria} onChange={(e) => setCategoria(e.target.value)} /></div>
+          ) : (
+            <input className="sr-only" tabIndex={-1} aria-hidden="true" required name="categoria" value={categoria} onChange={() => {}} />
+          )}
+        </fieldset>
+        {!lancamento && <CampoArquivo rotulo={t.caixa.comprovante} required={false} onChange={(e) => setTemArquivo(!!e.target.files?.length)} />}
       </Formulario>
     </Janela>
   )

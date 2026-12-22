@@ -33,16 +33,23 @@ test('demonstração mostra a banda e não deixa mudar nada', async ({ page }) =
   await semFalhasDeAcessibilidade(page)
   await page.goto('/caixa')
   await expect(page.getByText('Cordas e baquetas')).toBeVisible()
+  await semFalhasDeAcessibilidade(page)
+  // Endereço antigo da tela, que ainda está em notificações já enviadas
+  await page.goto('/membros')
+  await expect(page.getByRole('heading', { level: 1, name: 'Banda' })).toBeVisible()
+  await expect(page.getByText('Rafael Lima')).toBeVisible()
+  await semFalhasDeAcessibilidade(page)
 
-  await page.goto('/configuracoes')
+  await page.goto('/perfil')
+  await page.getByRole('button', { name: 'Mudar nome' }).click()
   await page.getByRole('button', { name: 'Salvar' }).last().click()
   await expect(page.getByText('Na demonstração dá só para olhar')).toBeVisible()
 })
 
 test('janela abre o calendário e fecha ao clicar fora', async ({ page }) => {
   await page.goto('/caixa')
-  await page.getByRole('button', { name: 'Lançar' }).first().click()
-  const lancar = page.getByRole('dialog', { name: 'Lançar' })
+  await page.getByRole('button', { name: 'Novo lançamento' }).first().click()
+  const lancar = page.getByRole('dialog', { name: 'Novo lançamento' })
   await lancar.getByRole('button', { name: /^Dia/ }).click()
   await semFalhasDeAcessibilidade(page)
   await page.getByRole('dialog', { name: 'Dia' }).getByRole('button', { name: /, 15 de/ }).click()

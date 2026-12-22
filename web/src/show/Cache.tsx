@@ -30,9 +30,10 @@ export function Cache({ evento, bandaId }: { evento: Evento; bandaId: number }) 
     <section className="rounded-[28px] bg-(--s2) p-5 text-(--i2)">
       <h2 className="text-3xl">{podeEditar ? t.show.cache : t.show.minhaParte}</h2>
       {podeEditar && (
-        <p className="mt-3 opacity-80">
-          {t.painel.entrou} {reais(dados.entrou!, idioma)}. {t.show.gastos} {reais(dados.gastos!, idioma)}.
-        </p>
+        <>
+          <strong className="mt-3 block text-[clamp(1.5rem,9vw,2.75rem)] leading-none font-[850] tracking-tight">{reais(dados.entrou!, idioma)}</strong>
+          <p className="mt-2 opacity-80">{t.show.gastos} {reais(dados.gastos!, idioma)}</p>
+        </>
       )}
       <ul className="mt-3 grid">
         {partes.map((p) => (

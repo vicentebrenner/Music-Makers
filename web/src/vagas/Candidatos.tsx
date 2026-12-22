@@ -5,6 +5,7 @@ import { memoria, useBusca } from '../api/useBusca'
 import { Erro } from '../componentes/Aviso'
 import { Confirma } from '../componentes/Confirma'
 import { estiloBotao, estiloLeve } from '../componentes/estilos'
+import { Inicial } from '../componentes/Inicial'
 import { instrumentos, lugar, niveis, noIdioma } from '../perfil/listas'
 import { usePreferencias } from '../preferencias/contexto'
 import { Contato } from '../publico/Contato'
@@ -36,7 +37,7 @@ export function Candidatos({ vaga }: { vaga: Vaga }) {
 
   return (
     <>
-      <h2 className="mt-12 mb-5 text-3xl">{t.vagas.candidatos}</h2>
+      <h2 className="mt-12 mb-5 text-3xl">{t.vagas.candidatos}{Boolean(candidatos?.length) && <span className="text-suave"> {candidatos!.length}</span>}</h2>
       <Erro texto={erro} />
       {candidatos?.length === 0 && <p className="rounded-[28px] bg-aba p-6 text-suave">{t.vagas.semCandidatos}</p>}
       <ul className="grid grid-cols-1 gap-3">
@@ -102,12 +103,17 @@ function Musico({ perfil, combina, children }: { perfil: PerfilPublico; combina:
   const { idioma } = usePreferencias()
   return (
     <li className="surge flex flex-col rounded-[28px] bg-aba p-5 sm:p-6">
-      <h3 className="text-2xl leading-tight font-[850] tracking-tight break-words">
-        {perfil.username ? <Link className="underline" to={`/m/${perfil.username}`}>{perfil.nome}</Link> : perfil.nome}
-      </h3>
-      <p className="mt-1 text-wrap text-suave">
-        {[perfil.instrumentos.map((i) => noIdioma(i, instrumentos, idioma)).join(', '), perfil.nivel && noIdioma(perfil.nivel, niveis, idioma), lugar(perfil)].filter(Boolean).join(' · ')}
-      </p>
+      <div className="flex items-center gap-4">
+        <Inicial nome={perfil.nome} />
+        <div className="min-w-0 flex-1">
+          <h3 className="text-2xl leading-tight font-[850] tracking-tight break-words">
+            {perfil.username ? <Link className="underline" to={`/m/${perfil.username}`}>{perfil.nome}</Link> : perfil.nome}
+          </h3>
+          <p className="mt-1 text-wrap text-suave">
+            {[perfil.instrumentos.map((i) => noIdioma(i, instrumentos, idioma)).join(', '), perfil.nivel && noIdioma(perfil.nivel, niveis, idioma), lugar(perfil)].filter(Boolean).join(' · ')}
+          </p>
+        </div>
+      </div>
       <Combina dados={combina} />
       {children}
     </li>

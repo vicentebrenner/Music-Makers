@@ -21,12 +21,14 @@
   --color-erro: var(--erro);
   --color-erro-tinta: var(--erro-tinta);
   --color-perigo: #c4202a;
+  --color-ensaio: var(--c1);
+  --color-show: var(--show);
   --color-entrada: var(--entrada);
   --color-destaque: var(--destaque);
   --color-destaque-tinta: var(--destaque-tinta);
 }
 
-/* s = fundo, i = texto e f = forma de cada bloco da página inicial. t = telas de exemplo */
+/* c = categorias do caixa, nesta ordem (testadas para daltonismo). s = fundo, i = texto e f = forma de cada bloco da página inicial. t = telas de exemplo */
 :root {
   color-scheme: light;
   --fundo: #fff;
@@ -38,6 +40,8 @@
   --erro: #ffe3df;
   --erro-tinta: #8c1210;
   --entrada: #11693a;
+  --show: #d02832;
+  --c1: #257de0; --c2: #00b894; --c3: #f2a600; --c4: #ee7fac; --c5: #008a17; --c6: #6a4ce2;
   --destaque: #d02832;
   --destaque-tinta: #fff;
   --s1: #eef0f4; --i1: #17181c; --f1: #d02832;
@@ -61,6 +65,8 @@
   --erro: #4a161a;
   --erro-tinta: #ffd0d0;
   --entrada: #8fe3b0;
+  --show: #9b7bff;
+  --c1: #338ced; --c2: #00a888; --c3: #d28e05; --c4: #e24d8b; --c5: #0aac23; --c6: #9887ef;
   --destaque: #6936f0;
   --destaque-tinta: #fff;
   --s1: #1e1e22; --i1: #f4f3f8; --f1: #7c4dff;

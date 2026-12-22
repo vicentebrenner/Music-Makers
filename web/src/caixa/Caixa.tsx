@@ -1,11 +1,11 @@
 import { ArrowDownLeft, ArrowUpRight, Download, Pencil, Plus, Trash2, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { agora, chave, diaDe, somaDias } from '../agenda/datas'
+import { agora, chave, diaDe, diaPorExtenso, somaDias } from '../agenda/datas'
 import { api, tenta, type Lancamento } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
 import { useBanda } from '../banda/contexto'
-import { Arquivos } from '../componentes/Arquivos'
+import { Anexar, Arquivos } from '../componentes/Arquivos'
 import { BotaoIcone } from '../componentes/BotaoIcone'
 import { Carregando } from '../componentes/Carregando'
 import { CampoData } from '../componentes/DataHora'
@@ -16,6 +16,7 @@ import { Opcoes } from '../componentes/Formulario'
 import { Titulo } from '../componentes/Titulo'
 import { Vazio } from '../componentes/Vazio'
 import { usePreferencias } from '../preferencias/contexto'
+import { Categorias } from './Categorias'
 import { baixaCsv, paraCampo, reais } from './dinheiro'
 import { FormularioLancamento } from './FormularioLancamento'
 
@@ -49,7 +50,10 @@ export function Caixa() {
   const soma = (tipo: string, pendente: boolean) =>
     (lista ?? []).reduce((total, l) => (l.tipo === tipo && (l.status === 'PENDENTE') === pendente ? total + l.valor : total), 0)
   const [entrou, saiu] = [soma('RECEITA', false), soma('DESPESA', false)]
-  const dia = (texto: string) => new Intl.DateTimeFormat(idioma, { dateStyle: 'short' }).format(new Date(`${texto}T12:00`))
+  const dias = new Map<string, Lancamento[]>()
+  for (const l of lista ?? []) dias.set(l.dataTransacao, [...(dias.get(l.dataTransacao) ?? []), l])
+  const porDia = [...dias]
+  const temGastos = new Set(lista?.filter((l) => l.tipo === 'DESPESA' && l.status === 'PAGO').map((l) => l.categoria)).size > 1
 
   const lancar = <button className={estiloBotao} onClick={() => setEditando('novo')}><Plus size={20} /> {t.caixa.lancar}</button>
 
@@ -109,7 +113,7 @@ export function Caixa() {
             ])
           }
         >
-          <Download size={18} /> CSV
+          <Download size={18} className="shrink-0" /> {t.caixa.baixar}
         </button>
         {periodo === 'datas' && (
           <div className="col-span-full grid grid-cols-2 gap-3">
@@ -119,36 +123,48 @@ export function Caixa() {
         )}
       </div>
       {!dados && !falhou && <Carregando className="" />}
-      <ul className="grid grid-cols-1 gap-3">
-        {lista?.map((l) => (
-          <li key={l.id} className="surge rounded-[28px] bg-aba p-4 sm:p-5">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-              <span className={`grid size-11 shrink-0 place-items-center rounded-full ${l.tipo === 'RECEITA' ? 'bg-entrada text-fundo' : 'bg-erro text-erro-tinta'}`}>
-                {l.tipo === 'RECEITA' ? <ArrowDownLeft size={20} /> : <ArrowUpRight size={20} />}
-              </span>
-              <div className="min-w-0 flex-1">
-                <b className="block truncate">{l.descricao || l.categoria}</b>
-                <span className="block truncate text-[15px] text-suave">
-                  {dia(l.dataTransacao)}{l.descricao && ` · ${l.categoria}`}
-                  {l.evento && <> · <Link className="underline" to={`/agenda/${l.evento.id}`}>{l.evento.titulo ?? t.agenda.tipos[l.evento.tipo]}</Link></>}
-                </span>
-              </div>
-              <div className="flex items-center gap-4 max-sm:order-1 max-sm:w-full max-sm:justify-between">
-                <strong className={`text-lg font-[850] tracking-tight whitespace-nowrap ${l.tipo === 'RECEITA' ? 'text-entrada' : 'text-erro-tinta'}`}>
-                  {l.tipo === 'RECEITA' ? '+' : '−'} {reais(l.valor, idioma)}
-                </strong>
-                <Situacao lancamento={l} />
-              </div>
-              <div className="flex max-sm:-mr-2">
-                <BotaoIcone nome={t.agenda.editar} alvo={l.descricao || l.categoria} Icone={Pencil} aoClicar={() => setEditando(l)} />
-                <BotaoIcone nome={t.agenda.excluir} alvo={l.descricao || l.categoria} Icone={Trash2} aoClicar={() => setExcluindo(l)} />
-              </div>
-            </div>
-            <div className="mt-3 sm:ml-15"><Arquivos arquivos={l.arquivos} dono={l.id} comprovante /></div>
-          </li>
-        ))}
-      </ul>
-      {lista?.length === 0 && <Vazio Icone={Wallet} texto={dados?.length ? t.caixa.vazio : t.caixa.semNada}>{!dados?.length && lancar}</Vazio>}
+      <div className={`grid grid-cols-1 items-start gap-6 ${temGastos ? 'lg:grid-cols-[1fr_300px]' : ''}`}>
+        {temGastos && <div className="lg:sticky lg:top-10 lg:order-1"><Categorias lancamentos={lista!} /></div>}
+        <div className="grid min-w-0 grid-cols-1 gap-6">
+          {porDia.map(([dia, doDia]) => (
+            <section key={dia}>
+              <h2 className="mb-2 pl-1 text-base !leading-snug !font-semibold !tracking-normal text-suave">{diaPorExtenso(dia, idioma)}{!dia.startsWith(hoje.slice(0, 4)) && `, ${dia.slice(0, 4)}`}</h2>
+              <ul className="rounded-[28px] bg-aba px-4 sm:px-5">
+                {doDia.map((l) => (
+                  <li key={l.id} className="border-t-2 border-fundo py-3 first:border-0">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                      <span className={`grid size-10 shrink-0 place-items-center rounded-full ${l.tipo === 'RECEITA' ? 'bg-entrada text-fundo' : 'bg-erro text-erro-tinta'}`}>
+                        {l.tipo === 'RECEITA' ? <ArrowDownLeft size={18} /> : <ArrowUpRight size={18} />}
+                      </span>
+                      <div className="min-w-0 flex-1 basis-28">
+                        <b className="block truncate">{l.descricao || l.categoria}</b>
+                        <span className="block truncate text-[15px] text-suave">
+                          {l.descricao && l.categoria}
+                          {l.descricao && l.evento && ' · '}
+                          {l.evento && <Link className="underline" to={`/agenda/${l.evento.id}`}>{l.evento.titulo ?? t.agenda.tipos[l.evento.tipo]}</Link>}
+                        </span>
+                      </div>
+                      <strong className={`font-[850] tracking-tight whitespace-nowrap ${l.tipo === 'RECEITA' ? 'text-entrada' : 'text-erro-tinta'}`}>
+                        {l.tipo === 'RECEITA' ? '+' : '−'} {reais(l.valor, idioma)}
+                      </strong>
+                      <div className="flex items-center justify-between max-sm:w-full">
+                        <Situacao lancamento={l} />
+                        <div className="-mr-2 flex">
+                          <Anexar dono={l.id} alvo={l.descricao || l.categoria} comprovante />
+                          <BotaoIcone nome={t.agenda.editar} alvo={l.descricao || l.categoria} Icone={Pencil} aoClicar={() => setEditando(l)} />
+                          <BotaoIcone nome={t.agenda.excluir} alvo={l.descricao || l.categoria} Icone={Trash2} aoClicar={() => setExcluindo(l)} />
+                        </div>
+                      </div>
+                    </div>
+                    {l.arquivos.length > 0 && <div className="mt-1 sm:ml-14"><Arquivos arquivos={l.arquivos} dono={l.id} comprovante /></div>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+          {lista?.length === 0 && <Vazio Icone={Wallet} texto={dados?.length ? t.caixa.vazio : t.caixa.semNada}>{!dados?.length && lancar}</Vazio>}
+        </div>
+      </div>
       {editando && banda && <FormularioLancamento bandaId={banda.banda.id} lancamento={editando === 'novo' ? undefined : editando} aoFechar={() => setEditando(undefined)} />}
       {excluindo && (
         <Excluir

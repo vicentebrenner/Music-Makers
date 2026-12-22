@@ -41,13 +41,13 @@ export function CampoArquivo(props: ComponentProps<typeof Campo>) {
 export function Arquivos({ arquivos, dono, comprovante }: { arquivos: Arquivo[]; dono?: number; comprovante?: boolean }) {
   const { t } = usePreferencias()
   const [erro, setErro] = useState('')
-  const [enviando, setEnviando] = useState(false)
   const [excluindo, setExcluindo] = useState<Arquivo>()
   const abre = (id: number) => {
     setErro('')
     abreArquivo(id).catch((e) => setErro((e instanceof ErroApi && e.message) || t.formulario.semConexao))
   }
 
+  if (arquivos.length === 0) return null
   return (
     <>
       <ul className="flex flex-wrap gap-2">
@@ -62,17 +62,24 @@ export function Arquivos({ arquivos, dono, comprovante }: { arquivos: Arquivo[];
             )}
           </li>
         ))}
-        {dono && (
-          <li>
-            <button className={`${estilo} border-2 border-dashed border-suave/40 text-suave transition-colors hover:text-tinta`} onClick={() => setEnviando(true)}>
-              <Paperclip size={16} /> {comprovante ? t.arquivos.tipos.COMPROVANTE : t.arquivos.anexar}
-            </button>
-          </li>
-        )}
       </ul>
       {erro && <div className="mt-2"><Erro texto={erro} /></div>}
-      {enviando && dono && (
-        <Janela titulo={comprovante ? t.arquivos.tipos.COMPROVANTE : t.arquivos.anexar} aoFechar={() => setEnviando(false)}>
+      {excluindo && (
+        <Excluir nome={t.arquivos.excluir} texto={excluindo.nome} caminho={`/arquivos/${excluindo.id}`} aoFechar={() => setExcluindo(undefined)} />
+      )}
+    </>
+  )
+}
+
+export function Anexar({ dono, alvo, comprovante }: { dono: number; alvo: string; comprovante?: boolean }) {
+  const { t } = usePreferencias()
+  const [enviando, setEnviando] = useState(false)
+  const nome = comprovante ? t.arquivos.anexarComprovante : t.arquivos.anexar
+  return (
+    <>
+      <BotaoIcone nome={nome} alvo={alvo} Icone={Paperclip} aoClicar={() => setEnviando(true)} />
+      {enviando && (
+        <Janela titulo={nome} aoFechar={() => setEnviando(false)}>
           <Formulario
             botao={t.arquivos.enviar}
             enviar={async (dados) => {
@@ -85,9 +92,6 @@ export function Arquivos({ arquivos, dono, comprovante }: { arquivos: Arquivo[];
             <CampoArquivo rotulo={t.arquivos.arquivo} />
           </Formulario>
         </Janela>
-      )}
-      {excluindo && (
-        <Excluir nome={t.arquivos.excluir} texto={excluindo.nome} caminho={`/arquivos/${excluindo.id}`} aoFechar={() => setExcluindo(undefined)} />
       )}
     </>
   )

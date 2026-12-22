@@ -50,7 +50,7 @@ export function Formulario({ botao, perigo, enviar, children, limpa }: Formulari
   }
 
   return (
-    <form noValidate className="group/form grid gap-4" onSubmit={aoEnviar} onInput={() => setErro('')}>
+    <form noValidate className="group/form grid gap-4" onSubmit={aoEnviar} onInput={() => setErro('')} onClick={() => setErro('')}>
       {children}
       <Erro texto={erro} />
       <button className={`${estiloBotao} justify-center disabled:opacity-60 ${perigo ? '!bg-perigo !text-white' : ''}`} disabled={enviando}>

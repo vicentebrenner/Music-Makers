@@ -11,7 +11,7 @@ export const destino = ({ tipo, alvoId }: Aviso) => {
       return '/painel'
     case 'CONVITE_ACEITO':
     case 'CONVITE_RECUSADO':
-      return '/membros'
+      return '/banda'
     case 'CANDIDATURA':
       return `/vagas/${alvoId}`
     case 'CANDIDATURA_RECUSADA':

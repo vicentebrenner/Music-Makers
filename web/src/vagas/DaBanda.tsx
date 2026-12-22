@@ -16,7 +16,7 @@ export function DaBanda({ bandaId, children }: { bandaId: number; children: Reac
       {falhou && <Falha tentar={recarrega} />}
       {!dados && !falhou && <Carregando />}
       <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-        {dados?.map((v) => <CartaoVaga key={v.id} vaga={v} />)}
+        {dados?.map((v) => <CartaoVaga key={v.id} vaga={v} daBanda />)}
       </ul>
       {dados?.length === 0 && <Vazio Icone={Megaphone} texto={t.vagas.bandaVazia}>{children}</Vazio>}
     </>

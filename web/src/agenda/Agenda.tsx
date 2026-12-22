@@ -98,6 +98,7 @@ function AgendaDaBanda({ bandaId }: { bandaId: number }) {
           bandaId={bandaId}
           evento={formulario.evento}
           diaInicial={formulario.dia}
+          ultimo={dados?.eventos.findLast((e) => e.tipo === 'ENSAIO')}
           aoFechar={() => setFormulario(undefined)}
         />
       )}

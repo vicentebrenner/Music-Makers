@@ -5,7 +5,7 @@ import { memoria, useBusca } from '../api/useBusca'
 import { Arquivos } from '../componentes/Arquivos'
 import { Erro } from '../componentes/Aviso'
 import { BotaoIcone } from '../componentes/BotaoIcone'
-import { estiloBotao, estiloCampo } from '../componentes/estilos'
+import { estiloBotao, estiloCampo, estiloLeve } from '../componentes/estilos'
 import { Janela } from '../componentes/Janela'
 import { Ordenavel } from '../componentes/Ordenavel'
 import { usePreferencias } from '../preferencias/contexto'
@@ -18,6 +18,8 @@ export function Setlist({ eventoId, bandaId }: { eventoId: number; bandaId: numb
   const [escolhendo, setEscolhendo] = useState(false)
   const [aberta, setAberta] = useState<Musica>()
   const [erro, setErro] = useState('')
+  // A última música tirada, com a ordem de antes, para desfazer
+  const [tirada, setTirada] = useState<{ nome: string; antes: Musica[] }>()
   const fila = useRef(Promise.resolve())
   if (!dados) return null
   const { musicas, podeEditar } = dados
@@ -27,6 +29,7 @@ export function Setlist({ eventoId, bandaId }: { eventoId: number; bandaId: numb
   // A tela muda na hora e os envios saem em ordem, para o último valer
   const muda = (novas: Musica[]) => {
     setErro('')
+    setTirada(undefined)
     memoria.setQueryData([caminho], { ...dados, musicas: novas })
     fila.current = fila.current
       .then(() => api('PUT', caminho, { musicas: novas.map((m) => m.id) }))
@@ -34,6 +37,11 @@ export function Setlist({ eventoId, bandaId }: { eventoId: number; bandaId: numb
         setErro(t.formulario.semConexao)
         void recarrega()
       })
+  }
+
+  const tira = (m: Musica) => {
+    muda(musicas.filter((outra) => outra.id !== m.id))
+    setTirada({ nome: m.nome, antes: musicas })
   }
 
   return (
@@ -52,18 +60,24 @@ export function Setlist({ eventoId, bandaId }: { eventoId: number; bandaId: numb
         {podeEditar && <button className={estiloBotao} onClick={() => setEscolhendo(true)}><Plus size={20} /> {t.show.escolher}</button>}
       </div>
       <Erro texto={erro} />
+      {tirada && !erro && (
+        <div role="status" className="mb-3 flex items-center gap-3 rounded-3xl bg-fundo py-2 pr-2 pl-5">
+          <span className="min-w-0 flex-1 break-words">{tirada.nome} {t.show.saiu}</span>
+          <button className={`${estiloLeve} bg-aba`} onClick={() => muda(tirada.antes)}>{t.show.desfazer}</button>
+        </div>
+      )}
       {musicas.length === 0 && <p className="text-suave">{t.show.setlistVazio}</p>}
       <Ordenavel itens={musicas} aoOrdenar={podeEditar ? muda : undefined} rotulo={(m) => `${t.show.mover} ${m.nome}`}>
         {(m, i) => (
           <>
             <span className="w-7 shrink-0 text-center font-[850] text-suave tabular-nums">{i + 1}</span>
-            <button className="grid h-full min-w-0 flex-1 content-center px-2 text-left" onClick={() => setAberta(m)}>
+            <button className="grid h-full min-w-0 flex-1 grid-cols-1 content-center px-2 text-left" onClick={() => setAberta(m)}>
               <b className="truncate">{m.nome}</b>
-              <span className="truncate text-[15px] text-suave">{detalhes(m) || m.origem}</span>
+              <span className="truncate text-[15px] text-suave max-[359px]:text-xs">{detalhes(m) || m.origem}</span>
             </button>
             {m.arquivos && m.arquivos.length > 0 && <FileText size={18} className="shrink-0 text-suave" aria-label={t.show.temArquivo} />}
             {podeEditar && (
-              <BotaoIcone nome={t.show.tirar} alvo={m.nome} Icone={X} aoClicar={() => muda(musicas.filter((outra) => outra.id !== m.id))} />
+              <BotaoIcone nome={t.show.tirar} alvo={m.nome} Icone={X} aoClicar={() => tira(m)} />
             )}
           </>
         )}

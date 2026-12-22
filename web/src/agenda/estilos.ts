@@ -1,1 +1,1 @@
-export const cores = { SHOW: 'bg-destaque', ENSAIO: 'bg-tinta', OUTRO: 'bg-suave' }
+export const cores = { SHOW: 'bg-show', ENSAIO: 'bg-ensaio', OUTRO: 'bg-suave' }

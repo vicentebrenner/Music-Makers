@@ -2,6 +2,8 @@ import { ExternalLink } from 'lucide-react'
 import { Link } from 'react-router'
 import { api, type PaginaDaBanda } from '../api/cliente'
 import { useBusca } from '../api/useBusca'
+import { CampoVideos } from '../componentes/CampoVideos'
+import { estiloLeve } from '../componentes/estilos'
 import { Campo, Formulario, Marca, Texto } from '../componentes/Formulario'
 import { usePreferencias } from '../preferencias/contexto'
 
@@ -31,9 +33,9 @@ export function FormularioPagina({ bandaId, aoSalvar }: { bandaId: number; aoSal
           defaultValue={dados.endereco ?? sugere(dados.nome)}
         />
         <Texto rotulo={t.pagina.descricao} name="descricao" rows={4} maxLength={3000} defaultValue={dados.descricao ?? ''} />
-        <Texto rotulo={t.perfil.videos} placeholder={t.perfil.dicaVideos} name="videos" defaultValue={dados.videos ?? ''} />
+        <CampoVideos name="videos" inicial={dados.videos} />
       </Formulario>
-      {dados.endereco && <Link className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold underline" to={`/b/${dados.endereco}`}><ExternalLink size={18} /> {t.perfil.verPagina}</Link>}
+      {dados.endereco && <Link className={`${estiloLeve} mt-3 w-full bg-aba`} to={`/b/${dados.endereco}`}><ExternalLink size={18} /> {t.perfil.verPagina}</Link>}
     </>
   )
 }

@@ -1,5 +1,5 @@
-import { Bell } from 'lucide-react'
-import { useEffect } from 'react'
+import { Bell, CalendarDays, Megaphone, Users } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { api, type Aviso } from '../api/cliente'
 import { Janela } from '../componentes/Janela'
@@ -51,29 +51,41 @@ export function Avisos({ avisos, escolheBanda, aoFechar }: Props) {
     aoFechar()
   }
 
+  const [hoje] = useState(() => new Date().toDateString())
+  const deHoje = avisos.filter((a) => new Date(a.criadoEm).toDateString() === hoje)
+  const grupos: [string, Aviso[]][] = [[t.agenda.hoje, deHoje], [t.avisos.antes, avisos.slice(deHoje.length)]]
+
   return (
     <Janela titulo={t.avisos.titulo} aoFechar={fecha}>
       {avisos.length === 0 && <Vazio Icone={Bell} texto={t.avisos.vazio} />}
-      <ul className="-mx-3 grid grid-cols-1 gap-1">
-        {avisos.map((a) => (
-          <li key={a.id}>
-            <button
-              className="flex min-h-14 w-full items-start gap-3 rounded-3xl p-3 text-left transition-colors hover:bg-aba"
-              onClick={() => {
-                fecha()
-                escolheBanda(a.bandaId)
-                void vai(destino(a))
-              }}
-            >
-              <i className={`mt-2 size-2.5 shrink-0 rounded-full ${a.lido ? '' : 'bg-destaque'}`} />
-              <span className="min-w-0">
-                <span className={`block break-words ${a.lido ? '' : 'font-bold'}`}>{texto(a, t, idioma)}</span>
-                <span className="text-[15px] text-suave">{haQuanto(a.criadoEm, idioma)}</span>
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      {grupos.map(([nome, lista]) => lista.length > 0 && (
+        <section key={nome} className="mb-4">
+          <h3 className="mb-1 font-semibold text-suave">{nome}</h3>
+          <ul className="-mx-3 grid grid-cols-1 gap-1">
+            {lista.map((a) => {
+              const Icone = a.tipo.startsWith('CONVITE') ? Users : a.tipo.startsWith('CANDIDATURA') ? Megaphone : CalendarDays
+              return (
+                <li key={a.id}>
+                  <button
+                    className="flex min-h-14 w-full items-start gap-3 rounded-3xl p-3 text-left transition-colors hover:bg-aba"
+                    onClick={() => {
+                      fecha()
+                      escolheBanda(a.bandaId)
+                      void vai(destino(a))
+                    }}
+                  >
+                    <span className={`grid size-11 shrink-0 place-items-center rounded-full ${a.lido ? 'bg-aba' : 'bg-destaque text-destaque-tinta'}`}><Icone size={18} /></span>
+                    <span className="min-w-0">
+                      <span className={`block break-words ${a.lido ? '' : 'font-bold'}`}>{texto(a, t, idioma)}</span>
+                      <span className="text-[15px] text-suave">{haQuanto(a.criadoEm, idioma)}</span>
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      ))}
     </Janela>
   )
 }

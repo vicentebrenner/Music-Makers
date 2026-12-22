@@ -1,6 +1,6 @@
-import { ArrowLeft, CalendarDays } from 'lucide-react'
+import { CalendarDays } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { Cartao } from '../agenda/Cartao'
 import { agora, diaDe, nomeDoEvento } from '../agenda/datas'
 import { ExcluirEvento, FormularioEvento } from '../agenda/FormularioEvento'
@@ -9,6 +9,7 @@ import { useBusca } from '../api/useBusca'
 import { Carregando } from '../componentes/Carregando'
 import { Falha } from '../componentes/Falha'
 import { Vazio } from '../componentes/Vazio'
+import { Voltar } from '../componentes/Voltar'
 import { usePreferencias } from '../preferencias/contexto'
 import { Cache } from './Cache'
 import { Setlist } from './Setlist'
@@ -25,7 +26,7 @@ export function Show() {
 
   return (
     <>
-      <Link to="/agenda" className="mb-4 inline-flex min-h-11 items-center gap-2 font-bold"><ArrowLeft size={20} /> {t.agenda.titulo}</Link>
+      <Voltar para="/agenda" nome={t.agenda.titulo} />
       {sumiu ? <Vazio Icone={CalendarDays} texto={t.show.sumiu} /> : falhou && <Falha tentar={recarrega} />}
       {!dados && !falhou && <Carregando quantos={2} />}
       {evento && (

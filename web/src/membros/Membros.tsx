@@ -1,6 +1,5 @@
-import { LogOut, Pencil, Search, Trash2, UserPlus } from 'lucide-react'
+import { Pencil, Search, Trash2, UserPlus } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
 import { api, ErroApi, type Convite, type Integrante, type Modulo } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
 import { useBanda } from '../banda/contexto'
@@ -11,42 +10,36 @@ import { estiloBotao, estiloCampo, estiloLeve } from '../componentes/estilos'
 import { Excluir } from '../componentes/Excluir'
 import { Falha } from '../componentes/Falha'
 import { Campo, Formulario, Marca } from '../componentes/Formulario'
+import { Inicial } from '../componentes/Inicial'
 import { Janela } from '../componentes/Janela'
-import { Titulo } from '../componentes/Titulo'
 import { useSessao } from '../conta/contexto'
 import { usePreferencias } from '../preferencias/contexto'
-
-const Inicial = ({ nome }: { nome: string }) => (
-  <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-destaque text-lg font-[850] text-destaque-tinta uppercase">{nome[0]}</span>
-)
 
 export function Membros() {
   const { t } = usePreferencias()
   const { banda, pode } = useBanda()
-  const { atualiza } = useSessao()
-  const vai = useNavigate()
   const id = banda?.banda.id
   const { dados, falhou, recarrega } = useBusca<Integrante[]>(id ? `/bandas/${id}/membros` : null)
   const { dados: convites } = useBusca<Convite[]>(id && pode('membros') ? `/convites/enviados/${id}` : null)
   const [editando, setEditando] = useState<Integrante>()
   const [removendo, setRemovendo] = useState<Integrante>()
   const [convidando, setConvidando] = useState(false)
-  const [saindo, setSaindo] = useState(false)
   const [cancelando, setCancelando] = useState<Convite>()
 
   return (
-    <>
-      <Titulo texto={t.membros.titulo} descricao={t.membros.sobre}>
+    <section className="min-w-0">
+      <div className="mb-4 flex min-h-12 flex-wrap items-center justify-between gap-3">
+        <h2 className="text-3xl">{t.membros.titulo}{dados && <span className="text-suave"> {dados.length}</span>}</h2>
         {banda?.gestor && <button className={estiloBotao} onClick={() => setConvidando(true)}><UserPlus size={20} /> {t.membros.convidar}</button>}
-      </Titulo>
+      </div>
       {falhou && <Falha tentar={recarrega} />}
-      {!dados && !falhou && <Carregando />}
-      <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+      {!dados && !falhou && <Carregando className="" />}
+      <ul className="grid grid-cols-1 gap-3">
         {dados?.map((m) => (
           <li key={m.id} className="surge flex items-center gap-4 rounded-[28px] bg-aba p-5">
-            <Inicial nome={m.nome} />
+            <Inicial nome={m.nome} className="size-12 text-lg max-[359px]:hidden" />
             <div className="min-w-0 flex-1">
-              <h2 className="truncate text-xl !leading-tight">{m.nome}{m.eu && <span className="text-suave"> ({t.membros.voce})</span>}</h2>
+              <h2 className="text-xl !leading-tight break-words">{m.nome}{m.eu && <span className="text-suave"> ({t.membros.voce})</span>}</h2>
               <p className="truncate text-suave">{m.funcao || t.membros.semFuncao}</p>
               {m.gestor ? (
                 <span className="mt-1.5 inline-block rounded-full bg-botao px-3 py-0.5 text-[15px] font-bold text-botao-tinta">{t.conta.tipos.GESTOR[0]}</span>
@@ -65,18 +58,13 @@ export function Membros() {
         {convites?.filter((c) => c.status === 'PENDENTE').map((c) => (
           <li key={`c${c.id}`} className="surge flex items-center gap-4 rounded-[28px] border-2 border-dashed border-suave/40 p-5">
             <div className="min-w-0 flex-1">
-              <h2 className="truncate text-xl !leading-tight">{c.usuarioConvidado.nome}</h2>
+              <h2 className="text-xl !leading-tight break-words">{c.usuarioConvidado.nome}</h2>
               <p className="text-suave">{t.membros.esperando}</p>
             </div>
             {banda?.gestor && <button className={`${estiloLeve} bg-aba`} onClick={() => setCancelando(c)}>{t.config.cancelar}</button>}
           </li>
         ))}
       </ul>
-      {banda && (
-        <button className={`${estiloLeve} mt-8 bg-aba`} onClick={() => setSaindo(true)}>
-          <LogOut size={18} /> {t.membros.sair}
-        </button>
-      )}
       {editando && <Editar membro={editando} aoFechar={() => setEditando(undefined)} />}
       {convidando && id && <Convidar bandaId={id} aoFechar={() => setConvidando(false)} />}
       {removendo && (
@@ -91,20 +79,7 @@ export function Membros() {
           aoFechar={() => setCancelando(undefined)}
         />
       )}
-      {saindo && (
-        <Excluir
-          nome={t.membros.sair}
-          texto={`${banda!.banda.nome}: ${t.membros.sairTexto}`}
-          botao={t.membros.sair}
-          caminho={`/bandas/${id}/saida`}
-          aoFechar={() => setSaindo(false)}
-          depois={() => {
-            void atualiza()
-            void vai('/painel')
-          }}
-        />
-      )}
-    </>
+    </section>
   )
 }
 

@@ -1,37 +1,18 @@
-import { ChevronRight, MapPin, Pencil, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { ChevronDown, ChevronRight, MapPin, Pencil, Trash2 } from 'lucide-react'
 import { Link } from 'react-router'
-import { api, ErroApi, type Evento, type Resposta } from '../api/cliente'
-import { memoria } from '../api/useBusca'
-import { Erro } from '../componentes/Aviso'
+import type { Evento } from '../api/cliente'
 import { BotaoIcone } from '../componentes/BotaoIcone'
+import { Inicial } from '../componentes/Inicial'
 import { usePreferencias } from '../preferencias/contexto'
 import { diaPorExtenso, hora, nomeDoEvento } from './datas'
 import { cores } from './estilos'
-
-const respostas: Resposta[] = ['VOU', 'TALVEZ', 'NAO_VOU']
+import { Presenca } from './Presenca'
 
 type Props = { evento: Evento; passou: boolean; podeEditar: boolean; naPagina?: boolean; aoEditar: () => void; aoExcluir: () => void }
 
 export function Cartao({ evento, passou, podeEditar, naPagina, aoEditar, aoExcluir }: Props) {
   const { t, idioma } = usePreferencias()
-  const [erro, setErro] = useState('')
-  const [enviando, setEnviando] = useState<Resposta>()
   const nome = nomeDoEvento(evento, t)
-  const marcada = enviando ?? evento.minhaResposta
-
-  const responde = async (resposta: Resposta) => {
-    setErro('')
-    setEnviando(resposta)
-    try {
-      await api('PUT', `/eventos/${evento.id}/presenca`, { resposta })
-      await memoria.invalidateQueries()
-    } catch (e) {
-      setErro((e instanceof ErroApi && e.message) || t.formulario.semConexao)
-    } finally {
-      setEnviando(undefined)
-    }
-  }
 
   return (
     <article
@@ -63,25 +44,15 @@ export function Cartao({ evento, passou, podeEditar, naPagina, aoEditar, aoExclu
         )}
       </div>
       {evento.descricao && <p className="mt-3 text-wrap break-words whitespace-pre-line text-suave">{evento.descricao}</p>}
-      {!passou && (
-        <div role="group" aria-label={t.agenda.responda} className="my-4 flex rounded-full bg-fundo p-1">
-          {respostas.map((r) => (
-            <button
-              key={r}
-              aria-pressed={marcada === r}
-              className="min-h-11 flex-1 rounded-full px-2 font-bold transition-colors aria-pressed:bg-botao aria-pressed:text-botao-tinta"
-              onClick={() => responde(r)}
-            >
-              {t.agenda.respostas[r]}
-            </button>
-          ))}
-        </div>
-      )}
-      <Erro texto={erro} />
+      {!passou && <div className="my-4"><Presenca evento={evento} className="bg-fundo" /></div>}
       {evento.pessoas ? (
-        <details className="mt-1">
-          <summary className="min-h-11 cursor-pointer content-center font-semibold">
-            {t.agenda.confirmados}: {evento.confirmados} / {evento.pessoas.length}
+        <details className="group mt-1">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 font-semibold [&::-webkit-details-marker]:hidden">
+            <span className="flex -space-x-2 empty:hidden">
+              {evento.pessoas.filter((p) => p.resposta === 'VOU').slice(0, 5).map((p, i) => <Inicial key={i} nome={p.nome} className="size-9 text-[15px] ring-2 ring-aba" />)}
+            </span>
+            {evento.confirmados} {t.agenda.de} {evento.pessoas.length} {t.agenda.confirmados}
+            <ChevronDown size={18} className="transition-transform group-open:rotate-180" />
           </summary>
           <ul className="grid grid-cols-1 gap-1.5 pt-1">
             {evento.pessoas.map(({ nome: pessoa, resposta }, i) => (
@@ -93,7 +64,7 @@ export function Cartao({ evento, passou, podeEditar, naPagina, aoEditar, aoExclu
           </ul>
         </details>
       ) : (
-        <p className="mt-3 font-semibold">{t.agenda.confirmados}: {evento.confirmados}</p>
+        <p className="mt-3 font-semibold">{evento.confirmados} {t.agenda.confirmados}</p>
       )}
       {!naPagina && (
         <Link className="mt-1 inline-flex min-h-11 items-center gap-1 font-bold" to={`/agenda/${evento.id}`}>

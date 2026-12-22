@@ -1,4 +1,5 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
+import { useState } from 'react'
 import type { Evento } from '../api/cliente'
 import { BotaoIcone } from '../componentes/BotaoIcone'
 import { estiloLeve } from '../componentes/estilos'
@@ -21,6 +22,9 @@ type Props = {
 export function Mes({ mes, dias, hoje, escolhido, eventos, aoEscolher, aoMudar, aoSoltar }: Props) {
   const { t, idioma } = usePreferencias()
   const nome = new Intl.DateTimeFormat(idioma, { month: 'long', year: 'numeric' }).format(mes)
+  const [aberto, setAberto] = useState(false)
+  const referencia = escolhido || (hoje.startsWith(chave(mes).slice(0, 7)) ? hoje : chave(mes))
+  const linha = Math.floor(dias.findIndex((d) => chave(d) === referencia) / 7)
   const semana = new Intl.DateTimeFormat(idioma, { weekday: 'narrow' })
 
   return (
@@ -35,7 +39,7 @@ export function Mes({ mes, dias, hoje, escolhido, eventos, aoEscolher, aoMudar, 
         {dias.slice(0, 7).map((d) => (
           <span key={d.getDay()} className="pb-2 text-[13px] font-bold text-suave uppercase">{semana.format(d)}</span>
         ))}
-        {dias.map((d) => {
+        {dias.map((d, i) => {
           const dia = chave(d)
           const doDia = eventos.filter((e) => diaDe(e.inicio) === dia)
           return (
@@ -44,7 +48,7 @@ export function Mes({ mes, dias, hoje, escolhido, eventos, aoEscolher, aoMudar, 
               aria-pressed={dia === escolhido}
               aria-current={dia === hoje ? 'date' : undefined}
               aria-label={[diaPorExtenso(dia, idioma), ...doDia.map((e) => nomeDoEvento(e, t))].join(', ')}
-              className={`group mx-auto grid aspect-square w-full max-w-12 content-center justify-items-center gap-1 rounded-2xl font-semibold transition-colors hover:bg-fundo aria-pressed:bg-botao aria-pressed:text-botao-tinta aria-[current=date]:ring-2 aria-[current=date]:ring-destaque aria-[current=date]:ring-inset ${d.getMonth() === mes.getMonth() ? '' : 'text-suave'}`}
+              className={`group mx-auto grid aspect-square w-full max-w-12 content-center justify-items-center gap-1 rounded-2xl font-semibold transition-colors hover:bg-fundo aria-pressed:bg-botao aria-pressed:text-botao-tinta aria-[current=date]:ring-2 aria-[current=date]:ring-destaque aria-[current=date]:ring-inset ${d.getMonth() === mes.getMonth() ? '' : 'text-suave'} ${aberto || Math.floor(i / 7) === linha ? '' : 'max-lg:hidden'}`}
               onClick={() => aoEscolher(dia)}
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => {
@@ -61,6 +65,16 @@ export function Mes({ mes, dias, hoje, escolhido, eventos, aoEscolher, aoMudar, 
             </button>
           )
         })}
+      </div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-2 text-[15px] text-suave">
+        <ul className="flex gap-3">
+          {(['ENSAIO', 'SHOW', 'OUTRO'] as const).map((tipo) => (
+            <li key={tipo} className={`items-center gap-1.5 ${tipo === 'OUTRO' ? 'hidden lg:flex' : 'flex'}`}><i className={`size-2.5 rounded-full ${cores[tipo]}`} /> {t.agenda.tipos[tipo]}</li>
+          ))}
+        </ul>
+        <button className="flex min-h-11 items-center gap-1 font-bold text-tinta lg:hidden" aria-expanded={aberto} onClick={() => setAberto(!aberto)}>
+          {aberto ? t.agenda.verSemana : t.agenda.verMes} <ChevronDown size={18} className={`transition-transform ${aberto ? 'rotate-180' : ''}`} />
+        </button>
       </div>
     </section>
   )

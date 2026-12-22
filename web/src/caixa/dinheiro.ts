@@ -5,6 +5,12 @@ export const reais = (valor: number, idioma: Idioma) => new Intl.NumberFormat(id
 
 export const paraCampo = (valor: number, idioma: Idioma) => valor.toFixed(2).replace('.', idioma === 'en' ? '.' : ',')
 
+// Quem digita só números vê o valor se formar a partir dos centavos: 15, 150, 1500 viram 0,15, 1,50, 15,00
+export function mascara(texto: string, idioma: Idioma) {
+  const numeros = texto.replace(/\D/g, '').slice(0, 10)
+  return numeros && new Intl.NumberFormat(idioma, { minimumFractionDigits: 2 }).format(Number(numeros) / 100)
+}
+
 // Aceita 1500, 1.500,50 e 1,500.50. O que não é valor vira NaN
 export function leValor(texto: string) {
   const limpo = texto.replace(/^\s*R\$/i, '').trim()

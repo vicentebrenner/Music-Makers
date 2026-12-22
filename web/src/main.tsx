@@ -4,9 +4,10 @@ import './index.css'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { createBrowserRouter, Outlet, RouterProvider, ScrollRestoration } from 'react-router'
+import { createBrowserRouter, Navigate, Outlet, RouterProvider, ScrollRestoration } from 'react-router'
 import { Agenda } from './agenda/Agenda'
 import { memoria } from './api/useBusca'
+import { Banda } from './banda/Banda'
 import { Caixa } from './caixa/Caixa'
 import { Falhou } from './componentes/Falhou'
 import { NaoEncontrada } from './componentes/NaoEncontrada'
@@ -18,7 +19,6 @@ import { Esqueci, Redefinir, Verificar } from './conta/Links'
 import { Sessao, SoComConta, SoSemConta } from './conta/Sessao'
 import { Inicio } from './inicio/Inicio'
 import { Configuracoes } from './painel/Configuracoes'
-import { Membros } from './membros/Membros'
 import { MolduraPainel } from './painel/Moldura'
 import { Resumo } from './painel/Resumo'
 import { MeuPerfil } from './perfil/MeuPerfil'
@@ -77,7 +77,8 @@ const rotas = createBrowserRouter([
                   { path: '/agenda/:id', element: <Show /> },
                   { path: '/repertorio', element: <Repertorio /> },
                   { path: '/caixa', element: <Caixa /> },
-                  { path: '/membros', element: <Membros /> },
+                  { path: '/banda', element: <Banda /> },
+                  { path: '/membros', element: <Navigate to="/banda" replace /> },
                   { path: '/vagas', element: <Vagas /> },
                   { path: '/vagas/:id', element: <PaginaVaga /> },
                   { path: '/perfil', element: <MeuPerfil /> },

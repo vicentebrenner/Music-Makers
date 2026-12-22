@@ -54,7 +54,7 @@ export function MolduraPainel() {
     ...(valor.pode('repertorio') ? [{ para: '/repertorio', nome: t.repertorio.titulo, Icone: Music }] : []),
     ...(valor.pode('financeiro') ? [{ para: '/caixa', nome: t.caixa.titulo, Icone: Wallet }] : []),
     { para: '/vagas', nome: t.vagas.titulo, Icone: Megaphone },
-    ...(banda ? [{ para: '/membros', nome: t.membros.titulo, Icone: Users }] : []),
+    ...(banda ? [{ para: '/banda', nome: t.config.banda, Icone: Users }] : []),
     { para: '/perfil', nome: t.perfil.titulo, Icone: CircleUserRound },
     { para: '/configuracoes', nome: t.painel.configuracoes, Icone: Settings },
   ]
@@ -87,11 +87,8 @@ export function MolduraPainel() {
             </NavLink>
           ))}
         </nav>
-        <div className="mt-auto flex items-center gap-3 rounded-3xl bg-aba p-4">
-          <div className="min-w-0 flex-1">
-            <b className="block truncate">{usuario.nome}</b>
-            <span className="block truncate text-[15px] text-suave">{usuario.email}</span>
-          </div>
+        <div className="mt-auto flex items-center gap-3 rounded-3xl bg-aba py-2 pr-2 pl-5">
+          <b className="min-w-0 flex-1 truncate">{usuario.nome}</b>
           <BotaoIcone nome={t.painel.sair} Icone={LogOut} aoClicar={() => setJanela('sair')} />
         </div>
       </aside>
