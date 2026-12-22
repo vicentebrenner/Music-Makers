@@ -47,4 +47,7 @@ public class PerfilMusico {
 
     @Column(name = "mostra_whatsapp", nullable = false)
     private boolean mostraWhatsapp;
+
+    @Column(name = "avisa_vagas", nullable = false)
+    private boolean avisaVagas;
 }

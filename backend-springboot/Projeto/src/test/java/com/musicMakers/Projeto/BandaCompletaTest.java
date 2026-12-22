@@ -2,6 +2,8 @@ package com.musicMakers.Projeto;
 
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
@@ -42,6 +44,25 @@ class BandaCompletaTest extends ApiTest {
         chamar("GET", "/eventos/" + show + "/setlist", outro, null).exige(403);
         chamar("GET", "/eventos/" + show, outro, null).exige(403);
         assertThat(chamar("GET", "/eventos/" + show, musico, null).exige(200).id("$.eventos[0].id")).isEqualTo(show);
+    }
+
+    @Test
+    void caixaPorMesSoContaOQueFoiPago() {
+        var gestor = conta("GESTOR");
+        long banda = banda(gestor);
+        var hoje = LocalDate.now(ZoneId.of("America/Sao_Paulo"));
+        String dados = "{\"tipo\": \"%s\", \"valor\": %s, \"status\": \"%s\", \"dataTransacao\": \"%s\"}";
+        for (String json : List.of(dados.formatted("RECEITA", "100.50", "PAGO", hoje), dados.formatted("DESPESA", "30", "PAGO", hoje),
+                dados.formatted("RECEITA", "999", "PENDENTE", hoje), dados.formatted("DESPESA", "80", "PAGO", hoje.minusMonths(5)),
+                dados.formatted("RECEITA", "999", "PAGO", hoje.minusMonths(6)), dados.formatted("RECEITA", "999", "PAGO", hoje.plusMonths(1)))) {
+            chamar("POST", "/financeiro/banda/" + banda, gestor, json).exige(200);
+        }
+        var meses = chamar("GET", "/financeiro/banda/" + banda + "/meses", gestor, null).exige(200);
+        assertThat(meses.<List<String>>get("$[*].mes")).containsExactly(hoje.minusMonths(5).toString().substring(0, 7), hoje.toString().substring(0, 7));
+        assertThat(meses.<List<Number>>get("$[*].saldo")).extracting(Number::doubleValue).containsExactly(-80.0, 70.5);
+        chamar("GET", "/financeiro/banda/" + banda + "/meses", conta("GESTOR"), null).exige(403);
+        chamar("GET", "/musicas/busca?nome=abc", null, null).exige(401);
+        assertThat(chamar("GET", "/musicas/busca?nome=ab", gestor, null).exige(200).<List<?>>get("$")).isEmpty();
     }
 
     @Test

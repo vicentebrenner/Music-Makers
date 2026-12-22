@@ -5,6 +5,7 @@ import com.musicMakers.Projeto.domain.entity.*;
 import com.musicMakers.Projeto.domain.entity.Aviso.Tipo;
 import com.musicMakers.Projeto.repository.AvisoRepository;
 import com.musicMakers.Projeto.repository.MembroBandaRepository;
+import com.musicMakers.Projeto.repository.PerfilMusicoRepository;
 import com.musicMakers.Projeto.security.AutorizacaoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
@@ -29,6 +30,7 @@ public class AvisoService {
 
     private final AvisoRepository avisoRepository;
     private final MembroBandaRepository membroRepository;
+    private final PerfilMusicoRepository perfilRepository;
     private final AutorizacaoService autorizacao;
     private final Push push;
 
@@ -54,6 +56,10 @@ public class AvisoService {
 
     void conviteRespondido(Banda banda, boolean aceito) {
         enviar(membros(banda, autorizacao::ehGestor), novo(aceito ? Tipo.CONVITE_ACEITO : Tipo.CONVITE_RECUSADO, banda));
+    }
+
+    void vagaNova(Vaga vaga) {
+        enviar(perfilRepository.paraAvisar(vaga.getId(), Instant.now().minus(Duration.ofDays(1))).stream(), daVaga(Tipo.VAGA, vaga));
     }
 
     void candidatura(Vaga vaga) {

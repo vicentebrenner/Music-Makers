@@ -1,6 +1,7 @@
 package com.musicMakers.Projeto.service;
 
 import com.musicMakers.Projeto.domain.dto.ArquivoResponse;
+import com.musicMakers.Projeto.domain.dto.MusicaAchadaResponse;
 import com.musicMakers.Projeto.domain.dto.MusicaResponse;
 import com.musicMakers.Projeto.repository.ArquivoRepository;
 import java.util.stream.Collectors;
@@ -18,6 +19,7 @@ import com.musicMakers.Projeto.repository.BandaRepository;
 import com.musicMakers.Projeto.repository.MusicaRepository;
 import com.musicMakers.Projeto.repository.PerfilMusicoRepository;
 import com.musicMakers.Projeto.security.AutorizacaoService;
+import com.musicMakers.Projeto.security.LimiteTentativas;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,6 +37,8 @@ public class MusicaService {
     private final BandaRepository bandaRepository;
     private final PerfilMusicoRepository perfilRepository;
     private final AutorizacaoService autorizacao;
+    private final Deezer deezer;
+    private final LimiteTentativas limite;
 
     @Transactional(readOnly = true)
     public List<MusicaResponse> listar(Long bandaId) {
@@ -60,6 +64,16 @@ public class MusicaService {
         Set<String> meus = new HashSet<>(Campos.partes(autorizacao.exigirMembro(bandaId).getFuncao()));
         if (perfil != null) meus.addAll(Campos.partes(perfil.getInstrumentosPrincipais()));
         return meus;
+    }
+
+    public List<MusicaAchadaResponse> procurar(String nome) {
+        limite.registrarBusca(autorizacao.usuarioAtual().getId());
+        return nome.trim().length() < 3 || nome.length() > 255 ? List.of() : deezer.buscar(nome);
+    }
+
+    public int andamento(long id) {
+        limite.registrarBusca(autorizacao.usuarioAtual().getId());
+        return deezer.andamento(id);
     }
 
     @Transactional

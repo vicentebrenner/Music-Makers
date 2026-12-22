@@ -9,6 +9,7 @@ import { Campo, Opcoes } from '../componentes/Formulario'
 import { instrumentos, niveis, noIdioma } from '../perfil/listas'
 import { Vazio } from '../componentes/Vazio'
 import { usePreferencias } from '../preferencias/contexto'
+import { AvisaVagas } from './AvisaVagas'
 import { CartaoVaga } from './CartaoVaga'
 
 const vazio = { instrumento: '', nivel: '', cidade: '', estilo: '' }
@@ -45,6 +46,7 @@ export function Procurar() {
 
   return (
     <>
+      <AvisaVagas />
       {(filtrado || isPlaceholderData || Boolean(vagas?.length)) && (
         <div role="search" className="mb-6 grid gap-3">
           <div className="grid max-w-xl grid-cols-[1fr_auto] items-end gap-3">

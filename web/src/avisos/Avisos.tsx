@@ -63,7 +63,7 @@ export function Avisos({ avisos, escolheBanda, aoFechar }: Props) {
           <h3 className="mb-1 font-semibold text-suave">{nome}</h3>
           <ul className="-mx-3 grid grid-cols-1 gap-1">
             {lista.map((a) => {
-              const Icone = a.tipo.startsWith('CONVITE') ? Users : a.tipo.startsWith('CANDIDATURA') ? Megaphone : CalendarDays
+              const Icone = a.tipo.startsWith('CONVITE') ? Users : a.tipo.startsWith('CANDIDATURA') || a.tipo === 'VAGA' ? Megaphone : CalendarDays
               return (
                 <li key={a.id}>
                   <button

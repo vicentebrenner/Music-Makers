@@ -18,6 +18,8 @@ public class LimiteTentativas {
     private static final int POR_IP = 30;
     // O plano grátis do Resend manda 100 por dia: uma pessoa só não pode gastar tudo.
     private static final int EMAILS_POR_DIA = 20;
+    // O Deezer bloqueia o servidor inteiro se um só exagerar.
+    private static final int BUSCAS_POR_MINUTO = 60;
 
     private final Cache<String, AtomicInteger> contadores = Caffeine.newBuilder()
             .expireAfterWrite(Duration.ofMinutes(1))
@@ -39,6 +41,12 @@ public class LimiteTentativas {
 
     public void registrarEmail(String ip) {
         if (emails.get(rede(ip), k -> new AtomicInteger()).incrementAndGet() > EMAILS_POR_DIA) throw ApiException.muitosEmails();
+    }
+
+    public void registrarBusca(Long usuarioId) {
+        String chave = "busca|" + usuarioId;
+        somar(chave);
+        if (total(chave) > BUSCAS_POR_MINUTO) throw ApiException.muitasTentativas();
     }
 
     // No IPv6 cada casa recebe uma faixa inteira de endereços, então vale o começo dele.

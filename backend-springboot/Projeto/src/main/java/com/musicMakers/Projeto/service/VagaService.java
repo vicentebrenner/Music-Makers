@@ -32,6 +32,7 @@ public class VagaService {
     private final ConviteBandaRepository conviteRepository;
     private final MembroBandaRepository membroRepository;
     private final AutorizacaoService autorizacao;
+    private final AvisoService avisos;
 
     @Transactional(readOnly = true)
     public VagasResponse procurar(String instrumento, String nivel, String cidade, String estilo, int pagina) {
@@ -69,7 +70,9 @@ public class VagaService {
         vaga.setBanda(bandaRepository.findById(bandaId).orElseThrow());
         vaga.setStatus("ABERTA");
         preencher(vaga, dados);
-        return VagaResponse.de(vagaRepository.save(vaga), null, null, 0L);
+        vagaRepository.save(vaga);
+        if (vaga.aceitaCandidaturas()) avisos.vagaNova(vaga);
+        return VagaResponse.de(vaga, null, null, 0L);
     }
 
     @Transactional

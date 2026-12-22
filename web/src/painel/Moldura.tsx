@@ -125,7 +125,7 @@ export function MolduraPainel() {
         </button>
       </nav>
 
-      {janela === 'avisos' && <Avisos avisos={avisos?.avisos ?? []} escolheBanda={valor.escolhe} aoFechar={() => setJanela(undefined)} />}
+      {janela === 'avisos' && <Avisos avisos={avisos?.avisos ?? []} escolheBanda={(id) => bandas?.some((b) => b.banda.id === id) && valor.escolhe(id)} aoFechar={() => setJanela(undefined)} />}
       {janela === 'sair' && <Confirma titulo={t.painel.sairTitulo} texto={t.painel.sairTexto} botao={t.painel.sair} enviar={sai} aoFechar={() => setJanela(undefined)} />}
       {janela === 'mais' && (
         <Janela titulo={t.painel.mais} aoFechar={() => setJanela(undefined)}>

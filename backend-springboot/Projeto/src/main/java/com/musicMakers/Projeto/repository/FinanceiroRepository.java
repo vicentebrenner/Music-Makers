@@ -1,6 +1,7 @@
 package com.musicMakers.Projeto.repository;
 
 import org.springframework.data.jpa.repository.EntityGraph;
+import com.musicMakers.Projeto.domain.dto.MesCaixaResponse;
 import com.musicMakers.Projeto.domain.dto.PainelResponse;
 import com.musicMakers.Projeto.domain.entity.Financeiro;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -23,4 +24,10 @@ public interface FinanceiroRepository extends JpaRepository<Financeiro, Long> {
                 COUNT(CASE WHEN f.status = 'PENDENTE' THEN 1 END))
             FROM Financeiro f WHERE f.banda.id = :bandaId AND f.dataTransacao >= :inicio AND f.dataTransacao < :fim""")
     PainelResponse.Caixa resumir(Long bandaId, LocalDate inicio, LocalDate fim);
+
+    @Query(nativeQuery = true, value = """
+            SELECT to_char(data_transacao, 'YYYY-MM') AS mes, SUM(CASE WHEN tipo = 'RECEITA' THEN valor ELSE -valor END) AS saldo
+            FROM financeiro WHERE banda_id = :bandaId AND status <> 'PENDENTE' AND data_transacao >= :inicio AND data_transacao < :fim
+            GROUP BY 1 ORDER BY 1""")
+    List<MesCaixaResponse> porMes(Long bandaId, LocalDate inicio, LocalDate fim);
 }

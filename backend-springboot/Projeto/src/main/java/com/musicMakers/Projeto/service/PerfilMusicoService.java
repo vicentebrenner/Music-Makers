@@ -50,6 +50,7 @@ public class PerfilMusicoService {
         Campos.seInformado(dados.publico(), perfil::setPublico);
         Campos.seInformado(dados.mostraEmail(), perfil::setMostraEmail);
         Campos.seInformado(dados.mostraWhatsapp(), perfil::setMostraWhatsapp);
+        Campos.seInformado(dados.avisaVagas(), perfil::setAvisaVagas);
         Campos.seInformado(dados.linkVideos(), v -> perfil.setLinkVideos(Campos.videos(v)));
         if (perfil.isPublico() && usuario.getUsername() == null) throw ApiException.invalido("Escolha um @usuário para ligar sua página.");
         return PerfilCompletoResponseDTO.de(usuario.getUsername(), perfilRepository.save(perfil));

@@ -73,6 +73,32 @@ class MusicosEVagasTest extends ApiTest {
     }
 
     @Test
+    void vagaNovaAvisaSoQuemPediuETocaPorPerto() {
+        vaga(gestor, banda, "");
+        assertThat(avisos(musico)).isEmpty();
+
+        var longe = conta("MUSICO");
+        var baixista = conta("MUSICO");
+        perfil(musico, "{\"avisaVagas\": true}");
+        perfil(longe, "{\"instrumentosPrincipais\": \"Guitarra\", \"estado\": \"SP\", \"avisaVagas\": true}");
+        perfil(baixista, "{\"instrumentosPrincipais\": \"Baixo\", \"estado\": \"RS\", \"avisaVagas\": true}");
+        vaga(gestor, banda, ", \"status\": \"PAUSADA\"");
+        assertThat(avisos(musico)).isEmpty();
+        long vaga = vaga(gestor, banda, "");
+        vaga(gestor, banda, "");
+        var aviso = chamar("GET", "/avisos", musico, null).exige(200);
+        assertThat(aviso.<List<String>>get("$.avisos[*].tipo")).containsExactly("VAGA");
+        assertThat(aviso.id("$.avisos[0].alvoId")).isEqualTo(vaga);
+        assertThat(avisos(longe)).isEmpty();
+        assertThat(avisos(baixista)).isEmpty();
+
+        long outra = banda(gestor);
+        entrarNaBanda(gestor, outra, musico);
+        vaga(gestor, outra, "");
+        assertThat(avisos(musico)).containsExactly("CONVITE", "VAGA");
+    }
+
+    @Test
     void aprovarQuemJaTemConviteNaoRepete() {
         long vaga = vaga(gestor, banda, "");
         convidar(gestor, banda, musico);

@@ -916,6 +916,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/musicas/busca": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["procurar_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/musicas/busca/{id}/andamento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["andamento"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/financeiro/banda/{bandaId}/meses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["porMes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/eventos/banda/{bandaId}/conflitos": {
         parameters: {
             query?: never;
@@ -1388,6 +1436,7 @@ export interface components {
             publico: boolean;
             mostraEmail: boolean;
             mostraWhatsapp: boolean;
+            avisaVagas: boolean;
         };
         PerfilCompletoResponseDTO: {
             username: string;
@@ -1402,6 +1451,7 @@ export interface components {
             publico: boolean;
             mostraEmail: boolean;
             mostraWhatsapp: boolean;
+            avisaVagas: boolean;
         };
         MusicaRequest: {
             nome: string;
@@ -1646,6 +1696,19 @@ export interface components {
             /** Format: int64 */
             prontas: number;
         };
+        MusicaAchadaResponse: {
+            /** Format: int64 */
+            id: number;
+            nome: string;
+            artista: string;
+            /** Format: int32 */
+            duracao: number;
+            link: string;
+        };
+        MesCaixaResponse: {
+            mes: string;
+            saldo: number;
+        };
         AgendaResponse: {
             podeEditar: boolean;
             eventos: components["schemas"]["EventoResponse"][];
@@ -1697,7 +1760,7 @@ export interface components {
             /** Format: int64 */
             id: number;
             /** @enum {string} */
-            tipo: "CONVITE" | "CONVITE_ACEITO" | "CONVITE_RECUSADO" | "CANDIDATURA" | "CANDIDATURA_APROVADA" | "CANDIDATURA_RECUSADA" | "EVENTO_NOVO" | "EVENTO_MUDOU" | "EVENTO_CANCELADO" | "PRESENCA";
+            tipo: "CONVITE" | "CONVITE_ACEITO" | "CONVITE_RECUSADO" | "CANDIDATURA" | "CANDIDATURA_APROVADA" | "CANDIDATURA_RECUSADA" | "EVENTO_NOVO" | "EVENTO_MUDOU" | "EVENTO_CANCELADO" | "PRESENCA" | "VAGA";
             /** Format: int64 */
             bandaId: number;
             banda: string;
@@ -3527,6 +3590,72 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PerfilCompletoResponseDTO"];
+                };
+            };
+        };
+    };
+    procurar_1: {
+        parameters: {
+            query: {
+                nome: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MusicaAchadaResponse"][];
+                };
+            };
+        };
+    };
+    andamento: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": number;
+                };
+            };
+        };
+    };
+    porMes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bandaId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MesCaixaResponse"][];
                 };
             };
         };

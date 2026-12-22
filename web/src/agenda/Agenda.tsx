@@ -11,6 +11,7 @@ import { Vazio } from '../componentes/Vazio'
 import { usePreferencias } from '../preferencias/contexto'
 import { Cartao } from './Cartao'
 import { agora, chave, diaDe, diasDoMes } from './datas'
+import { feriadoDe } from './feriados'
 import { ExcluirEvento, FormularioEvento } from './FormularioEvento'
 import { Mes } from './Mes'
 
@@ -37,6 +38,8 @@ function AgendaDaBanda({ bandaId }: { bandaId: number }) {
   const [excluindo, setExcluindo] = useState<Evento>()
   const dias = diasDoMes(mes)
   const { dados, falhou, recarrega } = useBusca<DadosAgenda>(`/eventos/banda/${bandaId}?de=${chave(dias[0])}&ate=${chave(dias.at(-1)!)}`)
+
+  const feriado = escolhido && feriadoDe(escolhido)
 
   const doMes = chave(mes).slice(0, 7)
   const mesAtual = hoje.startsWith(doMes)
@@ -77,7 +80,10 @@ function AgendaDaBanda({ bandaId }: { bandaId: number }) {
         />
         <div className="grid min-w-0 grid-cols-1 gap-3">
           {escolhido && (
-            <button className={`${estiloLeve} justify-self-start bg-aba`} onClick={() => setEscolhido('')}>{t.agenda.mesTodo}</button>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <button className={`${estiloLeve} bg-aba`} onClick={() => setEscolhido('')}>{t.agenda.mesTodo}</button>
+              {feriado && <b>{t.agenda.feriados[feriado]}</b>}
+            </div>
           )}
           {!dados && !falhou && <Carregando quantos={3} className="" />}
           {lista?.map((evento) => (

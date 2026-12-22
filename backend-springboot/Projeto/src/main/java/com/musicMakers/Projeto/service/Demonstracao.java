@@ -108,6 +108,12 @@ public class Demonstracao {
         lancamento(banda, showPassado, bia, "DESPESA", "Bia Souza", "400.00", hoje.minusDays(5), "Cachê", "PENDENTE");
         lancamento(banda, null, null, "DESPESA", "Cordas e baquetas", "95.90", hoje.minusDays(12), "Equipamento", "PAGO");
         lancamento(banda, show, null, "RECEITA", "Sinal do Festival de Verão", "600.00", hoje.minusDays(1), "Show", "PENDENTE");
+        String[][] antes = {{"900.00", "310.00"}, {"0.00", "240.00"}, {"1500.00", "420.00"}, {"700.00", "180.00"}, {"1200.00", "650.00"}};
+        for (int i = 0; i < antes.length; i++) {
+            LocalDateTime dia = hoje.withDayOfMonth(10).minusMonths(antes.length - i);
+            if (i != 1) lancamento(banda, null, null, "RECEITA", "Cachê", antes[i][0], dia, "Show", "PAGO");
+            lancamento(banda, null, null, "DESPESA", "Aluguel do estúdio", antes[i][1], dia.plusDays(3), "Estúdio", "PAGO");
+        }
     }
 
     private long pessoa(String nome, String email, String tipo) {

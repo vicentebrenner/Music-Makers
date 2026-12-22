@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import com.musicMakers.Projeto.domain.dto.FinanceiroRequest;
 import com.musicMakers.Projeto.domain.dto.FinanceiroUpdateDTO;
 import com.musicMakers.Projeto.domain.dto.FinanceiroResponse;
+import com.musicMakers.Projeto.domain.dto.MesCaixaResponse;
 import com.musicMakers.Projeto.service.FinanceiroService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +33,11 @@ public class FinanceiroController {
     public List<FinanceiroResponse> listar(@PathVariable Long bandaId, @RequestParam(required = false) LocalDate de,
                                            @RequestParam(required = false) LocalDate ate) {
         return financeiroService.listar(bandaId, de, ate);
+    }
+
+    @GetMapping("/banda/{bandaId}/meses")
+    public List<MesCaixaResponse> porMes(@PathVariable Long bandaId) {
+        return financeiroService.porMes(bandaId);
     }
 
     @PostMapping("/banda/{bandaId}")

@@ -15,5 +15,6 @@ public record PerfilUpdateDTO(
         @Size(max = 30, message = "Texto muito longo.") String whatsapp,
         Boolean publico,
         Boolean mostraEmail,
-        Boolean mostraWhatsapp) {
+        Boolean mostraWhatsapp,
+        Boolean avisaVagas) {
 }

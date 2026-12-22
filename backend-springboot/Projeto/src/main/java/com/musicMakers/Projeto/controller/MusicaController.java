@@ -1,5 +1,6 @@
 package com.musicMakers.Projeto.controller;
 
+import com.musicMakers.Projeto.domain.dto.MusicaAchadaResponse;
 import com.musicMakers.Projeto.domain.dto.MusicaRequest;
 import com.musicMakers.Projeto.domain.dto.MusicaUpdateDTO;
 import com.musicMakers.Projeto.domain.dto.MusicaResponse;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -29,6 +31,16 @@ public class MusicaController {
     @GetMapping("/banda/{bandaId}")
     public List<MusicaResponse> listar(@PathVariable Long bandaId) {
         return musicaService.listar(bandaId);
+    }
+
+    @GetMapping("/busca")
+    public List<MusicaAchadaResponse> procurar(@RequestParam String nome) {
+        return musicaService.procurar(nome);
+    }
+
+    @GetMapping("/busca/{id}/andamento")
+    public int andamento(@PathVariable long id) {
+        return musicaService.andamento(id);
     }
 
     @PostMapping("/banda/{bandaId}")

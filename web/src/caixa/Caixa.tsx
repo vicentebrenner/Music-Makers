@@ -18,16 +18,18 @@ import { Vazio } from '../componentes/Vazio'
 import { usePreferencias } from '../preferencias/contexto'
 import { Categorias } from './Categorias'
 import { baixaCsv, paraCampo, reais } from './dinheiro'
+import { Meses } from './Meses'
 import { FormularioLancamento } from './FormularioLancamento'
 
 type Periodo = 'mes' | 'passado' | 'ano' | 'tudo' | 'datas'
+
+const doMes = (inicio: Date) => [chave(inicio), chave(somaDias(new Date(inicio.getFullYear(), inicio.getMonth() + 1, 1), -1))]
 
 function limites(periodo: Periodo, hoje: string) {
   const [ano, mes] = [Number(hoje.slice(0, 4)), Number(hoje.slice(5, 7)) - 1]
   if (periodo === 'ano') return [`${ano}-01-01`, `${ano}-12-31`]
   if (periodo === 'tudo') return ['', '']
-  const inicio = new Date(ano, periodo === 'passado' ? mes - 1 : mes, 1)
-  return [chave(inicio), chave(somaDias(new Date(inicio.getFullYear(), inicio.getMonth() + 1, 1), -1))]
+  return doMes(new Date(ano, periodo === 'passado' ? mes - 1 : mes, 1))
 }
 
 export function Caixa() {
@@ -123,9 +125,22 @@ export function Caixa() {
         )}
       </div>
       {!dados && !falhou && <Carregando className="" />}
-      <div className={`grid grid-cols-1 items-start gap-6 ${temGastos ? 'lg:grid-cols-[1fr_300px]' : ''}`}>
-        {temGastos && <div className="lg:sticky lg:top-10 lg:order-1"><Categorias lancamentos={lista!} /></div>}
-        <div className="grid min-w-0 grid-cols-1 gap-6">
+      <div className="grid grid-cols-1 items-start gap-6 lg:flex">
+        <div className="grid grid-cols-1 gap-3 empty:hidden lg:sticky lg:top-10 lg:order-1 lg:w-[300px] lg:shrink-0">
+          {banda && (
+            <Meses
+              bandaId={banda.banda.id}
+              hoje={hoje}
+              escolhido={de.endsWith('-01') && ate === doMes(new Date(`${de}T12:00`))[1] ? de.slice(0, 7) : undefined}
+              aoEscolher={(mes) => {
+                setPeriodo(mes === hoje.slice(0, 7) ? 'mes' : 'datas')
+                setDatas(doMes(new Date(`${mes}-01T12:00`)))
+              }}
+            />
+          )}
+          {temGastos && <Categorias lancamentos={lista!} />}
+        </div>
+        <div className="grid min-w-0 flex-1 grid-cols-1 gap-6">
           {porDia.map(([dia, doDia]) => (
             <section key={dia}>
               <h2 className="mb-2 pl-1 text-base !leading-snug !font-semibold !tracking-normal text-suave">{diaPorExtenso(dia, idioma)}{!dia.startsWith(hoje.slice(0, 4)) && `, ${dia.slice(0, 4)}`}</h2>

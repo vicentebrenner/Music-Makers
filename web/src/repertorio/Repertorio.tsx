@@ -1,11 +1,13 @@
 import { Check, ChevronDown, ExternalLink, Music, Pencil, Plus, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { enviaDaMusica } from '../api/arquivos'
-import { api, tenta, ErroApi, type Musica, type StatusMusica } from '../api/cliente'
+import { api, tenta, ErroApi, type Musica, type MusicaAchada, type StatusMusica } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
 import { useBanda } from '../banda/contexto'
 import { Anexar, Arquivos, CampoArquivo, TipoArquivo } from '../componentes/Arquivos'
 import { BotaoIcone } from '../componentes/BotaoIcone'
+import { CampoSugestao } from '../componentes/CampoSugestao'
 import { Carregando } from '../componentes/Carregando'
 import { Escolha } from '../componentes/Escolha'
 import { estiloBotao, estiloCampo, estiloIcone } from '../componentes/estilos'
@@ -144,6 +146,40 @@ function FormularioMusica({ bandaId, musica, aoFechar }: { bandaId: number; musi
   // Se só o envio do arquivo falhar, tentar de novo não cria a música outra vez
   const [salva, setSalva] = useState(musica)
   const [temArquivo, setTemArquivo] = useState(false)
+  const [campos, setCampos] = useState({
+    nome: musica?.nome ?? '',
+    origem: musica?.origem ?? '',
+    bpm: String(musica?.bpm ?? ''),
+    duracao: musica?.duracao ? tempo(musica.duracao) : '',
+    link: musica?.link ?? '',
+  })
+  const muda = (novos: Partial<typeof campos>) => setCampos((atuais) => ({ ...atuais, ...novos }))
+  const liga = (nome: keyof typeof campos) => ({ name: nome, value: campos[nome], onChange: (e: ChangeEvent<HTMLInputElement>) => muda({ [nome]: e.target.value }) })
+
+  const [termo, setTermo] = useState('')
+  const [digitado, setDigitado] = useState('')
+  useEffect(() => {
+    const espera = setTimeout(() => setTermo(digitado.trim()), 350)
+    return () => clearTimeout(espera)
+  }, [digitado])
+  const { data: achadas } = useQuery({
+    queryKey: ['musicas', termo],
+    queryFn: () => api<MusicaAchada[]>('GET', `/musicas/busca?${new URLSearchParams({ nome: termo })}`),
+    enabled: termo.length > 2,
+    placeholderData: keepPreviousData,
+    staleTime: Infinity,
+  })
+  const escolhida = useRef(0)
+  const preenche = (m: MusicaAchada) => {
+    escolhida.current = m.id
+    // O link que a pessoa colou fica; o da sugestão anterior sai
+    const link = !campos.link || campos.link.startsWith('https://www.deezer.com/track/') ? m.link : campos.link
+    muda({ nome: m.nome, origem: m.artista, duracao: m.duracao ? tempo(m.duracao) : '', bpm: '', link })
+    api<number>('GET', `/musicas/busca/${m.id}/andamento`).then(
+      (bpm) => bpm > 0 && escolhida.current === m.id && setCampos((atuais) => ({ ...atuais, bpm: atuais.bpm || String(bpm) })),
+      () => {},
+    )
+  }
   return (
     <Janela titulo={musica ? t.agenda.editar : t.repertorio.nova} aoFechar={aoFechar}>
       <Formulario
@@ -162,17 +198,30 @@ function FormularioMusica({ bandaId, musica, aoFechar }: { bandaId: number; musi
           aoFechar()
         }}
       >
-        <Campo rotulo={t.repertorio.nome} name="nome" maxLength={255} defaultValue={musica?.nome} />
-        <Campo rotulo={t.repertorio.artista} name="origem" required={false} maxLength={100} defaultValue={musica?.origem ?? ''} />
+        <CampoSugestao
+          rotulo={t.repertorio.nome}
+          dica={t.repertorio.dicaNome}
+          name="nome"
+          maxLength={255}
+          value={campos.nome}
+          opcoes={digitado.trim().length > 2 ? (achadas ?? []) : []}
+          mostra={(m) => [m.nome, m.artista]}
+          aoDigitar={(nome) => {
+            muda({ nome })
+            setDigitado(nome)
+          }}
+          aoEscolher={preenche}
+        />
+        <Campo rotulo={t.repertorio.artista} {...liga('origem')} required={false} maxLength={100} />
         <Opcoes rotulo={t.repertorio.situacao} name="status" defaultValue={musica?.status ?? 'NOVA'}>
           {situacoes.map((s) => <option key={s} value={s}>{t.repertorio.situacoes[s]}</option>)}
         </Opcoes>
         <div className="grid grid-cols-3 gap-3">
           <Campo rotulo={t.repertorio.tom} name="tom" required={false} maxLength={10} placeholder="Am" defaultValue={musica?.tom ?? ''} />
-          <Campo rotulo="BPM" name="bpm" required={false} type="number" inputMode="numeric" min={0} max={400} placeholder="120" defaultValue={musica?.bpm ?? ''} />
-          <Campo rotulo={t.repertorio.duracao} name="duracao" required={false} maxLength={8} placeholder="3:35" defaultValue={musica?.duracao ? tempo(musica.duracao) : ''} />
+          <Campo rotulo="BPM" {...liga('bpm')} required={false} type="number" inputMode="numeric" min={0} max={400} placeholder="120" />
+          <Campo rotulo={t.repertorio.duracao} {...liga('duracao')} required={false} maxLength={8} placeholder="3:35" />
         </div>
-        <Campo rotulo={t.repertorio.link} dica={t.repertorio.dicaLink} name="link" required={false} maxLength={500} inputMode="url" placeholder="https://" defaultValue={musica?.link ?? ''} />
+        <Campo rotulo={t.repertorio.link} dica={t.repertorio.dicaLink} {...liga('link')} required={false} maxLength={500} inputMode="url" placeholder="https://" />
         {!musica && <CampoArquivo rotulo={t.repertorio.anexo} required={false} onChange={(e) => setTemArquivo(!!e.target.files?.length)} />}
         {temArquivo && <TipoArquivo />}
       </Formulario>

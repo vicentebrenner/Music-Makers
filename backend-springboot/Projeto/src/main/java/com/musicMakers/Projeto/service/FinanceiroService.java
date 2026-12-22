@@ -2,6 +2,7 @@ package com.musicMakers.Projeto.service;
 
 import com.musicMakers.Projeto.domain.dto.ArquivoResponse;
 import com.musicMakers.Projeto.domain.dto.FinanceiroResponse;
+import com.musicMakers.Projeto.domain.dto.MesCaixaResponse;
 import com.musicMakers.Projeto.repository.EventoRepository;
 import com.musicMakers.Projeto.repository.ArquivoRepository;
 import java.util.stream.Collectors;
@@ -25,6 +26,7 @@ import java.util.List;
 public class FinanceiroService {
 
     private static final String MODULO = "financeiro";
+    private static final int MESES = 6;
 
     private final FinanceiroRepository financeiroRepository;
     private final EventoRepository eventoRepository;
@@ -37,6 +39,14 @@ public class FinanceiroService {
         autorizacao.exigirModulo(bandaId, MODULO);
         return montar(financeiroRepository.findByBandaIdAndDataTransacaoBetweenOrderByDataTransacaoDescIdDesc(bandaId,
                 de == null ? LocalDate.of(1900, 1, 1) : de, ate == null ? LocalDate.of(9999, 1, 1) : ate));
+    }
+
+    // Só os meses que tiveram movimento, contando o atual.
+    @Transactional(readOnly = true)
+    public List<MesCaixaResponse> porMes(Long bandaId) {
+        autorizacao.exigirModulo(bandaId, MODULO);
+        LocalDate fim = EventoService.agora().toLocalDate().withDayOfMonth(1).plusMonths(1);
+        return financeiroRepository.porMes(bandaId, fim.minusMonths(MESES), fim);
     }
 
     @Transactional
