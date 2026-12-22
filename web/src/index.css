@@ -28,7 +28,7 @@
   --color-destaque-tinta: var(--destaque-tinta);
 }
 
-/* c = categorias do caixa, nesta ordem (testadas para daltonismo). s = fundo, i = texto e f = forma de cada bloco da página inicial. t = telas de exemplo */
+/* c = categorias do caixa, nesta ordem (testadas para daltonismo). s = fundo, i = texto e f = detalhe de cada bloco da página inicial */
 :root {
   color-scheme: light;
   --fundo: #fff;
@@ -46,10 +46,9 @@
   --destaque-tinta: #fff;
   --s1: #eef0f4; --i1: #17181c; --f1: #d02832;
   --s2: #17181c; --i2: #fff; --f2: #e5404a;
-  --s3: #ffdcdc; --i3: #17181c; --f3: #d02832;
-  --s4: #eef0f4; --i4: #17181c; --f4: #c9ced9;
-  --t-fundo: #fff; --t-tinta: #17181c; --t-suave: #5b5e68; --t-cartao: #f1f2f5;
-  --t-selo: #ffdcdc; --t-selo-tinta: #7a1620; --t-forte: #17181c;
+  --s3: #ffdcdc; --i3: #17181c;
+  --s4: #eef0f4; --i4: #17181c;
+  --t-selo: #ffdcdc; --t-selo-tinta: #7a1620;
   --casco: #2b2d33;
   --sombra: 0 30px 50px #0003;
 }
@@ -71,10 +70,9 @@
   --destaque-tinta: #fff;
   --s1: #1e1e22; --i1: #f4f3f8; --f1: #7c4dff;
   --s2: #2f1478; --i2: #fff; --f2: #9b7bff;
-  --s3: #1e1e22; --i3: #f4f3f8; --f3: #55555e;
-  --s4: #e8e6f0; --i4: #17181c; --f4: #7c4dff;
-  --t-fundo: #17171a; --t-tinta: #f4f3f8; --t-suave: #aeabb8; --t-cartao: #26262b;
-  --t-selo: #36207a; --t-selo-tinta: #ddd3ff; --t-forte: #6936f0;
+  --s3: #1e1e22; --i3: #f4f3f8;
+  --s4: #e8e6f0; --i4: #17181c;
+  --t-selo: #36207a; --t-selo-tinta: #ddd3ff;
   --casco: #3b3b42;
   --sombra: 0 30px 60px #0008;
 }

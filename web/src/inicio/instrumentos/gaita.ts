@@ -1,8 +1,10 @@
 import * as THREE from 'three'
 import type { Tema } from '../../preferencias/contexto'
 import { criaFole } from './fole'
-import { abaula, caixa, chapa, rasgo } from './formas'
-import { estudio, letreiro, perolado, sombraDoChao } from './texturas'
+import { abaula, caixa, chapa, montador, rasgo } from './formas'
+import type { Instrumento } from './palco'
+import { tocaNota } from './som'
+import { letreiro, perolado } from './texturas'
 
 const CORES = {
   claro: { corpo: '#f4f2ee', metal: '#e4e4ea', pano: '#1a1b20', branca: '#f3f0ea', preta: '#121215', couro: '#1b1a1a', botao: '#ffffff', letra: '#17181c', fole: '#1b1c21', aresta: '#d8232e' },
@@ -16,39 +18,8 @@ const NOTA_MAIS_GRAVE = 53
 const SEMITONS = [0, 2, 4, 6, 7, 9, 11]
 
 type Tecla = { objeto: THREE.Mesh; nota: number; z: number; pressao: number; alvo: number }
-export type GaitaMontada = ReturnType<typeof montaGaita>
 
-export function montaGaita(canvas: HTMLCanvasElement, aoTocar: (nota: number) => void) {
-  const semMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches
-  const celular = innerWidth < 800
-  const fim = new AbortController()
-
-  const renderizador = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
-  renderizador.toneMapping = THREE.NeutralToneMapping
-  renderizador.shadowMap.enabled = true
-  renderizador.shadowMap.type = THREE.PCFShadowMap
-  let nitidez = Math.min(devicePixelRatio, celular ? 2 : 1.75)
-  renderizador.setPixelRatio(nitidez)
-
-  const cena = new THREE.Scene()
-  const camera = new THREE.PerspectiveCamera(24, 1, 1, 60)
-  const ambiente = new THREE.PMREMGenerator(renderizador).fromScene(estudio(), 0.02)
-  cena.environment = ambiente.texture
-  cena.environmentIntensity = 0.8
-
-  const luz = new THREE.DirectionalLight('#fff', 2.3)
-  luz.position.set(-4, 6, 8)
-  luz.castShadow = true
-  luz.shadow.mapSize.setScalar(celular ? 1024 : 2048)
-  luz.shadow.radius = 5
-  luz.shadow.bias = -0.0006
-  luz.shadow.normalBias = 0.02
-  Object.assign(luz.shadow.camera, { left: -4.5, right: 4.5, top: 4, bottom: -4, near: 2, far: 20 })
-  const contraluz = new THREE.DirectionalLight('#fff', 1.4)
-  contraluz.position.set(6, 3, -3)
-  cena.add(luz, contraluz)
-
-  let mudou = true
+export function criaGaita(redesenha: () => void): Instrumento {
   const materiais = {
     corpo: new THREE.MeshPhysicalMaterial({ map: perolado(), roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.05, iridescence: 0.22, iridescenceIOR: 1.35 }),
     metal: new THREE.MeshStandardMaterial({ metalness: 1, roughness: 0.2, side: THREE.DoubleSide }),
@@ -57,21 +28,14 @@ export function montaGaita(canvas: HTMLCanvasElement, aoTocar: (nota: number) =>
     preta: new THREE.MeshPhysicalMaterial({ roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.1 }),
     couro: new THREE.MeshStandardMaterial({ roughness: 0.6 }),
     botao: new THREE.MeshPhysicalMaterial({ roughness: 0.2, clearcoat: 1 }),
-    letra: new THREE.MeshStandardMaterial({ map: letreiro(() => (mudou = true)), transparent: true, roughness: 0.35, metalness: 0.3 }),
+    letra: new THREE.MeshStandardMaterial({ map: letreiro(redesenha), transparent: true, roughness: 0.35, metalness: 0.3 }),
     fole: new THREE.MeshStandardMaterial({ roughness: 0.62, vertexColors: true, side: THREE.DoubleSide }),
   }
 
-  const giro = new THREE.Group()
   const gaita = new THREE.Group()
   const baixos = new THREE.Group()
-  cena.add(giro.add(gaita.add(baixos)))
-  const poe = (geo: THREE.BufferGeometry, material: THREE.Material, x: number, y: number, z: number, pai = gaita) => {
-    const objeto = new THREE.Mesh(geo, material)
-    objeto.position.set(x, y, z)
-    objeto.castShadow = objeto.receiveShadow = true
-    pai.add(objeto)
-    return objeto
-  }
+  gaita.add(baixos)
+  const poe = montador(gaita)
 
   // Lado das teclas: corpo, grade, registros e tampas
   poe(caixa(1.42, ALTURA, 1.9, 0.2, 6), materiais.corpo, -0.75, 0, 0)
@@ -134,11 +98,6 @@ export function montaGaita(canvas: HTMLCanvasElement, aoTocar: (nota: number) =>
   const couro = new THREE.ExtrudeGeometry(alca, { depth: 0.5, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.015, bevelSegments: 2, curveSegments: 24 })
   poe(couro, materiais.couro, 0.02, 0, 0.2, baixos)
 
-  const chao = new THREE.Mesh(new THREE.PlaneGeometry(8, 4), new THREE.MeshBasicMaterial({ map: sombraDoChao(), transparent: true, depthWrite: false }))
-  chao.rotation.x = -Math.PI / 2
-  chao.position.y = -2.62
-  cena.add(chao)
-
   const abre = (comprimento: number, angulo: number) => {
     fole.tecido.abre(comprimento, angulo)
     fole.cantos.abre(comprimento, angulo)
@@ -153,132 +112,46 @@ export function montaGaita(canvas: HTMLCanvasElement, aoTocar: (nota: number) =>
     tecla.alvo = 1
     setTimeout(() => {
       tecla.alvo = 0
-      mudou = true
+      redesenha()
     }, 260)
   }
 
-  const mouse = { x: 0, y: 0 }
-  const olhar = { x: 0, y: 0 }
   let sozinha = true
   let tremor = 0
-  let proximoAcorde = 900
+  let proximoAcorde = 0
 
-  const move = (tempo: number) => {
-    const onda = Math.sin(tempo / 1300)
-    tremor *= 0.97
-    abre(1.72 + onda * 0.42 + tremor * 0.12 * Math.sin(tempo / 160), 0.17 + onda * 0.1)
-    olhar.x += (mouse.x - olhar.x) * 0.06
-    olhar.y += (mouse.y - olhar.y) * 0.06
-    if (sozinha && tempo > proximoAcorde) {
+  return {
+    objeto: gaita,
+    alvos: teclas.map(({ objeto }) => objeto),
+    move(tempo) {
+      const onda = Math.sin(tempo / 1300)
+      tremor *= 0.97
+      abre(1.72 + onda * 0.42 + tremor * 0.12 * Math.sin(tempo / 160), 0.17 + onda * 0.1)
+      if (!sozinha || tempo < proximoAcorde) return
       proximoAcorde = tempo + 700 + Math.random() * 700
       const tonica = NOTA_MAIS_GRAVE + 2 + Math.floor(Math.random() * 28)
       teclas.filter(({ nota }) => [0, 4, 7].includes(nota - tonica)).forEach(aperta)
-    }
-  }
-
-  // Aparelho lento: baixa a nitidez aos poucos até a animação ficar lisa
-  let anterior = 0
-  let quadros = 0
-  let soma = 0
-  const poupa = (tempo: number) => {
-    const duracao = tempo - anterior
-    anterior = tempo
-    if (duracao > 200) return
-    soma += duracao
-    if (++quadros < 45) return
-    if (soma / quadros > 22 && nitidez > 1) {
-      nitidez = Math.max(1, nitidez * 0.8)
-      renderizador.setPixelRatio(nitidez)
-    }
-    quadros = soma = 0
-  }
-
-  const quadro = (tempo: number) => {
-    if (semMovimento && !mudou) return
-    mudou = false
-    if (!semMovimento) {
-      move(tempo)
-      poupa(tempo)
-    }
-    for (const tecla of teclas) {
-      if (tecla.pressao === tecla.alvo) continue
-      const falta = tecla.alvo - tecla.pressao
-      tecla.pressao = semMovimento || Math.abs(falta) < 0.01 ? tecla.alvo : tecla.pressao + falta * 0.35
-      tecla.objeto.position.z = tecla.z - tecla.pressao * 0.06
-      tecla.objeto.rotation.y = -tecla.pressao * 0.05
-    }
-    giro.rotation.set(0.1 + olhar.y * 0.14, -0.2 + olhar.x * 0.42 + (semMovimento ? 0 : Math.min(0.5, scrollY / 1600)), 0)
-    renderizador.render(cena, camera)
-  }
-
-  const tamanho = new ResizeObserver(() => {
-    const { clientWidth, clientHeight } = canvas
-    if (!clientWidth) return
-    renderizador.setSize(clientWidth, clientHeight, false)
-    const meiaAltura = Math.tan(THREE.MathUtils.degToRad(12))
-    camera.aspect = clientWidth / clientHeight
-    camera.position.set(0, 0.35, Math.max(2.75, 3.25 / camera.aspect) / meiaAltura + 1)
-    camera.lookAt(0, -0.12, 0)
-    camera.updateProjectionMatrix()
-    mudou = true
-    quadro(anterior)
-  })
-  tamanho.observe(canvas)
-
-  // Fora da tela, para de desenhar
-  const visivel = new IntersectionObserver(([{ isIntersecting }]) => renderizador.setAnimationLoop(isIntersecting ? quadro : null))
-  visivel.observe(canvas)
-
-  addEventListener(
-    'pointermove',
-    (e) => {
-      mouse.x = e.clientX / innerWidth - 0.5
-      mouse.y = e.clientY / innerHeight - 0.5
     },
-    { passive: true, signal: fim.signal },
-  )
-
-  const mira = new THREE.Raycaster()
-  canvas.addEventListener(
-    'click',
-    (e) => {
-      const area = canvas.getBoundingClientRect()
-      const ponto = new THREE.Vector2(((e.clientX - area.left) / area.width) * 2 - 1, 1 - ((e.clientY - area.top) / area.height) * 2)
-      mira.setFromCamera(ponto, camera)
-      const acerto = mira.intersectObjects(teclas.map(({ objeto }) => objeto))[0]
-      const tecla = teclas.find(({ objeto }) => objeto === acerto?.object)
-      if (!tecla) return
+    ajusta(semMovimento) {
+      for (const tecla of teclas) {
+        if (tecla.pressao === tecla.alvo) continue
+        const falta = tecla.alvo - tecla.pressao
+        tecla.pressao = semMovimento || Math.abs(falta) < 0.01 ? tecla.alvo : tecla.pressao + falta * 0.35
+        tecla.objeto.position.z = tecla.z - tecla.pressao * 0.06
+        tecla.objeto.rotation.y = -tecla.pressao * 0.05
+      }
+    },
+    toca(alvo) {
+      const tecla = teclas.find(({ objeto }) => objeto === alvo)!
       sozinha = false
       tremor = 1
-      mudou = true
       aperta(tecla)
-      aoTocar(tecla.nota)
+      tocaNota(tecla.nota)
     },
-    { signal: fim.signal },
-  )
-
-  return {
     pinta(tema: Tema) {
       const cores = CORES[tema]
       for (const peca of PECAS) materiais[peca].color.set(cores[peca])
-      const pano = new THREE.Color(cores.fole)
-      const aresta = new THREE.Color(cores.aresta)
-      fole.tecido.pinta(pano, aresta)
-      mudou = true
-    },
-    desmonta() {
-      fim.abort()
-      tamanho.disconnect()
-      visivel.disconnect()
-      renderizador.setAnimationLoop(null)
-      cena.traverse((objeto) => {
-        if (!(objeto instanceof THREE.Mesh)) return
-        objeto.geometry.dispose()
-        objeto.material.map?.dispose()
-        objeto.material.dispose()
-      })
-      ambiente.dispose()
-      renderizador.dispose()
+      fole.tecido.pinta(new THREE.Color(cores.fole), new THREE.Color(cores.aresta))
     },
   }
 }

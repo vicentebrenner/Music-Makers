@@ -7,16 +7,17 @@ export function Atalhos() {
   const { tema, idioma, t, escolheTema, escolheIdioma } = usePreferencias()
   const claro = tema === 'claro'
   const rotuloTema = claro ? t.usarTemaEscuro : t.usarTemaClaro
+  const outro = idioma === 'en' ? 'PT' : 'EN'
 
   return (
     <div className="flex">
       <button
         className={estilo}
-        aria-label={t.trocarIdioma}
+        aria-label={`${outro}: ${t.trocarIdioma}`}
         title={t.trocarIdioma}
         onClick={() => escolheIdioma(idioma === 'en' ? 'pt-BR' : 'en')}
       >
-        {idioma === 'en' ? 'PT' : 'EN'}
+        {outro}
       </button>
       <button
         className={estilo}

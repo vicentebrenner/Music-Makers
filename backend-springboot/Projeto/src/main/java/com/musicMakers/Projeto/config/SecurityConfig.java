@@ -53,6 +53,7 @@ public class SecurityConfig {
                         .anyRequest().permitAll())
                 .headers(h -> h
                         .contentSecurityPolicy(csp -> csp.policyDirectives(CSP.formatted(armazenamento.replaceFirst("(?<=[^/])/(?=[^/]).*", ""))))
+                        .permissionsPolicyHeader(p -> p.policy("camera=(), microphone=(), geolocation=(), payment=(), usb=()"))
                         .referrerPolicy(r -> r.policy(ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
                         .crossOriginOpenerPolicy(c -> c.policy(CrossOriginOpenerPolicy.SAME_ORIGIN_ALLOW_POPUPS)))
                 .exceptionHandling(e -> e.authenticationEntryPoint((request, response, erro) -> {

@@ -9,6 +9,7 @@ import { Agenda } from './agenda/Agenda'
 import { memoria } from './api/useBusca'
 import { Banda } from './banda/Banda'
 import { Caixa } from './caixa/Caixa'
+import { Canonica } from './componentes/Canonica'
 import { Falhou } from './componentes/Falhou'
 import { NaoEncontrada } from './componentes/NaoEncontrada'
 import { Quebrou } from './componentes/Quebrou'
@@ -43,6 +44,7 @@ const rotas = createBrowserRouter([
           <Outlet />
           <ScrollRestoration />
           <Falhou />
+          <Canonica />
         </Sessao>
       </Preferencias>
     ),

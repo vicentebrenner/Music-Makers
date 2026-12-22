@@ -269,7 +269,11 @@ class MusicosEVagasTest extends ApiTest {
                 {"titulo": "<script>$1", "instrumento": "Baixo"}""").exige(200).id("$.id");
         var pagina = abrir("/v/" + vaga);
         assertThat(pagina.statusCode()).isEqualTo(200);
-        assertThat(pagina.body()).contains("&lt;script&gt;$1 · Banda Teste").doesNotContain("<script>$1");
+        assertThat(pagina.body()).contains("<title>&lt;script&gt;$1 · Banda Teste | Music Makers</title>", "og:title\" content=\"&lt;script&gt;$1", "/compartilhar.jpg")
+                .doesNotContain("<script>$1");
+        assertThat(pagina.headers().firstValue("X-Robots-Tag")).hasValue("all");
+        String convite = chamar("POST", "/convites/link/" + banda, gestor, null).exige(200).get("$.token");
+        assertThat(abrir("/c/" + convite).headers().firstValue("X-Robots-Tag")).hasValue("noindex");
         assertThat(abrir("/v/999999").statusCode()).isEqualTo(404);
         assertThat(abrir("/m/nao-existe").body()).contains("<title>site</title>");
     }

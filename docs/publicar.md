@@ -27,6 +27,12 @@ openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in dia-21.dump.enc -out banco.
 pg_restore --no-owner --no-privileges --schema=public --dbname "postgresql://usuario@endereco:5432/banco" banco.dump
 ```
 
+## Voltar uma versão
+
+- Rápido: no Render, em Events, escolher a publicação anterior e usar Rollback. Ele desliga a publicação automática; ligar de novo depois.
+- Pelo git: `git revert` do commit com problema e `git push`.
+- O banco não volta junto. Migração que apaga coluna precisa de um backup antes (Actions > Backup do banco > Run workflow).
+
 ## Conferir depois de publicar
 
 - `https://musicmakers.vicentebrenner.com/api/sessao` responde 204.

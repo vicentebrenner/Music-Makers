@@ -14,10 +14,49 @@ test.describe('sem conta', () => {
   for (const caminho of ['/', '/sobre', '/privacidade', '/entrar', '/cadastro']) {
     await page.goto(caminho)
     await expect(page.locator('h1').first()).toBeVisible()
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', new RegExp(`${caminho}$`))
     await semFalhasDeAcessibilidade(page)
   }
   await page.goto('/pagina-que-nao-existe')
   await expect(page.getByText('saiu do tom')).toBeVisible()
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex')
+  })
+
+  test('página inicial deixa experimentar agenda, cachê, músicas e mapa', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2027-03-10T12:00:00-03:00'))
+    await page.goto('/')
+    await expect(page.getByText('3 de 5 confirmados')).toBeVisible()
+    await page.getByRole('button', { name: 'Vou', exact: true }).click()
+    await expect(page.getByText('4 de 5 confirmados')).toBeVisible()
+    await page.getByRole('button', { name: /17 de março/ }).click()
+    await page.getByRole('button', { name: 'Marcar um ensaio' }).click()
+    await expect(page.getByRole('button', { name: /17 de março, Ensaio/ })).toBeVisible()
+
+    const parte = page.getByText('Para cada um', { exact: true }).locator('..')
+    await expect(parte).toContainText('514')
+    await page.getByRole('button', { name: /^Som/ }).click()
+    await page.getByRole('button', { name: 'Uma pessoa a menos' }).click()
+    await expect(parte).toContainText('762')
+
+    await page.getByRole('button', { name: 'Tocar Vento norte' }).click()
+    await page.getByRole('button', { name: 'Pausar Vento norte' }).click()
+    await expect(page.getByRole('button', { name: 'Tocar Vento norte' })).toBeVisible()
+
+    await page.getByRole('button', { name: 'Baixo' }).click()
+    await page.getByRole('button', { name: 'Davi Melo, Uruguaiana, 55%' }).click()
+    await expect(page.getByText('Baixo · Uruguaiana')).toBeVisible()
+    await semFalhasDeAcessibilidade(page)
+  })
+
+  test('buscadores e redes sociais acham o que precisam', async ({ request }) => {
+    const html = await (await request.get('/')).text()
+    const imagem = html.match(/og:image" content="https:\/\/[^/]+([^"]+)"/)![1]
+    expect((await request.get(imagem)).headers()['content-type']).toBe('image/jpeg')
+    expect(JSON.parse(html.match(/ld\+json">([\s\S]+?)<\/script>/)![1]).name).toBe('Music Makers')
+    expect(await (await request.get('/robots.txt')).text()).toContain('/sitemap.xml')
+    for (const [, caminho] of (await (await request.get('/sitemap.xml')).text()).matchAll(/<loc>https:\/\/[^/]+([^<]+)/g)) {
+      expect((await request.get(caminho)).status(), caminho).toBe(200)
+    }
   })
 
   test('cadastro pede o tipo de conta e a mesma senha duas vezes', async ({ page }) => {

@@ -66,25 +66,37 @@ public class PaginaController {
         return pagina(() -> {
             var c = conviteService.abrirLink(token);
             return new Resumo(c.banda() + " chamou você para a banda", juntar(c.generoMusical(), c.cidade(), c.estado()), c.foto());
-        });
+        }, false);
     }
 
     private ResponseEntity<String> pagina(Supplier<Resumo> busca) throws IOException {
+        return pagina(busca, true);
+    }
+
+    private ResponseEntity<String> pagina(Supplier<Resumo> busca, boolean indexa) throws IOException {
         String html = new ClassPathResource("static/index.html").getContentAsString(StandardCharsets.UTF_8);
         int status = 200;
         try {
             Resumo resumo = busca.get();
-            html = html.replaceFirst("<meta name=\"description\"[^>]*>", "").replaceFirst("<title>.*</title>", Matcher.quoteReplacement("""
-                    <title>%1$s | Music Makers</title>
-                    <meta name="description" content="%2$s" />
-                    <meta property="og:title" content="%1$s" />
-                    <meta property="og:description" content="%2$s" />%3$s""".formatted(seguro(resumo.titulo()), seguro(resumo.texto()), resumo.foto() == null ? ""
-                    : "<meta property=\"og:image\" content=\"" + frontendUrl + "/api/publico/fotos/" + resumo.foto() + ".jpg\" />")));
+            html = html.replaceFirst("<title>.*</title>", Matcher.quoteReplacement("<title>" + seguro(resumo.titulo()) + " | Music Makers</title>"));
+            html = troca(html, "og:title", resumo.titulo());
+            html = troca(html, "description", resumo.texto());
+            html = troca(html, "og:description", resumo.texto());
+            if (resumo.foto() != null) {
+                html = troca(html, "og:image", frontendUrl + "/api/publico/fotos/" + resumo.foto() + ".jpg");
+                html = troca(html, "og:image:width", "512");
+                html = troca(html, "og:image:height", "512");
+                html = troca(html, "twitter:card", "summary");
+            }
         } catch (ApiException e) {
             status = 404;
         }
         return ResponseEntity.status(status).contentType(new MediaType(MediaType.TEXT_HTML, StandardCharsets.UTF_8))
-                .cacheControl(CacheControl.noCache().cachePrivate()).body(html);
+                .cacheControl(CacheControl.noCache().cachePrivate()).header("X-Robots-Tag", indexa ? "all" : "noindex").body(html);
+    }
+
+    private static String troca(String html, String nome, String valor) {
+        return html.replaceFirst("(=\"" + nome + "\" content=\")[^\"]*", "$1" + Matcher.quoteReplacement(seguro(valor)));
     }
 
     private static String seguro(String texto) {

@@ -1,27 +1,17 @@
 import './inicio.css'
-import { useState, type CSSProperties } from 'react'
+import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Atalhos } from '../componentes/Atalhos'
 import { BotaoLink } from '../componentes/Botao'
 import { BotaoDemo } from '../conta/BotaoDemo'
 import { Chamada, Rodape, Topo } from '../componentes/Moldura'
-import { Inicial } from '../componentes/Inicial'
 import { pareceLogado, useSessao } from '../conta/contexto'
 import { usePreferencias } from '../preferencias/contexto'
-import { Gaita } from './gaita/Gaita'
-import { Telefone } from './Telas'
-
-// Os três recursos com telefone. O primeiro ocupa a linha toda
-const recursos = [
-  { tela: 'agenda', raio: '32%', cor: 1 },
-  { tela: 'caixa', raio: '50% 50% 12% 50%', cor: 2 },
-  { tela: 'repertorio', raio: '50% 18%', cor: 3 },
-] as const
-
-const candidatos = [
-  { nome: 'Lia Prado', cidade: 'São Leopoldo', nota: 100 },
-  { nome: 'Teo Lima', cidade: 'Canoas', nota: 82 },
-  { nome: 'Nina Reis', cidade: 'Novo Hamburgo', nota: 74 },
-]
+import type { Textos } from '../preferencias/pt'
+import { Agenda } from './Agenda'
+import { Cache } from './Cache'
+import { Instrumentos } from './instrumentos/Instrumentos'
+import { Mapa } from './Mapa'
+import { Tocador } from './Tocador'
 
 const cores = (n: number) => ({ background: `var(--s${n})`, color: `var(--i${n})` })
 
@@ -49,66 +39,49 @@ function Abertura() {
           </>
         )}
       </div>
-      <Gaita />
-      <p className="px-4 pb-9 text-[15px] text-suave">{t.inicio.dica}</p>
+      <Instrumentos />
     </header>
   )
 }
 
-function Recursos() {
-  const { t } = usePreferencias()
+type SecaoProps = { nome: keyof Textos['inicio']['recursos']; cor: number; larga?: boolean; children: ReactNode }
+
+function Secao({ nome, cor, larga, children }: SecaoProps) {
+  const [titulo, texto] = usePreferencias().t.inicio.recursos[nome]
   return (
-    <main id="app" className="m-3 grid gap-3 md:grid-cols-2">
-      {recursos.map(({ tela, raio, cor }, i) => {
-        const [titulo, texto] = t.inicio.recursos[tela]
-        return (
-          <section
-            key={tela}
-            className={`grid items-center gap-10 overflow-clip rounded-secao px-[max(4vw,20px)] pt-[clamp(44px,5vw,84px)] text-center transition-colors duration-500 ${i === 0 ? 'md:col-span-2 md:grid-cols-2 md:gap-6 md:text-left' : ''}`}
-            style={cores(cor)}
-          >
-            <div className={`rola ${i === 0 ? 'md:pb-[clamp(44px,5vw,84px)]' : ''}`}>
-              <h2 className={i === 0 ? 'text-titulo' : 'text-[clamp(2.25rem,4.2vw,4rem)]'}>{titulo}</h2>
-              <p className={`mx-auto mt-4 max-w-[32ch] text-apoio ${i === 0 ? 'md:mx-0' : ''}`}>{texto}</p>
-            </div>
-            <div className="palco h-[clamp(330px,40vw,500px)]" style={{ '--forma': `var(--f${cor})`, '--raio': raio } as CSSProperties}>
-              <Telefone tela={tela} />
-            </div>
-          </section>
-        )
-      })}
-      <Combinam />
-    </main>
+    <section
+      className={`grid min-w-0 content-start gap-8 overflow-clip rounded-secao px-[max(3.5vw,16px)] py-[clamp(44px,5vw,84px)] transition-colors duration-500 ${larga ? 'lg:col-span-2 lg:grid-cols-2 lg:items-center lg:gap-14' : ''}`}
+      style={cores(cor)}
+    >
+      <div className={`rola max-lg:text-center ${nome === 'agenda' ? 'lg:self-end' : ''}`}>
+        <h2 className={larga ? 'text-titulo' : 'text-[clamp(2.25rem,4.2vw,4rem)]'}>{titulo}</h2>
+        <p className="mt-4 max-w-[34ch] text-apoio max-lg:mx-auto">{texto}</p>
+      </div>
+      {children}
+    </section>
   )
 }
 
-function Combinam() {
-  const { t } = usePreferencias()
-  const [titulo, texto] = t.inicio.recursos.vagas
+function Recursos() {
+  const { t, tema, idioma } = usePreferencias()
+  const lingua = idioma === 'en' ? 'en' : 'pt'
   return (
-    <section className="grid items-center gap-10 overflow-clip rounded-secao px-[max(5vw,20px)] py-[clamp(48px,6vw,96px)] transition-colors duration-500 md:col-span-2 md:grid-cols-2" style={cores(4)}>
-      <div className="rola max-md:text-center">
-        <h2 className="text-titulo">{titulo}</h2>
-        <p className="mt-4 max-w-[32ch] text-apoio max-md:mx-auto">{texto}</p>
-      </div>
-      <ul className="mx-auto grid w-full max-w-md gap-3" aria-hidden="true">
-        <li className="rola rounded-3xl bg-destaque p-5 text-destaque-tinta">
-          {t.telas.vagaAberta}
-          <b className="block text-3xl leading-tight font-[850] tracking-tight">{t.telas.baterista}</b>
-        </li>
-        {candidatos.map(({ nome, cidade, nota }) => (
-          <li key={nome} className="rola flex items-center gap-4 rounded-3xl bg-fundo p-4 text-tinta">
-            <Inicial nome={nome} />
-            <span className="min-w-0 flex-1">
-              <b className="block truncate">{nome}</b>
-              <span className="text-[15px] text-suave">{cidade}</span>
-              <span className="mt-1.5 block h-2 rounded-full bg-aba"><i className="block h-full rounded-full bg-destaque" style={{ width: `${nota}%` }} /></span>
-            </span>
-            <b className="text-3xl font-[850] tracking-tight">{nota}%</b>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <main id="app" className="m-3 grid gap-3 lg:grid-cols-2">
+      <Secao nome="agenda" cor={1} larga><Agenda /></Secao>
+      <Secao nome="caixa" cor={2}><Cache /></Secao>
+      <Secao nome="repertorio" cor={3}><Tocador /></Secao>
+      <Secao nome="vagas" cor={4} larga><Mapa /></Secao>
+      <Secao nome="celular" cor={3} larga>
+        <div className="palco -mb-[clamp(44px,5vw,84px)] h-[clamp(290px,44vw,520px)] grid-cols-[auto_auto] justify-center gap-[4%]" style={{ '--forma': 'var(--f1)', '--raio': '32%' } as CSSProperties}>
+          {[`painel-${lingua}-${tema}`, `palco-${lingua}`].map((foto, i) => (
+            <div key={i} className={`fone ${i ? 'mt-[14%]' : ''}`}>
+              <div className="casco" />
+              <img src={`/telas/${foto}.webp`} alt={t.inicio.fotos[i]} width={600} height={1200} loading="lazy" />
+            </div>
+          ))}
+        </div>
+      </Secao>
+    </main>
   )
 }
 

@@ -32,7 +32,7 @@ export function chapa(largura: number, altura: number, raio: number, rasgos: THR
   forma.absarc(-x, y, raio, volta, 2 * volta)
   forma.absarc(-x, -y, raio, 2 * volta, 3 * volta)
   forma.absarc(x, -y, raio, 3 * volta, 4 * volta)
-  forma.holes = rasgos
+  forma.holes.push(...rasgos)
   return new THREE.ExtrudeGeometry(forma, {
     depth: 0.03,
     bevelEnabled: true,
@@ -53,4 +53,13 @@ export function abaula(geo: THREE.BufferGeometry, forcaX: number, forcaY: number
     n.setXYZ(i, v.x, v.y, v.z)
   }
   return geo
+}
+
+// Põe uma peça no lugar, com sombra. Sem dizer onde, ela entra no instrumento
+export const montador = (instrumento: THREE.Group) => (geo: THREE.BufferGeometry, material: THREE.Material | THREE.Material[], x: number, y: number, z: number, pai: THREE.Object3D = instrumento) => {
+  const objeto = new THREE.Mesh(geo, material)
+  objeto.position.set(x, y, z)
+  objeto.castShadow = objeto.receiveShadow = true
+  pai.add(objeto)
+  return objeto
 }

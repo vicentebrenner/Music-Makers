@@ -43,6 +43,7 @@ export function Rodape() {
     <footer className="flex flex-wrap items-center gap-x-7 gap-y-3 px-[max(5vw,20px)] pt-6 pb-9 text-[15px]">
       <Link className="py-2" to="/sobre">{t.sobre}</Link>
       <Link className="py-2" to="/privacidade">{t.privacidade.titulo}</Link>
+      <a className="py-2" href="mailto:contato@vicentebrenner.com">{t.contato}</a>
     </footer>
   )
 }
