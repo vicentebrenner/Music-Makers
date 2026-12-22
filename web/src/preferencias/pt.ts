@@ -9,6 +9,7 @@ export const pt = {
     ver: 'Ver uma demonstração',
     aviso: 'Demonstração com uma banda fictícia: dá para olhar tudo, mas nada é salvo.',
   },
+  abrindo: 'Afinando os instrumentos… A primeira abertura do dia pode levar até um minuto.',
   semInternet: 'Sem internet. Você vê o que já estava no aparelho; para mudar algo, conecte-se de novo.',
   usarTemaClaro: 'Usar tema claro',
   usarTemaEscuro: 'Usar tema escuro',

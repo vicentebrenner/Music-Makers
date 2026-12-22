@@ -1,5 +1,5 @@
 import { CalendarDays, CircleUserRound, Ellipsis, Home, LogOut, Megaphone, Music, Settings, Users, Wallet } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import type { MinhaBanda, Modulo } from '../api/cliente'
 import { useBusca } from '../api/useBusca'
@@ -23,12 +23,17 @@ export function MolduraPainel() {
   const vai = useNavigate()
   const { dados: bandas, falhou, recarrega } = useBusca<MinhaBanda[]>(usuario?.pronto ? '/bandas' : null)
   const [escolhida, setEscolhida] = useState(() => Number(localStorage.getItem('banda')))
+  // Já pede o painel da última banda usada, sem esperar a lista de bandas
+  useBusca(usuario?.pronto && escolhida && pathname === '/painel' ? `/painel?banda=${escolhida}` : null)
+  const banda = bandas?.find((b) => b.banda.id === escolhida) ?? bandas?.[0]
+  useEffect(() => {
+    if (banda) localStorage.setItem('banda', String(banda.banda.id))
+  }, [banda])
   const avisos = useAvisos(usuario?.pronto ?? false)
   const [janela, setJanela] = useState<'avisos' | 'mais'>()
   if (!usuario) return null
   if (!usuario.pronto) return <Navigate to="/comeco" replace />
 
-  const banda = bandas?.find((b) => b.banda.id === escolhida) ?? bandas?.[0]
   const valor: ValorBanda = {
     banda,
     bandas: bandas ?? [],

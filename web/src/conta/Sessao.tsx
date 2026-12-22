@@ -50,14 +50,20 @@ export function Sessao({ children }: { children: ReactNode }) {
   return <ContextoSessao value={{ usuario, entra, atualiza, sai }}>{children}</ContextoSessao>
 }
 
+// Só aparece se demorar: no plano grátis o servidor dorme sem acesso
+function Abrindo() {
+  const { t } = usePreferencias()
+  return <p role="status" className="aparece-depois grid min-h-svh place-items-center px-6 text-center text-xl font-bold">{t.abrindo}</p>
+}
+
 export function SoComConta() {
   const { usuario } = useSessao()
-  if (usuario === undefined) return null
+  if (usuario === undefined) return <Abrindo />
   return usuario ? <Outlet /> : <Navigate to="/entrar" replace />
 }
 
 export function SoSemConta() {
   const { usuario } = useSessao()
-  if (usuario === undefined) return null
+  if (usuario === undefined) return <Abrindo />
   return usuario ? <Navigate to={usuario.pronto ? volta() : '/comeco'} replace /> : <Outlet />
 }

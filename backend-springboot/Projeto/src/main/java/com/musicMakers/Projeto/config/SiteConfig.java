@@ -5,6 +5,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.http.CacheControl;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.web.servlet.resource.EncodedResourceResolver;
 import org.springframework.web.servlet.resource.PathResourceResolver;
 
 import java.io.IOException;
@@ -20,7 +21,10 @@ public class SiteConfig implements WebMvcConfigurer {
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         // O nome desses arquivos muda a cada versão, então podem ficar guardados no navegador.
         registry.addResourceHandler("/assets/**").addResourceLocations(PASTA + "assets/")
-                .setCacheControl(CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable());
+                .setCacheControl(CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable())
+                .resourceChain(true)
+                // O Dockerfile já deixa a versão .gz pronta: compactar na hora é lento no plano grátis.
+                .addResolver(new EncodedResourceResolver());
         registry.addResourceHandler("/**").addResourceLocations(PASTA)
                 .setCacheControl(CacheControl.noCache())
                 .resourceChain(true)

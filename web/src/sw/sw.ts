@@ -35,12 +35,15 @@ self.addEventListener('fetch', (e) => {
 async function primeiroRede(request: Request, cache: string, chave: string | Request = request) {
   try {
     const resposta = await fetch(request)
+    // 503 é o Render acordando o servidor: melhor o app já guardado que a tela dele
+    if (resposta.status === 503) throw resposta
     if (resposta.status === 204 && cache === DADOS) await caches.delete(DADOS)
     else if (resposta.ok) await (await caches.open(cache)).put(chave, resposta.clone())
     return resposta
   } catch (erro) {
     const salvo = await caches.match(chave, { cacheName: cache })
     if (salvo) return salvo
+    if (erro instanceof Response) return erro
     throw erro
   }
 }

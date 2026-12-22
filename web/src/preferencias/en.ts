@@ -11,6 +11,7 @@ export const en: Textos = {
     ver: 'See a demo',
     aviso: 'Demo with a made-up band: you can look at everything, but nothing is saved.',
   },
+  abrindo: 'Tuning up… The first visit of the day can take up to a minute.',
   semInternet: 'No internet. You can see what was already on this device; to change anything, connect again.',
   usarTemaClaro: 'Use light theme',
   usarTemaEscuro: 'Use dark theme',
