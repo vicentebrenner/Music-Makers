@@ -74,7 +74,7 @@ export function Palco({ musicas, aoFechar }: { musicas: Musica[]; aoFechar: () =
             )}
             {atual.duracao && <li className="text-suave tabular-nums">{tempo(atual.duracao)}</li>}
           </ul>
-          {atual.arquivos && atual.arquivos.length > 0 && <div className="[&_li]:!bg-aba [&_li]:!text-lg"><Arquivos arquivos={atual.arquivos} /></div>}
+          {atual.arquivos && atual.arquivos.length > 0 && <div className="[&_li]:rounded-full [&_li]:!bg-aba [&_li]:!text-lg"><Arquivos arquivos={atual.arquivos} /></div>}
         </div>
         <div>
           <p className="mb-[min(1rem,2vh)] truncate text-xl text-suave">{seguinte ? <>{t.show.aSeguir} <b className="text-tinta">{seguinte.nome}</b></> : t.show.ultima}</p>

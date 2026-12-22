@@ -1,8 +1,9 @@
 import { FileText, Paperclip, X } from 'lucide-react'
 import { useState, type ComponentProps } from 'react'
-import { abreArquivo, enviaArquivo } from '../api/arquivos'
+import { abreArquivo, enviaArquivo, enviaDaMusica, TODOS } from '../api/arquivos'
 import { ErroApi, type Arquivo } from '../api/cliente'
 import { memoria } from '../api/useBusca'
+import { instrumentos, noIdioma } from '../perfil/listas'
 import { usePreferencias } from '../preferencias/contexto'
 import { Erro } from './Aviso'
 import { BotaoIcone } from './BotaoIcone'
@@ -12,14 +13,21 @@ import { Janela } from './Janela'
 
 const estilo = 'flex min-h-11 max-w-full items-center gap-2 rounded-full px-4 text-[15px] font-semibold'
 
+// Cada um lê de um jeito: cifra para o violão, partitura para a gaita, letra para quem canta
 export function TipoArquivo() {
-  const { t } = usePreferencias()
+  const { t, idioma } = usePreferencias()
   return (
-    <Opcoes rotulo={t.agenda.tipo} name="tipo" defaultValue="PARTITURA">
-      {(['PARTITURA', 'CIFRA', 'LETRA'] as const).map((tipo) => (
-        <option key={tipo} value={tipo}>{t.arquivos.tipos[tipo]}</option>
-      ))}
-    </Opcoes>
+    <div className="grid grid-cols-2 gap-3">
+      <Opcoes rotulo={t.agenda.tipo} name="tipo" defaultValue="PARTITURA">
+        {(['PARTITURA', 'CIFRA', 'TABLATURA', 'LETRA'] as const).map((tipo) => (
+          <option key={tipo} value={tipo}>{t.arquivos.tipos[tipo]}</option>
+        ))}
+      </Opcoes>
+      <Opcoes rotulo={t.arquivos.paraQuem} name="instrumento" defaultValue={TODOS}>
+        <option value={TODOS}>{t.arquivos.todos}</option>
+        {Object.keys(instrumentos).map((nome) => <option key={nome} value={nome}>{noIdioma(nome, instrumentos, idioma)}</option>)}
+      </Opcoes>
+    </div>
   )
 }
 
@@ -39,29 +47,38 @@ export function CampoArquivo(props: ComponentProps<typeof Campo>) {
 
 // Sem dono, a lista é só para abrir
 export function Arquivos({ arquivos, dono, comprovante }: { arquivos: Arquivo[]; dono?: number; comprovante?: boolean }) {
-  const { t } = usePreferencias()
+  const { t, idioma } = usePreferencias()
   const [erro, setErro] = useState('')
+  const [todos, setTodos] = useState(false)
   const [excluindo, setExcluindo] = useState<Arquivo>()
   const abre = (id: number) => {
     setErro('')
     abreArquivo(id).catch((e) => setErro((e instanceof ErroApi && e.message) || t.formulario.semConexao))
   }
 
+  // Primeiro o do instrumento da pessoa e o que serve para todos. O dos outros fica a um toque
+  const meus = arquivos.filter((a) => a.meu)
+  const lista = todos || meus.length === 0 ? arquivos : meus
+  const nome = (a: Arquivo) => (comprovante ? a.nome : `${t.arquivos.tipos[a.tipo]}${a.instrumento ? ` · ${noIdioma(a.instrumento, instrumentos, idioma)}` : ''}: ${a.nome}`)
+
   if (arquivos.length === 0) return null
   return (
     <>
       <ul className="flex flex-wrap gap-2">
-        {arquivos.map((arquivo) => (
+        {lista.map((arquivo) => (
           <li key={arquivo.id} className={`${estilo} bg-fundo ${dono ? 'pr-1' : ''}`}>
             <button className="flex min-h-11 min-w-0 items-center gap-2" onClick={() => abre(arquivo.id)}>
               <FileText size={18} className="shrink-0" />
-              <span className="truncate">{comprovante ? arquivo.nome : `${t.arquivos.tipos[arquivo.tipo]}: ${arquivo.nome}`}</span>
+              <span className="truncate">{nome(arquivo)}</span>
             </button>
             {dono && (
               <BotaoIcone nome={t.agenda.excluir} alvo={arquivo.nome} Icone={X} className="!size-9 hover:bg-aba" aoClicar={() => setExcluindo(arquivo)} />
             )}
           </li>
         ))}
+        {lista.length < arquivos.length && (
+          <li><button className={`${estilo} text-suave underline`} onClick={() => setTodos(true)}>{t.arquivos.outros} ({arquivos.length - lista.length})</button></li>
+        )}
       </ul>
       {erro && <div className="mt-2"><Erro texto={erro} /></div>}
       {excluindo && (
@@ -83,7 +100,7 @@ export function Anexar({ dono, alvo, comprovante }: { dono: number; alvo: string
           <Formulario
             botao={t.arquivos.enviar}
             enviar={async (dados) => {
-              await enviaArquivo(comprovante ? 'COMPROVANTE' : (dados.tipo as Arquivo['tipo']), dono, dados.arquivo as unknown as File)
+              await (comprovante ? enviaArquivo('COMPROVANTE', dono, dados.arquivo as unknown as File) : enviaDaMusica(dono, dados))
               void memoria.invalidateQueries()
               setEnviando(false)
             }}

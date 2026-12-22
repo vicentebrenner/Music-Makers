@@ -28,7 +28,9 @@ import java.util.UUID;
 public class ArquivoService {
 
     private static final Map<String, String> EXTENSOES = Map.of("application/pdf", "pdf", "image/jpeg", "jpg", "image/png", "png", "image/webp", "webp");
-    private static final int POR_DONO = 10;
+    // Os exemplos da demonstração já vêm com o site, fora do armazenamento.
+    static final String DEMONSTRACAO = "/demo/";
+    private static final int POR_DONO = 20;
     private static final long POR_BANDA = 200L * 1024 * 1024;
 
     private final ArquivoRepository arquivoRepository;
@@ -54,12 +56,13 @@ public class ArquivoService {
 
         Banda banda = bandaRepository.travar(arquivo.getBanda().getId());
         long quantos = arquivo.getMusica() == null ? arquivoRepository.countByLancamentoId(dados.donoId()) : arquivoRepository.countByMusicaId(dados.donoId());
-        if (quantos >= POR_DONO) throw ApiException.conflito("Já há 10 arquivos aqui. Apague um para enviar outro.");
+        if (quantos >= POR_DONO) throw ApiException.conflito("Já há 20 arquivos aqui. Apague um para enviar outro.");
         if (arquivoRepository.espacoUsado(banda.getId()) + dados.tamanho() > POR_BANDA) {
             throw ApiException.conflito("A banda já usou os 200 MB de arquivos. Apague algum para enviar outro.");
         }
         arquivo.setTipo(dados.tipo());
         arquivo.setNome(dados.nome().trim());
+        if (arquivo.getMusica() != null) arquivo.setInstrumento(Campos.limpar(dados.instrumento()));
         arquivo.setChave(UUID.randomUUID() + "/" + nomeSimples(dados.nome()) + "." + extensao);
         arquivo.setFormato(dados.formato());
         arquivo.setTamanho(dados.tamanho());
@@ -83,7 +86,8 @@ public class ArquivoService {
     public LinkArquivoResponse abrir(Long id) {
         Arquivo arquivo = carregar(id);
         if (!arquivo.isPronto()) throw ApiException.naoEncontrado("Arquivo não encontrado.");
-        return new LinkArquivoResponse(id, armazenamento.linkDeLeitura(arquivo.getChave()));
+        String chave = arquivo.getChave();
+        return new LinkArquivoResponse(id, chave.startsWith(DEMONSTRACAO) ? chave : armazenamento.linkDeLeitura(chave));
     }
 
     @Transactional

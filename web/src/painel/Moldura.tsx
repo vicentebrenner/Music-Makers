@@ -89,9 +89,9 @@ export function MolduraPainel() {
             </NavLink>
           ))}
         </nav>
-        <div className="mt-auto flex items-center gap-3 rounded-3xl bg-aba p-2">
-          <Inicial nome={usuario.nome} foto={usuario.foto} className="size-10 text-base" />
-          <b className="min-w-0 flex-1 truncate">{usuario.nome}</b>
+        <div className="mt-auto flex items-center gap-2 rounded-3xl bg-aba p-2">
+          <Inicial nome={usuario.nome} foto={usuario.foto} className="size-9 text-base" />
+          <b className="min-w-0 flex-1 truncate text-[15px]" title={usuario.nome}>{usuario.nome}</b>
           <BotaoIcone nome={t.painel.sair} Icone={LogOut} aoClicar={() => setJanela('sair')} />
         </div>
       </aside>

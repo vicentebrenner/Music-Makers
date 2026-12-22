@@ -1175,10 +1175,12 @@ export interface components {
             /** Format: int64 */
             id: number;
             /** @enum {string} */
-            tipo: "CIFRA" | "LETRA" | "PARTITURA" | "COMPROVANTE";
+            tipo: "CIFRA" | "LETRA" | "PARTITURA" | "TABLATURA" | "COMPROVANTE";
             nome: string;
             /** Format: int64 */
             tamanho: number;
+            instrumento: string;
+            meu: boolean;
         };
         MusicaResponse: {
             /** Format: int64 */
@@ -1505,13 +1507,14 @@ export interface components {
         };
         ArquivoRequest: {
             /** @enum {string} */
-            tipo: "CIFRA" | "LETRA" | "PARTITURA" | "COMPROVANTE";
+            tipo: "CIFRA" | "LETRA" | "PARTITURA" | "TABLATURA" | "COMPROVANTE";
             /** Format: int64 */
             donoId: number;
             nome: string;
             formato: string;
             /** Format: int64 */
             tamanho: number;
+            instrumento?: string;
         };
         LinkArquivoResponse: {
             /** Format: int64 */

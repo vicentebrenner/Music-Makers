@@ -26,7 +26,7 @@ export type Calendario = { ativo: boolean; endereco: string | null }
 export type Modulo = 'agenda' | 'financeiro' | 'membros' | 'repertorio'
 export type MinhaBanda = { banda: Banda; gestor: boolean; modulos: Modulo[] }
 export type Integrante = Omit<Esquemas['IntegranteResponse'], 'funcao' | 'foto' | 'permissoes'> & { foto: string | null; funcao: string | null; permissoes: Record<Modulo, boolean> | null }
-export type Arquivo = Esquemas['ArquivoResponse']
+export type Arquivo = Omit<Esquemas['ArquivoResponse'], 'instrumento'> & { instrumento: string | null }
 export type StatusMusica = 'NOVA' | 'EM_ESTUDO' | 'PRONTA'
 // Sem acesso ao repertório, os arquivos não vêm
 export type Musica = Pick<Esquemas['MusicaResponse'], 'id' | 'nome'> & {

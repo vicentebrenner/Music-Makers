@@ -1,7 +1,7 @@
 import { Check, ChevronDown, ExternalLink, Music, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { enviaArquivo } from '../api/arquivos'
-import { api, tenta, ErroApi, type Arquivo, type Musica, type StatusMusica } from '../api/cliente'
+import { enviaDaMusica } from '../api/arquivos'
+import { api, tenta, ErroApi, type Musica, type StatusMusica } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
 import { useBanda } from '../banda/contexto'
 import { Anexar, Arquivos, CampoArquivo, TipoArquivo } from '../componentes/Arquivos'
@@ -148,14 +148,14 @@ function FormularioMusica({ bandaId, musica, aoFechar }: { bandaId: number; musi
     <Janela titulo={musica ? t.agenda.editar : t.repertorio.nova} aoFechar={aoFechar}>
       <Formulario
         botao={t.agenda.salvar}
-        enviar={async ({ tipo, arquivo, ...dados }) => {
+        enviar={async ({ tipo, instrumento, arquivo, ...dados }) => {
           const duracao = leTempo(dados.duracao)
           if (duracao === undefined) throw new ErroApi(0, t.repertorio.duracaoErrada)
           const corpo = { ...dados, duracao, bpm: Number(dados.bpm) }
           const nova = await (salva ? api<Musica>('PUT', `/musicas/${salva.id}`, corpo) : api<Musica>('POST', `/musicas/banda/${bandaId}`, corpo))
           setSalva(nova)
           try {
-            if (temArquivo) await enviaArquivo(tipo as Arquivo['tipo'], nova.id, arquivo as unknown as File)
+            if (temArquivo) await enviaDaMusica(nova.id, { tipo, instrumento, arquivo })
           } finally {
             void memoria.invalidateQueries()
           }

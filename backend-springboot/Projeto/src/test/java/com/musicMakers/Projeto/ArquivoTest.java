@@ -13,6 +13,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse.BodyHandlers;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -102,8 +103,43 @@ class ArquivoTest extends ApiTest {
         criar(gestor, "CIFRA", musica, "text/html", 20).exige(400);
         criar(gestor, "CIFRA", musica, "application/pdf", 0).exige(400);
         criar(gestor, "CIFRA", musica, "application/pdf", 10 * 1024 * 1024 + 1).exige(400);
-        for (int i = 0; i < 9; i++) criar(gestor, "LETRA", musica, "application/pdf", 20).exige(201);
+        for (int i = 0; i < 19; i++) criar(gestor, "LETRA", musica, "application/pdf", 20).exige(201);
         criar(gestor, "LETRA", musica, "application/pdf", 20).exige(409);
+    }
+
+    @Test
+    void cadaUmSabeQualArquivoEDoSeuInstrumento() throws Exception {
+        var gestor = conta("GESTOR");
+        long banda = banda(gestor), musica = musica(gestor, banda), lancamento = lancamento(gestor, banda);
+        var violao = conta("MUSICO");
+        perfilDeGuitarrista(violao);
+        permitir(gestor, entrarNaBanda(gestor, banda, violao), "repertorio");
+        var gil = conta("MUSICO");
+        long membroGil = entrarNaBanda(gestor, banda, gil);
+        chamar("PUT", "/bandas/membros/" + membroGil, gestor, """
+                {"funcao": "gaita e voz", "gestor": false, "permissoes": {"repertorio": true}}""").exige(200);
+
+        anexar(gestor, "CIFRA", musica, "Violão");
+        anexar(gestor, "PARTITURA", musica, "Gaita");
+        anexar(gestor, "LETRA", musica, " ");
+        assertThat(meus(violao, banda)).containsExactly("Violão", null);
+        assertThat(meus(gil, banda)).containsExactly("Gaita", null);
+        assertThat(meus(gestor, banda)).containsExactly((String) null);
+
+        long comprovante = anexar(gestor, "COMPROVANTE", lancamento, "Violão");
+        assertThat(arquivoRepository.findById(comprovante).orElseThrow().getInstrumento()).isNull();
+    }
+
+    private long anexar(Conta conta, String tipo, long dono, String instrumento) throws Exception {
+        var novo = chamar("POST", "/arquivos", conta, """
+                {"tipo": "%s", "donoId": %d, "nome": "a.pdf", "formato": "application/pdf", "tamanho": %d, "instrumento": "%s"}""".formatted(tipo, dono, PDF.length(), instrumento)).exige(201);
+        assertThat(enviar(novo.get("$.url"), "application/pdf", PDF)).isEqualTo(200);
+        chamar("PUT", "/arquivos/" + novo.id("$.id") + "/pronto", conta, null).exige(200);
+        return novo.id("$.id");
+    }
+
+    private List<String> meus(Conta conta, long banda) {
+        return chamar("GET", "/musicas/banda/" + banda, conta, null).exige(200).get("$[0].arquivos[?(@.meu == true)].instrumento");
     }
 
     private Resposta criar(Conta conta, String tipo, long dono, String formato, long tamanho) {

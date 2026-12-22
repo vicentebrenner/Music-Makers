@@ -11,7 +11,7 @@ export const instrumentos: Record<string, string> = {
   Teclado: 'Keyboard',
   Piano: 'Piano',
   'Sanfona (Acordeon)': 'Accordion',
-  Gaita: 'Harmonica',
+  'Gaita de Boca': 'Harmonica',
   Saxofone: 'Saxophone',
   Trompete: 'Trumpet',
   Trombone: 'Trombone',

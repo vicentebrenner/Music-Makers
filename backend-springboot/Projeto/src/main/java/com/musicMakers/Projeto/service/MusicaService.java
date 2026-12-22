@@ -5,12 +5,18 @@ import com.musicMakers.Projeto.domain.dto.MusicaResponse;
 import com.musicMakers.Projeto.repository.ArquivoRepository;
 import java.util.stream.Collectors;
 import java.util.Map;
+import java.util.Set;
+import java.util.HashSet;
+import java.util.Collections;
 import com.musicMakers.Projeto.domain.dto.MusicaRequest;
 import com.musicMakers.Projeto.domain.dto.MusicaUpdateDTO;
+import com.musicMakers.Projeto.domain.entity.Arquivo;
 import com.musicMakers.Projeto.domain.entity.Musica;
+import com.musicMakers.Projeto.domain.entity.PerfilMusico;
 import com.musicMakers.Projeto.exception.ApiException;
 import com.musicMakers.Projeto.repository.BandaRepository;
 import com.musicMakers.Projeto.repository.MusicaRepository;
+import com.musicMakers.Projeto.repository.PerfilMusicoRepository;
 import com.musicMakers.Projeto.security.AutorizacaoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -27,6 +33,7 @@ public class MusicaService {
     private final MusicaRepository musicaRepository;
     private final ArquivoRepository arquivoRepository;
     private final BandaRepository bandaRepository;
+    private final PerfilMusicoRepository perfilRepository;
     private final AutorizacaoService autorizacao;
 
     @Transactional(readOnly = true)
@@ -36,10 +43,23 @@ public class MusicaService {
     }
 
     List<MusicaResponse> montar(List<Musica> musicas, boolean comArquivos) {
+        Set<String> meus = !comArquivos || musicas.isEmpty() ? Set.of() : meusInstrumentos(musicas.getFirst().getBanda().getId());
         Map<Long, List<ArquivoResponse>> arquivos = !comArquivos || musicas.isEmpty() ? Map.of()
                 : arquivoRepository.findByMusicaIdInAndProntoTrueOrderById(musicas.stream().map(Musica::getId).toList()).stream()
-                .collect(Collectors.groupingBy(a -> a.getMusica().getId(), Collectors.mapping(ArquivoResponse::de, Collectors.toList())));
+                .collect(Collectors.groupingBy(a -> a.getMusica().getId(), Collectors.mapping(a -> ArquivoResponse.de(a, ehMeu(a, meus)), Collectors.toList())));
         return musicas.stream().map(m -> MusicaResponse.de(m, comArquivos ? arquivos.getOrDefault(m.getId(), List.of()) : null)).toList();
+    }
+
+    private static boolean ehMeu(Arquivo arquivo, Set<String> meus) {
+        return arquivo.getInstrumento() == null || !Collections.disjoint(Campos.partes(arquivo.getInstrumento()), meus);
+    }
+
+    // O que a pessoa marcou no perfil e a função dela nesta banda.
+    private Set<String> meusInstrumentos(Long bandaId) {
+        PerfilMusico perfil = perfilRepository.findByUsuarioId(autorizacao.usuarioAtual().getId());
+        Set<String> meus = new HashSet<>(Campos.partes(autorizacao.exigirMembro(bandaId).getFuncao()));
+        if (perfil != null) meus.addAll(Campos.partes(perfil.getInstrumentosPrincipais()));
+        return meus;
     }
 
     @Transactional

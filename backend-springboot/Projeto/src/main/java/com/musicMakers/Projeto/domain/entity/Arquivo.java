@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 @Table(name = "arquivo")
 public class Arquivo {
 
-    public enum Tipo {CIFRA, LETRA, PARTITURA, COMPROVANTE}
+    public enum Tipo {CIFRA, LETRA, PARTITURA, TABLATURA, COMPROVANTE}
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -35,6 +35,7 @@ public class Arquivo {
     private Tipo tipo;
 
     private String nome;
+    private String instrumento;
     private String chave;
     private String formato;
     private long tamanho;

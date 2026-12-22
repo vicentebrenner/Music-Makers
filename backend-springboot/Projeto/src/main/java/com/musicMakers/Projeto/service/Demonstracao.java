@@ -7,24 +7,29 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-// Banda fictícia para quem quer ver o app sem criar conta. As pessoas daqui não aparecem em busca nem em página pública.
+// Banda cover fictícia para quem quer ver o app sem criar conta. As pessoas daqui não aparecem em busca nem em página pública.
 @Service
 @RequiredArgsConstructor
 public class Demonstracao {
 
     static final String EMAIL = "demo@musicmakers.invalid";
+    private static final String GUNS = "Guns N' Roses";
 
     private final JdbcTemplate banco;
     private final UsuarioRepository usuarioRepository;
+    private final FotoService fotos;
 
     @Value("${app.demonstracao}")
     private boolean ligada;
@@ -38,34 +43,51 @@ public class Demonstracao {
     @Scheduled(cron = "0 0 4 * * *", zone = "America/Sao_Paulo")
     @Transactional
     public void montar() {
+        banco.update("DELETE FROM arquivo WHERE chave LIKE ?", ArquivoService.DEMONSTRACAO + "%");
         banco.update("DELETE FROM banda b WHERE EXISTS (SELECT 1 FROM membro_banda m JOIN usuario u ON u.id = m.usuario_id WHERE m.banda_id = b.id AND u.demonstracao)");
         banco.update("DELETE FROM usuario WHERE demonstracao");
         if (!ligada) return;
 
         long marina = pessoa("Marina Costa", EMAIL, "GESTOR");
         long rafael = pessoa("Rafael Lima", "rafael@musicmakers.invalid", "MUSICO");
+        long teo = pessoa("Téo Martins", "teo@musicmakers.invalid", "MUSICO");
         long bia = pessoa("Bia Souza", "bia@musicmakers.invalid", "MUSICO");
         long caio = pessoa("Caio Nunes", "caio@musicmakers.invalid", "MUSICO");
         long banda = id("""
                 INSERT INTO banda (nome, genero_musical, descricao, cidade, estado) VALUES
-                ('Banda Aurora', 'Pop rock', 'Pop rock nacional para festas e bares.', 'Porto Alegre', 'RS') RETURNING id""");
-        long[] membros = {membro(marina, banda, "Voz", true), membro(rafael, banda, "Guitarra", false), membro(bia, banda, "Baixo", false), membro(caio, banda, "Bateria", false)};
-        for (long m : new long[]{membros[1], membros[2], membros[3]}) {
-            banco.update("INSERT INTO permissao_membro (membro_banda_id, modulo, permitido) VALUES (?, 'agenda', true), (?, 'repertorio', true)", m, m);
+                ('Paradise Cover', 'Hard rock', 'Cover de Guns N'' Roses para bares, festas e encontros de motos.', 'Porto Alegre', 'RS') RETURNING id""");
+        long[] membros = {membro(marina, banda, "Vocal", true), membro(rafael, banda, "Guitarra", false), membro(teo, banda, "Guitarra", false),
+                membro(bia, banda, "Baixo", false), membro(caio, banda, "Bateria", false)};
+        for (int i = 1; i < membros.length; i++) {
+            banco.update("INSERT INTO permissao_membro (membro_banda_id, modulo, permitido) VALUES (?, 'agenda', true), (?, 'repertorio', true)", membros[i], membros[i]);
         }
-        perfil(rafael, "Guitarra, Violão", "Avançado");
+        perfil(marina, "Vocal, Violão", "Avançado");
+        perfil(rafael, "Guitarra", "Avançado");
+        perfil(teo, "Guitarra, Violão", "Intermediário");
         perfil(bia, "Baixo", "Intermediário");
         perfil(caio, "Bateria", "Avançado");
+        foto("usuario", marina, "marina");
+        foto("usuario", rafael, "rafael");
+        foto("usuario", teo, "teo");
+        foto("usuario", bia, "bia");
+        foto("usuario", caio, "caio");
+        foto("banda", banda, "banda");
 
-        String[][] musicas = {{"Aurora", "Autoral", "PRONTA", "E", "120", "215"}, {"Meu Erro", "Cover", "PRONTA", "A", "132", "210"},
-                {"Sutilmente", "Cover", "PRONTA", "D", "88", "248"}, {"Tempo Perdido", "Cover", "PRONTA", "C", "108", "300"},
-                {"Pais e Filhos", "Cover", "EM_ESTUDO", "G", "76", "318"}, {"Vento Sul", "Autoral", "EM_ESTUDO", "B", "140", "198"},
-                {"Ainda é Cedo", "Cover", "NOVA", "E", "118", "236"}, {"Casa no Litoral", "Autoral", "NOVA", "F", "96", "222"}};
+        String[][] musicas = {{"Welcome to the Jungle", GUNS, "PRONTA", "E", "123", "274"}, {"Sweet Child O' Mine", GUNS, "PRONTA", "D", "125", "356"},
+                {"Patience", GUNS, "PRONTA", "G", "120", "356"}, {"Knockin' on Heaven's Door", "Bob Dylan", "PRONTA", "G", "68", "336"},
+                {"Paradise City", GUNS, "PRONTA", "G", "100", "406"}, {"November Rain", GUNS, "EM_ESTUDO", "C", "79", "537"},
+                {"Don't Cry", GUNS, "EM_ESTUDO", "Am", "62", "284"}, {"Civil War", GUNS, "NOVA", "Em", "80", "462"}};
         long[] ids = new long[musicas.length];
         for (int i = 0; i < musicas.length; i++) {
             String[] m = musicas[i];
             ids[i] = id("INSERT INTO musica (banda_id, nome, origem, status, tom, bpm, duracao) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id",
                     banda, m[0], m[1], m[2], m[3], Integer.parseInt(m[4]), Integer.parseInt(m[5]));
+            arquivo(banda, ids[i], "LETRA", "Vocal", "letra");
+            arquivo(banda, ids[i], "TABLATURA", "Guitarra", "guitarra");
+            arquivo(banda, ids[i], "TABLATURA", "Baixo", "baixo");
+            arquivo(banda, ids[i], "PARTITURA", "Bateria", "bateria");
+            arquivo(banda, ids[i], "PARTITURA", null, "mapa");
+            if (m[0].equals("Patience")) arquivo(banda, ids[i], "CIFRA", "Violão", "violao");
         }
 
         LocalDateTime hoje = EventoService.agora().toLocalDate().atStartOfDay();
@@ -73,11 +95,12 @@ public class Demonstracao {
         evento(banda, marina, "ENSAIO", null, hoje.plusDays(2).withHour(19), 3, "Estúdio Garagem", false);
         long show = evento(banda, marina, "SHOW", "Festival de Verão", hoje.plusDays(6).withHour(21), 2, "Bar do Porto", true);
         evento(banda, marina, "ENSAIO", null, hoje.plusDays(9).withHour(19), 3, "Estúdio Garagem", false);
-        evento(banda, marina, "SHOW", "Casamento Ana e Leo", hoje.plusDays(13).withHour(20), 4, "Espaço Jardim", false);
+        evento(banda, marina, "SHOW", "Encontro de Motos", hoje.plusDays(13).withHour(20), 4, "Parque da Harmonia", false);
         for (int i = 0; i < 5; i++) banco.update("INSERT INTO agenda_musica (evento_id, musica_id, ordem_execucao) VALUES (?, ?, ?)", show, ids[i], i);
         presenca(show, membros[1], "VOU");
         presenca(show, membros[2], "VOU");
         presenca(show, membros[3], "TALVEZ");
+        presenca(show, membros[4], "VOU");
 
         lancamento(banda, showPassado, null, "RECEITA", "Cachê do show", "1800.00", hoje.minusDays(5), "Show", "PAGO");
         lancamento(banda, showPassado, null, "DESPESA", "Transporte do equipamento", "150.00", hoje.minusDays(5), "Transporte", "PAGO");
@@ -95,6 +118,22 @@ public class Demonstracao {
 
     private long membro(long usuario, long banda, String funcao, boolean gestor) {
         return id("INSERT INTO membro_banda (usuario_id, banda_id, funcao, gestor) VALUES (?, ?, ?, ?) RETURNING id", usuario, banda, funcao, gestor);
+    }
+
+    // Desenhos feitos para a demonstração, sem gente de verdade.
+    private void foto(String dono, long id, String nome) {
+        try {
+            fotos.trocar(dono, id, new ClassPathResource("demo/" + nome + ".jpg").getContentAsByteArray());
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private void arquivo(long banda, long musica, String tipo, String instrumento, String nome) {
+        banco.update("""
+                INSERT INTO arquivo (banda_id, musica_id, tipo, instrumento, nome, chave, formato, tamanho, pronto, criado_em)
+                VALUES (?, ?, ?, ?, ?, ?, 'application/pdf', 30000, true, now())""",
+                banda, musica, tipo, instrumento, nome + ".pdf", ArquivoService.DEMONSTRACAO + nome + ".pdf?musica=" + musica);
     }
 
     private void perfil(long usuario, String instrumentos, String nivel) {

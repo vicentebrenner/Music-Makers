@@ -5,7 +5,10 @@ import com.musicMakers.Projeto.exception.ApiException;
 import java.text.Normalizer;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 final class Campos {
 
@@ -33,6 +36,12 @@ final class Campos {
 
     static String semAcento(String texto) {
         return Normalizer.normalize(texto, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase();
+    }
+
+    // "Violão, Guitarra e voz" vira três partes, sem acento nem maiúscula.
+    static Set<String> partes(String texto) {
+        return texto == null ? Set.of() : Stream.of(semAcento(texto).split("[,/;]| e ")).map(String::trim).filter(p -> !p.isEmpty())
+                .collect(Collectors.toSet());
     }
 
     // Um link por linha.

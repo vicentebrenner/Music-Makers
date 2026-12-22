@@ -9,8 +9,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 final class Compatibilidade {
 
@@ -31,18 +29,13 @@ final class Compatibilidade {
                 new Criterio(Motivo.ESTADO, 15, vaga.getEstado(), perfil.getEstado()),
                 new Criterio(Motivo.NIVEL, 15, vaga.getNivel(), perfil.getNivelHabilidade()),
                 new Criterio(Motivo.ESTILO, 10, vaga.getBanda().getGeneroMusical(), perfil.getGenerosMusicais()))) {
-            Set<String> pedido = partes(c.pedido());
+            Set<String> pedido = Campos.partes(c.pedido());
             if (pedido.isEmpty()) continue;
             possivel += c.peso();
-            if (Collections.disjoint(pedido, partes(c.oferecido()))) continue;
+            if (Collections.disjoint(pedido, Campos.partes(c.oferecido()))) continue;
             obtido += c.peso();
             motivos.add(c.motivo());
         }
         return new CompatibilidadeResponse(Math.round(100f * obtido / possivel), motivos);
-    }
-
-    private static Set<String> partes(String texto) {
-        return texto == null ? Set.of() : Stream.of(Campos.semAcento(texto).split("[,/;]| e ")).map(String::trim).filter(p -> !p.isEmpty())
-                .collect(Collectors.toSet());
     }
 }

@@ -49,7 +49,7 @@ public class FotoService {
     }
 
     // A linha do dono trava primeiro: duas trocas ao mesmo tempo entram em fila.
-    private void trocar(String dono, Long id, byte[] foto) {
+    void trocar(String dono, Long id, byte[] foto) {
         String chave = foto == null ? null : UUID.randomUUID().toString();
         banco.update("UPDATE " + dono + " SET foto = ? WHERE id = ?", chave, id);
         banco.update("DELETE FROM foto WHERE " + dono + "_id = ?", id);

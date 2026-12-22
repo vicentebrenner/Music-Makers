@@ -221,8 +221,11 @@ export const pt = {
   banda: { escolher: 'Trocar de banda', criar: 'Criar outra banda' },
   arquivos: {
     anexarComprovante: 'Anexar comprovante',
-    tipos: { CIFRA: 'Cifra', LETRA: 'Letra', PARTITURA: 'Partitura', COMPROVANTE: 'Comprovante' },
+    tipos: { CIFRA: 'Cifra', LETRA: 'Letra', PARTITURA: 'Partitura', TABLATURA: 'Tablatura', COMPROVANTE: 'Comprovante' },
     anexar: 'Anexar arquivo',
+    paraQuem: 'Para quem',
+    todos: 'Todos',
+    outros: 'Dos outros instrumentos',
     enviar: 'Enviar',
     arquivo: 'Arquivo',
     dica: 'PDF ou imagem de até 10 MB.',

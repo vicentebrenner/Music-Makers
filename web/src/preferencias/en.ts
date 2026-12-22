@@ -223,8 +223,11 @@ export const en: Textos = {
   banda: { escolher: 'Switch band', criar: 'Create another band' },
   arquivos: {
     anexarComprovante: 'Attach receipt',
-    tipos: { CIFRA: 'Chords', LETRA: 'Lyrics', PARTITURA: 'Sheet music', COMPROVANTE: 'Receipt' },
+    tipos: { CIFRA: 'Chords', LETRA: 'Lyrics', PARTITURA: 'Sheet music', TABLATURA: 'Tabs', COMPROVANTE: 'Receipt' },
     anexar: 'Attach file',
+    paraQuem: 'For whom',
+    todos: 'Everyone',
+    outros: 'For other instruments',
     enviar: 'Send',
     arquivo: 'File',
     dica: 'PDF or image, up to 10 MB.',
