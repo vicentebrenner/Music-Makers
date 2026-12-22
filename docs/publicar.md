@@ -20,11 +20,11 @@ Nada daqui vai para o git. Cada valor fica no painel do serviço.
 
 O GitHub Actions copia o banco todo dia (`.github/workflows/backup.yml`), cifra com `BACKUP_SENHA` e guarda em `backups/dia-DD.dump.enc` no bucket. Sem a senha, a cópia não abre.
 
-Para restaurar em um banco vazio:
+Para restaurar em um banco vazio (só o esquema `public`: o resto é interno do Supabase):
 
 ```powershell
 openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in dia-21.dump.enc -out banco.dump
-pg_restore --no-owner --dbname "postgresql://usuario@endereco:5432/banco" banco.dump
+pg_restore --no-owner --no-privileges --schema=public --dbname "postgresql://usuario@endereco:5432/banco" banco.dump
 ```
 
 ## Conferir depois de publicar
