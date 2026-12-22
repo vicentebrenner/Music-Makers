@@ -8,7 +8,7 @@ export function ConfiraEmail({ email, titulo, texto }: { email: string; titulo: 
   const { t } = usePreferencias()
   const [reenviado, setReenviado] = useState(false)
   return (
-    <PaginaConta titulo={titulo} texto={<>{texto} <b className="break-all text-tinta">{email}</b>. {t.conta.vejaSpam}</>}>
+    <PaginaConta titulo={titulo} texto={<>{texto} <b className="break-words text-tinta">{email}</b>. {t.conta.vejaSpam}</>}>
       <Formulario
         botao={t.conta.reenviar}
         enviar={async () => {

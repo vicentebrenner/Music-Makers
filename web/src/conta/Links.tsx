@@ -25,7 +25,7 @@ export function Esqueci() {
 
   if (enviadoPara) {
     return (
-      <PaginaConta titulo={t.conta.confiraEmail} texto={<>{t.conta.seTiverConta} <b className="break-all text-tinta">{enviadoPara}</b>. {t.conta.vejaSpam}</>}>
+      <PaginaConta titulo={t.conta.confiraEmail} texto={<>{t.conta.seTiverConta} <b className="break-words text-tinta">{enviadoPara}</b>. {t.conta.vejaSpam}</>}>
         <BotaoLink className="justify-center" to="/entrar">{t.conta.voltarEntrar}</BotaoLink>
       </PaginaConta>
     )
