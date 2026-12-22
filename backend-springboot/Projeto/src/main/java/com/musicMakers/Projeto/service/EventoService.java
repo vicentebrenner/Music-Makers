@@ -169,7 +169,7 @@ public class EventoService {
             var doEvento = respostas.getOrDefault(e.getId(), Map.of());
             return new EventoResponse(e.getId(), e.getBanda().getId(), e.getTipo(), e.getTitulo(), e.getInicio(), e.getFim(), e.getLocal(), e.getDescricao(),
                     e.getSerie() != null, e.isPublico(), doEvento.get(eu.getId()), doEvento.values().stream().filter(Presenca.Resposta.VOU::equals).count(),
-                    cuida ? membros.stream().map(m -> new EventoResponse.Pessoa(m.getUsuario().getNome(), doEvento.get(m.getId()))).toList() : null);
+                    cuida ? membros.stream().map(m -> new EventoResponse.Pessoa(m.getUsuario().getNome(), m.getUsuario().getFoto(), doEvento.get(m.getId()))).toList() : null);
         }).toList();
     }
 

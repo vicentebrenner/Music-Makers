@@ -37,7 +37,7 @@ public class MembroService {
         boolean gestor = autorizacao.ehGestor(eu);
         var visiveis = autorizacao.podeVer(eu, "membros") ? membroRepository.findByBandaIdOrderById(bandaId) : List.of(eu);
         var porMembro = permissoes.daBanda(bandaId);
-        return visiveis.stream().map(m -> new IntegranteResponse(m.getId(), m.getUsuario().getNome(), m.getFuncao(), autorizacao.ehGestor(m),
+        return visiveis.stream().map(m -> new IntegranteResponse(m.getId(), m.getUsuario().getNome(), m.getUsuario().getFoto(), m.getFuncao(), autorizacao.ehGestor(m),
                 m.getId().equals(eu.getId()), gestor ? permissoes.montar(porMembro.getOrDefault(m.getId(), List.of())) : null)).toList();
     }
 
@@ -55,6 +55,8 @@ public class MembroService {
         MembroBanda membro = carregar(id);
         autorizacao.exigirGestor(membro.getBanda().getId());
         if (autorizacao.ehGestor(membro)) throw ApiException.conflito("O gestor não pode ser removido da banda.");
+        // Quem foi tirado não volta sozinho pelo link antigo
+        ConviteService.desligarLink(membro.getBanda());
         membroRepository.excluir(id);
     }
 

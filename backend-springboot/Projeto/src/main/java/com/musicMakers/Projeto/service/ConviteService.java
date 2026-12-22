@@ -1,7 +1,9 @@
 package com.musicMakers.Projeto.service;
 
+import com.musicMakers.Projeto.domain.dto.ConviteAbertoResponse;
 import com.musicMakers.Projeto.domain.dto.ConviteRequest;
 import com.musicMakers.Projeto.domain.dto.ConviteResponse;
+import com.musicMakers.Projeto.domain.dto.LinkConviteResponse;
 import com.musicMakers.Projeto.domain.entity.Banda;
 import com.musicMakers.Projeto.domain.entity.ConviteBanda;
 import com.musicMakers.Projeto.domain.entity.MembroBanda;
@@ -14,6 +16,7 @@ import com.musicMakers.Projeto.repository.MembroBandaRepository;
 import com.musicMakers.Projeto.repository.PerfilMusicoRepository;
 import com.musicMakers.Projeto.repository.UsuarioRepository;
 import com.musicMakers.Projeto.security.AutorizacaoService;
+import com.musicMakers.Projeto.security.TokenAleatorio;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,6 +30,7 @@ public class ConviteService {
 
     private static final String PENDENTE = "PENDENTE";
     private static final int TAMANHO_FUNCAO = 100;
+    private static final int DIAS_DO_LINK = 7;
 
     private final ConviteBandaRepository conviteRepository;
     private final BandaRepository bandaRepository;
@@ -84,16 +88,70 @@ public class ConviteService {
         if (membroRepository.existsByBandaIdAndUsuarioId(convite.getBanda().getId(), usuarioId)) {
             throw ApiException.conflito("Você já faz parte desta banda.");
         }
-        PerfilMusico perfil = perfilRepository.findByUsuarioId(usuarioId);
+        return entrar(convite.getBanda(), convite.getUsuarioConvidado());
+    }
+
+    @Transactional(readOnly = true)
+    public LinkConviteResponse link(Long bandaId) {
+        autorizacao.exigirGestor(bandaId);
+        Banda banda = bandaRepository.findById(bandaId).orElseThrow();
+        boolean vale = banda.getConviteExpira() != null && banda.getConviteExpira().isAfter(LocalDateTime.now());
+        return vale ? new LinkConviteResponse(banda.getConviteToken(), banda.getConviteExpira()) : new LinkConviteResponse(null, null);
+    }
+
+    // Criar de novo troca o endereço, e o antigo para de funcionar.
+    @Transactional
+    public LinkConviteResponse criarLink(Long bandaId) {
+        autorizacao.exigirGestor(bandaId);
+        Banda banda = bandaRepository.findById(bandaId).orElseThrow();
+        banda.setConviteToken(TokenAleatorio.novo());
+        banda.setConviteExpira(LocalDateTime.now().plusDays(DIAS_DO_LINK));
+        return new LinkConviteResponse(banda.getConviteToken(), banda.getConviteExpira());
+    }
+
+    @Transactional
+    public void desligarLink(Long bandaId) {
+        autorizacao.exigirGestor(bandaId);
+        desligarLink(bandaRepository.findById(bandaId).orElseThrow());
+    }
+
+    static void desligarLink(Banda banda) {
+        banda.setConviteToken(null);
+        banda.setConviteExpira(null);
+    }
+
+    @Transactional(readOnly = true)
+    public ConviteAbertoResponse abrirLink(String token) {
+        Banda b = bandaDoLink(token);
+        boolean jaParticipa = autorizacao.usuarioOpcional().filter(u -> membroRepository.existsByBandaIdAndUsuarioId(b.getId(), u.getId())).isPresent();
+        return new ConviteAbertoResponse(b.getNome(), b.getGeneroMusical(), b.getCidade(), b.getEstado(), b.getFoto(), jaParticipa);
+    }
+
+    @Transactional
+    public MembroBanda entrarPeloLink(String token) {
+        Banda banda = bandaDoLink(token);
+        Usuario usuario = autorizacao.usuarioAtual();
+        if (membroRepository.existsByBandaIdAndUsuarioId(banda.getId(), usuario.getId())) throw ApiException.conflito("Você já faz parte desta banda.");
+        conviteRepository.aceitarPendentes(banda.getId(), usuario.getId(), LocalDateTime.now());
+        return entrar(banda, usuario);
+    }
+
+    private Banda bandaDoLink(String token) {
+        return bandaRepository.findByConviteTokenAndConviteExpiraAfter(token, LocalDateTime.now())
+                .orElseThrow(() -> ApiException.naoEncontrado("Este convite não vale mais. Peça outro para a banda."));
+    }
+
+    private MembroBanda entrar(Banda banda, Usuario usuario) {
+        PerfilMusico perfil = perfilRepository.findByUsuarioId(usuario.getId());
         String instrumentos = perfil == null ? null : perfil.getInstrumentosPrincipais();
 
         MembroBanda membro = new MembroBanda();
-        membro.setBanda(convite.getBanda());
-        membro.setUsuario(convite.getUsuarioConvidado());
+        membro.setBanda(banda);
+        membro.setUsuario(usuario);
         membro.setGestor(false);
         membro.setFuncao(instrumentos == null || instrumentos.isBlank() ? "Músico"
                 : instrumentos.substring(0, Math.min(instrumentos.length(), TAMANHO_FUNCAO)));
-        avisos.conviteRespondido(convite.getBanda(), true);
+        avisos.conviteRespondido(banda, true);
         return membroRepository.save(membro);
     }
 

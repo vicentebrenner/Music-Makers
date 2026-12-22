@@ -2,6 +2,7 @@ package com.musicMakers.Projeto.controller;
 
 import com.musicMakers.Projeto.domain.dto.ConviteRequest;
 import com.musicMakers.Projeto.domain.dto.ConviteResponse;
+import com.musicMakers.Projeto.domain.dto.LinkConviteResponse;
 import com.musicMakers.Projeto.domain.entity.MembroBanda;
 import com.musicMakers.Projeto.service.ConviteService;
 import jakarta.validation.Valid;
@@ -49,6 +50,26 @@ public class ConviteController {
     @PutMapping("/{id}/recusar")
     public void recusar(@PathVariable Long id) {
         conviteService.recusar(id);
+    }
+
+    @GetMapping("/link/{bandaId}")
+    public LinkConviteResponse link(@PathVariable Long bandaId) {
+        return conviteService.link(bandaId);
+    }
+
+    @PostMapping("/link/{bandaId}")
+    public LinkConviteResponse criarLink(@PathVariable Long bandaId) {
+        return conviteService.criarLink(bandaId);
+    }
+
+    @DeleteMapping("/link/{bandaId}")
+    public void desligarLink(@PathVariable Long bandaId) {
+        conviteService.desligarLink(bandaId);
+    }
+
+    @PostMapping("/link/{token}/entrar")
+    public Map<String, Object> entrarPeloLink(@PathVariable String token) {
+        return Map.of("bandaId", conviteService.entrarPeloLink(token).getBanda().getId());
     }
 
     @DeleteMapping("/{id}")

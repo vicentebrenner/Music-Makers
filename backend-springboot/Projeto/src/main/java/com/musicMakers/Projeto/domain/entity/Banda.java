@@ -1,8 +1,11 @@
 package com.musicMakers.Projeto.domain.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.time.LocalDateTime;
 
 @Entity
 @Getter
@@ -29,4 +32,13 @@ public class Banda {
     // O fim do link da página: /b/endereco
     private String endereco;
     private String videos;
+    private String foto;
+
+    @JsonIgnore
+    @Column(name = "convite_token")
+    private String conviteToken;
+
+    @JsonIgnore
+    @Column(name = "convite_expira")
+    private LocalDateTime conviteExpira;
 }

@@ -24,6 +24,7 @@ export function PaginaMusico() {
           <title>{`${p.nome} | Music Makers`}</title>
           <Capa
             nome={p.nome}
+            foto={p.foto}
             linhas={[p.instrumentos.map((i) => noIdioma(i, instrumentos, idioma)).join(', '), [p.nivel && noIdioma(p.nivel, niveis, idioma), p.estilos, lugar(p)].filter(Boolean).join(' · ')]}
           >
             {p.whatsapp && <a className={estiloChamar} href={linkDoWhatsApp(p.whatsapp)} target="_blank" rel="noreferrer"><MessageCircle size={20} /> {t.publico.chamarWhatsapp}</a>}

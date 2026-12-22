@@ -1,5 +1,6 @@
 import { api, type Banda } from '../api/cliente'
-import { Campo, CidadeEstado, Formulario } from '../componentes/Formulario'
+import { CidadeEstado } from '../componentes/CidadeEstado'
+import { Campo, Formulario } from '../componentes/Formulario'
 import { usePreferencias } from '../preferencias/contexto'
 
 type Props = { banda?: Banda; botao: string; aoSalvar: (id: number) => Promise<void> | void }

@@ -1,7 +1,6 @@
 import { ChevronDown, Eye, EyeOff, LoaderCircle } from 'lucide-react'
 import { useId, useState, type ComponentProps, type ReactNode, type SubmitEvent } from 'react'
 import { ErroApi } from '../api/cliente'
-import { estados } from '../perfil/listas'
 import { usePreferencias } from '../preferencias/contexto'
 import { Erro } from './Aviso'
 import { estiloBotao, estiloCampo } from './estilos'
@@ -75,20 +74,6 @@ export function Opcoes({ rotulo, children, ...props }: OpcoesProps) {
         <ChevronDown size={18} className="pointer-events-none absolute inset-y-0 right-4 my-auto text-suave" />
       </span>
     </label>
-  )
-}
-
-export function CidadeEstado({ cidade, estado }: { cidade?: string | null; estado?: string | null }) {
-  const { t } = usePreferencias()
-  return (
-    <div className="grid grid-cols-[1fr_110px] gap-3">
-      <Campo rotulo={t.perfil.cidade} name="cidade" autoComplete="address-level2" defaultValue={cidade ?? ''} maxLength={150} />
-      <Opcoes rotulo={t.perfil.estado} name="estado" autoComplete="address-level1" defaultValue={estado ?? ''}>
-        {estados.map((uf) => (
-          <option key={uf}>{uf}</option>
-        ))}
-      </Opcoes>
-    </div>
   )
 }
 

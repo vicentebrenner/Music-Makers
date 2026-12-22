@@ -10,6 +10,6 @@ import java.util.List;
 public record EventoResponse(Long id, Long bandaId, Evento.Tipo tipo, String titulo, LocalDateTime inicio, LocalDateTime fim, String local, String descricao,
                              boolean repete, boolean publico, Resposta minhaResposta, long confirmados, List<Pessoa> pessoas) {
 
-    public record Pessoa(String nome, Resposta resposta) {
+    public record Pessoa(String nome, String foto, Resposta resposta) {
     }
 }

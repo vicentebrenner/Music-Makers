@@ -1,15 +1,16 @@
-import { ExternalLink, UserRound } from 'lucide-react'
+import { ExternalLink, Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { api, type PerfilMusico } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
+import { BotaoIcone } from '../componentes/BotaoIcone'
 import { Carregando } from '../componentes/Carregando'
 import { Compartilhar } from '../componentes/Compartilhar'
 import { Falha } from '../componentes/Falha'
 import { Campo, Formulario } from '../componentes/Formulario'
 import { Janela } from '../componentes/Janela'
-import { Opcao } from '../componentes/Opcao'
 import { Salvo } from '../componentes/Salvo'
+import { TrocarFoto } from '../componentes/TrocarFoto'
 import { Titulo } from '../componentes/Titulo'
 import { useSessao } from '../conta/contexto'
 import { usePreferencias } from '../preferencias/contexto'
@@ -40,7 +41,13 @@ export function MeuPerfil() {
       {!dados && !falhou && <Carregando />}
       {dados && (
         <div className="lg:[&>form>button]:w-72">
-          <div className="mb-3"><Opcao Icone={UserRound} nome={usuario!.nome} texto={t.perfil.mudarNome} aoClicar={() => setNome(true)} /></div>
+          <section className="mb-3 flex flex-wrap items-center justify-between gap-4 rounded-[28px] bg-aba p-5">
+            <div className="flex min-w-0 items-center gap-1">
+              <h2 className="min-w-0 text-3xl break-words">{usuario!.nome}</h2>
+              <BotaoIcone nome={t.perfil.mudarNome} Icone={Pencil} aoClicar={() => setNome(true)} />
+            </div>
+            <TrocarFoto nome={usuario!.nome} foto={usuario!.foto} caminho="/fotos/minha" aoMudar={salvou} />
+          </section>
           <FormularioMusico
             completo
             perfil={dados}

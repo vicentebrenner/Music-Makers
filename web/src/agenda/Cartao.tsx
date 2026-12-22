@@ -49,7 +49,7 @@ export function Cartao({ evento, passou, podeEditar, naPagina, aoEditar, aoExclu
         <details className="group mt-1">
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 font-semibold [&::-webkit-details-marker]:hidden">
             <span className="flex -space-x-2 empty:hidden">
-              {evento.pessoas.filter((p) => p.resposta === 'VOU').slice(0, 5).map((p, i) => <Inicial key={i} nome={p.nome} className="size-9 text-[15px] ring-2 ring-aba" />)}
+              {evento.pessoas.filter((p) => p.resposta === 'VOU').slice(0, 5).map((p, i) => <Inicial key={i} nome={p.nome} foto={p.foto} className="size-9 text-[15px] ring-2 ring-aba" />)}
             </span>
             {evento.confirmados} {t.agenda.de} {evento.pessoas.length} {t.agenda.confirmados}
             <ChevronDown size={18} className="transition-transform group-open:rotate-180" />

@@ -2,7 +2,7 @@ import { Link, Navigate } from 'react-router'
 import { api, tenta, type TipoConta } from '../api/cliente'
 import { Escolha } from '../componentes/Escolha'
 import { useSessao } from '../conta/contexto'
-import { volta } from '../conta/volta'
+import { veioDeConvite, volta } from '../conta/volta'
 import { PaginaConta } from '../conta/PaginaConta'
 import { Convites } from '../painel/Convites'
 import { usePreferencias } from '../preferencias/contexto'
@@ -13,7 +13,7 @@ export function PrimeiroAcesso() {
   const { t } = usePreferencias()
   const { usuario, atualiza } = useSessao()
   if (!usuario) return null
-  if (usuario.pronto) return <Navigate to={volta()} replace />
+  if (usuario.pronto || veioDeConvite()) return <Navigate to={volta()} replace />
 
   const gestor = usuario.tipoUsuario === 'GESTOR'
   const textos = gestor ? t.perfil.comecoGestor : t.perfil.comecoMusico

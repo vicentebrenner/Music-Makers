@@ -1,10 +1,13 @@
-// Quem veio se candidatar passa por cadastro e login e volta para a mesma vaga
+// Quem veio por uma vaga ou por um convite passa por cadastro e login e volta para lá
 const chave = 'volta'
 
 export const guardaVolta = (caminho: string) => localStorage.setItem(chave, caminho)
 export const esqueceVolta = () => localStorage.removeItem(chave)
 
+// Convite aceito já dá uma banda: não faz sentido pedir para criar outra antes
+export const veioDeConvite = () => volta().startsWith('/c/')
+
 export function volta() {
   const caminho = localStorage.getItem(chave)
-  return caminho?.match(/^\/v\/\d+$/) ? caminho : '/painel'
+  return caminho?.match(/^\/(v\/\d+|c\/[\w-]+)$/) ? caminho : '/painel'
 }

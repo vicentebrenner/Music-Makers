@@ -11,6 +11,7 @@ import { BotaoIcone } from '../componentes/BotaoIcone'
 import { Carregando } from '../componentes/Carregando'
 import { Confirma } from '../componentes/Confirma'
 import { Falha } from '../componentes/Falha'
+import { Inicial } from '../componentes/Inicial'
 import { Janela } from '../componentes/Janela'
 import { AvisoDemo } from '../conta/BotaoDemo'
 import { SemInternet } from '../componentes/SemInternet'
@@ -88,7 +89,8 @@ export function MolduraPainel() {
             </NavLink>
           ))}
         </nav>
-        <div className="mt-auto flex items-center gap-3 rounded-3xl bg-aba py-2 pr-2 pl-5">
+        <div className="mt-auto flex items-center gap-3 rounded-3xl bg-aba p-2">
+          <Inicial nome={usuario.nome} foto={usuario.foto} className="size-10 text-base" />
           <b className="min-w-0 flex-1 truncate">{usuario.nome}</b>
           <BotaoIcone nome={t.painel.sair} Icone={LogOut} aoClicar={() => setJanela('sair')} />
         </div>

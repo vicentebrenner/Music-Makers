@@ -1,5 +1,6 @@
-import { ExternalLink, FileText, Plus, X } from 'lucide-react'
+import { ExternalLink, FileText, Maximize, Plus, X } from 'lucide-react'
 import { useRef, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { api, type DadosSetlist, type Musica } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
 import { Arquivos } from '../componentes/Arquivos'
@@ -10,6 +11,7 @@ import { Janela } from '../componentes/Janela'
 import { Ordenavel } from '../componentes/Ordenavel'
 import { usePreferencias } from '../preferencias/contexto'
 import { detalhes, semAcento, tempo } from '../repertorio/tempo'
+import { Palco } from './Palco'
 
 export function Setlist({ eventoId, bandaId }: { eventoId: number; bandaId: number }) {
   const { t } = usePreferencias()
@@ -20,6 +22,8 @@ export function Setlist({ eventoId, bandaId }: { eventoId: number; bandaId: numb
   const [erro, setErro] = useState('')
   // A última música tirada, com a ordem de antes, para desfazer
   const [tirada, setTirada] = useState<{ nome: string; antes: Musica[] }>()
+  // No endereço, para o botão de voltar do celular sair do palco
+  const [parametros, setParametros] = useSearchParams()
   const fila = useRef(Promise.resolve())
   if (!dados) return null
   const { musicas, podeEditar } = dados
@@ -57,7 +61,10 @@ export function Setlist({ eventoId, bandaId }: { eventoId: number; bandaId: numb
             </p>
           )}
         </div>
-        {podeEditar && <button className={estiloBotao} onClick={() => setEscolhendo(true)}><Plus size={20} /> {t.show.escolher}</button>}
+        <div className="flex flex-wrap gap-2">
+          {musicas.length > 0 && <button className={`${estiloLeve} min-h-12 bg-fundo`} onClick={() => setParametros({ palco: '1' })}><Maximize size={18} /> {t.show.palco}</button>}
+          {podeEditar && <button className={estiloBotao} onClick={() => setEscolhendo(true)}><Plus size={20} /> {t.show.escolher}</button>}
+        </div>
       </div>
       <Erro texto={erro} />
       {tirada && !erro && (
@@ -82,6 +89,7 @@ export function Setlist({ eventoId, bandaId }: { eventoId: number; bandaId: numb
           </>
         )}
       </Ordenavel>
+      {musicas.length > 0 && parametros.has('palco') && <Palco musicas={musicas} aoFechar={() => setParametros({}, { replace: true })} />}
       {escolhendo && <EscolheMusicas bandaId={bandaId} musicas={musicas} aoMudar={muda} aoFechar={() => setEscolhendo(false)} />}
       {aberta && (
         <Janela titulo={aberta.nome} aoFechar={() => setAberta(undefined)}>

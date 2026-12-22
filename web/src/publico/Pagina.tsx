@@ -26,16 +26,16 @@ export function Pagina({ busca, semPagina, rascunho, children }: Props) {
 }
 
 // A faixa grande do topo, igual para músico e banda
-export function Capa({ nome, linhas, children }: { nome: string; linhas: string[]; children?: ReactNode }) {
+export function Capa({ nome, foto, linhas, children }: { nome: string; foto?: string | null; linhas: string[]; children?: ReactNode }) {
   return (
     <header className="surge flex items-center justify-between gap-8 rounded-secao bg-destaque p-[clamp(28px,4.5vw,64px)] text-destaque-tinta">
       <div className="min-w-0">
-        <Inicial nome={nome} className="mb-6 size-20 !bg-white text-4xl !text-destaque md:hidden" />
+        <Inicial nome={nome} foto={foto} className="mb-6 size-20 !bg-white text-4xl !text-destaque md:hidden" />
         <h1 className="text-titulo break-words">{nome}</h1>
         {linhas.filter(Boolean).map((linha) => <p key={linha} className="mt-4 text-apoio font-semibold text-wrap">{linha}</p>)}
         <div className="mt-8 flex flex-wrap items-center gap-2">{children}</div>
       </div>
-      <Inicial nome={nome} className="size-[clamp(160px,20vw,260px)] !bg-white text-[clamp(5rem,10vw,8rem)] !text-destaque max-md:hidden" />
+      <Inicial nome={nome} foto={foto} className="size-[clamp(160px,20vw,260px)] !bg-white text-[clamp(5rem,10vw,8rem)] !text-destaque max-md:hidden" />
     </header>
   )
 }

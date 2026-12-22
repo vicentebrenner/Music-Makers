@@ -1,9 +1,11 @@
 package com.musicMakers.Projeto.controller;
 
 import com.musicMakers.Projeto.exception.ApiException;
+import com.musicMakers.Projeto.service.ConviteService;
 import com.musicMakers.Projeto.service.PublicoService;
 import com.musicMakers.Projeto.service.VagaService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
@@ -25,17 +27,21 @@ import java.util.stream.Stream;
 @RequiredArgsConstructor
 public class PaginaController {
 
-    private record Resumo(String titulo, String texto) {
+    private record Resumo(String titulo, String texto, String foto) {
     }
 
     private final PublicoService publicoService;
     private final VagaService vagaService;
+    private final ConviteService conviteService;
+
+    @Value("${app.frontend-url}")
+    private String frontendUrl;
 
     @GetMapping("/m/{username:[^.]+}")
     public ResponseEntity<String> musico(@PathVariable String username) throws IOException {
         return pagina(() -> {
             var p = publicoService.musico(username);
-            return new Resumo(p.nome(), juntar(String.join(", ", p.instrumentos()), p.cidade(), p.estado()));
+            return new Resumo(p.nome(), juntar(String.join(", ", p.instrumentos()), p.cidade(), p.estado()), p.foto());
         });
     }
 
@@ -43,7 +49,7 @@ public class PaginaController {
     public ResponseEntity<String> banda(@PathVariable String endereco) throws IOException {
         return pagina(() -> {
             var b = publicoService.banda(endereco);
-            return new Resumo(b.nome(), juntar(b.generoMusical(), b.cidade(), b.estado()));
+            return new Resumo(b.nome(), juntar(b.generoMusical(), b.cidade(), b.estado()), b.foto());
         });
     }
 
@@ -51,11 +57,19 @@ public class PaginaController {
     public ResponseEntity<String> vaga(@PathVariable Long id) throws IOException {
         return pagina(() -> {
             var v = vagaService.buscar(id);
-            return new Resumo(v.titulo() + " · " + v.banda().nome(), juntar(v.instrumento(), v.cidade(), v.estado()));
+            return new Resumo(v.titulo() + " · " + v.banda().nome(), juntar(v.instrumento(), v.cidade(), v.estado()), null);
         });
     }
 
-    private static ResponseEntity<String> pagina(Supplier<Resumo> busca) throws IOException {
+    @GetMapping("/c/{token:[\\w-]{20,64}}")
+    public ResponseEntity<String> convite(@PathVariable String token) throws IOException {
+        return pagina(() -> {
+            var c = conviteService.abrirLink(token);
+            return new Resumo(c.banda() + " chamou você para a banda", juntar(c.generoMusical(), c.cidade(), c.estado()), c.foto());
+        });
+    }
+
+    private ResponseEntity<String> pagina(Supplier<Resumo> busca) throws IOException {
         String html = new ClassPathResource("static/index.html").getContentAsString(StandardCharsets.UTF_8);
         int status = 200;
         try {
@@ -64,7 +78,8 @@ public class PaginaController {
                     <title>%1$s | Music Makers</title>
                     <meta name="description" content="%2$s" />
                     <meta property="og:title" content="%1$s" />
-                    <meta property="og:description" content="%2$s" />""".formatted(seguro(resumo.titulo()), seguro(resumo.texto()))));
+                    <meta property="og:description" content="%2$s" />%3$s""".formatted(seguro(resumo.titulo()), seguro(resumo.texto()), resumo.foto() == null ? ""
+                    : "<meta property=\"og:image\" content=\"" + frontendUrl + "/api/publico/fotos/" + resumo.foto() + ".jpg\" />")));
         } catch (ApiException e) {
             status = 404;
         }

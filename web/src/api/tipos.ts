@@ -52,6 +52,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/fotos/minha": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["trocarMinha"];
+        post?: never;
+        delete: operations["tirarMinha"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/fotos/banda/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["trocarDaBanda"];
+        post?: never;
+        delete: operations["tirarDaBanda"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/financeiro/{id}": {
         parameters: {
             query?: never;
@@ -468,6 +500,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/convites/link/{token}/entrar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["entrarPeloLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/convites/link/{bandaId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["link"];
+        put?: never;
+        post: operations["criarLink"];
+        delete: operations["desligarLink"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/conta": {
         parameters: {
             query?: never;
@@ -644,6 +708,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/c/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["convite"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/b/{endereco}": {
         parameters: {
             query?: never;
@@ -748,6 +828,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["musico_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/publico/fotos/{chave}.jpg": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["abrir"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/publico/convites/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["convite_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -955,7 +1067,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["abrir"];
+        get: operations["abrir_1"];
         put?: never;
         post?: never;
         delete: operations["excluir_5"];
@@ -1178,6 +1290,7 @@ export interface components {
             publica: boolean;
             endereco: string;
             videos: string;
+            foto: string;
         };
         IntegranteRequest: {
             funcao?: string;
@@ -1245,6 +1358,7 @@ export interface components {
             idioma: string;
             pronto: boolean;
             demonstracao: boolean;
+            foto: string;
         };
         GoogleRequest: {
             credential: string;
@@ -1329,6 +1443,7 @@ export interface components {
             cidade: string;
             estado: string;
             contato: string;
+            foto: string;
         };
         ConviteResponse: {
             /** Format: int64 */
@@ -1347,6 +1462,11 @@ export interface components {
             id: number;
             nome: string;
             username: string;
+        };
+        LinkConviteResponse: {
+            token: string;
+            /** Format: date-time */
+            expiraEm: string;
         };
         CadastroRequest: {
             nome: string;
@@ -1415,6 +1535,7 @@ export interface components {
         };
         PerfilPublicoResponse: {
             nome: string;
+            foto: string;
             username: string;
             publico: boolean;
             instrumentos: string[];
@@ -1428,8 +1549,17 @@ export interface components {
             whatsapp: string;
             bandas: components["schemas"]["BandaDoMusico"][];
         };
+        ConviteAbertoResponse: {
+            banda: string;
+            generoMusical: string;
+            cidade: string;
+            estado: string;
+            foto: string;
+            jaParticipa: boolean;
+        };
         BandaPublicaResponse: {
             nome: string;
+            foto: string;
             endereco: string;
             publica: boolean;
             generoMusical: string;
@@ -1444,6 +1574,7 @@ export interface components {
         };
         Integrante: {
             nome: string;
+            foto: string;
             funcao: string;
             username: string;
         };
@@ -1500,6 +1631,7 @@ export interface components {
         };
         Pessoa: {
             nome: string;
+            foto: string;
             /** @enum {string} */
             resposta: "VOU" | "TALVEZ" | "NAO_VOU";
         };
@@ -1550,6 +1682,7 @@ export interface components {
             /** Format: int64 */
             id: number;
             nome: string;
+            foto: string;
             funcao: string;
             gestor: boolean;
             eu: boolean;
@@ -1701,6 +1834,82 @@ export interface operations {
         responses: {
             /** @description No Content */
             204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    trocarMinha: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tirarMinha: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    trocarDaBanda: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tirarDaBanda: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2639,6 +2848,94 @@ export interface operations {
             };
         };
     };
+    entrarPeloLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bandaId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LinkConviteResponse"];
+                };
+            };
+        };
+    };
+    criarLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bandaId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LinkConviteResponse"];
+                };
+            };
+        };
+    };
+    desligarLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bandaId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     cadastrar: {
         parameters: {
             query?: never;
@@ -2941,6 +3238,28 @@ export interface operations {
             };
         };
     };
+    convite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+        };
+    };
     banda: {
         parameters: {
             query?: never;
@@ -3095,6 +3414,50 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PerfilPublicoResponse"];
+                };
+            };
+        };
+    };
+    abrir: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chave: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+        };
+    };
+    convite_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ConviteAbertoResponse"];
                 };
             };
         };
@@ -3363,7 +3726,7 @@ export interface operations {
             };
         };
     };
-    abrir: {
+    abrir_1: {
         parameters: {
             query?: never;
             header?: never;

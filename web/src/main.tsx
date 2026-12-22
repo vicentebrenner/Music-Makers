@@ -25,6 +25,7 @@ import { MeuPerfil } from './perfil/MeuPerfil'
 import { PrimeiroAcesso } from './perfil/PrimeiroAcesso'
 import { Preferencias } from './preferencias/Preferencias'
 import { PaginaBanda } from './publico/PaginaBanda'
+import { PaginaConvite } from './publico/PaginaConvite'
 import { PaginaMusico } from './publico/PaginaMusico'
 import { VagaCompartilhada } from './publico/PaginaVaga'
 import { Privacidade } from './privacidade/Privacidade'
@@ -55,6 +56,7 @@ const rotas = createBrowserRouter([
           { path: '/m/:username', element: <PaginaMusico /> },
           { path: '/b/:endereco', element: <PaginaBanda /> },
           { path: '/v/:id', element: <VagaCompartilhada /> },
+          { path: '/c/:token', element: <PaginaConvite /> },
           { path: '/verificar', element: <Verificar /> },
           { path: '/redefinir', element: <Redefinir /> },
           {

@@ -70,6 +70,35 @@ test('demonstração mostra a banda e não deixa mudar nada', async ({ page }) =
   await expect(page.getByText('Na demonstração dá só para olhar')).toBeVisible()
 })
 
+test('modo palco passa as músicas e volta com o botão do navegador', async ({ page }) => {
+  await page.goto('/agenda')
+  await page.getByRole('link', { name: 'Setlist e cachê' }).first().click()
+  await page.getByRole('button', { name: 'Modo palco' }).click()
+  const palco = page.getByRole('dialog', { name: 'Modo palco' })
+  await expect(palco.getByRole('heading')).toHaveText('Aurora')
+  await expect(palco.getByRole('button', { name: 'Música anterior' })).toBeDisabled()
+  await semFalhasDeAcessibilidade(page)
+  await palco.getByRole('button', { name: 'Próxima música' }).click()
+  await expect(palco.getByRole('heading')).toHaveText('Meu Erro')
+  await page.goBack()
+  await expect(palco).toBeHidden()
+  await expect(page.getByRole('heading', { name: 'Setlist' })).toBeVisible()
+})
+
+test('cidade sugere pela lista e já preenche o estado', async ({ page }) => {
+  await page.goto('/perfil')
+  const cidade = page.getByLabel('Cidade', { exact: true })
+  await cidade.fill('sao leop')
+  await page.getByRole('option', { name: 'São Leopoldo RS' }).click()
+  await expect(cidade).toHaveValue('São Leopoldo')
+  await expect(page.getByLabel('Estado')).toHaveValue('RS')
+  await cidade.fill('santa mari')
+  await semFalhasDeAcessibilidade(page)
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  await expect(cidade).toHaveValue(/^Santa Mari/)
+})
+
 test('janela abre o calendário e fecha ao clicar fora', async ({ page }) => {
   await page.goto('/caixa')
   await page.getByRole('button', { name: 'Novo lançamento' }).first().click()

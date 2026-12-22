@@ -104,7 +104,7 @@ function Musico({ perfil, combina, children }: { perfil: PerfilPublico; combina:
   return (
     <li className="surge flex flex-col rounded-[28px] bg-aba p-5 sm:p-6">
       <div className="flex items-center gap-4">
-        <Inicial nome={perfil.nome} />
+        <Inicial nome={perfil.nome} foto={perfil.foto} />
         <div className="min-w-0 flex-1">
           <h3 className="text-2xl leading-tight font-[850] tracking-tight break-words">
             {perfil.username ? <Link className="underline" to={`/m/${perfil.username}`}>{perfil.nome}</Link> : perfil.nome}

@@ -1,10 +1,11 @@
 import type { components } from './tipos'
 
 type Esquemas = components['schemas']
-export type Usuario = Omit<Esquemas['StatusResponse'], 'idioma'> & {
+export type Usuario = Omit<Esquemas['StatusResponse'], 'idioma' | 'foto'> & {
+  foto: string | null
   idioma: 'pt-BR' | 'en' | null
 }
-export type Banda = Esquemas['BandaResumo']
+export type Banda = Omit<Esquemas['BandaResumo'], 'foto'> & { foto?: string | null }
 export type Convite = Esquemas['ConviteResponse']
 export type PerfilMusico = Partial<Esquemas['PerfilCompletoResponseDTO']>
 // Cada parte só vem para quem tem acesso a ela
@@ -17,14 +18,14 @@ export type Evento = Omit<Esquemas['EventoResponse'], 'titulo' | 'local' | 'desc
   local: string | null
   descricao: string | null
   minhaResposta: Resposta | null
-  pessoas: { nome: string; resposta: Resposta | null }[] | null
+  pessoas: { nome: string; foto: string | null; resposta: Resposta | null }[] | null
 }
 export type Agenda = { podeEditar: boolean; eventos: Evento[] }
 export type Conflito = Esquemas['ConflitoResponse']
 export type Calendario = { ativo: boolean; endereco: string | null }
 export type Modulo = 'agenda' | 'financeiro' | 'membros' | 'repertorio'
 export type MinhaBanda = { banda: Banda; gestor: boolean; modulos: Modulo[] }
-export type Integrante = Omit<Esquemas['IntegranteResponse'], 'funcao' | 'permissoes'> & { funcao: string | null; permissoes: Record<Modulo, boolean> | null }
+export type Integrante = Omit<Esquemas['IntegranteResponse'], 'funcao' | 'foto' | 'permissoes'> & { foto: string | null; funcao: string | null; permissoes: Record<Modulo, boolean> | null }
 export type Arquivo = Esquemas['ArquivoResponse']
 export type StatusMusica = 'NOVA' | 'EM_ESTUDO' | 'PRONTA'
 // Sem acesso ao repertório, os arquivos não vêm
@@ -68,6 +69,7 @@ export type Vaga = Pick<Esquemas['VagaResponse'], 'id' | 'titulo' | 'instrumento
   pendentes: number | null
 }
 export type PerfilPublico = Pick<Esquemas['PerfilPublicoResponse'], 'nome' | 'publico' | 'instrumentos' | 'videos' | 'bandas'> & Local & {
+  foto: string | null
   username: string | null
   nivel: string | null
   estilos: string | null
@@ -84,10 +86,11 @@ export type Candidatura = {
   combina: Combina | null
 }
 export type BandaPublica = Pick<Esquemas['BandaPublicaResponse'], 'nome' | 'publica' | 'videos' | 'vagas'> & Local & {
+  foto: string | null
   generoMusical: string | null
   descricao: string | null
   contato: string | null
-  integrantes: { nome: string; funcao: string | null; username: string | null }[]
+  integrantes: { nome: string; foto: string | null; funcao: string | null; username: string | null }[]
   shows: { titulo: string | null; inicio: string; local: string | null }[]
 }
 export type PaginaDaBanda = { nome: string; publica: boolean; endereco: string | null; descricao: string | null; videos: string | null }
@@ -109,11 +112,11 @@ export class ErroApi extends Error {
 }
 
 // A sessão vai sozinha no cookie, que o JavaScript não consegue ler
-export async function api<T = void>(metodo: 'GET' | 'POST' | 'PUT' | 'DELETE', caminho: string, corpo?: object) {
+export async function api<T = void>(metodo: 'GET' | 'POST' | 'PUT' | 'DELETE', caminho: string, corpo?: object | Blob) {
   const resposta = await fetch(`/api${caminho}`, {
     method: metodo,
-    headers: { 'Accept-Language': document.documentElement.lang, ...(corpo && { 'Content-Type': 'application/json' }) },
-    body: corpo && JSON.stringify(corpo),
+    headers: { 'Accept-Language': document.documentElement.lang, ...(corpo && { 'Content-Type': corpo instanceof Blob ? corpo.type : 'application/json' }) },
+    body: corpo instanceof Blob ? corpo : corpo && JSON.stringify(corpo),
   }).catch(() => {
     throw new ErroApi(0)
   })

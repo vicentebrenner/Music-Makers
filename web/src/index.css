@@ -150,6 +150,14 @@
   to { transform: rotate(4deg) scaleX(1.05); }
 }
 
+.batida {
+  animation: batida 0.5s ease-out infinite;
+}
+@keyframes batida {
+  from { opacity: 1; scale: 1.25; }
+  to { opacity: 0.25; scale: 0.8; }
+}
+
 /* Aparece ao rolar, sem JavaScript. Onde não há suporte, já vem visível */
 @supports (animation-timeline: view()) {
   .rola {

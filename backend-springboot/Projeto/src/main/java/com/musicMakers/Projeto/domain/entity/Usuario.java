@@ -35,6 +35,7 @@ public class Usuario {
     private boolean demonstracao;
 
     private String idioma;
+    private String foto;
 
     @JsonIgnore
     @Column(name = "calendario_hash")

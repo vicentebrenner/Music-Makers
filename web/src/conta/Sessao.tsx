@@ -5,7 +5,7 @@ import { memoria } from '../api/useBusca'
 import { usePreferencias } from '../preferencias/contexto'
 import { ContextoSessao, lembraConta, useSessao } from './contexto'
 import { desligaNotificacoes, religaNotificacoes } from '../painel/push'
-import { volta } from './volta'
+import { veioDeConvite, volta } from './volta'
 
 export function Sessao({ children }: { children: ReactNode }) {
   const { idioma } = usePreferencias()
@@ -76,5 +76,5 @@ export function SoComConta() {
 export function SoSemConta() {
   const { usuario } = useSessao()
   if (usuario === undefined) return <Abrindo />
-  return usuario ? <Navigate to={usuario.pronto ? volta() : '/comeco'} replace /> : <Outlet />
+  return usuario ? <Navigate to={usuario.pronto || veioDeConvite() ? volta() : '/comeco'} replace /> : <Outlet />
 }

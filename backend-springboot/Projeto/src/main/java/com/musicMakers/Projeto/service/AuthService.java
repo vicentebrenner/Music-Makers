@@ -72,6 +72,6 @@ public class AuthService {
                 membro.map(MembroBanda::getGestor).orElse(false),
                 conviteRepository.countByUsuarioConvidadoIdAndStatus(u.getId(), "PENDENTE"), u.getIdioma(),
                 membro.isPresent() || perfilRepository.existsByUsuarioIdAndInstrumentosPrincipaisIsNotNullAndCidadeIsNotNull(u.getId()),
-                u.isDemonstracao());
+                u.isDemonstracao(), u.getFoto());
     }
 }

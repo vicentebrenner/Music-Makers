@@ -46,8 +46,8 @@ public class PublicoService {
         var comPagina = perfilRepository.comPagina(membros.stream().map(m -> m.getUsuario().getId()).toList());
         var integrantes = membros.stream().map(m -> {
             Usuario u = m.getUsuario();
-            return comPagina.contains(u.getId()) ? new BandaPublicaResponse.Integrante(u.getNome(), m.getFuncao(), u.getUsername())
-                    : new BandaPublicaResponse.Integrante(u.getNome().trim().split("\\s+")[0], m.getFuncao(), null);
+            return comPagina.contains(u.getId()) ? new BandaPublicaResponse.Integrante(u.getNome(), u.getFoto(), m.getFuncao(), u.getUsername())
+                    : new BandaPublicaResponse.Integrante(u.getNome().trim().split("\\s+")[0], null, m.getFuncao(), null);
         }).toList();
         var shows = eventoRepository.showsPublicos(banda.getId(), EventoService.agora()).stream()
                 .map(e -> new BandaPublicaResponse.Show(e.getTitulo(), e.getInicio(), e.getLocal())).toList();

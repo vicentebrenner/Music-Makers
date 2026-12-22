@@ -1,6 +1,6 @@
 import { Pencil, Search, Trash2, UserPlus } from 'lucide-react'
 import { useState } from 'react'
-import { api, ErroApi, type Convite, type Integrante, type Modulo } from '../api/cliente'
+import { api, ErroApi, type Banda, type Convite, type Integrante, type Modulo } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
 import { useBanda } from '../banda/contexto'
 import { Erro } from '../componentes/Aviso'
@@ -14,6 +14,7 @@ import { Inicial } from '../componentes/Inicial'
 import { Janela } from '../componentes/Janela'
 import { useSessao } from '../conta/contexto'
 import { usePreferencias } from '../preferencias/contexto'
+import { LinkConvite } from './LinkConvite'
 
 export function Membros() {
   const { t } = usePreferencias()
@@ -37,7 +38,7 @@ export function Membros() {
       <ul className="grid grid-cols-1 gap-3">
         {dados?.map((m) => (
           <li key={m.id} className="surge flex items-center gap-4 rounded-[28px] bg-aba p-5">
-            <Inicial nome={m.nome} className="size-12 text-lg max-[359px]:hidden" />
+            <Inicial nome={m.nome} foto={m.foto} className="size-12 text-lg max-[359px]:hidden" />
             <div className="min-w-0 flex-1">
               <h2 className="text-xl !leading-tight break-words">{m.nome}{m.eu && <span className="text-suave"> ({t.membros.voce})</span>}</h2>
               <p className="truncate text-suave">{m.funcao || t.membros.semFuncao}</p>
@@ -66,7 +67,7 @@ export function Membros() {
         ))}
       </ul>
       {editando && <Editar membro={editando} aoFechar={() => setEditando(undefined)} />}
-      {convidando && id && <Convidar bandaId={id} aoFechar={() => setConvidando(false)} />}
+      {convidando && banda && <Convidar banda={banda.banda} aoFechar={() => setConvidando(false)} />}
       {removendo && (
         <Excluir nome={t.membros.remover} texto={`${removendo.nome} ${t.membros.removerTexto}`} botao={t.membros.remover} caminho={`/bandas/membros/${removendo.id}`} aoFechar={() => setRemovendo(undefined)} />
       )}
@@ -118,7 +119,7 @@ function Editar({ membro, aoFechar }: { membro: Integrante; aoFechar: () => void
   )
 }
 
-function Convidar({ bandaId, aoFechar }: { bandaId: number; aoFechar: () => void }) {
+function Convidar({ banda, aoFechar }: { banda: Banda; aoFechar: () => void }) {
   const { t } = usePreferencias()
   const [termo, setTermo] = useState('')
   const [busca, setBusca] = useState('')
@@ -129,7 +130,7 @@ function Convidar({ bandaId, aoFechar }: { bandaId: number; aoFechar: () => void
   const convida = async (usuarioConvidadoId: number) => {
     setErro('')
     try {
-      await api('POST', '/convites', { bandaId, usuarioConvidadoId })
+      await api('POST', '/convites', { bandaId: banda.id, usuarioConvidadoId })
       setEnviados([...enviados, usuarioConvidadoId])
       void memoria.invalidateQueries()
     } catch (e) {
@@ -139,6 +140,8 @@ function Convidar({ bandaId, aoFechar }: { bandaId: number; aoFechar: () => void
 
   return (
     <Janela titulo={t.membros.convidar} aoFechar={aoFechar}>
+      <LinkConvite bandaId={banda.id} nome={banda.nome} />
+      <h3 className="mb-3 text-xl font-bold">{t.convite.quemTemConta}</h3>
       <form
         className="flex gap-2"
         onSubmit={(e) => {
