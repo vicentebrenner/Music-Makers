@@ -70,7 +70,7 @@ abstract class ApiTest {
     Resposta chamarDoIp(String ip, String metodo, String caminho, String token, String json) {
         var pedido = HttpRequest.newBuilder(URI.create("http://localhost:" + ambiente.getProperty("local.server.port") + "/api" + caminho))
                 .header("Content-Type", "application/json")
-                .header("X-Forwarded-For", ip)
+                .header("CF-Connecting-IP", ip)
                 .method(metodo, json == null ? BodyPublishers.noBody() : BodyPublishers.ofString(json));
         if (token != null) pedido.header("Cookie", "sessao=" + token);
         try {

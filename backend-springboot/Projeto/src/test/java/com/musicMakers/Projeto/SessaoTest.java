@@ -202,7 +202,7 @@ class SessaoTest extends ApiTest {
     private Volta pedir(String metodo, String caminho, String cookie, String json, String... cabecalhos) {
         var pedido = HttpRequest.newBuilder(URI.create("http://localhost:" + ambiente.getProperty("local.server.port") + "/api" + caminho))
                 .header("Content-Type", "application/json")
-                .header("X-Forwarded-For", "203.0.113." + (int) (Math.random() * 254 + 1))
+                .header("CF-Connecting-IP", "203.0.113." + (int) (Math.random() * 254 + 1))
                 .method(metodo, json == null ? BodyPublishers.noBody() : BodyPublishers.ofString(json));
         if (cookie != null) pedido.header("Cookie", cookie);
         if (cabecalhos.length > 0) pedido.headers(cabecalhos);
