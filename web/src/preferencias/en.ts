@@ -381,6 +381,7 @@ export const en: Textos = {
   },
   config: {
     tema: 'Theme',
+    sistema: 'System',
     claro: 'Light',
     escuro: 'Dark',
     idioma: 'Language',

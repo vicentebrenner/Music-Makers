@@ -379,6 +379,7 @@ export const pt = {
   },
   config: {
     tema: 'Tema',
+    sistema: 'Sistema',
     claro: 'Claro',
     escuro: 'Escuro',
     idioma: 'Idioma',

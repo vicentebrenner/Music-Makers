@@ -14,18 +14,25 @@ function guarda(chave: string, valor: string) {
   }
 }
 
-function temaFoiEscolhido() {
+function escolhido<T extends string>(chave: string, opcoes: T[]): T | 'sistema' {
   try {
-    return localStorage.getItem('tema') !== null
+    return opcoes.find((opcao) => opcao === localStorage.getItem(chave)) ?? 'sistema'
   } catch {
-    return false
+    return 'sistema'
   }
 }
 
+const escuro = matchMedia('(prefers-color-scheme: dark)')
+const temaDoSistema = (): Tema => (escuro.matches ? 'escuro' : 'claro')
+const idiomaDoSistema = (): Idioma => (navigator.language.startsWith('pt') ? 'pt-BR' : 'en')
+
 export function Preferencias({ children }: { children: ReactNode }) {
-  // public/preferencias.js já decidiu os valores iniciais
-  const [tema, setTema] = useState(raiz.dataset.tema as Tema)
-  const [idioma, setIdioma] = useState(raiz.lang as Idioma)
+  // Mesma regra do public/preferencias.js, que roda antes da página aparecer
+  const [sistema, setSistema] = useState({ tema: temaDoSistema(), idioma: idiomaDoSistema() })
+  const [temaEscolhido, setTema] = useState(() => escolhido<Tema>('tema-escolhido', ['claro', 'escuro']))
+  const [idiomaEscolhido, setIdioma] = useState(() => escolhido<Idioma>('idioma-escolhido', ['pt-BR', 'en']))
+  const tema = temaEscolhido === 'sistema' ? sistema.tema : temaEscolhido
+  const idioma = idiomaEscolhido === 'sistema' ? sistema.idioma : idiomaEscolhido
   const t = textos[idioma]
 
   useEffect(() => {
@@ -39,20 +46,23 @@ export function Preferencias({ children }: { children: ReactNode }) {
   }, [idioma, t])
 
   useEffect(() => {
-    const aparelho = matchMedia('(prefers-color-scheme: dark)')
-    const segue = () => !temaFoiEscolhido() && setTema(aparelho.matches ? 'escuro' : 'claro')
-    aparelho.addEventListener('change', segue)
-    return () => aparelho.removeEventListener('change', segue)
+    const segue = () => setSistema({ tema: temaDoSistema(), idioma: idiomaDoSistema() })
+    escuro.addEventListener('change', segue)
+    addEventListener('languagechange', segue)
+    return () => {
+      escuro.removeEventListener('change', segue)
+      removeEventListener('languagechange', segue)
+    }
   }, [])
 
-  const escolheTema = (novo: Tema) => {
-    guarda('tema', novo)
+  const escolheTema = (novo: Tema | 'sistema') => {
+    guarda('tema-escolhido', novo)
     setTema(novo)
   }
-  const escolheIdioma = (novo: Idioma) => {
-    guarda('idioma', novo)
+  const escolheIdioma = (novo: Idioma | 'sistema') => {
+    guarda('idioma-escolhido', novo)
     setIdioma(novo)
   }
 
-  return <ContextoPreferencias value={{ tema, idioma, t, escolheTema, escolheIdioma }}>{children}</ContextoPreferencias>
+  return <ContextoPreferencias value={{ tema, idioma, temaEscolhido, idiomaEscolhido, t, escolheTema, escolheIdioma }}>{children}</ContextoPreferencias>
 }

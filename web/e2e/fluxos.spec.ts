@@ -39,6 +39,31 @@ test('demonstração mostra a banda e não deixa mudar nada', async ({ page }) =
   await expect(page.getByText('Na demonstração dá só para olhar')).toBeVisible()
 })
 
+for (const [locale, colorScheme, titulo] of [['pt-PT', 'dark', 'Configurações'], ['es-ES', 'light', 'Settings']] as const) {
+  test(`tema e idioma seguem o sistema em ${locale}`, async ({ browser }) => {
+    const contexto = await browser.newContext({ locale, colorScheme, storageState: 'e2e/.demo.json' })
+    const page = await contexto.newPage()
+    const raiz = page.locator('html')
+    await page.goto('/configuracoes')
+    await expect(page.getByRole('heading', { level: 1, name: titulo })).toBeVisible()
+    await expect(raiz).toHaveAttribute('data-tema', colorScheme === 'dark' ? 'escuro' : 'claro')
+
+    await page.emulateMedia({ colorScheme: colorScheme === 'dark' ? 'light' : 'dark' })
+    await expect(raiz).toHaveAttribute('data-tema', colorScheme === 'dark' ? 'claro' : 'escuro')
+
+    await page.getByRole('button', { name: /^(Escuro|Dark)$/ }).click()
+    await page.getByRole('button', { name: 'English' }).click()
+    await page.emulateMedia({ colorScheme: 'light' })
+    await page.reload()
+    await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible()
+    await expect(raiz).toHaveAttribute('data-tema', 'escuro')
+
+    await page.getByRole('button', { name: 'System' }).first().click()
+    await expect(raiz).toHaveAttribute('data-tema', 'claro')
+    await contexto.close()
+  })
+}
+
 test('sem internet, agenda e repertório continuam abertos', async ({ page, context }) => {
   await page.goto('/painel')
   await expect(page.getByText('Demonstração com uma banda fictícia')).toBeVisible()

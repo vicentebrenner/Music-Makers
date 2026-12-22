@@ -78,7 +78,7 @@ function Excluir({ rotulo, texto, enviar, children }: ExcluirProps) {
 }
 
 export function Configuracoes() {
-  const { t, tema, idioma, escolheTema, escolheIdioma } = usePreferencias()
+  const { t, temaEscolhido, idiomaEscolhido, escolheTema, escolheIdioma } = usePreferencias()
   const { usuario, atualiza, sai } = useSessao()
   const { banda: atual } = useBanda()
   const [salvos, setSalvos] = useState(0)
@@ -97,10 +97,10 @@ export function Configuracoes() {
       <h1 className="mb-8 text-[clamp(2.5rem,6vw,4.5rem)]">{t.painel.configuracoes}</h1>
 
       <Secao titulo={t.config.tema}>
-        <Escolha rotulo={t.config.tema} atual={tema} opcoes={[['claro', t.config.claro], ['escuro', t.config.escuro]]} aoEscolher={escolheTema} />
+        <Escolha rotulo={t.config.tema} atual={temaEscolhido} opcoes={[['sistema', t.config.sistema], ['claro', t.config.claro], ['escuro', t.config.escuro]]} aoEscolher={escolheTema} />
       </Secao>
       <Secao titulo={t.config.idioma} texto={t.config.idiomaTexto}>
-        <Escolha rotulo={t.config.idioma} atual={idioma} opcoes={[['pt-BR', 'Português'], ['en', 'English']]} aoEscolher={escolheIdioma} />
+        <Escolha rotulo={t.config.idioma} atual={idiomaEscolhido} opcoes={[['sistema', t.config.sistema], ['pt-BR', 'Português'], ['en', 'English']]} aoEscolher={escolheIdioma} />
       </Secao>
 
       {banda && (

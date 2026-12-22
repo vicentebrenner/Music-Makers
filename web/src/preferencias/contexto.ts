@@ -7,9 +7,11 @@ export type Idioma = 'pt-BR' | 'en'
 export type ValorPreferencias = {
   tema: Tema
   idioma: Idioma
+  temaEscolhido: Tema | 'sistema'
+  idiomaEscolhido: Idioma | 'sistema'
   t: Textos
-  escolheTema: (tema: Tema) => void
-  escolheIdioma: (idioma: Idioma) => void
+  escolheTema: (tema: Tema | 'sistema') => void
+  escolheIdioma: (idioma: Idioma | 'sistema') => void
 }
 
 export const ContextoPreferencias = createContext<ValorPreferencias | null>(null)

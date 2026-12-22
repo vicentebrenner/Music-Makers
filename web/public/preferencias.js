@@ -10,6 +10,6 @@
   }
   const raiz = document.documentElement
   const escuro = matchMedia('(prefers-color-scheme: dark)').matches
-  raiz.dataset.tema = salvo('tema', ['claro', 'escuro']) ?? (escuro ? 'escuro' : 'claro')
-  raiz.lang = salvo('idioma', ['pt-BR', 'en']) ?? (navigator.language.startsWith('pt') ? 'pt-BR' : 'en')
+  raiz.dataset.tema = salvo('tema-escolhido', ['claro', 'escuro']) ?? (escuro ? 'escuro' : 'claro')
+  raiz.lang = salvo('idioma-escolhido', ['pt-BR', 'en']) ?? (navigator.language.startsWith('pt') ? 'pt-BR' : 'en')
 })()

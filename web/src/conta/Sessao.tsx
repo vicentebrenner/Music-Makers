@@ -8,14 +8,11 @@ import { desligaNotificacoes } from '../painel/push'
 import { volta } from './volta'
 
 export function Sessao({ children }: { children: ReactNode }) {
-  const { tema, idioma, escolheTema, escolheIdioma } = usePreferencias()
+  const { idioma } = usePreferencias()
   const [usuario, setUsuario] = useState<Usuario | null>()
   const entrou = useRef(false)
 
-  // Tema e idioma da conta valem mais que os do navegador
   const entra = (novo: Usuario) => {
-    if (novo.tema) escolheTema(novo.tema)
-    if (novo.idioma) escolheIdioma(novo.idioma)
     entrou.current = true
     setUsuario(novo)
   }
@@ -42,12 +39,13 @@ export function Sessao({ children }: { children: ReactNode }) {
     // oxlint-disable-next-line react/exhaustive-deps -- só ao abrir o site
   }, [])
 
+  // A conta guarda o idioma para os e-mails e as notificações
   useEffect(() => {
-    if (!usuario || (usuario.tema === tema && usuario.idioma === idioma)) return
-    api('PUT', '/conta/preferencias', { tema, idioma })
-      .then(() => setUsuario((atual) => atual && { ...atual, tema, idioma }))
+    if (!usuario || usuario.demonstracao || usuario.idioma === idioma) return
+    api('PUT', '/conta/preferencias', { idioma })
+      .then(() => setUsuario((atual) => atual && { ...atual, idioma }))
       .catch(() => {})
-  }, [usuario, tema, idioma])
+  }, [usuario, idioma])
 
   return <ContextoSessao value={{ usuario, entra, atualiza, sai }}>{children}</ContextoSessao>
 }
