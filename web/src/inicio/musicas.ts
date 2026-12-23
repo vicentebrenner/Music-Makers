@@ -32,11 +32,9 @@ const korobeiniki: Musica['compassos'] = [
   ['Am', 'C5:2 A4:2 A4:4'],
 ]
 
+// Em ordem alfabética
 export const musicas: Faixa[] = [
-  { nome: 'Hall of the Mountain King', tom: 'Bm', bpm: 130, gravacao: reiDaMontanha, situacao: 'pronta', capa: ['#00b894', '#0b4f6c'] },
-  { nome: 'William Tell Overture', tom: 'E', bpm: 152, gravacao: guilhermeTell, situacao: 'pronta', capa: ['#f2a600', '#c81f2a'] },
-  { nome: 'The Blue Danube', tom: 'Eb', bpm: 196, gravacao: danubioAzul, situacao: 'nova', capa: ['#257de0', '#2f1478'] },
-  { nome: 'Morning Mood', tom: 'E', bpm: 60, gravacao: amanhecer, situacao: 'pronta', capa: ['#ffb84d', '#e0567a'] },
+  { nome: 'Bella Ciao', tom: 'Gm', bpm: 132, partes: 2, dedilhado: [0, 2, 1, 2], situacao: 'nova', capa: ['#e5343f', '#17181c'], compassos: [['', 'D4 G4 A4'], ...ciao, ['Gm', 'G4:5 D4 G4 A4'], ...ciao, ['Gm', 'G4:8']] },
   {
     nome: 'Für Elise', tom: 'Am', bpm: 72, partes: 4, dedilhado: [0, 1, 2], umaVez: true, situacao: 'emEstudo', capa: ['#ee7fac', '#6a4ce2'],
     compassos: [
@@ -45,6 +43,9 @@ export const musicas: Faixa[] = [
       ...elise, ['E', 'B4:3 E4 G#4 B4'], ['Am', 'C5:3 E4 E5 D#5'], ...elise, ['E', 'B4:3 E4 C5 B4'], ['Am', 'A4:6'],
     ],
   },
-  { nome: 'Bella Ciao', tom: 'Gm', bpm: 132, partes: 2, dedilhado: [0, 2, 1, 2], situacao: 'nova', capa: ['#e5343f', '#17181c'], compassos: [['', 'D4 G4 A4'], ...ciao, ['Gm', 'G4:5 D4 G4 A4'], ...ciao, ['Gm', 'G4:8']] },
+  { nome: 'Hall of the Mountain King', tom: 'Bm', bpm: 130, gravacao: reiDaMontanha, situacao: 'pronta', capa: ['#00b894', '#0b4f6c'] },
   { nome: 'Korobeiniki', tom: 'Am', bpm: 144, partes: 2, dedilhado: [0, 2, 1, 2], situacao: 'emEstudo', capa: ['#9b7bff', '#17181c'], compassos: [...korobeiniki, ...korobeiniki] },
+  { nome: 'Morning Mood', tom: 'E', bpm: 60, gravacao: amanhecer, situacao: 'pronta', capa: ['#ffb84d', '#e0567a'] },
+  { nome: 'The Blue Danube', tom: 'Eb', bpm: 196, gravacao: danubioAzul, situacao: 'nova', capa: ['#257de0', '#2f1478'] },
+  { nome: 'William Tell Overture', tom: 'E', bpm: 152, gravacao: guilhermeTell, situacao: 'pronta', capa: ['#f2a600', '#c81f2a'] },
 ]
