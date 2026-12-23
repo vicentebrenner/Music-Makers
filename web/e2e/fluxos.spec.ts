@@ -38,9 +38,14 @@ test.describe('sem conta', () => {
     await page.getByRole('button', { name: 'Uma pessoa a menos' }).click()
     await expect(parte).toContainText('762')
 
-    await page.getByRole('button', { name: 'Tocar Prenda Minha' }).click()
-    await page.getByRole('button', { name: 'Pausar Prenda Minha' }).click()
-    await expect(page.getByRole('button', { name: 'Tocar Prenda Minha' })).toBeVisible()
+    const baixados: string[] = []
+    page.on('request', (r) => r.url().endsWith('.mp3') && baixados.push(r.url()))
+    await page.getByRole('button', { name: 'Tocar The Blue Danube' }).click()
+    await expect(page.locator('.andamento')).toBeVisible()
+    expect(baixados).toHaveLength(1)
+    await page.getByRole('button', { name: 'Tocar Bella Ciao' }).click()
+    await page.getByRole('button', { name: 'Pausar Bella Ciao' }).click()
+    await expect(page.getByRole('button', { name: 'Tocar Bella Ciao' })).toBeVisible()
 
     await page.getByRole('button', { name: 'Baixo' }).click()
     await page.getByRole('button', { name: 'Davi Melo, Uruguaiana, 55%' }).click()

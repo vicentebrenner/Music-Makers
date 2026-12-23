@@ -157,3 +157,18 @@ export function tocaMusica({ bpm, partes, compassos, dedilhado, umaVez }: Musica
   }
   return { dura: agora * parte + 0.6, para: () => saida.disconnect() }
 }
+
+// Baixa a gravação só na hora de tocar. O som é ligado antes da espera: o iPhone só deixa dentro do toque
+export async function tocaGravacao(endereco: string) {
+  const audio = ligaSom()
+  const resposta = await fetch(endereco)
+  if (!resposta.ok) throw new Error(`Gravação: ${resposta.status}`)
+  const buffer = await audio.decodeAudioData(await resposta.arrayBuffer())
+  return () => {
+    const fonte = new AudioBufferSourceNode(audio, { buffer })
+    // Gravação de orquestra soa bem mais alta que o violão das outras músicas
+    fonte.connect(new GainNode(audio, { gain: 0.6 })).connect(audio.destination)
+    fonte.start()
+    return { dura: buffer.duration, para: () => fonte.disconnect() }
+  }
+}

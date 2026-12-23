@@ -1,7 +1,7 @@
 import { Pause, Play, SkipBack, SkipForward } from 'lucide-react'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { usePreferencias } from '../preferencias/contexto'
-import { tocaMusica } from './instrumentos/som'
+import { tocaGravacao, tocaMusica } from './instrumentos/som'
 import { musicas } from './musicas'
 
 const Capa = ({ cores: [de, ate], className }: { cores: readonly [string, string]; className: string }) => (
@@ -10,30 +10,42 @@ const Capa = ({ cores: [de, ate], className }: { cores: readonly [string, string
   </span>
 )
 
-// Um violão tocado pelo próprio navegador: nenhuma gravação é baixada
 export function Tocador() {
   const { t } = usePreferencias()
   const [atual, setAtual] = useState(0)
-  const [tocando, setTocando] = useState<{ vez: number; dura: number }>()
+  const [tocando, setTocando] = useState<{ vez: number; dura?: number }>()
   const para = useRef<() => void>(null)
   const relogio = useRef(0)
+  const pedido = useRef(0)
 
   const pausa = () => {
+    pedido.current++
     clearTimeout(relogio.current)
     para.current?.()
     para.current = null
     setTocando(undefined)
   }
-  const toca = (i: number) => {
+  const toca = async (i: number) => {
     pausa()
-    const trecho = tocaMusica(musicas[i])
-    para.current = trecho.para
+    const vez = pedido.current
+    const musica = musicas[i]
     setAtual(i)
-    setTocando({ vez: Date.now(), dura: trecho.dura })
-    relogio.current = window.setTimeout(() => toca((i + 1) % musicas.length), trecho.dura * 1000)
+    setTocando({ vez })
+    try {
+      const comeca = 'gravacao' in musica ? await tocaGravacao(musica.gravacao) : () => tocaMusica(musica)
+      // Enquanto baixava, a pessoa pausou ou escolheu outra
+      if (vez !== pedido.current) return
+      const trecho = comeca()
+      para.current = trecho.para
+      setTocando({ vez, dura: trecho.dura })
+      relogio.current = window.setTimeout(() => toca((i + 1) % musicas.length), trecho.dura * 1000)
+    } catch {
+      if (vez === pedido.current) pausa()
+    }
   }
   useEffect(
     () => () => {
+      pedido.current++
       clearTimeout(relogio.current)
       para.current?.()
     },
@@ -83,7 +95,7 @@ export function Tocador() {
           <button className={estiloBotao} aria-label={t.inicio.tocador.proxima} onClick={() => passa(1)}><SkipForward size={19} fill="currentColor" /></button>
         </div>
         <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-aba" aria-hidden="true">
-          {tocando && <i key={tocando.vez} className="andamento block h-full rounded-full bg-destaque" style={{ '--dura': `${tocando.dura}s` } as CSSProperties} />}
+          {tocando?.dura && <i key={tocando.vez} className="andamento block h-full rounded-full bg-destaque" style={{ '--dura': `${tocando.dura}s` } as CSSProperties} />}
         </div>
       </div>
     </div>
