@@ -3,5 +3,6 @@
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
+  "assets": { "directory": "publico" },
   "routes": [{ "pattern": "musicmakers.vicentebrenner.com/*", "zone_name": "vicentebrenner.com" }]
 }

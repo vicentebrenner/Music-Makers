@@ -571,6 +571,9 @@ export const pt = {
   naoEncontrada: {
     texto: 'Ela não existe ou mudou de endereço.',
     titulo: 'Essa página saiu do tom',
+    ouvir: 'Ouvir uma música',
+    parar: 'Parar a música',
+    trecho: 'trecho',
     voltar: 'Voltar ao início',
   },
   inicio: {

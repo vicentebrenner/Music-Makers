@@ -53,6 +53,19 @@ test.describe('sem conta', () => {
     await semFalhasDeAcessibilidade(page)
   })
 
+  test('página que não existe toca a trilha só quando a pessoa pede', async ({ page }) => {
+    const baixados: string[] = []
+    page.on('request', (r) => r.url().endsWith('.mp3') && baixados.push(r.url()))
+    await page.goto('/nao-existe')
+    await expect(page.getByRole('link', { name: 'CC BY 4.0' })).toBeVisible()
+    expect(baixados).toHaveLength(0)
+    await page.getByRole('button', { name: 'Ouvir uma música' }).click()
+    await expect.poll(() => baixados.length).toBe(1)
+    await page.getByRole('button', { name: 'Parar a música' }).click()
+    await expect(page.getByRole('button', { name: 'Ouvir uma música' })).toBeVisible()
+    await semFalhasDeAcessibilidade(page)
+  })
+
   test('buscadores e redes sociais acham o que precisam', async ({ request }) => {
     const html = await (await request.get('/')).text()
     const imagem = html.match(/og:image" content="https:\/\/[^/]+([^"]+)"/)![1]

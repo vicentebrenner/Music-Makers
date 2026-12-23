@@ -573,6 +573,9 @@ export const en: Textos = {
   naoEncontrada: {
     texto: 'It does not exist or has moved.',
     titulo: 'This page is out of tune',
+    ouvir: 'Play a song',
+    parar: 'Stop the music',
+    trecho: 'excerpt',
     voltar: 'Back to home',
   },
   inicio: {
