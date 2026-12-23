@@ -82,7 +82,10 @@ export default `<!doctype html>
   const confere = async () => {
     try {
       const resposta = await fetch('/api/sessao', { cache: 'no-store', signal: AbortSignal.timeout(60_000) })
-      if (resposta.ok) return location.reload()
+      if (resposta.ok) {
+        document.cookie = 'acordado=1; path=/; max-age=43200; secure; samesite=lax'
+        return document.cookie.includes('acordado=') ? location.reload() : location.replace('?acordado' + location.hash)
+      }
     } catch {}
     if (Date.now() - comeco > 180_000) texto.textContent = ingles ? 'It is taking longer than usual. We keep trying.' : 'Está demorando mais que o normal. Seguimos tentando.'
     setTimeout(confere, 3000)

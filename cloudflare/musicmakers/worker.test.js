@@ -32,9 +32,12 @@ for (const [hora, status, toques] of [
 for (const status of [301, 404, 500, 502])
   test(`site respondendo ${status} vira 503`, async () => assert.deepEqual(await checa('15:00:00', responde(status)), [503, 1]))
 
-const abre = (site, opcoes) => {
-  mock.method(globalThis, 'fetch', site)
-  return worker.fetch(new Request('https://exemplo.test/agenda', opcoes), {}, {})
+const abre = async (site, opcoes, hora = '15:00:00', caminho = '/agenda') => {
+  mock.timers.enable({ apis: ['Date'], now: new Date(`2026-12-23T${hora}-03:00`) })
+  const pedidos = mock.method(globalThis, 'fetch', site)
+  const resposta = await worker.fetch(new Request(`https://exemplo.test${caminho}`, opcoes), {}, {})
+  mock.timers.reset()
+  return Object.assign(resposta, { toques: pedidos.mock.callCount() })
 }
 const dormindo = async () => new Response('tela do Render', { status: 503, headers: { 'x-render-routing': 'hibernate-pending-wake' } })
 
@@ -52,3 +55,16 @@ test('resposta do site passa sem mudança, inclusive erro 503', async () => {
     assert.equal(await abre(async () => original), original)
   }
 })
+
+for (const [hora, toques] of [['10:59:59', 0], ['11:00:00', 1], ['21:59:59', 1], ['22:00:00', 0], ['03:00:00', 0]])
+  test(`visita sem cookie às ${hora} ${toques ? 'chega' : 'não chega'} no Render`, async () => {
+    const resposta = await abre(responde(200), {}, hora)
+    assert.deepEqual([resposta.status, resposta.toques], [toques ? 200 : 503, toques])
+    if (!toques) assert.equal(resposta.headers.get('X-Content-Type-Options'), 'nosniff')
+  })
+for (const Cookie of ['acordado=1', '__Host-sessao=exemplo', 'outro=2; acordado=1'])
+  test(`de madrugada, ${Cookie} passa direto`, async () => assert.equal((await abre(responde(200), { headers: { Cookie } }, '03:00:00')).status, 200))
+test('de madrugada, sem cookies no navegador, ?acordado passa', async () => assert.equal((await abre(responde(200), {}, '03:00:00', '/?acordado')).status, 200))
+test('de madrugada, cookie de nome parecido não passa', async () =>
+  assert.equal((await abre(responde(200), { headers: { Cookie: 'naoacordado=1' } }, '03:00:00')).toques, 0))
+test('de madrugada, envio de robô não chega no Render', async () => assert.equal((await abre(responde(200), { method: 'POST', body: 'x' }, '03:00:00')).toques, 0))

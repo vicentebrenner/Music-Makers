@@ -3,6 +3,7 @@
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
-  "assets": { "directory": "publico" },
+  // Os arquivos fixos do site saem do Cloudflare, sem acordar o Render
+  "assets": { "directory": "../../web/public", "html_handling": "none" },
   "routes": [{ "pattern": "musicmakers.vicentebrenner.com/*", "zone_name": "vicentebrenner.com" }]
 }
