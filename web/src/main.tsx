@@ -8,6 +8,7 @@ import { createBrowserRouter, Navigate, Outlet, RouterProvider, ScrollRestoratio
 import { Agenda } from './agenda/Agenda'
 import { memoria } from './api/useBusca'
 import { Banda } from './banda/Banda'
+import { Historico } from './historico/Historico'
 import { Caixa } from './caixa/Caixa'
 import { Canonica } from './componentes/Canonica'
 import { Falhou } from './componentes/Falhou'
@@ -82,6 +83,7 @@ const rotas = createBrowserRouter([
                   { path: '/repertorio', element: <Repertorio /> },
                   { path: '/caixa', element: <Caixa /> },
                   { path: '/banda', element: <Banda /> },
+                  { path: '/historico', element: <Historico /> },
                   { path: '/membros', element: <Navigate to="/banda" replace /> },
                   { path: '/vagas', element: <Vagas /> },
                   { path: '/vagas/:id', element: <PaginaVaga /> },

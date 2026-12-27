@@ -114,6 +114,15 @@ public class Demonstracao {
             if (i != 1) lancamento(banda, null, null, "RECEITA", "Cachê", antes[i][0], dia, "Show", "PAGO");
             lancamento(banda, null, null, "DESPESA", "Aluguel do estúdio", antes[i][1], dia.plusDays(3), "Estúdio", "PAGO");
         }
+
+        historico(banda, marina, null, "EVENTO_CRIADO", "Encontro de Motos", hoje.plusDays(13).withHour(20), 74, "local", null, "Parque da Harmonia");
+        historico(banda, marina, caio, "INTEGRANTE_MUDADO", null, null, 52, "acessoRepertorio", null, "true");
+        historico(banda, teo, null, "MUSICA_MUDADA", "November Rain", null, 49, "situacaoMusica", "NOVA", "EM_ESTUDO");
+        historico(banda, marina, null, "LANCAMENTO_MUDADO", "Cordas e baquetas", null, 27, "valor", "85.90", "95.90");
+        historico(banda, bia, null, "SETLIST_MUDADO", "Festival de Verão", hoje.plusDays(6).withHour(21), 5, "musicas",
+                "Welcome to the Jungle\nSweet Child O' Mine\nPatience\nKnockin' on Heaven's Door",
+                "Welcome to the Jungle\nSweet Child O' Mine\nPatience\nKnockin' on Heaven's Door\nParadise City");
+        historico(banda, rafael, null, "MUSICA_EXCLUIDA", "Live and Let Die", null, 2, "artista", "Paul McCartney", null);
     }
 
     private long pessoa(String nome, String email, String tipo) {
@@ -162,6 +171,13 @@ public class Demonstracao {
         banco.update("""
                 INSERT INTO financeiro (banda_id, evento_id, pessoa_id, tipo, descricao, valor, data_transacao, categoria, status)
                 VALUES (?, ?, ?, ?, ?, ?::numeric, ?, ?, ?)""", banda, evento, pessoa, tipo, descricao, valor, dia.toLocalDate(), categoria, status);
+    }
+
+    private void historico(long banda, long pessoa, Long alvo, String tipo, String item, LocalDateTime quando, int horasAtras, String campo, String de, String para) {
+        banco.update("""
+                INSERT INTO historico (banda_id, pessoa_id, alvo_id, tipo, item, quando, mudancas, criado_em)
+                VALUES (?, ?, ?, ?, ?, ?, jsonb_build_array(jsonb_build_object('campo', ?::text, 'de', ?::text, 'para', ?::text)), now() - make_interval(hours => ?))""",
+                banda, pessoa, alvo, tipo, item, quando == null ? null : Timestamp.valueOf(quando), campo, de, para, horasAtras);
     }
 
     private long id(String sql, Object... valores) {

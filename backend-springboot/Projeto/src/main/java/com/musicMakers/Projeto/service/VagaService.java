@@ -1,5 +1,6 @@
 package com.musicMakers.Projeto.service;
 
+import com.musicMakers.Projeto.domain.entity.Historico.Tipo;
 import com.musicMakers.Projeto.domain.dto.*;
 import com.musicMakers.Projeto.domain.entity.*;
 import com.musicMakers.Projeto.exception.ApiException;
@@ -32,6 +33,7 @@ public class VagaService {
     private final ConviteBandaRepository conviteRepository;
     private final MembroBandaRepository membroRepository;
     private final AutorizacaoService autorizacao;
+    private final HistoricoService historico;
     private final AvisoService avisos;
 
     @Transactional(readOnly = true)
@@ -71,18 +73,29 @@ public class VagaService {
         vaga.setStatus("ABERTA");
         preencher(vaga, dados);
         vagaRepository.save(vaga);
+        historico.registrar(Tipo.VAGA_CRIADA, vaga.getBanda(), vaga.getTitulo(), Map.of(), campos(vaga));
         if (vaga.aceitaCandidaturas()) avisos.vagaNova(vaga);
         return VagaResponse.de(vaga, null, null, 0L);
     }
 
     @Transactional
     public void atualizar(Long id, VagaRequest dados) {
-        preencher(carregarComoGestor(id), dados);
+        Vaga vaga = carregarComoGestor(id);
+        var antes = campos(vaga);
+        preencher(vaga, dados);
+        historico.registrar(Tipo.VAGA_MUDADA, vaga.getBanda(), vaga.getTitulo(), antes, campos(vaga));
     }
 
     @Transactional
     public void excluir(Long id) {
-        vagaRepository.delete(carregarComoGestor(id));
+        Vaga vaga = carregarComoGestor(id);
+        historico.registrar(Tipo.VAGA_EXCLUIDA, vaga.getBanda(), vaga.getTitulo(), campos(vaga), Map.of());
+        vagaRepository.delete(vaga);
+    }
+
+    private static Map<String, String> campos(Vaga v) {
+        return HistoricoService.campos("nome", v.getTitulo(), "situacaoVaga", v.getStatus(), "instrumento", v.getInstrumento(), "nivel", v.getNivel(),
+                "quantidade", v.getQuantidade(), "cidade", v.getCidade(), "estado", v.getEstado(), "prazo", v.getDataLimite(), "descricao", v.getDescricao());
     }
 
     @Transactional(readOnly = true)

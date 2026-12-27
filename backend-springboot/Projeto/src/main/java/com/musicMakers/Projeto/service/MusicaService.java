@@ -1,5 +1,6 @@
 package com.musicMakers.Projeto.service;
 
+import com.musicMakers.Projeto.domain.entity.Historico.Tipo;
 import com.musicMakers.Projeto.domain.dto.ArquivoResponse;
 import com.musicMakers.Projeto.domain.dto.MusicaAchadaResponse;
 import com.musicMakers.Projeto.domain.dto.MusicaResponse;
@@ -37,6 +38,7 @@ public class MusicaService {
     private final BandaRepository bandaRepository;
     private final PerfilMusicoRepository perfilRepository;
     private final AutorizacaoService autorizacao;
+    private final HistoricoService historico;
     private final Deezer deezer;
     private final LimiteTentativas limite;
 
@@ -85,22 +87,33 @@ public class MusicaService {
         musica.setOrigem(dados.origem());
         musica.setStatus(dados.status() == null ? "NOVA" : dados.status());
         preencher(musica, dados.tom(), dados.bpm(), dados.duracao(), dados.link());
-        return montar(List.of(musicaRepository.save(musica)), true).getFirst();
+        musicaRepository.save(musica);
+        historico.registrar(Tipo.MUSICA_CRIADA, musica.getBanda(), musica.getNome(), Map.of(), campos(musica));
+        return montar(List.of(musica), true).getFirst();
     }
 
     @Transactional
     public MusicaResponse atualizar(Long id, MusicaUpdateDTO dados) {
         Musica musica = carregar(id);
+        var antes = campos(musica);
         Campos.seInformado(dados.nome(), n -> musica.setNome(n.trim()));
         Campos.seInformado(dados.origem(), musica::setOrigem);
         Campos.seInformado(dados.status(), musica::setStatus);
         preencher(musica, dados.tom(), dados.bpm(), dados.duracao(), dados.link());
+        historico.registrar(Tipo.MUSICA_MUDADA, musica.getBanda(), musica.getNome(), antes, campos(musica));
         return montar(List.of(musica), true).getFirst();
     }
 
     @Transactional
     public void excluir(Long id) {
-        musicaRepository.delete(carregar(id));
+        Musica musica = carregar(id);
+        historico.registrar(Tipo.MUSICA_EXCLUIDA, musica.getBanda(), musica.getNome(), campos(musica), Map.of());
+        musicaRepository.delete(musica);
+    }
+
+    private static Map<String, String> campos(Musica m) {
+        return HistoricoService.campos("nome", m.getNome(), "artista", m.getOrigem(), "situacaoMusica", m.getStatus(), "tom", m.getTom(), "bpm", m.getBpm(),
+                "duracao", m.getDuracao(), "link", m.getLink());
     }
 
     private static void preencher(Musica musica, String tom, Integer bpm, Integer duracao, String link) {

@@ -1,5 +1,7 @@
 package com.musicMakers.Projeto.service;
 
+import java.util.Map;
+import com.musicMakers.Projeto.domain.entity.Historico.Tipo;
 import com.musicMakers.Projeto.domain.dto.ConviteAbertoResponse;
 import com.musicMakers.Projeto.domain.dto.ConviteRequest;
 import com.musicMakers.Projeto.domain.dto.ConviteResponse;
@@ -39,6 +41,7 @@ public class ConviteService {
     private final MembroBandaRepository membroRepository;
     private final AvisoService avisos;
     private final AutorizacaoService autorizacao;
+    private final HistoricoService historico;
 
     public List<ConviteResponse> listarPendentes() {
         return conviteRepository.findByUsuarioConvidadoIdAndStatusOrderById(autorizacao.usuarioAtual().getId(), PENDENTE)
@@ -78,6 +81,7 @@ public class ConviteService {
         convite.setBanda(banda);
         convite.setUsuarioGestor(autorizacao.usuarioAtual());
         convite.setUsuarioConvidado(convidado);
+        historico.daPessoa(Tipo.CONVITE_ENVIADO, banda, convidado, null, Map.of(), Map.of());
         return conviteRepository.save(convite);
     }
 
@@ -106,13 +110,16 @@ public class ConviteService {
         Banda banda = bandaRepository.findById(bandaId).orElseThrow();
         banda.setConviteToken(TokenAleatorio.novo());
         banda.setConviteExpira(LocalDateTime.now().plusDays(DIAS_DO_LINK));
+        historico.registrar(Tipo.LINK_CRIADO, banda, null, Map.of(), Map.of());
         return new LinkConviteResponse(banda.getConviteToken(), banda.getConviteExpira());
     }
 
     @Transactional
     public void desligarLink(Long bandaId) {
         autorizacao.exigirGestor(bandaId);
-        desligarLink(bandaRepository.findById(bandaId).orElseThrow());
+        Banda banda = bandaRepository.findById(bandaId).orElseThrow();
+        desligarLink(banda);
+        historico.registrar(Tipo.LINK_DESLIGADO, banda, null, Map.of(), Map.of());
     }
 
     static void desligarLink(Banda banda) {
@@ -152,12 +159,15 @@ public class ConviteService {
         membro.setFuncao(instrumentos == null || instrumentos.isBlank() ? "Músico"
                 : instrumentos.substring(0, Math.min(instrumentos.length(), TAMANHO_FUNCAO)));
         avisos.conviteRespondido(banda, true);
+        historico.registrar(Tipo.INTEGRANTE_ENTROU, banda, null, Map.of(), Map.of());
         return membroRepository.save(membro);
     }
 
     @Transactional
     public void recusar(Long id) {
-        avisos.conviteRespondido(responder(id, "RECUSADO").getBanda(), false);
+        Banda banda = responder(id, "RECUSADO").getBanda();
+        avisos.conviteRespondido(banda, false);
+        historico.registrar(Tipo.CONVITE_RECUSADO, banda, null, Map.of(), Map.of());
     }
 
     @Transactional
@@ -166,6 +176,7 @@ public class ConviteService {
         autorizacao.exigirGestor(convite.getBanda().getId());
         exigirPendente(convite);
         avisos.conviteCancelado(convite.getBanda(), convite.getUsuarioConvidado());
+        historico.daPessoa(Tipo.CONVITE_CANCELADO, convite.getBanda(), convite.getUsuarioConvidado(), null, Map.of(), Map.of());
         conviteRepository.delete(convite);
     }
 

@@ -1,5 +1,7 @@
 package com.musicMakers.Projeto.service;
 
+import java.util.Map;
+import com.musicMakers.Projeto.domain.entity.Historico.Tipo;
 import com.musicMakers.Projeto.domain.dto.BandaRequest;
 import com.musicMakers.Projeto.domain.dto.BandaUpdateDTO;
 import com.musicMakers.Projeto.domain.entity.Banda;
@@ -20,6 +22,7 @@ public class BandaService {
     private final BandaRepository bandaRepository;
     private final MembroBandaRepository membroRepository;
     private final AutorizacaoService autorizacao;
+    private final HistoricoService historico;
 
     public Banda buscar(Long id) {
         autorizacao.exigirMembro(id);
@@ -51,6 +54,7 @@ public class BandaService {
     public Banda atualizar(Long id, BandaUpdateDTO dados) {
         autorizacao.exigirGestor(id);
         Banda banda = carregar(id);
+        var antes = campos(banda);
         Campos.seInformado(dados.nome(), n -> banda.setNome(n.trim()));
         Campos.seInformado(dados.generoMusical(), banda::setGeneroMusical);
         Campos.seInformado(dados.descricao(), banda::setDescricao);
@@ -65,7 +69,13 @@ public class BandaService {
             banda.setEndereco(endereco);
         }
         if (banda.isPublica() && banda.getEndereco() == null) throw ApiException.invalido("Escolha um endereço para ligar a página.");
+        historico.registrar(Tipo.BANDA_MUDADA, banda, null, antes, campos(banda));
         return banda;
+    }
+
+    private static Map<String, String> campos(Banda b) {
+        return HistoricoService.campos("nome", b.getNome(), "estilo", b.getGeneroMusical(), "descricao", b.getDescricao(), "cidade", b.getCidade(),
+                "estado", b.getEstado(), "contato", b.getContato(), "videos", b.getVideos(), "publica", b.isPublica(), "endereco", b.getEndereco());
     }
 
     @Transactional

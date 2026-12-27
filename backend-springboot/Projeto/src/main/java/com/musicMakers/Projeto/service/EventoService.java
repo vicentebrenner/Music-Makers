@@ -1,5 +1,6 @@
 package com.musicMakers.Projeto.service;
 
+import com.musicMakers.Projeto.domain.entity.Historico.Tipo;
 import com.musicMakers.Projeto.domain.dto.AgendaResponse;
 import com.musicMakers.Projeto.domain.dto.ConflitoResponse;
 import com.musicMakers.Projeto.domain.dto.EventoRequest;
@@ -45,6 +46,7 @@ public class EventoService {
     private final PresencaRepository presencaRepository;
     private final MembroBandaRepository membroRepository;
     private final AutorizacaoService autorizacao;
+    private final HistoricoService historico;
     private final AvisoAgenda aviso;
     private final AvisoService avisos;
 
@@ -103,6 +105,7 @@ public class EventoService {
             inicio = inicio.plusWeeks(semanas);
         } while (semanas > 0 && !inicio.toLocalDate().isAfter(ultima));
         eventoRepository.saveAll(eventos);
+        historico.doEvento(Tipo.EVENTO_CRIADO, eventos.getFirst(), null, Map.of(), campos(eventos.getFirst(), eventos.size()));
         avisos.evento(Aviso.Tipo.EVENTO_NOVO, eventos.getFirst());
         if (Boolean.TRUE.equals(dados.avisar())) aviso.novo(eventos.getFirst(), semanas, ultima);
     }
@@ -111,6 +114,7 @@ public class EventoService {
     public void atualizar(Long id, EventoRequest dados, Alcance alcance) {
         Evento alvo = carregarParaEditar(id);
         exigirPeriodo(dados.inicio(), dados.fim());
+        var camposAntes = campos(alvo, 1);
         LocalDateTime antes = alvo.getInicio();
         boolean mudouHorario = !antes.equals(dados.inicio()) || !alvo.getFim().equals(dados.fim());
         long dias = ChronoUnit.DAYS.between(antes.toLocalDate(), dados.inicio().toLocalDate());
@@ -127,6 +131,7 @@ public class EventoService {
             evento.setFim(evento.getInicio().plus(duracao));
             evento.setLembreteEnviado(false);
         }
+        historico.doEvento(Tipo.EVENTO_MUDADO, alvo, null, camposAntes, campos(alvo, camposAntes.equals(campos(alvo, 1)) ? 1 : eventos.size()));
         // Quem disse "vou" em um horário precisa responder de novo no outro.
         if (mudouHorario) presencaRepository.apagarDosEventos(eventos.stream().map(Evento::getId).toList());
         if (mudouHorario || mudouLocal) avisos.evento(Aviso.Tipo.EVENTO_MUDOU, alvo);
@@ -137,6 +142,7 @@ public class EventoService {
     public void excluir(Long id, Alcance alcance, boolean avisar) {
         Evento alvo = carregarParaEditar(id);
         List<Evento> eventos = noAlcance(alvo, alcance);
+        historico.doEvento(Tipo.EVENTO_EXCLUIDO, alvo, null, campos(alvo, eventos.size()), Map.of());
         avisos.evento(Aviso.Tipo.EVENTO_CANCELADO, alvo);
         if (avisar) aviso.cancelado(alvo, eventos.size() > 1);
         eventoRepository.deleteAllInBatch(eventos);
@@ -153,6 +159,12 @@ public class EventoService {
         presenca.setResposta(resposta);
         presencaRepository.save(presenca);
         avisos.presenca(evento, resposta);
+    }
+
+    // Datas só aparece quando a mudança valeu para mais de uma.
+    private static Map<String, String> campos(Evento e, int datas) {
+        return HistoricoService.campos("tipoEvento", e.getTipo(), "nome", e.getTitulo(), "inicio", e.getInicio(), "fim", e.getFim(), "local", e.getLocal(),
+                "observacao", e.getDescricao(), "publico", e.isPublico(), "datas", datas > 1 ? datas : null);
     }
 
     static LocalDateTime agora() {

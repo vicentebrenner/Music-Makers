@@ -1,5 +1,6 @@
 package com.musicMakers.Projeto.service;
 
+import com.musicMakers.Projeto.domain.entity.Historico.Tipo;
 import com.musicMakers.Projeto.domain.dto.ArquivoResponse;
 import com.musicMakers.Projeto.domain.dto.FinanceiroResponse;
 import com.musicMakers.Projeto.domain.dto.MesCaixaResponse;
@@ -33,6 +34,7 @@ public class FinanceiroService {
     private final ArquivoRepository arquivoRepository;
     private final BandaRepository bandaRepository;
     private final AutorizacaoService autorizacao;
+    private final HistoricoService historico;
 
     @Transactional(readOnly = true)
     public List<FinanceiroResponse> listar(Long bandaId, LocalDate de, LocalDate ate) {
@@ -61,12 +63,15 @@ public class FinanceiroService {
         lancamento.setCategoria(dados.categoria() == null || dados.categoria().isBlank() ? "Outros" : dados.categoria());
         lancamento.setStatus(dados.status() == null ? "PAGO" : dados.status());
         ligarAoEvento(lancamento, dados.eventoId());
-        return montar(List.of(financeiroRepository.save(lancamento))).getFirst();
+        financeiroRepository.save(lancamento);
+        registrar(Tipo.LANCAMENTO_CRIADO, lancamento, Map.of(), campos(lancamento));
+        return montar(List.of(lancamento)).getFirst();
     }
 
     @Transactional
     public FinanceiroResponse atualizar(Long id, FinanceiroUpdateDTO dados) {
         Financeiro lancamento = carregar(id);
+        var antes = campos(lancamento);
         Campos.seInformado(dados.tipo(), lancamento::setTipo);
         Campos.seInformado(dados.descricao(), lancamento::setDescricao);
         Campos.seInformado(dados.valor(), lancamento::setValor);
@@ -74,12 +79,30 @@ public class FinanceiroService {
         Campos.seInformado(dados.categoria(), lancamento::setCategoria);
         Campos.seInformado(dados.status(), lancamento::setStatus);
         ligarAoEvento(lancamento, dados.eventoId());
+        registrar(Tipo.LANCAMENTO_MUDADO, lancamento, antes, campos(lancamento));
         return montar(List.of(lancamento)).getFirst();
     }
 
     @Transactional
     public void excluir(Long id) {
-        financeiroRepository.delete(carregar(id));
+        Financeiro lancamento = carregar(id);
+        registrar(Tipo.LANCAMENTO_EXCLUIDO, lancamento, campos(lancamento), Map.of());
+        financeiroRepository.delete(lancamento);
+    }
+
+    private void registrar(Tipo tipo, Financeiro lancamento, Map<String, String> antes, Map<String, String> depois) {
+        historico.daPessoa(tipo, lancamento.getBanda(), lancamento.getPessoa(), nome(lancamento), antes, depois);
+    }
+
+    // Na parte de cachê a descrição é o nome da pessoa, que já vai à parte.
+    static String nome(Financeiro l) {
+        return l.getPessoa() != null || Campos.limpar(l.getDescricao()) == null ? l.getCategoria() : l.getDescricao();
+    }
+
+    private static Map<String, String> campos(Financeiro l) {
+        return HistoricoService.campos("tipoLancamento", l.getTipo(), "descricao", l.getPessoa() == null ? l.getDescricao() : null, "valor", l.getValor(),
+                "data", l.getDataTransacao(), "categoria", l.getCategoria(), "situacaoLancamento", l.getStatus(),
+                "evento", l.getEvento() == null ? null : HistoricoService.nome(l.getEvento()));
     }
 
     private void ligarAoEvento(Financeiro lancamento, Long eventoId) {

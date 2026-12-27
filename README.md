@@ -32,6 +32,7 @@ Nasceu como projeto integrador do curso Técnico em Informática do Colégio Sin
 - **Caixa:** entradas e saídas com comprovante, saldo por mês, gastos por categoria e planilha.
 - **Vagas:** a banda anuncia, o músico vê quanto combina e por quê, se candidata e recebe aviso de vaga nova.
 - **Banda:** convite por link, e-mail ou @usuário, e permissão por módulo para cada membro.
+- **Histórico:** quem criou, mudou ou excluiu cada coisa, com o antes e o depois. Só o gestor vê.
 - **No aparelho:** instala como app, mostra agenda e repertório sem internet e envia notificação.
 - **Para todos:** português e inglês, tema claro e escuro, exportar os dados e excluir a conta (LGPD).
 
@@ -87,7 +88,7 @@ sequenceDiagram
 
 ## Banco de dados
 
-São 20 tabelas em PostgreSQL, com o esquema versionado em [22 migrações do Flyway](backend-springboot/Projeto/src/main/resources/db/migration). Os diagramas mostram as colunas principais.
+São 21 tabelas em PostgreSQL, com o esquema versionado em [23 migrações do Flyway](backend-springboot/Projeto/src/main/resources/db/migration). Os diagramas mostram as colunas principais.
 
 **Dia a dia da banda**
 
@@ -110,8 +111,8 @@ São 20 tabelas em PostgreSQL, com o esquema versionado em [22 migrações do Fl
 
 ## Testes
 
-- **Servidor:** 104 testes contra um PostgreSQL de verdade, criado pelo Testcontainers.
-- **Telas:** 13 cenários no Playwright, cada um em computador e celular. Cobrem uso sem internet, idioma, tema e acessibilidade (WCAG A e AA).
+- **Servidor:** 110 testes contra um PostgreSQL de verdade, criado pelo Testcontainers.
+- **Telas:** 17 cenários no Playwright, cada um em computador e celular. Cobrem uso sem internet, idioma, tema e acessibilidade (WCAG A e AA).
 - **Publicação:** o Render só publica quando todas as verificações do GitHub Actions passam.
 
 ## Como executar

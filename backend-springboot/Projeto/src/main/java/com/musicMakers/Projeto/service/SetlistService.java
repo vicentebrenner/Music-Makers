@@ -27,6 +27,7 @@ public class SetlistService {
     private final MusicaService musicas;
     private final MusicaRepository musicaRepository;
     private final AutorizacaoService autorizacao;
+    private final HistoricoService historico;
 
     @Transactional(readOnly = true)
     public SetlistResponse buscar(Long eventoId) {
@@ -44,7 +45,13 @@ public class SetlistService {
         Map<Long, Musica> daBanda = musicaRepository.findByBandaIdOrderByNome(evento.getBanda().getId()).stream()
                 .collect(Collectors.toMap(Musica::getId, Function.identity()));
         if (!daBanda.keySet().containsAll(ordem)) throw ApiException.naoEncontrado("Música não encontrada.");
+        String antes = nomes(evento);
         evento.getSetlist().clear();
         ordem.forEach(id -> evento.getSetlist().add(daBanda.get(id)));
+        historico.setlist(evento, antes, nomes(evento));
+    }
+
+    private static String nomes(Evento evento) {
+        return evento.getSetlist().stream().filter(Objects::nonNull).map(Musica::getNome).collect(Collectors.joining("\n"));
     }
 }

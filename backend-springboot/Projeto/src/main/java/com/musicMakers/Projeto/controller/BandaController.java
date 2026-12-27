@@ -1,5 +1,9 @@
 package com.musicMakers.Projeto.controller;
 
+import java.time.LocalDate;
+import com.musicMakers.Projeto.service.HistoricoService;
+import com.musicMakers.Projeto.domain.entity.Historico;
+import com.musicMakers.Projeto.domain.dto.HistoricoResponse;
 import com.musicMakers.Projeto.domain.dto.IntegranteResponse;
 import com.musicMakers.Projeto.domain.dto.IntegranteRequest;
 import com.musicMakers.Projeto.domain.dto.MinhaBandaResponse;
@@ -30,6 +34,7 @@ public class BandaController {
 
     private final BandaService bandaService;
     private final MembroService membroService;
+    private final HistoricoService historicoService;
 
     @GetMapping
     public List<MinhaBandaResponse> minhas() {
@@ -39,6 +44,12 @@ public class BandaController {
     @GetMapping("/{id}/membros")
     public List<IntegranteResponse> listarMembros(@PathVariable Long id) {
         return membroService.listar(id);
+    }
+
+    @GetMapping("/{id}/historico")
+    public HistoricoResponse historico(@PathVariable Long id, @RequestParam(required = false) Historico.Tela tela, @RequestParam(required = false) Long pessoa,
+                                       @RequestParam(required = false) LocalDate dia, @RequestParam(required = false) Long antesDe) {
+        return historicoService.listar(id, tela, pessoa, dia, antesDe);
     }
 
     @PutMapping("/membros/{membroId}")

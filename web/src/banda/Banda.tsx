@@ -1,4 +1,4 @@
-import { Globe, LogOut, Pencil, Trash2, Users } from 'lucide-react'
+import { Globe, History, LogOut, Pencil, Trash2, Users } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { api, ErroApi } from '../api/cliente'
@@ -61,6 +61,7 @@ export function Banda() {
           </section>
           {gestor && <Opcao Icone={Pencil} nome={t.membros.dados} texto={t.membros.dadosTexto} aoClicar={() => setJanela('dados')} />}
           {gestor && <Opcao Icone={Globe} nome={t.pagina.titulo} texto={t.pagina.resumo} aoClicar={() => setJanela('pagina')} />}
+          {gestor && <Opcao Icone={History} nome={t.historico.titulo} texto={t.historico.resumo} para="/historico" />}
           <Opcao Icone={LogOut} nome={t.membros.sair} aoClicar={() => setJanela('sair')} />
           {gestor && <Opcao perigo Icone={Trash2} nome={t.config.excluirBanda} aoClicar={() => setJanela('excluir')} />}
         </div>

@@ -9,7 +9,7 @@ export const diaDe = (texto: string) => texto.slice(0, 10)
 export const somaDias = (d: Date, dias: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + dias)
 
 // O sueco escreve a data no mesmo formato do servidor
-export const agora = () => new Date().toLocaleString('sv', { timeZone: 'America/Sao_Paulo' }).replace(' ', 'T')
+export const agora = (instante?: string) => (instante ? new Date(instante) : new Date()).toLocaleString('sv', { timeZone: 'America/Sao_Paulo' }).replace(' ', 'T')
 
 export const hora = (texto: string, idioma: Idioma) =>
   new Intl.DateTimeFormat(idioma, { hour: idioma === 'en' ? 'numeric' : '2-digit', minute: '2-digit' }).format(new Date(texto))

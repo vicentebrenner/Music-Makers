@@ -1,5 +1,6 @@
 package com.musicMakers.Projeto.service;
 
+import com.musicMakers.Projeto.domain.entity.Historico.Tipo;
 import com.musicMakers.Projeto.domain.dto.ArquivoRequest;
 import com.musicMakers.Projeto.domain.dto.ArquivoResponse;
 import com.musicMakers.Projeto.domain.dto.LinkArquivoResponse;
@@ -38,6 +39,7 @@ public class ArquivoService {
     private final FinanceiroRepository financeiroRepository;
     private final BandaRepository bandaRepository;
     private final AutorizacaoService autorizacao;
+    private final HistoricoService historico;
     private final Armazenamento armazenamento;
 
     @Transactional
@@ -78,6 +80,7 @@ public class ArquivoService {
             byte[] inicio = armazenamento.inicio(arquivo.getChave(), arquivo.getTamanho());
             if (!conteudoConfere(arquivo.getFormato(), inicio)) throw ApiException.invalido("O arquivo não chegou inteiro ou não é um PDF ou imagem.");
             arquivo.setPronto(true);
+            registrar(arquivo, Tipo.ARQUIVO_ENVIADO, Tipo.COMPROVANTE_ENVIADO);
         }
         return ArquivoResponse.de(arquivo);
     }
@@ -93,8 +96,16 @@ public class ArquivoService {
     @Transactional
     public void excluir(Long id) {
         Arquivo arquivo = carregar(id);
+        if (arquivo.isPronto()) registrar(arquivo, Tipo.ARQUIVO_EXCLUIDO, Tipo.COMPROVANTE_EXCLUIDO);
         arquivo.setMusica(null);
         arquivo.setLancamento(null);
+    }
+
+    private void registrar(Arquivo arquivo, Tipo daMusica, Tipo doLancamento) {
+        boolean partitura = arquivo.getMusica() != null;
+        historico.registrar(partitura ? daMusica : doLancamento, arquivo.getBanda(),
+                partitura ? arquivo.getMusica().getNome() : FinanceiroService.nome(arquivo.getLancamento()), Map.of(),
+                HistoricoService.campos("arquivo", arquivo.getNome(), "instrumento", arquivo.getInstrumento()));
     }
 
     // Apagar uma música, um lançamento ou a banda só solta o arquivo. Quem apaga de verdade é daqui.

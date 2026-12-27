@@ -1092,6 +1092,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/bandas/{id}/historico": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["historico"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/avisos": {
         parameters: {
             query?: never;
@@ -1755,6 +1771,30 @@ export interface components {
             permissoes: {
                 [key: string]: boolean;
             };
+        };
+        HistoricoResponse: {
+            itens: components["schemas"]["Registro"][];
+            temMais: boolean;
+            pessoas: components["schemas"]["Pessoa"][];
+        };
+        Mudanca: {
+            campo: string;
+            de: string;
+            para: string;
+        };
+        Registro: {
+            /** Format: int64 */
+            id: number;
+            /** @enum {string} */
+            tipo: "EVENTO_CRIADO" | "EVENTO_MUDADO" | "EVENTO_EXCLUIDO" | "SETLIST_MUDADO" | "MUSICA_CRIADA" | "MUSICA_MUDADA" | "MUSICA_EXCLUIDA" | "ARQUIVO_ENVIADO" | "ARQUIVO_EXCLUIDO" | "LANCAMENTO_CRIADO" | "LANCAMENTO_MUDADO" | "LANCAMENTO_EXCLUIDO" | "COMPROVANTE_ENVIADO" | "COMPROVANTE_EXCLUIDO" | "CACHE_MUDADO" | "BANDA_MUDADA" | "FOTO_TROCADA" | "FOTO_EXCLUIDA" | "INTEGRANTE_ENTROU" | "INTEGRANTE_SAIU" | "INTEGRANTE_MUDADO" | "INTEGRANTE_REMOVIDO" | "CONVITE_ENVIADO" | "CONVITE_CANCELADO" | "CONVITE_RECUSADO" | "LINK_CRIADO" | "LINK_DESLIGADO" | "VAGA_CRIADA" | "VAGA_MUDADA" | "VAGA_EXCLUIDA" | "CANDIDATURA_APROVADA" | "CANDIDATURA_RECUSADA";
+            pessoa: components["schemas"]["Pessoa"];
+            alvo: string;
+            item: string;
+            /** Format: date-time */
+            quando: string;
+            mudancas: components["schemas"]["Mudanca"][];
+            /** Format: date-time */
+            criadoEm: string;
         };
         AvisoItem: {
             /** Format: int64 */
@@ -3834,6 +3874,33 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["IntegranteResponse"][];
+                };
+            };
+        };
+    };
+    historico: {
+        parameters: {
+            query?: {
+                tela?: "AGENDA" | "REPERTORIO" | "CAIXA" | "BANDA" | "VAGAS";
+                pessoa?: number;
+                dia?: string;
+                antesDe?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["HistoricoResponse"];
                 };
             };
         };

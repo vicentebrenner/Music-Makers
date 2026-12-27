@@ -39,6 +39,10 @@ public class PermissaoService {
         }).toList()));
     }
 
+    Map<String, Boolean> doMembro(Long membroId) {
+        return montar(permissaoRepository.findByMembroBandaId(membroId));
+    }
+
     List<String> liberados(MembroBanda membro) {
         return autorizacao.ehGestor(membro) ? MODULOS : permissaoRepository.findByMembroBandaId(membro.getId()).stream()
                 .filter(PermissaoMembro::getPermitido).map(PermissaoMembro::getModulo).toList();

@@ -35,6 +35,9 @@ public class DadosPessoaisService {
         CONSULTAS.put("convites", """
                 SELECT b.nome AS banda, c.status, c.data_envio, c.data_resposta FROM convite_banda c JOIN banda b ON b.id = c.banda_id
                 WHERE c.usuario_convidado_id = ? ORDER BY c.id""");
+        CONSULTAS.put("historico", """
+                SELECT b.nome AS banda, h.tipo, h.item, h.criado_em FROM historico h JOIN banda b ON b.id = h.banda_id
+                WHERE h.pessoa_id = ? ORDER BY h.id""");
         CONSULTAS.put("sessoes", "SELECT criada_em, expira_em FROM sessao WHERE usuario_id = ? ORDER BY id");
     }
 

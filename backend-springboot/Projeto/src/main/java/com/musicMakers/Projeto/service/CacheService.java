@@ -1,5 +1,8 @@
 package com.musicMakers.Projeto.service;
 
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import com.musicMakers.Projeto.domain.entity.Historico.Tipo;
 import com.musicMakers.Projeto.domain.dto.CacheRequest;
 import com.musicMakers.Projeto.domain.dto.CacheResponse;
 import com.musicMakers.Projeto.domain.entity.Evento;
@@ -35,6 +38,7 @@ public class CacheService {
     private final MembroBandaRepository membroRepository;
     private final BandaRepository bandaRepository;
     private final AutorizacaoService autorizacao;
+    private final HistoricoService historico;
 
     @Transactional(readOnly = true)
     public CacheResponse buscar(Long eventoId) {
@@ -68,7 +72,9 @@ public class CacheService {
                 .collect(Collectors.toMap(Usuario::getId, Function.identity()));
         if (!membros.keySet().containsAll(pessoas)) throw ApiException.naoEncontrado("Membro não encontrado.");
 
-        financeiroRepository.deleteAll(antigas.stream().filter(p -> !pago(p)).toList());
+        List<Financeiro> pendentes = antigas.stream().filter(p -> !pago(p)).toList();
+        registrar(evento, pendentes, partes, membros);
+        financeiroRepository.deleteAll(pendentes);
         financeiroRepository.saveAll(partes.stream().map(parte -> {
             Financeiro lancamento = new Financeiro();
             lancamento.setBanda(evento.getBanda());
@@ -82,6 +88,21 @@ public class CacheService {
             lancamento.setStatus("PENDENTE");
             return lancamento;
         }).toList());
+    }
+
+    private void registrar(Evento evento, List<Financeiro> pendentes, List<CacheRequest.Parte> partes, Map<Long, Usuario> membros) {
+        Map<Long, Usuario> pessoas = new LinkedHashMap<>();
+        Map<Long, BigDecimal> antes = new HashMap<>(), depois = new HashMap<>();
+        for (Financeiro p : pendentes) {
+            pessoas.put(p.getPessoa().getId(), p.getPessoa());
+            antes.merge(p.getPessoa().getId(), p.getValor(), BigDecimal::add);
+        }
+        for (var parte : partes) {
+            pessoas.put(parte.usuarioId(), membros.get(parte.usuarioId()));
+            depois.put(parte.usuarioId(), parte.valor());
+        }
+        pessoas.forEach((id, pessoa) -> historico.doEvento(Tipo.CACHE_MUDADO, evento, pessoa, HistoricoService.campos("valor", antes.get(id)),
+                HistoricoService.campos("valor", depois.get(id))));
     }
 
     private static boolean ehParte(Financeiro lancamento) {

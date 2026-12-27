@@ -7,6 +7,13 @@ const semFalhasDeAcessibilidade = async (page: Page) => {
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([])
 }
 
+// O show da demonstração é daqui a 6 dias. No fim do mês, ele cai no mês seguinte
+const mostraFestival = async (page: Page) => {
+  const mes = (dias: number) => new Date(Date.now() + dias * 86_400_000).toLocaleDateString('sv', { timeZone: 'America/Sao_Paulo' }).slice(0, 7)
+  if (mes(0) !== mes(6)) await page.getByRole('button', { name: 'Próximo mês' }).click()
+  await expect(page.getByRole('heading', { name: 'Festival de Verão' })).toBeVisible()
+}
+
 test.describe('sem conta', () => {
   test.use({ storageState: { cookies: [], origins: [] } })
 
@@ -107,7 +114,7 @@ test('demonstração mostra a banda e não deixa mudar nada', async ({ page }) =
   await expect(page.getByText('Demonstração com uma banda fictícia')).toBeVisible()
   await semFalhasDeAcessibilidade(page)
   await page.goto('/agenda')
-  await expect(page.getByText('Festival de Verão').first()).toBeVisible()
+  await mostraFestival(page)
   await semFalhasDeAcessibilidade(page)
   await page.goto('/repertorio')
   await expect(page.getByText('Paradise City')).toBeVisible()
@@ -140,8 +147,26 @@ test('demonstração mostra a banda e não deixa mudar nada', async ({ page }) =
   await expect(page.getByText('Na demonstração dá só para olhar')).toBeVisible()
 })
 
+test('histórico mostra quem mexeu e filtra por tela e pessoa', async ({ page }) => {
+  await page.goto('/banda')
+  await page.getByRole('link', { name: 'Histórico' }).click()
+  const linhas = page.locator('main li:has(time)')
+  await expect(linhas.filter({ hasText: 'Rafael Lima excluiu a música Live and Let Die' })).toBeVisible()
+  await expect(page.getByText(/85,90 → R\$\s95,90/)).toBeVisible()
+  await expect(page.getByText('Entrou: Paradise City')).toBeVisible()
+  await semFalhasDeAcessibilidade(page)
+  await page.getByLabel('Tela').selectOption('Repertório')
+  await expect(linhas).toHaveCount(2)
+  await page.getByLabel('Pessoa').selectOption('Téo Martins')
+  await expect(linhas).toHaveCount(1)
+  await expect(linhas).toContainText('November Rain')
+  await page.getByLabel('Tela').selectOption('Caixa')
+  await expect(page.getByText('Nada com esse filtro.')).toBeVisible()
+})
+
 test('modo palco passa as músicas e volta com o botão do navegador', async ({ page }) => {
   await page.goto('/agenda')
+  await mostraFestival(page)
   await page.getByRole('link', { name: 'Setlist e cachê' }).first().click()
   await page.getByRole('button', { name: 'Modo palco' }).click()
   const palco = page.getByRole('dialog', { name: 'Modo palco' })
@@ -211,16 +236,16 @@ test('sem internet, agenda e repertório continuam abertos', async ({ page, cont
   await expect(page.getByText('Demonstração com uma banda fictícia')).toBeVisible()
   await page.evaluate(() => navigator.serviceWorker.ready)
   // A primeira visita registra o service worker; esta segunda passa por ele e guarda as respostas
-  for (const caminho of ['/agenda', '/repertorio']) {
-    await page.goto(caminho)
-    await expect(page.locator('main')).toContainText(caminho === '/agenda' ? 'Festival de Verão' : 'Paradise City')
-  }
+  await page.goto('/agenda')
+  await mostraFestival(page)
+  await page.goto('/repertorio')
+  await expect(page.getByText('Paradise City')).toBeVisible()
   await context.setOffline(true)
   await page.reload()
   await expect(page.getByText('Sem internet')).toBeVisible()
   await expect(page.getByText('Paradise City')).toBeVisible()
   await page.getByRole('link', { name: 'Agenda' }).first().click()
-  await expect(page.getByText('Festival de Verão').first()).toBeVisible()
+  await mostraFestival(page)
   await context.setOffline(false)
 })
 
@@ -232,7 +257,7 @@ test('sair apaga o que estava guardado no aparelho', async ({ browser }) => {
   await expect(page.getByText('Demonstração com uma banda fictícia')).toBeVisible()
   await page.evaluate(() => navigator.serviceWorker.ready)
   await page.goto('/agenda')
-  await expect(page.getByText('Festival de Verão').first()).toBeVisible()
+  await mostraFestival(page)
   await page.goto('/configuracoes')
   await page.getByRole('main').getByRole('button', { name: 'Sair', exact: true }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Sair', exact: true }).click()

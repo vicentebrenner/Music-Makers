@@ -32,6 +32,7 @@ It started as the capstone project of the IT Technician course at Colégio Sinod
 - **Cash:** income and expenses with receipts, monthly balance, spending by category and spreadsheet export.
 - **Openings:** bands post, musicians see how well they match and why, apply, and get alerts for new ones.
 - **Band:** invites by link, email or @username, and per-module permissions for each member.
+- **History:** who added, changed or deleted each thing, with before and after. Managers only.
 - **On the device:** installs as an app, shows schedule and repertoire offline and sends notifications.
 - **For everyone:** Portuguese and English, light and dark themes, data export and account deletion.
 
@@ -87,7 +88,7 @@ sequenceDiagram
 
 ## Database
 
-There are 20 PostgreSQL tables, with the schema versioned in [22 Flyway migrations](backend-springboot/Projeto/src/main/resources/db/migration). The diagrams show the main columns.
+There are 21 PostgreSQL tables, with the schema versioned in [23 Flyway migrations](backend-springboot/Projeto/src/main/resources/db/migration). The diagrams show the main columns.
 
 **Band day to day**
 
@@ -110,8 +111,8 @@ There are 20 PostgreSQL tables, with the schema versioned in [22 Flyway migratio
 
 ## Tests
 
-- **Server:** 104 tests against a real PostgreSQL started by Testcontainers.
-- **Screens:** 13 Playwright scenarios, each on desktop and mobile. They cover offline use, language, theme and accessibility (WCAG A and AA).
+- **Server:** 110 tests against a real PostgreSQL started by Testcontainers.
+- **Screens:** 17 Playwright scenarios, each on desktop and mobile. They cover offline use, language, theme and accessibility (WCAG A and AA).
 - **Deployment:** Render only deploys once every GitHub Actions check passes.
 
 ## Running it

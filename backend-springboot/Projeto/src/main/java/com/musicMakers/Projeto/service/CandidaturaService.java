@@ -1,5 +1,7 @@
 package com.musicMakers.Projeto.service;
 
+import java.util.Map;
+import com.musicMakers.Projeto.domain.entity.Historico.Tipo;
 import com.musicMakers.Projeto.domain.dto.CandidaturaRequest;
 import com.musicMakers.Projeto.domain.dto.CandidaturaResponse;
 import com.musicMakers.Projeto.domain.dto.PerfilPublicoResponse;
@@ -33,6 +35,7 @@ public class CandidaturaService {
     private final ConviteService convites;
     private final AvisoService avisos;
     private final AutorizacaoService autorizacao;
+    private final HistoricoService historico;
 
     @Transactional
     public void candidatar(CandidaturaRequest dados) {
@@ -80,6 +83,7 @@ public class CandidaturaService {
         exigirPendente(candidatura);
         candidatura.setStatus(aprovada ? "APROVADO" : "REJEITADO");
         Usuario musico = candidatura.getPerfilMusico().getUsuario();
+        historico.daPessoa(aprovada ? Tipo.CANDIDATURA_APROVADA : Tipo.CANDIDATURA_RECUSADA, vaga.getBanda(), musico, vaga.getTitulo(), Map.of(), Map.of());
         if (aprovada) convites.garantir(vaga.getBanda(), musico);
         avisos.candidaturaAvaliada(vaga, musico, aprovada);
     }

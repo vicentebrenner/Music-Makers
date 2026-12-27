@@ -102,6 +102,17 @@ export type Aviso = Pick<Esquemas['AvisoItem'], 'id' | 'tipo' | 'bandaId' | 'ban
   quando: string | null
   resposta: Resposta | null
 }
+type Pessoa = { id: number; nome: string; foto: string | null }
+export type TelaDoHistorico = 'AGENDA' | 'REPERTORIO' | 'CAIXA' | 'BANDA' | 'VAGAS'
+export type Registro = Pick<Esquemas['Registro'], 'id' | 'tipo' | 'criadoEm'> & {
+  // null: a conta foi excluída
+  pessoa: Pessoa | null
+  alvo: string | null
+  item: string | null
+  quando: string | null
+  mudancas: { campo: string; de: string | null; para: string | null }[]
+}
+export type PaginaDoHistorico = { itens: Registro[]; temMais: boolean; pessoas: Pessoa[] }
 export type TipoConta = 'GESTOR' | 'MUSICO'
 
 export class ErroApi extends Error {

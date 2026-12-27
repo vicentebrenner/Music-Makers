@@ -1,5 +1,8 @@
 package com.musicMakers.Projeto.service;
 
+import com.musicMakers.Projeto.repository.BandaRepository;
+import java.util.Map;
+import com.musicMakers.Projeto.domain.entity.Historico.Tipo;
 import com.musicMakers.Projeto.exception.ApiException;
 import com.musicMakers.Projeto.security.AutorizacaoService;
 import lombok.RequiredArgsConstructor;
@@ -19,7 +22,9 @@ public class FotoService {
     private static final int MAXIMO = 300 * 1024;
 
     private final JdbcTemplate banco;
+    private final BandaRepository bandaRepository;
     private final AutorizacaoService autorizacao;
+    private final HistoricoService historico;
 
     @Transactional
     public void trocarMinha(InputStream foto) throws IOException {
@@ -35,12 +40,14 @@ public class FotoService {
     public void trocarDaBanda(Long bandaId, InputStream foto) throws IOException {
         autorizacao.exigirGestor(bandaId);
         trocar("banda", bandaId, ler(foto));
+        historico.registrar(Tipo.FOTO_TROCADA, bandaRepository.getReferenceById(bandaId), null, Map.of(), Map.of());
     }
 
     @Transactional
     public void tirarDaBanda(Long bandaId) {
         autorizacao.exigirGestor(bandaId);
         trocar("banda", bandaId, null);
+        historico.registrar(Tipo.FOTO_EXCLUIDA, bandaRepository.getReferenceById(bandaId), null, Map.of(), Map.of());
     }
 
     public byte[] abrir(String chave) {
