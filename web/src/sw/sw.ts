@@ -24,6 +24,8 @@ self.addEventListener('fetch', (e) => {
   } else if (request.method !== 'GET') {
     return
   } else if (request.mode === 'navigate') {
+    // Endereço de admin: nunca fica no aparelho nem vira a página guardada do app
+    if (/^\/[\w-]{32,}$/.test(url.pathname)) return
     e.respondWith(primeiroRede(request, SITE, '/'))
   } else if (url.pathname.startsWith('/assets/')) {
     e.respondWith(caches.match(request).then((salvo) => salvo ?? primeiroRede(request, SITE)))

@@ -29,6 +29,30 @@ test.describe('sem conta', () => {
   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex')
   })
 
+  test('área de admin só existe no endereço secreto', async ({ page }) => {
+    const caminho = process.env.ADMIN_CAMINHO ?? 'endereco-de-admin-somente-neste-computador'
+    await page.goto('/admin')
+    await expect(page.getByText('saiu do tom')).toBeVisible()
+
+    await page.goto(`/${caminho}`)
+    await expect(page.getByRole('heading', { name: 'Área de admin' })).toBeVisible()
+    await semFalhasDeAcessibilidade(page)
+
+    // O login do Google não roda em teste: daqui em diante a API é simulada
+    const registros = [
+      { id: 2, email: 'dona@exemplo.invalid', acao: 'ENTROU', criadoEm: '2026-12-27T21:05:00Z' },
+      { id: 1, email: null, acao: 'RECUSADO', criadoEm: '2026-12-27T20:58:00Z' },
+    ]
+    await page.route('**/api/registros', (rota) => rota.fulfill({ json: registros }))
+    await page.route('**/api/sessao', (rota) =>
+      rota.request().method() === 'DELETE' ? rota.fulfill({ status: 200 }) : rota.fulfill({ json: { email: 'dona@exemplo.invalid' } }))
+    await page.reload()
+    await expect(page.getByText('Uma conta sem acesso tentou entrar')).toBeVisible()
+    await semFalhasDeAcessibilidade(page)
+    await page.getByRole('button', { name: 'Sair' }).click()
+    await expect(page.getByRole('heading', { name: 'Área de admin' })).toBeVisible()
+  })
+
   test('página inicial deixa experimentar agenda, cachê, músicas e mapa', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2027-03-10T12:00:00-03:00'))
     await page.goto('/')

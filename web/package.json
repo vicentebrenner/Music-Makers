@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && vite build -c vite.sw.config.ts",
+    "build": "tsc -b && vite build && vite build -c vite.admin.config.ts && vite build -c vite.sw.config.ts",
     "lint": "oxlint",
     "preview": "vite preview",
     "tipos": "npx -y -p typescript@5 -p openapi-typescript@7 openapi-typescript http://localhost:8081/v3/api-docs -o src/api/tipos.ts --properties-required-by-default"

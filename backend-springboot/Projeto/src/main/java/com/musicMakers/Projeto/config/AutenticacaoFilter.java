@@ -46,7 +46,7 @@ public class AutenticacaoFilter extends OncePerRequestFilter {
     }
 
     // Reforço do SameSite: um subdomínio vizinho conta como mesmo site, mas não como mesma origem.
-    private boolean veioDeOutroSite(HttpServletRequest request) {
+    public static boolean veioDeOutroSite(HttpServletRequest request) {
         String origem = request.getHeader("Sec-Fetch-Site");
         return !LEITURA.contains(request.getMethod()) && origem != null && !origem.equals("same-origin");
     }

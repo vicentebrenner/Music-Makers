@@ -32,7 +32,8 @@ public class SiteConfig implements WebMvcConfigurer {
                     // Endereços como /painel existem só no navegador: quem responde é o index.html.
                     @Override
                     protected Resource getResource(String caminho, Resource pasta) throws IOException {
-                        Resource arquivo = super.getResource(caminho, pasta);
+                        // Quem serve a área de admin é só o endereço secreto dela.
+                        Resource arquivo = caminho.equals("admin.html") ? null : super.getResource(caminho, pasta);
                         boolean pagina = !caminho.startsWith("api/") && !caminho.contains(".");
                         return arquivo == null && pagina ? super.getResource("index.html", pasta) : arquivo;
                     }

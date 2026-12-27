@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { api, ErroApi, type TipoConta, type Usuario } from '../api/cliente'
 import { Erro } from '../componentes/Aviso'
 import { usePreferencias } from '../preferencias/contexto'
@@ -35,8 +35,21 @@ const carrega = () =>
   }))
 
 export function BotaoGoogle({ tipoUsuario }: { tipoUsuario?: TipoConta }) {
-  const { tema, idioma, t } = usePreferencias()
+  const { idioma, t } = usePreferencias()
   const { entra } = useSessao()
+  return (
+    <EntrarComGoogle envia={async (credential) => entra(await api<Usuario>('POST', '/sessao/google', { credential, tipoUsuario, idioma }))}>
+      <div className="flex items-center gap-4 text-[15px] text-suave before:h-px before:flex-1 before:bg-current before:opacity-30 after:h-px after:flex-1 after:bg-current after:opacity-30">
+        {t.conta.ou}
+      </div>
+    </EntrarComGoogle>
+  )
+}
+
+type Props = { envia: (credential: string) => Promise<void>; semGoogle?: ReactNode; children?: ReactNode }
+
+export function EntrarComGoogle({ envia, semGoogle, children }: Props) {
+  const { tema, idioma, t } = usePreferencias()
   const lugar = useRef<HTMLDivElement>(null)
   const [disponivel, setDisponivel] = useState(true)
   const [erro, setErro] = useState('')
@@ -44,7 +57,7 @@ export function BotaoGoogle({ tipoUsuario }: { tipoUsuario?: TipoConta }) {
   const aoEntrar = async (credential: string) => {
     setErro('')
     try {
-      entra(await api<Usuario>('POST', '/sessao/google', { credential, tipoUsuario, idioma }))
+      await envia(credential)
     } catch (e) {
       setErro((e instanceof ErroApi && e.message) || t.formulario.semConexao)
     }
@@ -74,12 +87,10 @@ export function BotaoGoogle({ tipoUsuario }: { tipoUsuario?: TipoConta }) {
     }
   }, [tema, idioma])
 
-  if (!disponivel) return null
+  if (!disponivel) return semGoogle
   return (
     <>
-      <div className="flex items-center gap-4 text-[15px] text-suave before:h-px before:flex-1 before:bg-current before:opacity-30 after:h-px after:flex-1 after:bg-current after:opacity-30">
-        {t.conta.ou}
-      </div>
+      {children}
       <div ref={lugar} className="flex h-11 justify-center" style={{ colorScheme: 'light' }} />
       <Erro texto={erro} />
     </>

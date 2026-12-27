@@ -46,6 +46,11 @@ services:
         sync: false
       - key: S3_SEGREDO
         sync: false
+      # Área de admin: endereço secreto e e-mails do Google que entram, separados por vírgula. Vazio desliga
+      - key: ADMIN_CAMINHO
+        sync: false
+      - key: ADMIN_EMAILS
+        sync: false
       # Registro de erros. Vazio desliga
       - key: SENTRY_DSN
         sync: false

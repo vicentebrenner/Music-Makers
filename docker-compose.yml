@@ -31,6 +31,8 @@ services:
       - RESEND_FROM_EMAIL
       - GOOGLE_CLIENT_ID
       - SWAGGER_ENABLED
+      - ADMIN_CAMINHO=${ADMIN_CAMINHO:-endereco-de-admin-somente-neste-computador}
+      - ADMIN_EMAILS
       - FRONTEND_URL=http://localhost:8081
       - S3_URL=${S3_URL:-http://arquivos.localhost:9100}
       - S3_BUCKET=${S3_BUCKET:-arquivos}

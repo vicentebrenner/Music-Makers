@@ -123,9 +123,13 @@ export class ErroApi extends Error {
   }
 }
 
+// A área de admin tem a própria API, dentro do endereço secreto dela
+let raiz = '/api'
+export const usaApi = (endereco: string) => void (raiz = endereco)
+
 // A sessão vai sozinha no cookie, que o JavaScript não consegue ler
 export async function api<T = void>(metodo: 'GET' | 'POST' | 'PUT' | 'DELETE', caminho: string, corpo?: object | Blob) {
-  const resposta = await fetch(`/api${caminho}`, {
+  const resposta = await fetch(`${raiz}${caminho}`, {
     method: metodo,
     headers: { 'Accept-Language': document.documentElement.lang, ...(corpo && { 'Content-Type': corpo instanceof Blob ? corpo.type : 'application/json' }) },
     body: corpo instanceof Blob ? corpo : corpo && JSON.stringify(corpo),
