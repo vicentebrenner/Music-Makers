@@ -7,6 +7,7 @@ import { Compartilhar } from '../componentes/Compartilhar'
 import { useSessao } from '../conta/contexto'
 import { instrumentos, lugar, niveis, noIdioma } from '../perfil/listas'
 import { usePreferencias } from '../preferencias/contexto'
+import { Denunciar } from './Denunciar'
 import { linkDoWhatsApp } from './linkContato'
 import { Bloco, Blocos, Capa, estiloChamar, Pagina } from './Pagina'
 import { Videos } from './Videos'
@@ -43,6 +44,7 @@ export function PaginaMusico() {
               </Bloco>
             )}
           </Blocos>
+          {p.publico && usuario?.username !== p.username && <Denunciar tipo="MUSICO" alvo={p.username!} />}
         </>
       )}
     </Pagina>

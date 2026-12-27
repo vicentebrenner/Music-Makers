@@ -7,6 +7,7 @@ import { Compartilhar } from '../componentes/Compartilhar'
 import { Inicial } from '../componentes/Inicial'
 import { lugar } from '../perfil/listas'
 import { usePreferencias } from '../preferencias/contexto'
+import { Denunciar } from './Denunciar'
 import { linkDoContato } from './linkContato'
 import { Bloco, Blocos, Capa, estiloChamar, Pagina } from './Pagina'
 import { Videos } from './Videos'
@@ -66,6 +67,7 @@ export function PaginaBanda() {
             {b.contato && <Bloco titulo={t.publico.contatoShows} cor={3}><p className="text-xl font-bold break-words">{b.contato}</p></Bloco>}
             {b.videos.length > 0 && <div className="!basis-full"><Bloco titulo={t.publico.videos} cor={1}><Videos links={b.videos} /></Bloco></div>}
           </Blocos>
+          {b.publica && <Denunciar tipo="BANDA" alvo={endereco} />}
         </>
       )}
     </Pagina>

@@ -3,6 +3,7 @@ package com.musicMakers.Projeto.service;
 import com.musicMakers.Projeto.exception.ApiException;
 import com.musicMakers.Projeto.security.GoogleLogin;
 import com.musicMakers.Projeto.security.TokenAleatorio;
+import lombok.Getter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -17,13 +18,14 @@ public class AdminService {
 
     public static final Duration VALIDADE = Duration.ofHours(8);
 
-    public enum Acao { ENTROU, SAIU, RECUSADO, SUSPENDEU, REATIVOU, ENCERROU_SESSOES, REENVIOU_CONFIRMACAO, TIROU_DO_AR, LIBEROU, AVISOU }
+    public enum Acao { ENTROU, SAIU, RECUSADO, SUSPENDEU, REATIVOU, ENCERROU_SESSOES, REENVIOU_CONFIRMACAO, TIROU_DO_AR, LIBEROU, AVISOU, ARQUIVOU_DENUNCIA }
 
     public record Registro(long id, String email, Acao acao, String alvo, Instant criadoEm) {
     }
 
     private final JdbcTemplate banco;
     private final GoogleLogin google;
+    @Getter
     private final List<String> emails;
 
     public AdminService(JdbcTemplate banco, GoogleLogin google, @Value("${admin.emails}") List<String> emails) {

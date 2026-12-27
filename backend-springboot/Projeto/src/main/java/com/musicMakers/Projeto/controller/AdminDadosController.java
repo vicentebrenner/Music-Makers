@@ -7,6 +7,7 @@ import com.musicMakers.Projeto.service.AdminControleService;
 import com.musicMakers.Projeto.service.AdminControleService.Publico;
 import com.musicMakers.Projeto.service.AdminDadosService;
 import com.musicMakers.Projeto.service.AdminService;
+import com.musicMakers.Projeto.service.DenunciaService;
 import io.swagger.v3.oas.annotations.Hidden;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -29,6 +30,7 @@ public class AdminDadosController {
     private final AdminService admin;
     private final AdminDadosService dados;
     private final AdminControleService controle;
+    private final DenunciaService denuncias;
     private final CookieAdmin cookie;
 
     // Roda antes de cada pedido desta classe: aqui nada responde sem sessão de admin.
@@ -91,6 +93,26 @@ public class AdminDadosController {
     @DeleteMapping("/publicos/{tipo}/{id}/bloqueio")
     public void liberar(@RequestAttribute("admin") String quem, @PathVariable Publico tipo, @PathVariable Long id) {
         controle.bloquear(quem, tipo, id, false);
+    }
+
+    @GetMapping("/saude")
+    public AdminDadosService.Saude saude() {
+        return dados.saude();
+    }
+
+    @GetMapping("/denuncias")
+    public List<DenunciaService.Denuncia> denuncias() {
+        return denuncias.abertas();
+    }
+
+    @GetMapping("/denuncias/total")
+    public int totalDeDenuncias() {
+        return denuncias.total();
+    }
+
+    @DeleteMapping("/denuncias/{id}")
+    public void arquivarDenuncia(@RequestAttribute("admin") String quem, @PathVariable Long id) {
+        controle.arquivarDenuncia(quem, id);
     }
 
     @GetMapping("/avisos")

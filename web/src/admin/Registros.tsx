@@ -1,8 +1,9 @@
-import { Ban, EyeOff, LogIn, LogOut, MailCheck, Megaphone, MonitorX, ShieldAlert, Undo2 } from 'lucide-react'
+import { Archive, Ban, EyeOff, LogIn, LogOut, MailCheck, Megaphone, MonitorX, ShieldAlert, Undo2 } from 'lucide-react'
 import { useBusca } from '../api/useBusca'
 import { Carregando } from '../componentes/Carregando'
 import { Falha } from '../componentes/Falha'
 import { Titulo } from '../componentes/Titulo'
+import { quando } from './comum'
 
 type Registro = { id: number; email: string | null; acao: keyof typeof ACOES; alvo: string | null; criadoEm: string }
 
@@ -16,10 +17,10 @@ const ACOES = {
   REENVIOU_CONFIRMACAO: { texto: 'reenviou a confirmação para', Icone: MailCheck },
   TIROU_DO_AR: { texto: 'tirou do ar', Icone: EyeOff },
   LIBEROU: { texto: 'liberou', Icone: Undo2 },
+  ARQUIVOU_DENUNCIA: { texto: 'arquivou a denúncia', Icone: Archive },
   AVISOU: { texto: 'avisou todos:', Icone: Megaphone },
 }
 const SEM_ALVO = ['ENTROU', 'SAIU', 'RECUSADO']
-const quando = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' })
 
 export function Registros() {
   const { dados, falhou, recarrega } = useBusca<Registro[]>('/registros')
@@ -39,7 +40,7 @@ export function Registros() {
                 </span>
                 <div className="min-w-0 flex-1 sm:flex sm:items-center sm:justify-between sm:gap-4">
                   <p className="min-w-0 break-words"><b>{email ?? 'Uma conta sem acesso'}</b> {texto} {!SEM_ALVO.includes(acao) && <b>{alvo ?? 'uma conta excluída'}</b>}</p>
-                  <time dateTime={criadoEm} className="shrink-0 text-[15px] text-suave">{quando.format(new Date(criadoEm))}</time>
+                  <time dateTime={criadoEm} className="shrink-0 text-[15px] text-suave">{quando(criadoEm)}</time>
                 </div>
               </li>
             )

@@ -55,6 +55,10 @@ test.describe('sem conta', () => {
     await page.route('**/api/resumo', (rota) => rota.fulfill({ json: resumo }))
     await page.route('**/api/usuarios?*', (rota) => rota.fulfill({ json: { itens: rota.request().url().includes('busca=zz') ? [] : [conta], temMais: false } }))
     await page.route('**/api/bandas?*', (rota) => rota.fulfill({ json: { itens: [banda], temMais: false } }))
+    const denuncias = [{ id: 7, tipo: 'BANDA', alvoId: 5, nome: 'Banda Denunciada', caminho: '/b/x', motivo: 'GOLPE', detalhe: 'Pede dinheiro', quem: null, criadaEm: '2026-12-27T21:00:00Z' }]
+    const saude = { emailsHoje: 85, emailsMes: 300, falhasMes: 2, bancoTamanho: 60e6, arquivosTamanho: 9e6, arquivos: 4, ligadoDesde: '2026-12-27T14:00:00Z' }
+    await page.route('**/api/denuncias', (rota) => rota.fulfill({ json: denuncias }))
+    await page.route('**/api/saude', (rota) => rota.fulfill({ json: saude }))
     const publicos = ['BANDA', 'VAGA'].map((tipo, i) => ({ tipo, id: 1, nome: `${tipo} Teste`, detalhe: null, caminho: '/b/teste', bloqueada: i === 1 }))
     const pedidos: string[] = []
     await page.route('**/api/publicos?*', (rota) => rota.fulfill({ json: { itens: publicos, temMais: false } }))
@@ -62,7 +66,8 @@ test.describe('sem conta', () => {
       if (rota.request().method() === 'POST') pedidos.push(rota.request().postData()!)
       return rota.fulfill({ json: { pessoas: 12 } })
     })
-    await page.route(/\/api\/(usuarios|publicos)\/.+/, (rota) => {
+    await page.route(/\/api\/(usuarios|publicos|denuncias)\/.+/, (rota) => {
+      if (rota.request().method() === 'GET') return rota.fulfill({ json: 1 })
       pedidos.push(`${rota.request().method()} ${rota.request().url().split('/api')[1]}`)
       return rota.fulfill({ status: 200 })
     })
@@ -71,7 +76,7 @@ test.describe('sem conta', () => {
     await page.route('**/api/sessao', (rota) =>
       rota.request().method() === 'DELETE' ? rota.fulfill({ status: 200 }) : rota.fulfill({ json: { email: 'dona@exemplo.invalid' } }))
     await page.reload()
-    const telas = { 'Visão geral': '7 de 10 contas', Usuários: 'E-mail sem confirmar', Bandas: '1 integrante · 2 eventos', Público: 'Fora do ar', Avisar: 'de 12 pessoas', Uso: '2 (50%)', Registro: 'Uma conta sem acesso tentou entrar' }
+    const telas = { 'Visão geral': '7 de 10 contas', Usuários: 'E-mail sem confirmar', Bandas: '1 integrante · 2 eventos', Denúncias: 'por alguém sem conta', Público: 'Fora do ar', Avisar: 'de 12 pessoas', Uso: '2 (50%)', Saúde: 'Perto do limite', Registro: 'Uma conta sem acesso tentou entrar' }
     for (const [tela, texto] of Object.entries(telas)) {
       await page.getByRole('link', { name: tela }).click()
       await expect(page.getByRole('heading', { name: tela === 'Avisar' ? 'Aviso para todos' : tela, level: 1 })).toBeVisible()
@@ -91,6 +96,8 @@ test.describe('sem conta', () => {
       await expect(janela).toBeHidden()
     }
     for (const botao of ['Suspender', 'Encerrar sessões', 'Reenviar confirmação']) await confirma(botao)
+    await page.getByRole('link', { name: 'Denúncias' }).click()
+    for (const botao of ['Tirar do ar', 'Arquivar']) await confirma(botao)
     await page.getByRole('link', { name: 'Público' }).click()
     for (const botao of ['Tirar do ar', 'Liberar']) await confirma(botao)
     await page.getByRole('link', { name: 'Avisar' }).click()
@@ -99,10 +106,31 @@ test.describe('sem conta', () => {
     await expect(page.getByText('Aviso enviado.')).toBeVisible()
     expect(pedidos).toEqual([
       'PUT /usuarios/1/suspensao', 'DELETE /usuarios/1/sessoes', 'POST /usuarios/1/confirmacao',
+      'PUT /publicos/BANDA/5/bloqueio', 'DELETE /denuncias/7',
       'PUT /publicos/BANDA/1/bloqueio', 'DELETE /publicos/VAGA/1/bloqueio', '{"texto":"Novidade no app"}',
     ])
     await page.getByRole('button', { name: 'Sair' }).click()
     await expect(page.getByRole('heading', { name: 'Área de admin' })).toBeVisible()
+  })
+
+  test('quem não tem conta consegue denunciar uma página', async ({ page }) => {
+    const musico = { nome: 'Músico Teste', publico: true, username: 'teste', instrumentos: ['Baixo'], videos: [], bandas: [], foto: null, cidade: null, estado: null, nivel: null, estilos: null, biografia: null, email: null, whatsapp: null }
+    let corpo = ''
+    await page.route('**/api/publico/musicos/teste', (rota) => rota.fulfill({ json: musico }))
+    await page.route('**/api/denuncias', (rota) => {
+      corpo = rota.request().postData()!
+      return rota.fulfill({ status: 200 })
+    })
+    await page.goto('/m/teste')
+    await page.getByRole('button', { name: 'Denunciar' }).click()
+    const janela = page.getByRole('dialog')
+    await janela.getByRole('button', { name: 'Enviar denúncia' }).click()
+    expect(corpo).toBe('')
+    await janela.getByLabel('Motivo').selectOption('Golpe ou propaganda')
+    await semFalhasDeAcessibilidade(page)
+    await janela.getByRole('button', { name: 'Enviar denúncia' }).click()
+    await expect(janela.getByText('Recebemos a sua denúncia')).toBeVisible()
+    expect(JSON.parse(corpo)).toEqual({ tipo: 'MUSICO', alvo: 'teste', motivo: 'GOLPE', detalhe: '' })
   })
 
   test('página inicial deixa experimentar agenda, cachê, músicas e mapa', async ({ page }) => {

@@ -34,6 +34,7 @@ public class AdminControleService {
     private final SessaoService sessoes;
     private final LinkEmailService links;
     private final AvisoService avisos;
+    private final DenunciaService denuncias;
 
     @Transactional
     public void suspender(String quem, Long id, boolean suspensa) {
@@ -63,6 +64,7 @@ public class AdminControleService {
     @Transactional
     public void bloquear(String quem, Publico tipo, Long id, boolean bloqueio) {
         Acao acao = bloqueio ? Acao.TIROU_DO_AR : Acao.LIBEROU;
+        if (bloqueio) denuncias.resolver(tipo, id);
         switch (tipo) {
             case MUSICO -> {
                 var perfil = perfilRepository.findById(id).orElseThrow(AdminControleService::naoEncontrado);
@@ -90,6 +92,11 @@ public class AdminControleService {
                 admin.registrar(quem, acao, null, vaga.getTitulo());
             }
         }
+    }
+
+    @Transactional
+    public void arquivarDenuncia(String quem, Long id) {
+        if (denuncias.arquivar(id)) admin.registrar(quem, Acao.ARQUIVOU_DENUNCIA, null, "nº " + id);
     }
 
     @Transactional(readOnly = true)

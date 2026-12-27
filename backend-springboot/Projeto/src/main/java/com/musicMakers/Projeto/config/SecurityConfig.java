@@ -25,7 +25,7 @@ import java.nio.charset.StandardCharsets;
 public class SecurityConfig {
 
     private static final String[] PUBLICAS = {"/api/sessao", "/api/sessao/google", "/api/sessao/demonstracao", "/api/conta", "/api/conta/verificacao", "/api/conta/verificacao/reenviar",
-            "/api/conta/senha/esqueci", "/api/conta/senha/redefinir", "/api/erros"};
+            "/api/conta/senha/esqueci", "/api/conta/senha/redefinir", "/api/erros", "/api/denuncias"};
     // Só o próprio site, o botão de login do Google e os vídeos do YouTube.
     private static final String CSP = String.join("; ",
             "default-src 'self'", "script-src 'self' https://accounts.google.com/gsi/client",

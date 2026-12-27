@@ -10,6 +10,7 @@ export const destino = ({ tipo, alvoId }: Aviso) => {
     case 'CANDIDATURA_APROVADA':
     case 'COMUNICADO':
     case 'FORA_DO_AR':
+    case 'DENUNCIA':
       return '/painel'
     case 'CONVITE_ACEITO':
     case 'CONVITE_RECUSADO':

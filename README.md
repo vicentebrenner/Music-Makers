@@ -88,7 +88,7 @@ sequenceDiagram
 
 ## Banco de dados
 
-São 25 tabelas em PostgreSQL, com o esquema versionado em [26 migrações do Flyway](backend-springboot/Projeto/src/main/resources/db/migration). Os diagramas mostram as colunas principais.
+São 27 tabelas em PostgreSQL, com o esquema versionado em [27 migrações do Flyway](backend-springboot/Projeto/src/main/resources/db/migration). Os diagramas mostram as colunas principais.
 
 **Dia a dia da banda**
 
@@ -111,8 +111,8 @@ São 25 tabelas em PostgreSQL, com o esquema versionado em [26 migrações do Fl
 
 ## Testes
 
-- **Servidor:** 125 testes contra um PostgreSQL de verdade, criado pelo Testcontainers.
-- **Telas:** 18 cenários no Playwright, cada um em computador e celular. Cobrem uso sem internet, idioma, tema e acessibilidade (WCAG A e AA).
+- **Servidor:** 128 testes contra um PostgreSQL de verdade, criado pelo Testcontainers.
+- **Telas:** 19 cenários no Playwright, cada um em computador e celular. Cobrem uso sem internet, idioma, tema e acessibilidade (WCAG A e AA).
 - **Publicação:** o Render só publica quando todas as verificações do GitHub Actions passam.
 
 ## Como executar

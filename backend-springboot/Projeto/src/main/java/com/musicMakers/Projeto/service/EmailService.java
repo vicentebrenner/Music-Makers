@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -34,12 +35,13 @@ public class EmailService {
     }
 
     private final RestClient resend;
+    private final JdbcTemplate banco;
     private final String remetente;
     private final String modelo;
     private final Map<String, Map<String, Texto>> textos;
 
     public EmailService(@Value("${resend.url}") String url, @Value("${resend.api-key}") String apiKey,
-                        @Value("${resend.from-email}") String remetente, ObjectMapper json) throws IOException {
+                        @Value("${resend.from-email}") String remetente, ObjectMapper json, JdbcTemplate banco) throws IOException {
         var http = new SimpleClientHttpRequestFactory();
         http.setConnectTimeout(Duration.ofSeconds(5));
         http.setReadTimeout(Duration.ofSeconds(10));
@@ -48,6 +50,7 @@ public class EmailService {
                 .requestFactory(http)
                 .defaultHeaders(h -> h.setBearerAuth(apiKey))
                 .build();
+        this.banco = banco;
         this.remetente = remetente;
         this.modelo = ler("emails/modelo.html");
         this.textos = json.readValue(ler("emails/textos.json"), new TypeReference<>() {
@@ -63,14 +66,22 @@ public class EmailService {
         var corpos = mensagens.stream().map(this::montar).toList();
         CompletableFuture.runAsync(() -> {
             for (int i = 0; i < corpos.size(); i += POR_LOTE) {
+                var lote = corpos.subList(i, Math.min(i + POR_LOTE, corpos.size()));
                 try {
-                    resend.post().uri("/emails/batch").contentType(MediaType.APPLICATION_JSON)
-                            .body(corpos.subList(i, Math.min(i + POR_LOTE, corpos.size()))).retrieve().toBodilessEntity();
+                    resend.post().uri("/emails/batch").contentType(MediaType.APPLICATION_JSON).body(lote).retrieve().toBodilessEntity();
+                    contar(lote.size(), 0);
                 } catch (RestClientException e) {
+                    contar(0, lote.size());
                     log.error("Falha ao enviar {} e-mail(s)", corpos.size(), e);
                 }
             }
         });
+    }
+
+    private void contar(int enviados, int falhas) {
+        banco.update("""
+                INSERT INTO email_dia AS e (dia, enviados, falhas) VALUES (?, ?, ?)
+                ON CONFLICT (dia) DO UPDATE SET enviados = e.enviados + EXCLUDED.enviados, falhas = e.falhas + EXCLUDED.falhas""", AcessoService.hoje(), enviados, falhas);
     }
 
     private Map<String, Object> montar(Mensagem mensagem) {

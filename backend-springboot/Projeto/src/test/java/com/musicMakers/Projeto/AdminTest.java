@@ -144,7 +144,7 @@ class AdminTest extends ApiTest {
 
     @Test
     void nenhumDadoSaiSemSessao() {
-        for (String dado : new String[]{"resumo", "usuarios", "bandas", "uso", "registros", "%75suarios"}) {
+        for (String dado : new String[]{"resumo", "usuarios", "bandas", "uso", "registros", "saude", "denuncias", "denuncias/total", "avisos", "publicos", "%75suarios"}) {
             assertThat(pedir("GET", CAMINHO + "/api/" + dado, null, null).statusCode()).as(dado).isEqualTo(401);
         }
     }
@@ -249,6 +249,59 @@ class AdminTest extends ApiTest {
         String cookie = cookie(entrarComo("dona"));
         assertThat(pedir("PUT", CAMINHO + "/api/usuarios/" + conta.id() + "/suspensao", cookie, null, "Sec-Fetch-Site", "same-site").statusCode()).isEqualTo(401);
         chamar("GET", "/bandas", conta, null).exige(200);
+    }
+
+    @Test
+    void denunciaChegaNoAdminESaiQuandoResolvida() {
+        String cookie = cookie(entrarComo("dona"));
+        Conta gestora = conta("GESTOR");
+        Conta admin = conta("MUSICO");
+        banco.update("UPDATE usuario SET email = 'dona@teste.com' WHERE id = ?", admin.id());
+        long banda = banda(gestora);
+        String endereco = "denunciada-" + banda;
+        String denuncia = "{\"tipo\": \"BANDA\", \"alvo\": \"%s\", \"motivo\": \"GOLPE\", \"detalhe\": \"Pede dinheiro\"}".formatted(endereco);
+        chamar("POST", "/denuncias", null, denuncia).exige(404);
+        chamar("PUT", "/bandas/" + banda, gestora, "{\"publica\": true, \"endereco\": \"" + endereco + "\"}").exige(200);
+
+        int antes = Integer.parseInt(agir(cookie, "GET", "/denuncias/total", null, 200));
+        chamar("POST", "/denuncias", null, denuncia).exige(200);
+        for (int i = 0; i < 2; i++) chamar("POST", "/denuncias", gestora, denuncia).exige(200);
+        assertThat(agir(cookie, "GET", "/denuncias/total", null, 200)).isEqualTo(String.valueOf(antes + 2));
+        assertThat(agir(cookie, "GET", "/denuncias", null, 200)).contains("/b/" + endereco, "Pede dinheiro", gestora.email(), "\"quem\":null");
+        String avisos = chamar("GET", "/avisos", admin, null).corpo();
+        assertThat(avisos.split("\"DENUNCIA\"", -1)).hasSize(2);
+        assertThat(chamar("GET", "/avisos", gestora, null).corpo()).doesNotContain("DENUNCIA");
+
+        agir(cookie, "PUT", "/publicos/BANDA/" + banda + "/bloqueio", null, 200);
+        assertThat(agir(cookie, "GET", "/denuncias", null, 200)).doesNotContain(endereco);
+        banco.update("DELETE FROM usuario WHERE id = ?", admin.id());
+    }
+
+    @Test
+    void arquivaDenunciaDePerfilEDeVaga() {
+        String cookie = cookie(entrarComo("dona"));
+        Conta gestora = conta("GESTOR");
+        long banda = banda(gestora);
+        chamar("POST", "/musicos/usuario/" + gestora.id() + "/completo", gestora, "{\"username\": \"perfil%d\", \"publico\": true}".formatted(banda)).exige(200);
+        long vaga = chamar("POST", "/vagas/banda/" + banda, gestora, "{\"titulo\": \"Vaga\", \"instrumento\": \"Baixo\"}").id("$.id");
+        for (String alvo : new String[]{"MUSICO:perfil" + banda, "VAGA:" + vaga}) {
+            String[] partes = alvo.split(":");
+            chamar("POST", "/denuncias", null, "{\"tipo\": \"%s\", \"alvo\": \"%s\", \"motivo\": \"OUTRO\"}".formatted(partes[0], partes[1])).exige(200);
+            int id = JsonPath.read(agir(cookie, "GET", "/denuncias", null, 200), "$[0].id");
+            agir(cookie, "DELETE", "/denuncias/" + id, null, 200);
+            assertThat(agir(cookie, "GET", "/denuncias", null, 200)).doesNotContain("\"id\":" + id + ",");
+        }
+        chamar("POST", "/denuncias", null, "{\"tipo\": \"VAGA\", \"alvo\": \"abc\", \"motivo\": \"OUTRO\"}").exige(404);
+        chamar("POST", "/denuncias", null, "{\"tipo\": \"VAGA\", \"alvo\": \"1\"}").exige(400);
+        assertThat(agir(cookie, "GET", "/registros", null, 200)).contains("ARQUIVOU_DENUNCIA");
+    }
+
+    @Test
+    void mostraASaude() {
+        banco.update("INSERT INTO email_dia VALUES (?, 7, 2) ON CONFLICT (dia) DO UPDATE SET enviados = 7, falhas = 2", java.time.LocalDate.now(java.time.ZoneId.of("America/Sao_Paulo")));
+        String saude = agir(cookie(entrarComo("dona")), "GET", "/saude", null, 200);
+        assertThat(saude).contains("\"emailsHoje\":7", "\"falhasMes\":2");
+        assertThat(JsonPath.<Integer>read(saude, "$.bancoTamanho")).isPositive();
     }
 
     private String agir(String cookie, String metodo, String caminho, String json, int esperado) {

@@ -1,8 +1,9 @@
 import { ExternalLink, Monitor, Smartphone } from 'lucide-react'
 import { useState } from 'react'
 import { agora, diaDe } from '../agenda/datas'
-import { estiloLeve } from '../componentes/estilos'
 import { Acao, type Pedido } from './Acao'
+import { botao, TIPOS } from './comum'
+import { bloqueia } from './pedidos'
 import { Datas, Lista } from './Lista'
 import { numero } from './numero'
 
@@ -41,7 +42,6 @@ const dataDe = (instante: string) => data(agora(instante))
 const conta = (n: number, um: string, varios: string) => `${numero(n)} ${n === 1 ? um : varios}`
 
 const selo = 'mt-2 mr-2 inline-block rounded-full bg-erro px-3 py-0.5 text-[15px] font-semibold text-erro-tinta'
-const botao = `${estiloLeve} bg-fundo !min-h-10 !px-4 text-[15px]`
 
 export function Usuarios() {
   const [pedido, setPedido] = useState<Pedido>()
@@ -93,8 +93,6 @@ const suspende = (c: Conta): Pedido =>
         botao: 'Suspender', perigo: true, metodo: 'PUT', caminho: `/usuarios/${c.id}/suspensao`,
       }
 
-const TIPOS = { MUSICO: 'Músico', BANDA: 'Banda', VAGA: 'Vaga' }
-
 export function Publicos() {
   const [pedido, setPedido] = useState<Pedido>()
   return (
@@ -117,14 +115,6 @@ export function Publicos() {
     </>
   )
 }
-
-const bloqueia = (p: Publico): Pedido =>
-  p.bloqueada
-    ? { titulo: 'Liberar?', texto: `${p.nome} não volta sozinho: quem cuida pode ligar de novo quando quiser.`, botao: 'Liberar', metodo: 'DELETE', caminho: `/publicos/${p.tipo}/${p.id}/bloqueio` }
-    : {
-        titulo: 'Tirar do ar?', texto: `${p.nome} some para todo mundo, e quem cuida recebe um aviso no app. Só volta depois que você liberar.`,
-        botao: 'Tirar do ar', perigo: true, metodo: 'PUT', caminho: `/publicos/${p.tipo}/${p.id}/bloqueio`,
-      }
 
 export function Bandas() {
   return (

@@ -7,8 +7,10 @@ import { estiloLeve } from '../componentes/estilos'
 import { Falha } from '../componentes/Falha'
 import { EntrarComGoogle } from '../conta/BotaoGoogle'
 import { Comunicado } from './Comunicado'
+import { Denuncias } from './Denuncias'
 import { Bandas, Publicos, Usuarios } from './Listas'
 import { Registros } from './Registros'
+import { Saude } from './Saude'
 import { Uso } from './Uso'
 import { VisaoGeral } from './VisaoGeral'
 
@@ -18,9 +20,11 @@ const TELAS = [
   { ancora: '', nome: 'Visão geral', Tela: VisaoGeral },
   { ancora: '#usuarios', nome: 'Usuários', Tela: Usuarios },
   { ancora: '#bandas', nome: 'Bandas', Tela: Bandas },
+  { ancora: '#denuncias', nome: 'Denúncias', Tela: Denuncias },
   { ancora: '#publico', nome: 'Público', Tela: Publicos },
   { ancora: '#avisar', nome: 'Avisar', Tela: Comunicado },
   { ancora: '#uso', nome: 'Uso', Tela: Uso },
+  { ancora: '#saude', nome: 'Saúde', Tela: Saude },
   { ancora: '#registro', nome: 'Registro', Tela: Registros },
 ]
 const ouveAncora = (muda: () => void) => {
@@ -36,6 +40,7 @@ const fecha = () => {
 
 export function Admin() {
   const { dados: sessao, falhou, recarrega } = useBusca<Sessao | null>('/sessao')
+  const { dados: denuncias } = useBusca<number>(sessao ? '/denuncias/total' : null)
   const ancora = useSyncExternalStore(ouveAncora, () => location.hash)
   const abas = useRef<HTMLElement>(null)
   // No celular as telas não cabem na largura: a escolhida vem para a vista
@@ -66,6 +71,7 @@ export function Admin() {
         {TELAS.map((t) => (
           <a key={t.nome} href={t.ancora || '#'} aria-current={t.nome === nome ? 'page' : undefined} className={`${estiloLeve} shrink-0 bg-aba aria-[current]:bg-botao aria-[current]:text-botao-tinta`}>
             {t.nome}
+            {t.Tela === Denuncias && Boolean(denuncias) && <b className="grid h-6 min-w-6 place-items-center rounded-full bg-destaque px-1.5 text-[13px] text-destaque-tinta">{denuncias}</b>}
           </a>
         ))}
       </nav>

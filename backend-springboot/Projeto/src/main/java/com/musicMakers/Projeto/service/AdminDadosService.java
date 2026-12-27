@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
+import java.lang.management.ManagementFactory;
 import java.sql.Array;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -54,6 +55,10 @@ public class AdminDadosService {
 
     // Só o que qualquer pessoa já consegue ver, mais o que foi tirado do ar
     public record PaginaPublica(Publico tipo, long id, String nome, String detalhe, String caminho, boolean bloqueada) {
+    }
+
+    // Tamanhos em bytes
+    public record Saude(int emailsHoje, int emailsMes, int falhasMes, long bancoTamanho, long arquivosTamanho, int arquivos, Instant ligadoDesde) {
     }
 
     private final JdbcTemplate banco;
@@ -149,6 +154,17 @@ public class AdminDadosService {
                     for (Tela tela : Tela.values()) partes.add(new Parte(tela, r.getInt(tela.name().toLowerCase()), mudancas.getOrDefault(tela, 0)));
                     return new Uso(r.getInt("bandas"), partes, r.getInt("ativos"), r.getInt("celular"), r.getInt("computador"), r.getInt("instalado"));
                 }, AcessoService.hoje());
+    }
+
+    public Saude saude() {
+        LocalDate hoje = AcessoService.hoje();
+        return banco.queryForObject("""
+                SELECT coalesce(sum(enviados) FILTER (WHERE dia = ?), 0) AS hoje, coalesce(sum(enviados), 0) AS mes, coalesce(sum(falhas), 0) AS falhas,
+                       pg_database_size(current_database()) AS banco,
+                       (SELECT coalesce(sum(tamanho), 0) FROM arquivo WHERE pronto) AS tamanho, (SELECT count(*) FROM arquivo WHERE pronto) AS arquivos
+                FROM email_dia WHERE dia >= ?""",
+                (r, i) -> new Saude(r.getInt("hoje"), r.getInt("mes"), r.getInt("falhas"), r.getLong("banco"), r.getLong("tamanho"), r.getInt("arquivos"),
+                        Instant.ofEpochMilli(ManagementFactory.getRuntimeMXBean().getStartTime())), hoje, hoje.withDayOfMonth(1));
     }
 
     private static <T> Pagina<T> pagina(List<T> itens) {

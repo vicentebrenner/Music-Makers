@@ -30,6 +30,7 @@ public class AcessoService {
         LocalDate limite = hoje().minusMonths(12);
         banco.update("DELETE FROM acesso WHERE dia < ?", limite);
         banco.update("DELETE FROM demonstracao_dia WHERE dia < ?", limite);
+        banco.update("DELETE FROM email_dia WHERE dia < ?", limite);
     }
 
     static LocalDate hoje() {
