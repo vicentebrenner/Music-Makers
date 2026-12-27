@@ -130,6 +130,7 @@ public class VagaService {
         vaga.setQuantidade(dados.quantidade() == null ? 1 : dados.quantidade());
         vaga.setDataLimite(Campos.data(dados.dataLimite()));
         Campos.seInformado(dados.status(), vaga::setStatus);
+        if (vaga.isBloqueada() && "ABERTA".equals(vaga.getStatus())) throw ApiException.acessoNegado("Isto foi tirado do ar por quem cuida do app. Dúvidas? Escreva para contato@vicentebrenner.com.");
     }
 
     private static String exato(String texto) {

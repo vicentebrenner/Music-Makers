@@ -17,12 +17,15 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
     @Query("""
             SELECT u FROM Usuario u
-            WHERE u.demonstracao = false AND (LOWER(u.email) = LOWER(:termo) OR LOWER(u.username) = LOWER(:termo)
+            WHERE u.demonstracao = false AND u.suspensa = false AND (LOWER(u.email) = LOWER(:termo) OR LOWER(u.username) = LOWER(:termo)
               OR (u.tipoUsuario = 'MUSICO' AND (LOWER(u.nome) LIKE LOWER(CONCAT('%', :termo, '%'))
                 OR LOWER(u.username) LIKE LOWER(CONCAT('%', :termo, '%')))))
             ORDER BY u.nome
             LIMIT 20""")
     List<Usuario> buscarMusicos(String termo);
+
+    @Query("SELECT u FROM Usuario u WHERE u.demonstracao = false AND u.suspensa = false AND u.emailVerificado = true")
+    List<Usuario> paraAvisar();
 
     @Modifying
     @Query("DELETE FROM Usuario u WHERE u.id = :id")

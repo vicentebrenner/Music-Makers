@@ -612,6 +612,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/conta/acesso": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["registrarAcesso"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/candidaturas": {
         parameters: {
             query?: never;
@@ -1554,6 +1570,10 @@ export interface components {
             token: string;
             novaSenha: string;
         };
+        AcessoRequest: {
+            celular: boolean;
+            instalado: boolean;
+        };
         CandidaturaRequest: {
             /** Format: int64 */
             vagaId: number;
@@ -1800,7 +1820,7 @@ export interface components {
             /** Format: int64 */
             id: number;
             /** @enum {string} */
-            tipo: "CONVITE" | "CONVITE_ACEITO" | "CONVITE_RECUSADO" | "CANDIDATURA" | "CANDIDATURA_APROVADA" | "CANDIDATURA_RECUSADA" | "EVENTO_NOVO" | "EVENTO_MUDOU" | "EVENTO_CANCELADO" | "PRESENCA" | "VAGA";
+            tipo: "CONVITE" | "CONVITE_ACEITO" | "CONVITE_RECUSADO" | "CANDIDATURA" | "CANDIDATURA_APROVADA" | "CANDIDATURA_RECUSADA" | "EVENTO_NOVO" | "EVENTO_MUDOU" | "EVENTO_CANCELADO" | "PRESENCA" | "VAGA" | "COMUNICADO" | "FORA_DO_AR";
             /** Format: int64 */
             bandaId: number;
             banda: string;
@@ -3140,6 +3160,28 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["RecuperarSenhaRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    registrarAcesso: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcessoRequest"];
             };
         };
         responses: {

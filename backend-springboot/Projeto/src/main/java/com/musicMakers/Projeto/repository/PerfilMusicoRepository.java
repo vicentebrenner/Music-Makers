@@ -18,13 +18,13 @@ public interface PerfilMusicoRepository extends JpaRepository<PerfilMusico, Long
     @Query("SELECT p FROM PerfilMusico p JOIN FETCH p.usuario u WHERE LOWER(u.username) = LOWER(:username)")
     Optional<PerfilMusico> porUsername(String username);
 
-    @Query("SELECT p.usuario.id FROM PerfilMusico p WHERE p.publico = true AND p.usuario.id IN :usuarios")
+    @Query("SELECT p.usuario.id FROM PerfilMusico p WHERE p.publico = true AND p.usuario.suspensa = false AND p.usuario.id IN :usuarios")
     Set<Long> comPagina(List<Long> usuarios);
 
     // Quem toca o instrumento, ainda não está na banda e não se candidatou. Os da mesma cidade vêm primeiro.
     @Query("""
             SELECT p FROM Vaga v, PerfilMusico p JOIN FETCH p.usuario u
-            WHERE v.id = :vagaId AND u.demonstracao = false AND CONCAT(', ', p.instrumentosPrincipais, ', ') LIKE CONCAT('%, ', v.instrumento, ', %')
+            WHERE v.id = :vagaId AND u.demonstracao = false AND u.suspensa = false AND CONCAT(', ', p.instrumentosPrincipais, ', ') LIKE CONCAT('%, ', v.instrumento, ', %')
               AND NOT EXISTS (SELECT 1 FROM MembroBanda m WHERE m.banda = v.banda AND m.usuario = u)
               AND NOT EXISTS (SELECT 1 FROM Candidatura c WHERE c.vaga = v AND c.perfilMusico = p)
             ORDER BY CASE WHEN FUNCTION('sem_acento', p.cidade) = FUNCTION('sem_acento', v.cidade) THEN 0 WHEN p.estado = v.estado THEN 1 ELSE 2 END, p.id DESC""")
@@ -33,7 +33,7 @@ public interface PerfilMusicoRepository extends JpaRepository<PerfilMusico, Long
     // Quem pediu aviso, toca o instrumento e mora no estado da vaga. Uma banda avisa a mesma pessoa no máximo uma vez por dia.
     @Query("""
             SELECT u FROM Vaga v, PerfilMusico p JOIN p.usuario u
-            WHERE v.id = :vagaId AND p.avisaVagas = true AND u.demonstracao = false
+            WHERE v.id = :vagaId AND p.avisaVagas = true AND u.demonstracao = false AND u.suspensa = false
               AND CONCAT(', ', p.instrumentosPrincipais, ', ') LIKE CONCAT('%, ', v.instrumento, ', %')
               AND (v.estado IS NULL OR p.estado IS NULL OR p.estado = v.estado)
               AND NOT EXISTS (SELECT 1 FROM MembroBanda m WHERE m.banda = v.banda AND m.usuario = u)

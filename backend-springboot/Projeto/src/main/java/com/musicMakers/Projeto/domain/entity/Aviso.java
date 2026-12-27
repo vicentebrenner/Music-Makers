@@ -16,7 +16,8 @@ public class Aviso {
 
     public enum Tipo {
         CONVITE, CONVITE_ACEITO, CONVITE_RECUSADO, CANDIDATURA, CANDIDATURA_APROVADA, CANDIDATURA_RECUSADA,
-        EVENTO_NOVO, EVENTO_MUDOU, EVENTO_CANCELADO, PRESENCA, VAGA
+        EVENTO_NOVO, EVENTO_MUDOU, EVENTO_CANCELADO, PRESENCA, VAGA,
+        COMUNICADO, FORA_DO_AR
     }
 
     @Id
@@ -27,8 +28,9 @@ public class Aviso {
     @JoinColumn(name = "usuario_id", nullable = false)
     private Usuario usuario;
 
+    // Vazia quando quem avisa é o próprio app
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "banda_id", nullable = false)
+    @JoinColumn(name = "banda_id")
     private Banda banda;
 
     // Quem causou o aviso

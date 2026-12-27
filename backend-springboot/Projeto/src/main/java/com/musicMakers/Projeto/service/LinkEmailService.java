@@ -25,10 +25,10 @@ public class LinkEmailService {
     private String frontendUrl;
 
     @Transactional
-    public void enviar(Usuario usuario, Tipo tipo) {
+    public boolean enviar(Usuario usuario, Tipo tipo) {
         LocalDateTime agora = LocalDateTime.now();
         // Um por minuto, para ninguém encher a caixa de entrada de outra pessoa.
-        if (repository.existsByUsuarioIdAndTipoAndCriadoEmAfter(usuario.getId(), tipo, agora.minusMinutes(1))) return;
+        if (repository.existsByUsuarioIdAndTipoAndCriadoEmAfter(usuario.getId(), tipo, agora.minusMinutes(1))) return false;
         repository.apagar(usuario.getId(), tipo);
         String token = TokenAleatorio.novo();
         LinkEmail link = new LinkEmail();
@@ -40,6 +40,7 @@ public class LinkEmailService {
         repository.save(link);
         // Depois do #, o token não vai para o servidor nem para os logs.
         emailService.enviar(tipo.name(), usuario, frontendUrl + tipo.getPagina() + "#token=" + token);
+        return true;
     }
 
     @Transactional(propagation = Propagation.MANDATORY)

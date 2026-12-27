@@ -1,6 +1,7 @@
 package com.musicMakers.Projeto.service;
 
 import com.musicMakers.Projeto.domain.entity.Historico.Tela;
+import com.musicMakers.Projeto.service.AdminControleService.Publico;
 import com.musicMakers.Projeto.domain.entity.Historico.Tipo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -37,7 +38,7 @@ public class AdminDadosService {
     public record Pagina<T>(List<T> itens, boolean temMais) {
     }
 
-    public record Conta(long id, String nome, String email, String tipo, boolean confirmada, LocalDateTime cadastro, LocalDate ultimoAcesso,
+    public record Conta(long id, String nome, String email, String tipo, boolean confirmada, boolean suspensa, boolean admin, LocalDateTime cadastro, LocalDate ultimoAcesso,
                         boolean celular, boolean computador, boolean instalado, List<String> bandas) {
     }
 
@@ -51,7 +52,12 @@ public class AdminDadosService {
     public record Uso(int bandas, List<Parte> partes, int ativos30, int celular, int computador, int instalado) {
     }
 
+    // Só o que qualquer pessoa já consegue ver, mais o que foi tirado do ar
+    public record PaginaPublica(Publico tipo, long id, String nome, String detalhe, String caminho, boolean bloqueada) {
+    }
+
     private final JdbcTemplate banco;
+    private final AdminService admin;
 
     public Resumo resumo() {
         LocalDate hoje = AcessoService.hoje();
@@ -78,13 +84,14 @@ public class AdminDadosService {
 
     public Pagina<Conta> usuarios(String busca, int pagina) {
         return pagina(banco.query("""
-                SELECT u.id, u.nome, u.email, u.tipo_usuario, u.email_verificado, u.data_cadastro, a.*,
+                SELECT u.id, u.nome, u.email, u.tipo_usuario, u.email_verificado, u.suspensa, u.data_cadastro, a.*,
                        ARRAY(SELECT b.nome FROM membro_banda m JOIN banda b ON b.id = m.banda_id WHERE m.usuario_id = u.id ORDER BY m.id) AS bandas
                 FROM usuario u CROSS JOIN LATERAL (SELECT max(dia) AS ultimo, bool_or(celular) AS celular, bool_or(NOT celular) AS computador,
                        bool_or(instalado) AS instalado FROM acesso WHERE usuario_id = u.id) a
                 WHERE NOT u.demonstracao AND strpos(lower(concat_ws(' ', u.nome, u.email, u.username)), lower(?)) > 0
                 ORDER BY a.ultimo DESC NULLS LAST, u.id DESC LIMIT ? OFFSET ?""",
                 (r, i) -> new Conta(r.getLong("id"), r.getString("nome"), r.getString("email"), r.getString("tipo_usuario"), r.getBoolean("email_verificado"),
+                        r.getBoolean("suspensa"), admin.ehAdmin(r.getString("email")),
                         r.getObject("data_cadastro", LocalDateTime.class), r.getObject("ultimo", LocalDate.class),
                         r.getBoolean("celular"), r.getBoolean("computador"), r.getBoolean("instalado"), textos(r.getArray("bandas"))),
                 busca.trim(), POR_PAGINA + 1, inicio(pagina)));
@@ -101,6 +108,23 @@ public class AdminDadosService {
                 (r, i) -> new Banda(r.getLong("id"), r.getString("nome"), r.getString("cidade"), r.getString("estado"), instante(r, "criada_em"), instante(r, "ultima"),
                         r.getInt("integrantes"), r.getInt("eventos"), r.getInt("musicas"), r.getInt("lancamentos"), r.getInt("vagas")),
                 busca.trim(), POR_PAGINA + 1, inicio(pagina)));
+    }
+
+    public Pagina<PaginaPublica> publicos(String busca, int pagina) {
+        return pagina(banco.query("""
+                SELECT * FROM (
+                    SELECT 'VAGA' AS tipo, v.id, v.titulo AS nome, b.nome AS detalhe, '/v/' || v.id AS caminho, v.bloqueada
+                    FROM vaga v JOIN banda b ON b.id = v.banda_id
+                    WHERE (v.bloqueada OR v.status = 'ABERTA' AND (v.data_limite IS NULL OR v.data_limite >= ?)) AND %1$s
+                    UNION ALL
+                    SELECT 'BANDA', b.id, b.nome, b.cidade, '/b/' || b.endereco, b.bloqueada FROM banda b WHERE (b.publica OR b.bloqueada) AND %1$s
+                    UNION ALL
+                    SELECT 'MUSICO', p.id, u.nome, p.cidade, '/m/' || u.username, p.bloqueado FROM perfil_musico p JOIN usuario u ON u.id = p.usuario_id
+                    WHERE (p.publico AND NOT u.suspensa OR p.bloqueado) AND NOT u.demonstracao) x
+                WHERE strpos(lower(concat_ws(' ', nome, detalhe)), lower(?)) > 0
+                ORDER BY bloqueada DESC, tipo DESC, id DESC LIMIT ? OFFSET ?""".formatted(BANDA_DE_VERDADE),
+                (r, i) -> new PaginaPublica(Publico.valueOf(r.getString("tipo")), r.getLong("id"), r.getString("nome"), r.getString("detalhe"), r.getString("caminho"), r.getBoolean("bloqueada")),
+                AcessoService.hoje(), busca.trim(), POR_PAGINA + 1, inicio(pagina)));
     }
 
     public Uso uso() {

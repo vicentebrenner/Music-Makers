@@ -39,6 +39,7 @@ public class Vaga {
 
     private String cidade;
     private String estado;
+    private boolean bloqueada;
 
     public boolean aceitaCandidaturas() {
         return "ABERTA".equals(status) && (dataLimite == null || !dataLimite.isBefore(LocalDate.now()));

@@ -63,14 +63,14 @@ export function Avisos({ avisos, escolheBanda, aoFechar }: Props) {
           <h3 className="mb-1 font-semibold text-suave">{nome}</h3>
           <ul className="-mx-3 grid grid-cols-1 gap-1">
             {lista.map((a) => {
-              const Icone = a.tipo.startsWith('CONVITE') ? Users : a.tipo.startsWith('CANDIDATURA') || a.tipo === 'VAGA' ? Megaphone : CalendarDays
+              const Icone = a.tipo.startsWith('CONVITE') ? Users : a.tipo.startsWith('CANDIDATURA') || a.tipo === 'VAGA' ? Megaphone : a.bandaId ? CalendarDays : Bell
               return (
                 <li key={a.id}>
                   <button
                     className="flex min-h-14 w-full items-start gap-3 rounded-3xl p-3 text-left transition-colors hover:bg-aba"
                     onClick={() => {
                       fecha()
-                      escolheBanda(a.bandaId)
+                      if (a.bandaId) escolheBanda(a.bandaId)
                       void vai(destino(a))
                     }}
                   >

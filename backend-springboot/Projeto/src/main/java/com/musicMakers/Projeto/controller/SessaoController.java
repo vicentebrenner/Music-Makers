@@ -67,6 +67,7 @@ public class SessaoController {
     }
 
     private StatusResponse abrir(Usuario usuario, HttpServletRequest request, HttpServletResponse response) {
+        if (usuario.isSuspensa()) throw ApiException.conflito("Sua conta está suspensa. Dúvidas? Escreva para contato@vicentebrenner.com.");
         cookie.ler(request).ifPresent(sessaoService::encerrar);
         cookie.gravar(response, sessaoService.abrir(usuario));
         return authService.status(usuario);

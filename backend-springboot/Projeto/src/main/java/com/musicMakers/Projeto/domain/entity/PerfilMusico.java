@@ -50,4 +50,6 @@ public class PerfilMusico {
 
     @Column(name = "avisa_vagas", nullable = false)
     private boolean avisaVagas;
+
+    private boolean bloqueado;
 }

@@ -75,6 +75,16 @@ public class AvisoService {
         enviar(Stream.of(musico), daVaga(aprovada ? Tipo.CANDIDATURA_APROVADA : Tipo.CANDIDATURA_RECUSADA, vaga));
     }
 
+    void doApp(Tipo tipo, String assunto, List<Usuario> pessoas) {
+        push.enviar(avisoRepository.saveAll(pessoas.stream().map(pessoa -> {
+            Aviso aviso = new Aviso();
+            aviso.setTipo(tipo);
+            aviso.setAssunto(assunto);
+            aviso.setUsuario(pessoa);
+            return aviso;
+        }).toList()));
+    }
+
     void evento(Tipo tipo, Evento evento) {
         if (evento.getFim().isBefore(EventoService.agora())) return;
         enviar(membros(evento.getBanda(), m -> true), doEvento(tipo, evento));

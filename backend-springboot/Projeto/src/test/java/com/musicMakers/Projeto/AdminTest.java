@@ -19,6 +19,10 @@ import java.net.http.HttpResponse.BodyHandlers;
 import java.util.concurrent.ThreadLocalRandom;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class AdminTest extends ApiTest {
@@ -143,6 +147,114 @@ class AdminTest extends ApiTest {
         for (String dado : new String[]{"resumo", "usuarios", "bandas", "uso", "registros", "%75suarios"}) {
             assertThat(pedir("GET", CAMINHO + "/api/" + dado, null, null).statusCode()).as(dado).isEqualTo(401);
         }
+    }
+
+    @Test
+    void suspendeEReativaConta() {
+        String cookie = cookie(entrarComo("dona"));
+        Conta gestora = conta("GESTOR");
+        long banda = banda(gestora);
+        String conta = "/usuarios/" + gestora.id();
+        agir(cookie, "PUT", conta + "/suspensao", null, 200);
+        chamar("GET", "/bandas/" + banda, gestora, null).exige(401);
+        assertThat(login(gestora.email(), SENHA).exige(409).corpo()).contains("suspensa");
+        when(googleLogin.verificar("suspensa")).thenReturn(new GoogleLogin.Pessoa(gestora.email(), "Suspensa"));
+        chamar("POST", "/sessao/google", null, "{\"credential\": \"suspensa\"}").exige(409);
+        assertThat(agir(cookie, "GET", "/usuarios?busca=" + gestora.email(), null, 200)).contains("\"suspensa\":true");
+
+        agir(cookie, "DELETE", conta + "/suspensao", null, 200);
+        String token = login(gestora.email(), SENHA).exige(200).token();
+        agir(cookie, "DELETE", conta + "/sessoes", null, 200);
+        chamarComToken("GET", "/bandas", token, null).exige(401);
+
+        assertThat(agir(cookie, "GET", "/registros", null, 200)).contains("SUSPENDEU", "REATIVOU", "ENCERROU_SESSOES", gestora.email());
+    }
+
+    @Test
+    void adminEDemonstracaoNaoSaoSuspensos() {
+        String cookie = cookie(entrarComo("dona"));
+        Conta conta = conta("MUSICO");
+        banco.update("UPDATE usuario SET email = 'Dono@teste.com' WHERE id = ?", conta.id());
+        agir(cookie, "PUT", "/usuarios/" + conta.id() + "/suspensao", null, 409);
+        banco.update("DELETE FROM usuario WHERE id = ?", conta.id());
+        Long demonstracao = banco.queryForObject("SELECT min(id) FROM usuario WHERE demonstracao", Long.class);
+        agir(cookie, "PUT", "/usuarios/" + demonstracao + "/suspensao", null, 404);
+    }
+
+    @Test
+    void reenviaConfirmacaoSoParaQuemFalta() {
+        String cookie = cookie(entrarComo("dona"));
+        Conta conta = conta("MUSICO");
+        agir(cookie, "POST", "/usuarios/" + conta.id() + "/confirmacao", null, 409);
+        banco.update("UPDATE usuario SET email_verificado = false WHERE id = ?", conta.id());
+        // O do cadastro acabou de sair
+        agir(cookie, "POST", "/usuarios/" + conta.id() + "/confirmacao", null, 409);
+        banco.update("UPDATE link_email SET criado_em = criado_em - interval '2 minutes' WHERE usuario_id = ?", conta.id());
+        clearInvocations(emailService);
+        agir(cookie, "POST", "/usuarios/" + conta.id() + "/confirmacao", null, 200);
+        verify(emailService).enviar(eq("VERIFICAR"), any(), any());
+    }
+
+    @Test
+    void tiraDoArEODonoNaoReligaSemLiberar() {
+        String cookie = cookie(entrarComo("dona"));
+        Conta gestora = conta("GESTOR");
+        long banda = banda(gestora);
+        String endereco = "banda-" + banda;
+        String ligar = "{\"publica\": true, \"endereco\": \"" + endereco + "\"}";
+        chamar("PUT", "/bandas/" + banda, gestora, ligar).exige(200);
+        String vaga = "{\"titulo\": \"Vaga Teste %d\", \"instrumento\": \"Baixo\", \"status\": \"ABERTA\"}".formatted(banda);
+        long idVaga = chamar("POST", "/vagas/banda/" + banda, gestora, vaga).id("$.id");
+        chamar("POST", "/musicos/usuario/" + gestora.id() + "/completo", gestora, "{\"username\": \"pessoa%d\", \"publico\": true}".formatted(banda)).exige(200);
+        long idPerfil = banco.queryForObject("SELECT id FROM perfil_musico WHERE usuario_id = ?", Long.class, gestora.id());
+        assertThat(agir(cookie, "GET", "/publicos", null, 200)).contains("/b/" + endereco, "/v/" + idVaga, "/m/pessoa" + banda);
+
+        String[] itens = {"/publicos/BANDA/" + banda, "/publicos/VAGA/" + idVaga, "/publicos/MUSICO/" + idPerfil};
+        for (String item : itens) agir(cookie, "PUT", item + "/bloqueio", null, 200);
+        chamar("GET", "/publico/bandas/" + endereco, null, null).exige(404);
+        chamar("GET", "/publico/musicos/pessoa" + banda, null, null).exige(404);
+        chamar("GET", "/publico/vagas/" + idVaga, null, null).exige(404);
+        chamar("PUT", "/bandas/" + banda, gestora, ligar).exige(403);
+        chamar("PUT", "/vagas/" + idVaga, gestora, vaga).exige(403);
+        chamar("POST", "/musicos/usuario/" + gestora.id() + "/completo", gestora, "{\"publico\": true}").exige(403);
+        assertThat(chamar("GET", "/avisos", gestora, null).exige(200).corpo()).contains("FORA_DO_AR", "\"bandaId\":null", "@pessoa" + banda);
+
+        for (String item : itens) agir(cookie, "DELETE", item + "/bloqueio", null, 200);
+        chamar("PUT", "/bandas/" + banda, gestora, ligar).exige(200);
+        chamar("GET", "/publico/bandas/" + endereco, null, null).exige(200);
+        agir(cookie, "PUT", "/usuarios/" + gestora.id() + "/suspensao", null, 200);
+        chamar("GET", "/publico/musicos/pessoa" + banda, null, null).exige(404);
+    }
+
+    @Test
+    void avisaTodosMenosADemonstracao() {
+        String cookie = cookie(entrarComo("dona"));
+        Conta musico = conta("MUSICO");
+        agir(cookie, "POST", "/avisos", "{\"texto\": \" \"}", 400);
+        agir(cookie, "POST", "/avisos", "{\"texto\": \"" + "a".repeat(251) + "\"}", 400);
+        int pessoas = JsonPath.read(agir(cookie, "GET", "/avisos", null, 200), "$.pessoas");
+        assertThat(JsonPath.<Integer>read(agir(cookie, "POST", "/avisos", "{\"texto\": \"Novidade no app\"}", 200), "$.pessoas")).isEqualTo(pessoas);
+        assertThat(chamar("GET", "/avisos", musico, null).corpo()).contains("COMUNICADO", "Novidade no app");
+        assertThat(banco.queryForObject("SELECT count(*) FROM aviso a JOIN usuario u ON u.id = a.usuario_id WHERE u.demonstracao AND a.tipo = 'COMUNICADO'", Integer.class)).isZero();
+    }
+
+    @Test
+    void nenhumControleFuncionaSemSessao() {
+        Conta conta = conta("MUSICO");
+        for (String pedido : new String[]{"PUT /usuarios/%d/suspensao", "DELETE /usuarios/%d/sessoes", "POST /usuarios/%d/confirmacao", "PUT /publicos/BANDA/%d/bloqueio", "POST /avisos"}) {
+            String[] partes = pedido.formatted(conta.id()).split(" ");
+            assertThat(pedir(partes[0], CAMINHO + "/api" + partes[1], "sessao=" + conta.token(), "{\"texto\": \"Oi\"}").statusCode()).as(pedido).isEqualTo(401);
+        }
+        // Pedido vindo de um subdomínio vizinho também não vale
+        String cookie = cookie(entrarComo("dona"));
+        assertThat(pedir("PUT", CAMINHO + "/api/usuarios/" + conta.id() + "/suspensao", cookie, null, "Sec-Fetch-Site", "same-site").statusCode()).isEqualTo(401);
+        chamar("GET", "/bandas", conta, null).exige(200);
+    }
+
+    private String agir(String cookie, String metodo, String caminho, String json, int esperado) {
+        var resposta = pedir(metodo, CAMINHO + "/api" + caminho, cookie, json);
+        assertThat(resposta.statusCode()).as(metodo + " " + caminho + " " + resposta.body()).isEqualTo(esperado);
+        return resposta.body();
     }
 
     private static int mais(String antes, String depois, String campo) {

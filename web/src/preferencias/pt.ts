@@ -540,6 +540,8 @@ export const pt = {
       EVENTO_NOVO: '{banda} marcou {assunto}: {quando}.',
       EVENTO_MUDOU: '{banda} mudou {assunto}. Agora é {quando}.',
       EVENTO_CANCELADO: '{banda} cancelou {assunto}: {quando}.',
+      COMUNICADO: '{assunto}',
+      FORA_DO_AR: 'Tiramos do ar: {assunto}. Dúvidas? Escreva para contato@vicentebrenner.com.',
     },
     respostas: {
       VOU: '{pessoa} vai: {assunto}, {quando}.',
@@ -608,7 +610,7 @@ export const pt = {
     texto: 'O que o Music Makers guarda sobre você, para quê e como apagar. Segue a LGPD. Atualizada em 27 de dezembro de 2026.',
     secoes: [
       ['O que guardamos', 'Nome, e-mail e senha (só um código feito a partir dela, nunca a senha em si). O que você preenche no perfil, a sua foto e o que a sua banda cadastra: agenda, presenças, caixa, repertório, arquivos e vagas. O que você cria, muda ou exclui na banda fica no histórico dela, que só os gestores veem. Também o dia em que você abre o app e se foi no celular ou no computador, com o app instalado ou não.'],
-      ['Para quê', 'Só para o app funcionar: entrar, avisar a banda, mostrar o que você escolheu deixar público e saber quantas pessoas usam o app. Quem cuida do app vê nome, e-mail, último acesso e quantas coisas a banda cadastrou, nunca o conteúdo. Não vendemos dados e não mostramos anúncios.'],
+      ['Para quê', 'Só para o app funcionar: entrar, avisar a banda, mostrar o que você escolheu deixar público e saber quantas pessoas usam o app. Quem cuida do app vê nome, e-mail, último acesso e quantas coisas a banda cadastrou, nunca o conteúdo. Se alguém usar mal o app, pode suspender a conta ou tirar do ar o que é público. Não vendemos dados e não mostramos anúncios.'],
       ['O que é público', 'Nada, até você ligar. A sua página e a da banda começam desligadas. E-mail e WhatsApp só aparecem se você marcar, e só para quem tem conta.'],
       ['Quem ajuda a guardar', 'Servidor, banco e arquivos ficam em serviços de nuvem contratados para isso. Os e-mails saem pelo Resend. Se você entrar com o Google, ele só confirma quem você é. A busca de músicas usa o Deezer, que recebe só o nome digitado, sem dizer quem buscou. Falhas do app vão para um registro de erros, sem nome nem e-mail.'],
       ['Cookies', 'Um só, para manter você conectado. Tema e idioma ficam guardados no seu navegador. Nada de rastreamento.'],

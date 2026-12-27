@@ -29,6 +29,9 @@ public class Banda {
     @Column(nullable = false)
     private boolean publica;
 
+    @JsonIgnore
+    private boolean bloqueada;
+
     // O fim do link da página: /b/endereco
     private String endereco;
     private String videos;

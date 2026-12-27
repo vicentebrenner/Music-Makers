@@ -53,7 +53,7 @@ public class CalendarioService {
 
     @Transactional(readOnly = true)
     public String exportar(String token) {
-        Usuario usuario = usuarioRepository.findByCalendarioHash(TokenAleatorio.hash(token))
+        Usuario usuario = usuarioRepository.findByCalendarioHash(TokenAleatorio.hash(token)).filter(u -> !u.isSuspensa())
                 .orElseThrow(() -> ApiException.naoEncontrado("Endereço não encontrado."));
         boolean ingles = "en".equals(usuario.getIdioma());
         String agora = UTC.format(Instant.now());

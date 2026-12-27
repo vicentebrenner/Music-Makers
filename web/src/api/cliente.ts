@@ -95,7 +95,10 @@ export type BandaPublica = Pick<Esquemas['BandaPublicaResponse'], 'nome' | 'publ
   shows: { titulo: string | null; inicio: string; local: string | null }[]
 }
 export type PaginaDaBanda = { nome: string; publica: boolean; endereco: string | null; descricao: string | null; videos: string | null }
-export type Aviso = Pick<Esquemas['AvisoItem'], 'id' | 'tipo' | 'bandaId' | 'banda' | 'lido' | 'criadoEm'> & {
+export type Aviso = Pick<Esquemas['AvisoItem'], 'id' | 'tipo' | 'lido' | 'criadoEm'> & {
+  // null: quem avisa é o próprio app
+  bandaId: number | null
+  banda: string | null
   pessoa: string | null
   alvoId: number | null
   assunto: string | null

@@ -1,12 +1,13 @@
 import { LogOut } from 'lucide-react'
-import { useEffect, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { api, tenta } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
 import { Carregando } from '../componentes/Carregando'
 import { estiloLeve } from '../componentes/estilos'
 import { Falha } from '../componentes/Falha'
 import { EntrarComGoogle } from '../conta/BotaoGoogle'
-import { Bandas, Usuarios } from './Listas'
+import { Comunicado } from './Comunicado'
+import { Bandas, Publicos, Usuarios } from './Listas'
 import { Registros } from './Registros'
 import { Uso } from './Uso'
 import { VisaoGeral } from './VisaoGeral'
@@ -17,6 +18,8 @@ const TELAS = [
   { ancora: '', nome: 'Visão geral', Tela: VisaoGeral },
   { ancora: '#usuarios', nome: 'Usuários', Tela: Usuarios },
   { ancora: '#bandas', nome: 'Bandas', Tela: Bandas },
+  { ancora: '#publico', nome: 'Público', Tela: Publicos },
+  { ancora: '#avisar', nome: 'Avisar', Tela: Comunicado },
   { ancora: '#uso', nome: 'Uso', Tela: Uso },
   { ancora: '#registro', nome: 'Registro', Tela: Registros },
 ]
@@ -34,6 +37,11 @@ const fecha = () => {
 export function Admin() {
   const { dados: sessao, falhou, recarrega } = useBusca<Sessao | null>('/sessao')
   const ancora = useSyncExternalStore(ouveAncora, () => location.hash)
+  const abas = useRef<HTMLElement>(null)
+  // No celular as telas não cabem na largura: a escolhida vem para a vista
+  useEffect(() => {
+    abas.current?.querySelector('[aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' })
+  }, [ancora, sessao])
   useEffect(() => {
     addEventListener('sessao-expirada', fecha)
     return () => removeEventListener('sessao-expirada', fecha)
@@ -54,7 +62,7 @@ export function Admin() {
           <LogOut size={18} aria-hidden="true" /> Sair
         </button>
       </header>
-      <nav aria-label="Telas do admin" className="-mx-[max(4vw,16px)] flex gap-2 overflow-x-auto px-[max(4vw,16px)] py-2">
+      <nav ref={abas} aria-label="Telas do admin" className="-mx-[max(4vw,16px)] flex gap-2 overflow-x-auto px-[max(4vw,16px)] py-2">
         {TELAS.map((t) => (
           <a key={t.nome} href={t.ancora || '#'} aria-current={t.nome === nome ? 'page' : undefined} className={`${estiloLeve} shrink-0 bg-aba aria-[current]:bg-botao aria-[current]:text-botao-tinta`}>
             {t.nome}

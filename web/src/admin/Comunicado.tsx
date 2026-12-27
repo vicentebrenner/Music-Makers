@@ -1,0 +1,46 @@
+import { useState } from 'react'
+import { useBusca } from '../api/useBusca'
+import { Formulario, Texto } from '../componentes/Formulario'
+import { Titulo } from '../componentes/Titulo'
+import { Acao } from './Acao'
+import { numero } from './numero'
+
+const LIMITE = 250
+
+export function Comunicado() {
+  const { dados } = useBusca<{ pessoas: number }>('/avisos')
+  const [texto, setTexto] = useState('')
+  const [confirmando, setConfirmando] = useState(false)
+  const [enviado, setEnviado] = useState(false)
+  const pessoas = dados && `${numero(dados.pessoas)} ${dados.pessoas === 1 ? 'pessoa' : 'pessoas'}`
+  return (
+    <>
+      <Titulo texto="Aviso para todos" descricao={`Aparece nos avisos do app${pessoas ? ` de ${pessoas}` : ''}, e como notificação para quem ligou. Não sai e-mail.`} />
+      <div className="max-w-xl rounded-[28px] bg-aba p-5 [&_textarea]:bg-fundo">
+        <Formulario botao="Revisar e enviar" enviar={async () => setConfirmando(texto.trim() !== '')}>
+          <Texto rotulo="Mensagem" maxLength={LIMITE} rows={4} value={texto} onChange={(e) => {
+            setTexto(e.target.value)
+            setEnviado(false)
+          }} />
+          <p role="status" className="font-semibold empty:hidden">{enviado && 'Aviso enviado.'}</p>
+          <p className="text-[15px] text-suave">{texto.length} de {LIMITE}. Vai do jeito que você escrever, sem tradução.</p>
+        </Formulario>
+      </div>
+      {confirmando && (
+        <Acao
+          titulo={pessoas ? `Avisar ${pessoas}?` : 'Avisar todos?'}
+          texto={`“${texto.trim()}” Depois de enviado, não dá para apagar.`}
+          botao="Enviar"
+          metodo="POST"
+          caminho="/avisos"
+          corpo={{ texto }}
+          depois={() => {
+            setTexto('')
+            setEnviado(true)
+          }}
+          aoFechar={() => setConfirmando(false)}
+        />
+      )}
+    </>
+  )
+}

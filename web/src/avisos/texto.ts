@@ -8,6 +8,8 @@ export const destino = ({ tipo, alvoId }: Aviso) => {
   switch (tipo) {
     case 'CONVITE':
     case 'CANDIDATURA_APROVADA':
+    case 'COMUNICADO':
+    case 'FORA_DO_AR':
       return '/painel'
     case 'CONVITE_ACEITO':
     case 'CONVITE_RECUSADO':

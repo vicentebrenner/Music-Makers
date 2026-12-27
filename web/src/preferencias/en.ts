@@ -542,6 +542,8 @@ export const en: Textos = {
       EVENTO_MUDOU: '{banda} changed {assunto}. It is now {quando}.',
       VAGA: 'New opening at {banda}: {assunto}.',
       EVENTO_CANCELADO: '{banda} cancelled {assunto}: {quando}.',
+      COMUNICADO: '{assunto}',
+      FORA_DO_AR: 'We took this down: {assunto}. Questions? Write to contato@vicentebrenner.com.',
     },
     respostas: {
       VOU: '{pessoa} is going: {assunto}, {quando}.',
@@ -610,7 +612,7 @@ export const en: Textos = {
     texto: 'What Music Makers keeps about you, why, and how to delete it. Follows Brazil’s data protection law (LGPD). Updated on December 27, 2026.',
     secoes: [
       ['What we keep', 'Name, email and password (only a code made from it, never the password itself). What you fill in on your profile, your photo and what your band adds: schedule, attendance, cash, repertoire, files and openings. What you add, change or delete in a band stays in its history, which only managers see. Also the day you open the app and whether it was on a phone or a computer, with the app installed or not.'],
-      ['What for', 'Only to make the app work: logging in, letting the band know, showing what you chose to make public and knowing how many people use the app. Whoever runs the app sees name, email, last visit and how many things the band added, never the content. We don’t sell data or show ads.'],
+      ['What for', 'Only to make the app work: logging in, letting the band know, showing what you chose to make public and knowing how many people use the app. Whoever runs the app sees name, email, last visit and how many things the band added, never the content. If someone misuses the app, they can suspend the account or take down what is public. We don’t sell data or show ads.'],
       ['What is public', 'Nothing, until you turn it on. Your page and your band’s page start off. Email and WhatsApp only show if you tick them, and only to people with an account.'],
       ['Who helps us store it', 'Server, database and files live on cloud services hired for that. Emails go out through Resend. If you log in with Google, it only confirms who you are. Song search uses Deezer, which only gets the name typed, not who searched. App failures go to an error log, without name or email.'],
       ['Cookies', 'Just one, to keep you logged in. Theme and language are kept in your browser. No tracking.'],

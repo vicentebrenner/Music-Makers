@@ -1,13 +1,9 @@
-import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
-import { Monitor, Smartphone, SearchX } from 'lucide-react'
-import { useDeferredValue, useState, type ReactNode } from 'react'
+import { ExternalLink, Monitor, Smartphone } from 'lucide-react'
+import { useState } from 'react'
 import { agora, diaDe } from '../agenda/datas'
-import { api } from '../api/cliente'
-import { Carregando } from '../componentes/Carregando'
-import { estiloBotao, estiloCampo } from '../componentes/estilos'
-import { Falha } from '../componentes/Falha'
-import { Titulo } from '../componentes/Titulo'
-import { Vazio } from '../componentes/Vazio'
+import { estiloLeve } from '../componentes/estilos'
+import { Acao, type Pedido } from './Acao'
+import { Datas, Lista } from './Lista'
 import { numero } from './numero'
 
 type Conta = {
@@ -16,6 +12,8 @@ type Conta = {
   email: string
   tipo: 'GESTOR' | 'MUSICO'
   confirmada: boolean
+  suspensa: boolean
+  admin: boolean
   cadastro: string
   ultimoAcesso: string | null
   celular: boolean
@@ -23,6 +21,7 @@ type Conta = {
   instalado: boolean
   bandas: string[]
 }
+type Publico = { tipo: 'MUSICO' | 'BANDA' | 'VAGA'; id: number; nome: string; detalhe: string | null; caminho: string; bloqueada: boolean }
 type Banda = {
   id: number
   nome: string
@@ -41,31 +40,91 @@ const data = (dia: string) => diaDe(dia).split('-').reverse().join('/')
 const dataDe = (instante: string) => data(agora(instante))
 const conta = (n: number, um: string, varios: string) => `${numero(n)} ${n === 1 ? um : varios}`
 
+const selo = 'mt-2 mr-2 inline-block rounded-full bg-erro px-3 py-0.5 text-[15px] font-semibold text-erro-tinta'
+const botao = `${estiloLeve} bg-fundo !min-h-10 !px-4 text-[15px]`
+
 export function Usuarios() {
+  const [pedido, setPedido] = useState<Pedido>()
   return (
-    <Lista<Conta> titulo="Usuários" descricao="Quem abriu o app por último aparece primeiro." caminho="/usuarios" buscar="Buscar por nome ou e-mail">
-      {(c) => (
-        <>
-          <div className="min-w-0">
-            <p className="break-words"><b>{c.nome}</b> <span className="text-suave">· {c.tipo === 'GESTOR' ? 'Gestor' : 'Músico'}</span></p>
-            <p className="text-[15px] break-all text-suave">{c.email}</p>
-            {c.bandas.length > 0 && <p className="mt-1 text-[15px] break-words">{c.bandas.join(', ')}</p>}
-            {!c.confirmada && <p className="mt-2 inline-block rounded-full bg-erro px-3 py-0.5 text-[15px] font-semibold text-erro-tinta">E-mail sem confirmar</p>}
-          </div>
-          <Datas>
-            <p>{c.ultimoAcesso ? <>Último acesso em <b className="text-tinta">{data(c.ultimoAcesso)}</b></> : 'Nenhum acesso contado'}</p>
-            <p>Conta de {data(c.cadastro)}</p>
-            <p className="mt-1 flex flex-wrap gap-x-3 md:justify-end">
-              {c.celular && <span className="inline-flex items-center gap-1"><Smartphone size={16} aria-hidden="true" /> Celular</span>}
-              {c.computador && <span className="inline-flex items-center gap-1"><Monitor size={16} aria-hidden="true" /> Computador</span>}
-              {c.instalado && <span>App instalado</span>}
-            </p>
-          </Datas>
-        </>
-      )}
-    </Lista>
+    <>
+      <Lista<Conta> titulo="Usuários" descricao="Quem abriu o app por último aparece primeiro." caminho="/usuarios" buscar="Buscar por nome ou e-mail">
+        {(c) => (
+          <>
+            <div className="min-w-0">
+              <p className="break-words"><b>{c.nome}</b> <span className="text-suave">· {c.tipo === 'GESTOR' ? 'Gestor' : 'Músico'}</span></p>
+              <p className="text-[15px] break-all text-suave">{c.email}</p>
+              {c.bandas.length > 0 && <p className="mt-1 text-[15px] break-words">{c.bandas.join(', ')}</p>}
+              {!c.confirmada && <p className={selo}>E-mail sem confirmar</p>}
+              {c.suspensa && <p className={selo}>Suspensa</p>}
+              <div className="mt-3 flex flex-wrap gap-2">
+                {!c.confirmada && <button className={botao} onClick={() => setPedido(reenvia(c))}>Reenviar confirmação</button>}
+                {!c.suspensa && <button className={botao} onClick={() => setPedido(encerra(c))}>Encerrar sessões</button>}
+                {!c.admin && <button className={botao} onClick={() => setPedido(suspende(c))}>{c.suspensa ? 'Reativar' : 'Suspender'}</button>}
+              </div>
+            </div>
+            <Datas>
+              <p>{c.ultimoAcesso ? <>Último acesso em <b className="text-tinta">{data(c.ultimoAcesso)}</b></> : 'Nenhum acesso contado'}</p>
+              <p>Conta de {data(c.cadastro)}</p>
+              <p className="mt-1 flex flex-wrap gap-x-3 md:justify-end">
+                {c.celular && <span className="inline-flex items-center gap-1"><Smartphone size={16} aria-hidden="true" /> Celular</span>}
+                {c.computador && <span className="inline-flex items-center gap-1"><Monitor size={16} aria-hidden="true" /> Computador</span>}
+                {c.instalado && <span>App instalado</span>}
+              </p>
+            </Datas>
+          </>
+        )}
+      </Lista>
+      {pedido && <Acao {...pedido} aoFechar={() => setPedido(undefined)} />}
+    </>
   )
 }
+
+const reenvia = (c: Conta): Pedido => ({
+  titulo: 'Reenviar confirmação?', texto: `${c.nome} recebe outro e-mail com o link, em ${c.email}.`, botao: 'Reenviar', metodo: 'POST', caminho: `/usuarios/${c.id}/confirmacao`,
+})
+const encerra = (c: Conta): Pedido => ({
+  titulo: 'Encerrar sessões?', texto: `${c.nome} sai do app em todos os aparelhos e precisa entrar de novo.`, botao: 'Encerrar', metodo: 'DELETE', caminho: `/usuarios/${c.id}/sessoes`,
+})
+const suspende = (c: Conta): Pedido =>
+  c.suspensa
+    ? { titulo: 'Reativar conta?', texto: `${c.nome} volta a entrar no app.`, botao: 'Reativar', metodo: 'DELETE', caminho: `/usuarios/${c.id}/suspensao` }
+    : {
+        titulo: 'Suspender conta?', texto: `${c.nome} sai do app na hora e não entra mais. A página pública some. Nada é apagado, e dá para reativar.`,
+        botao: 'Suspender', perigo: true, metodo: 'PUT', caminho: `/usuarios/${c.id}/suspensao`,
+      }
+
+const TIPOS = { MUSICO: 'Músico', BANDA: 'Banda', VAGA: 'Vaga' }
+
+export function Publicos() {
+  const [pedido, setPedido] = useState<Pedido>()
+  return (
+    <>
+      <Lista<Publico> titulo="Público" descricao="Páginas e vagas que qualquer pessoa vê." caminho="/publicos" buscar="Buscar por nome ou cidade">
+        {(p) => (
+          <>
+            <div className="min-w-0">
+              <p className="break-words"><b>{p.nome}</b> <span className="text-suave">· {[TIPOS[p.tipo], p.detalhe].filter(Boolean).join(' · ')}</span></p>
+              {p.bloqueada && <p className={selo}>Fora do ar</p>}
+            </div>
+            <div className="flex shrink-0 flex-wrap items-start gap-2 max-md:mt-3">
+              {!p.bloqueada && <a className={botao} href={p.caminho} target="_blank" rel="noreferrer">Abrir <ExternalLink size={16} aria-hidden="true" /></a>}
+              <button className={botao} onClick={() => setPedido(bloqueia(p))}>{p.bloqueada ? 'Liberar' : 'Tirar do ar'}</button>
+            </div>
+          </>
+        )}
+      </Lista>
+      {pedido && <Acao {...pedido} aoFechar={() => setPedido(undefined)} />}
+    </>
+  )
+}
+
+const bloqueia = (p: Publico): Pedido =>
+  p.bloqueada
+    ? { titulo: 'Liberar?', texto: `${p.nome} não volta sozinho: quem cuida pode ligar de novo quando quiser.`, botao: 'Liberar', metodo: 'DELETE', caminho: `/publicos/${p.tipo}/${p.id}/bloqueio` }
+    : {
+        titulo: 'Tirar do ar?', texto: `${p.nome} some para todo mundo, e quem cuida recebe um aviso no app. Só volta depois que você liberar.`,
+        botao: 'Tirar do ar', perigo: true, metodo: 'PUT', caminho: `/publicos/${p.tipo}/${p.id}/bloqueio`,
+      }
 
 export function Bandas() {
   return (
@@ -91,37 +150,5 @@ export function Bandas() {
         </>
       )}
     </Lista>
-  )
-}
-
-const Datas = ({ children }: { children: ReactNode }) => <div className="text-[15px] text-suave max-md:mt-2 md:shrink-0 md:text-right">{children}</div>
-
-type Props<T> = { titulo: string; descricao: string; caminho: string; buscar: string; children: (item: T) => ReactNode }
-
-function Lista<T extends { id: number }>({ titulo, descricao, caminho, buscar, children }: Props<T>) {
-  const [texto, setTexto] = useState('')
-  const busca = useDeferredValue(texto)
-  const { data: paginas, isError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery({
-    queryKey: [caminho, busca],
-    queryFn: ({ pageParam }) => api<{ itens: T[]; temMais: boolean }>('GET', `${caminho}?${new URLSearchParams({ busca, pagina: String(pageParam) })}`),
-    initialPageParam: 0,
-    getNextPageParam: (ultima, todas) => (ultima.temMais ? todas.length : undefined),
-    placeholderData: keepPreviousData,
-  })
-  const itens = paginas?.pages.flatMap((p) => p.itens)
-  return (
-    <>
-      <Titulo texto={titulo} descricao={descricao} />
-      <input type="search" aria-label={buscar} placeholder={buscar} className={`${estiloCampo} mb-4`} value={texto} onChange={(e) => setTexto(e.target.value)} />
-      {isError && <Falha tentar={() => void refetch()} />}
-      {!itens && !isError && <Carregando className="" />}
-      {itens?.length === 0 && <Vazio Icone={SearchX} texto="Nada encontrado." />}
-      {itens && itens.length > 0 && (
-        <ul className="rounded-[28px] bg-aba px-4 sm:px-5">
-          {itens.map((item) => <li key={item.id} className="border-t-2 border-fundo py-4 first:border-0 md:flex md:justify-between md:gap-6">{children(item)}</li>)}
-        </ul>
-      )}
-      {hasNextPage && <button className={`${estiloBotao} mt-6`} disabled={isFetchingNextPage} onClick={() => void fetchNextPage()}>Mostrar mais</button>}
-    </>
   )
 }

@@ -40,13 +40,14 @@ test.describe('sem conta', () => {
 
     // O login do Google não roda em teste: daqui em diante a API é simulada
     const registros = [
-      { id: 2, email: 'dona@exemplo.invalid', acao: 'ENTROU', criadoEm: '2026-12-27T21:05:00Z' },
-      { id: 1, email: null, acao: 'RECUSADO', criadoEm: '2026-12-27T20:58:00Z' },
+      { id: 3, email: 'dona@exemplo.invalid', acao: 'SUSPENDEU', alvo: null, criadoEm: '2026-12-27T21:06:00Z' },
+      { id: 2, email: 'dona@exemplo.invalid', acao: 'ENTROU', alvo: null, criadoEm: '2026-12-27T21:05:00Z' },
+      { id: 1, email: null, acao: 'RECUSADO', alvo: null, criadoEm: '2026-12-27T20:58:00Z' },
     ]
     const dias = Array.from({ length: 30 }, (_, i) => ({ dia: `2026-12-${String(i + 1).padStart(2, '0')}`, ativos: i, novas: i % 3 }))
     const resumo = { contas: 12, semConfirmar: 2, bandas: 4, ativosHoje: 29, ativos7: 6, ativos30: 9, novas7: 1, novas30: 5, antigas: 10, voltaram: 7, demonstracao30: 40, dias }
     const conta = {
-      id: 1, nome: 'Dona Teste', email: 'dona@exemplo.invalid', tipo: 'GESTOR', confirmada: false, cadastro: '2026-12-01T10:00:00',
+      id: 1, nome: 'Dona Teste', email: 'dona@exemplo.invalid', tipo: 'GESTOR', confirmada: false, suspensa: false, admin: false, cadastro: '2026-12-01T10:00:00',
       ultimoAcesso: '2026-12-27', celular: true, computador: true, instalado: true, bandas: ['Banda Teste'],
     }
     const banda = { id: 1, nome: 'Banda Teste', cidade: 'Montenegro', estado: 'RS', criadaEm: null, ultimaMudanca: '2026-12-27T20:58:00Z', integrantes: 1, eventos: 2, musicas: 3, lancamentos: 0, vagas: 1 }
@@ -54,21 +55,52 @@ test.describe('sem conta', () => {
     await page.route('**/api/resumo', (rota) => rota.fulfill({ json: resumo }))
     await page.route('**/api/usuarios?*', (rota) => rota.fulfill({ json: { itens: rota.request().url().includes('busca=zz') ? [] : [conta], temMais: false } }))
     await page.route('**/api/bandas?*', (rota) => rota.fulfill({ json: { itens: [banda], temMais: false } }))
+    const publicos = ['BANDA', 'VAGA'].map((tipo, i) => ({ tipo, id: 1, nome: `${tipo} Teste`, detalhe: null, caminho: '/b/teste', bloqueada: i === 1 }))
+    const pedidos: string[] = []
+    await page.route('**/api/publicos?*', (rota) => rota.fulfill({ json: { itens: publicos, temMais: false } }))
+    await page.route('**/api/avisos', (rota) => {
+      if (rota.request().method() === 'POST') pedidos.push(rota.request().postData()!)
+      return rota.fulfill({ json: { pessoas: 12 } })
+    })
+    await page.route(/\/api\/(usuarios|publicos)\/.+/, (rota) => {
+      pedidos.push(`${rota.request().method()} ${rota.request().url().split('/api')[1]}`)
+      return rota.fulfill({ status: 200 })
+    })
     await page.route('**/api/uso', (rota) => rota.fulfill({ json: uso }))
     await page.route('**/api/registros', (rota) => rota.fulfill({ json: registros }))
     await page.route('**/api/sessao', (rota) =>
       rota.request().method() === 'DELETE' ? rota.fulfill({ status: 200 }) : rota.fulfill({ json: { email: 'dona@exemplo.invalid' } }))
     await page.reload()
-    const telas = { 'Visão geral': '7 de 10 contas', Usuários: 'E-mail sem confirmar', Bandas: '1 integrante · 2 eventos', Uso: '2 (50%)', Registro: 'Uma conta sem acesso tentou entrar' }
+    const telas = { 'Visão geral': '7 de 10 contas', Usuários: 'E-mail sem confirmar', Bandas: '1 integrante · 2 eventos', Público: 'Fora do ar', Avisar: 'de 12 pessoas', Uso: '2 (50%)', Registro: 'Uma conta sem acesso tentou entrar' }
     for (const [tela, texto] of Object.entries(telas)) {
       await page.getByRole('link', { name: tela }).click()
-      await expect(page.getByRole('heading', { name: tela, level: 1 })).toBeVisible()
+      await expect(page.getByRole('heading', { name: tela === 'Avisar' ? 'Aviso para todos' : tela, level: 1 })).toBeVisible()
       await expect(page.getByText(texto)).toBeVisible()
       await semFalhasDeAcessibilidade(page)
     }
     await page.getByRole('link', { name: 'Usuários' }).click()
     await page.getByRole('searchbox').fill('zz')
     await expect(page.getByText('Nada encontrado.')).toBeVisible()
+    await page.getByRole('searchbox').fill('')
+
+    const confirma = async (botao: string) => {
+      await page.getByRole('main').getByRole('button', { name: botao, exact: true }).click()
+      const janela = page.getByRole('dialog')
+      await semFalhasDeAcessibilidade(page)
+      await janela.getByRole('button').last().click()
+      await expect(janela).toBeHidden()
+    }
+    for (const botao of ['Suspender', 'Encerrar sessões', 'Reenviar confirmação']) await confirma(botao)
+    await page.getByRole('link', { name: 'Público' }).click()
+    for (const botao of ['Tirar do ar', 'Liberar']) await confirma(botao)
+    await page.getByRole('link', { name: 'Avisar' }).click()
+    await page.getByLabel('Mensagem').fill('Novidade no app')
+    await confirma('Revisar e enviar')
+    await expect(page.getByText('Aviso enviado.')).toBeVisible()
+    expect(pedidos).toEqual([
+      'PUT /usuarios/1/suspensao', 'DELETE /usuarios/1/sessoes', 'POST /usuarios/1/confirmacao',
+      'PUT /publicos/BANDA/1/bloqueio', 'DELETE /publicos/VAGA/1/bloqueio', '{"texto":"Novidade no app"}',
+    ])
     await page.getByRole('button', { name: 'Sair' }).click()
     await expect(page.getByRole('heading', { name: 'Área de admin' })).toBeVisible()
   })

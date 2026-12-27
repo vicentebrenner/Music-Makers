@@ -34,6 +34,9 @@ public class Usuario {
     // Conta de demonstração: só olha
     private boolean demonstracao;
 
+    // Pelo admin: não entra e a página pública some
+    private boolean suspensa;
+
     private String idioma;
     private String foto;
 

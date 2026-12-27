@@ -29,7 +29,7 @@ public class PublicoService {
     @Transactional(readOnly = true)
     public PerfilPublicoResponse musico(String username) {
         Long eu = eu();
-        var perfil = perfilRepository.porUsername(username).filter(p -> p.isPublico() || p.getUsuario().getId().equals(eu))
+        var perfil = perfilRepository.porUsername(username).filter(p -> p.isPublico() && !p.getUsuario().isSuspensa() || p.getUsuario().getId().equals(eu))
                 .orElseThrow(PublicoService::naoEncontrada);
         var bandas = membroRepository.findByUsuarioIdOrderById(perfil.getUsuario().getId()).stream()
                 .map(MembroBanda::getBanda).filter(Banda::isPublica).map(b -> new PerfilPublicoResponse.BandaDoMusico(b.getNome(), b.getEndereco())).toList();

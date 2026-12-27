@@ -11,7 +11,7 @@ import java.util.Optional;
 
 public interface SessaoRepository extends JpaRepository<Sessao, Long> {
 
-    @Query("SELECT s FROM Sessao s JOIN FETCH s.usuario WHERE s.tokenHash = :hash AND s.expiraEm > :agora")
+    @Query("SELECT s FROM Sessao s JOIN FETCH s.usuario WHERE s.tokenHash = :hash AND s.expiraEm > :agora AND s.usuario.suspensa = false")
     Optional<Sessao> buscarValida(String hash, LocalDateTime agora);
 
     @Transactional

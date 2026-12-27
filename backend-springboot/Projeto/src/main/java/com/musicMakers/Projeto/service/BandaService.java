@@ -68,6 +68,7 @@ public class BandaService {
             if (endereco != null && bandaRepository.existsByEnderecoAndIdNot(endereco, id)) throw ApiException.conflito("Este endereço já está em uso.");
             banda.setEndereco(endereco);
         }
+        if (banda.isPublica() && banda.isBloqueada()) throw ApiException.acessoNegado("Isto foi tirado do ar por quem cuida do app. Dúvidas? Escreva para contato@vicentebrenner.com.");
         if (banda.isPublica() && banda.getEndereco() == null) throw ApiException.invalido("Escolha um endereço para ligar a página.");
         historico.registrar(Tipo.BANDA_MUDADA, banda, null, antes, campos(banda));
         return banda;

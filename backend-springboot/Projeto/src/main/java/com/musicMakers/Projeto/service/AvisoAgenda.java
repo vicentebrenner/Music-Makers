@@ -81,7 +81,7 @@ public class AvisoAgenda {
         var mensagens = membroRepository.findByBandaIdOrderById(evento.getBanda().getId()).stream()
                 .filter(quem)
                 .map(MembroBanda::getUsuario)
-                .filter(Usuario::isEmailVerificado)
+                .filter(u -> u.isEmailVerificado() && !u.isSuspensa())
                 .map(usuario -> {
                     boolean ingles = "en".equals(usuario.getIdioma());
                     return new EmailService.Mensagem(usuario, modelo, frontendUrl + "/agenda", Map.of(

@@ -17,9 +17,9 @@ public class AdminService {
 
     public static final Duration VALIDADE = Duration.ofHours(8);
 
-    public enum Acao { ENTROU, SAIU, RECUSADO }
+    public enum Acao { ENTROU, SAIU, RECUSADO, SUSPENDEU, REATIVOU, ENCERROU_SESSOES, REENVIOU_CONFIRMACAO, TIROU_DO_AR, LIBEROU, AVISOU }
 
-    public record Registro(long id, String email, Acao acao, Instant criadoEm) {
+    public record Registro(long id, String email, Acao acao, String alvo, Instant criadoEm) {
     }
 
     private final JdbcTemplate banco;
@@ -35,14 +35,14 @@ public class AdminService {
     public String entrar(String credencial) {
         String email = google.verificar(credencial).email().toLowerCase();
         if (!emails.contains(email)) {
-            registrar(null, Acao.RECUSADO);
+            registrar(null, Acao.RECUSADO, null, null);
             throw ApiException.acessoNegado("Esta conta não tem acesso.");
         }
         String token = TokenAleatorio.novo();
         banco.update("DELETE FROM admin_sessao WHERE expira_em < now()");
         banco.update("INSERT INTO admin_sessao (token_hash, email, expira_em) VALUES (?, ?, now() + make_interval(secs => ?))",
                 TokenAleatorio.hash(token), email, VALIDADE.toSeconds());
-        registrar(email, Acao.ENTROU);
+        registrar(email, Acao.ENTROU, null, null);
         return token;
     }
 
@@ -53,16 +53,22 @@ public class AdminService {
     }
 
     public void sair(String token) {
-        ler(token).ifPresent(email -> registrar(email, Acao.SAIU));
+        ler(token).ifPresent(email -> registrar(email, Acao.SAIU, null, null));
         banco.update("DELETE FROM admin_sessao WHERE token_hash = ?", TokenAleatorio.hash(token));
     }
 
     public List<Registro> registros() {
-        return banco.query("SELECT id, email, acao, criado_em FROM admin_registro ORDER BY id DESC LIMIT 100",
-                (r, i) -> new Registro(r.getLong("id"), r.getString("email"), Acao.valueOf(r.getString("acao")), r.getTimestamp("criado_em").toInstant()));
+        return banco.query("""
+                SELECT r.id, r.email, r.acao, r.criado_em, coalesce(r.detalhe, u.nome || ' (' || u.email || ')') AS alvo
+                FROM admin_registro r LEFT JOIN usuario u ON u.id = r.usuario_id ORDER BY r.id DESC LIMIT 100""",
+                (r, i) -> new Registro(r.getLong("id"), r.getString("email"), Acao.valueOf(r.getString("acao")), r.getString("alvo"), r.getTimestamp("criado_em").toInstant()));
     }
 
-    private void registrar(String email, Acao acao) {
-        banco.update("INSERT INTO admin_registro (email, acao) VALUES (?, ?)", email, acao.name());
+    public boolean ehAdmin(String email) {
+        return emails.contains(email.toLowerCase());
+    }
+
+    void registrar(String email, Acao acao, Long usuarioId, String detalhe) {
+        banco.update("INSERT INTO admin_registro (email, acao, usuario_id, detalhe) VALUES (?, ?, ?, ?)", email, acao.name(), usuarioId, detalhe);
     }
 }

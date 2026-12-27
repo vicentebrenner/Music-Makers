@@ -1,0 +1,41 @@
+import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
+import { SearchX } from 'lucide-react'
+import { useDeferredValue, useState, type ReactNode } from 'react'
+import { api } from '../api/cliente'
+import { Carregando } from '../componentes/Carregando'
+import { estiloBotao, estiloCampo } from '../componentes/estilos'
+import { Falha } from '../componentes/Falha'
+import { Titulo } from '../componentes/Titulo'
+import { Vazio } from '../componentes/Vazio'
+
+export const Datas = ({ children }: { children: ReactNode }) => <div className="text-[15px] text-suave max-md:mt-2 md:shrink-0 md:text-right">{children}</div>
+
+type Props<T> = { titulo: string; descricao: string; caminho: string; buscar: string; children: (item: T) => ReactNode }
+
+export function Lista<T extends { id: number; tipo?: string }>({ titulo, descricao, caminho, buscar, children }: Props<T>) {
+  const [texto, setTexto] = useState('')
+  const busca = useDeferredValue(texto)
+  const { data: paginas, isError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery({
+    queryKey: [caminho, busca],
+    queryFn: ({ pageParam }) => api<{ itens: T[]; temMais: boolean }>('GET', `${caminho}?${new URLSearchParams({ busca, pagina: String(pageParam) })}`),
+    initialPageParam: 0,
+    getNextPageParam: (ultima, todas) => (ultima.temMais ? todas.length : undefined),
+    placeholderData: keepPreviousData,
+  })
+  const itens = paginas?.pages.flatMap((p) => p.itens)
+  return (
+    <>
+      <Titulo texto={titulo} descricao={descricao} />
+      <input type="search" aria-label={buscar} placeholder={buscar} className={`${estiloCampo} mb-4`} value={texto} onChange={(e) => setTexto(e.target.value)} />
+      {isError && <Falha tentar={() => void refetch()} />}
+      {!itens && !isError && <Carregando className="" />}
+      {itens?.length === 0 && <Vazio Icone={SearchX} texto="Nada encontrado." />}
+      {itens && itens.length > 0 && (
+        <ul className="rounded-[28px] bg-aba px-4 sm:px-5">
+          {itens.map((item) => <li key={`${item.tipo}${item.id}`} className="border-t-2 border-fundo py-4 first:border-0 md:flex md:justify-between md:gap-6">{children(item)}</li>)}
+        </ul>
+      )}
+      {hasNextPage && <button className={`${estiloBotao} mt-6`} disabled={isFetchingNextPage} onClick={() => void fetchNextPage()}>Mostrar mais</button>}
+    </>
+  )
+}
