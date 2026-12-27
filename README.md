@@ -16,7 +16,7 @@
 
 </div>
 
-> Para conhecer sem criar conta, clique em **Ver uma demonstração**: é uma banda fictícia, só de leitura. O servidor é gratuito e dorme fora do horário das 11h às 22h (Brasília). Nesse caso, a primeira abertura leva cerca de 1 minuto.
+> Para conhecer sem criar conta, clique em **Ver uma demonstração**: é uma banda fictícia, só de leitura. O servidor é gratuito e dorme fora do horário das 11h às 21h (Brasília). Nesse caso, a primeira abertura leva cerca de 1 minuto.
 
 ## O projeto
 

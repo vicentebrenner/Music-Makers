@@ -20,13 +20,13 @@ const caiu = async () => { throw new TypeError('sem conexão') }
 
 for (const [hora, status, toques] of [
   ['00:00:00', 200, 0], ['04:00:00', 200, 0], ['10:59:59', 200, 0],
-  ['11:00:00', 200, 1], ['11:15:00', 200, 1], ['21:59:59', 200, 1],
-  ['22:00:00', 200, 0], ['23:59:59', 200, 0],
+  ['11:00:00', 200, 1], ['11:15:00', 200, 1], ['20:59:59', 200, 1],
+  ['21:00:00', 200, 0], ['23:59:59', 200, 0],
 ]) test(`${hora} com o site no ar`, async () => assert.deepEqual(await checa(hora, responde(200)), [status, toques]))
 
 for (const [hora, status, toques] of [
   ['10:59:59', 200, 0], ['11:00:00', 200, 1], ['11:14:59', 200, 1],
-  ['11:15:00', 503, 1], ['21:59:59', 503, 1], ['22:00:00', 200, 0],
+  ['11:15:00', 503, 1], ['20:59:59', 503, 1], ['21:00:00', 200, 0],
 ]) test(`${hora} com o site fora do ar`, async () => assert.deepEqual(await checa(hora, caiu), [status, toques]))
 
 for (const status of [301, 404, 500, 502])
@@ -56,7 +56,7 @@ test('resposta do site passa sem mudança, inclusive erro 503', async () => {
   }
 })
 
-for (const [hora, toques] of [['10:59:59', 0], ['11:00:00', 1], ['21:59:59', 1], ['22:00:00', 0], ['03:00:00', 0]])
+for (const [hora, toques] of [['10:59:59', 0], ['11:00:00', 1], ['20:59:59', 1], ['21:00:00', 0], ['03:00:00', 0]])
   test(`visita sem cookie às ${hora} ${toques ? 'chega' : 'não chega'} no Render`, async () => {
     const resposta = await abre(responde(200), {}, hora)
     assert.deepEqual([resposta.status, resposta.toques], [toques ? 200 : 503, toques])

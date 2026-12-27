@@ -3,7 +3,7 @@ import aguarde from './aguarde.js'
 // Um monitor externo chama /checagem-uptime a cada 10 min. No horário abaixo (Brasília), a checagem
 // mantém o Render acordado. Fora dele responde 200 sem tocar no Render, que dorme após 15 min.
 const ABRE = 11
-const FECHA = 22
+const FECHA = 21
 const SITE = 'https://musicmakers.vicentebrenner.com/'
 
 // O servidor leva cerca de 1 min para acordar. Nos primeiros minutos a falha não conta

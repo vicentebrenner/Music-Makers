@@ -16,7 +16,7 @@
 
 </div>
 
-> To look around without an account, choose **See a demo**: a made-up band, read-only. The server runs on a free plan and sleeps outside 11am to 10pm (Brasília time, UTC-3). In that case the first load takes about 1 minute.
+> To look around without an account, choose **See a demo**: a made-up band, read-only. The server runs on a free plan and sleeps outside 11am to 9pm (Brasília time, UTC-3). In that case the first load takes about 1 minute.
 
 ## About
 
