@@ -43,12 +43,32 @@ test.describe('sem conta', () => {
       { id: 2, email: 'dona@exemplo.invalid', acao: 'ENTROU', criadoEm: '2026-12-27T21:05:00Z' },
       { id: 1, email: null, acao: 'RECUSADO', criadoEm: '2026-12-27T20:58:00Z' },
     ]
+    const dias = Array.from({ length: 30 }, (_, i) => ({ dia: `2026-12-${String(i + 1).padStart(2, '0')}`, ativos: i, novas: i % 3 }))
+    const resumo = { contas: 12, semConfirmar: 2, bandas: 4, ativosHoje: 29, ativos7: 6, ativos30: 9, novas7: 1, novas30: 5, antigas: 10, voltaram: 7, demonstracao30: 40, dias }
+    const conta = {
+      id: 1, nome: 'Dona Teste', email: 'dona@exemplo.invalid', tipo: 'GESTOR', confirmada: false, cadastro: '2026-12-01T10:00:00',
+      ultimoAcesso: '2026-12-27', celular: true, computador: true, instalado: true, bandas: ['Banda Teste'],
+    }
+    const banda = { id: 1, nome: 'Banda Teste', cidade: 'Montenegro', estado: 'RS', criadaEm: null, ultimaMudanca: '2026-12-27T20:58:00Z', integrantes: 1, eventos: 2, musicas: 3, lancamentos: 0, vagas: 1 }
+    const uso = { bandas: 4, partes: [{ tela: 'AGENDA', bandas: 2, mudancas30: 1 }], ativos30: 9, celular: 6, computador: 3, instalado: 0 }
+    await page.route('**/api/resumo', (rota) => rota.fulfill({ json: resumo }))
+    await page.route('**/api/usuarios?*', (rota) => rota.fulfill({ json: { itens: rota.request().url().includes('busca=zz') ? [] : [conta], temMais: false } }))
+    await page.route('**/api/bandas?*', (rota) => rota.fulfill({ json: { itens: [banda], temMais: false } }))
+    await page.route('**/api/uso', (rota) => rota.fulfill({ json: uso }))
     await page.route('**/api/registros', (rota) => rota.fulfill({ json: registros }))
     await page.route('**/api/sessao', (rota) =>
       rota.request().method() === 'DELETE' ? rota.fulfill({ status: 200 }) : rota.fulfill({ json: { email: 'dona@exemplo.invalid' } }))
     await page.reload()
-    await expect(page.getByText('Uma conta sem acesso tentou entrar')).toBeVisible()
-    await semFalhasDeAcessibilidade(page)
+    const telas = { 'Visão geral': '7 de 10 contas', Usuários: 'E-mail sem confirmar', Bandas: '1 integrante · 2 eventos', Uso: '2 (50%)', Registro: 'Uma conta sem acesso tentou entrar' }
+    for (const [tela, texto] of Object.entries(telas)) {
+      await page.getByRole('link', { name: tela }).click()
+      await expect(page.getByRole('heading', { name: tela, level: 1 })).toBeVisible()
+      await expect(page.getByText(texto)).toBeVisible()
+      await semFalhasDeAcessibilidade(page)
+    }
+    await page.getByRole('link', { name: 'Usuários' }).click()
+    await page.getByRole('searchbox').fill('zz')
+    await expect(page.getByText('Nada encontrado.')).toBeVisible()
     await page.getByRole('button', { name: 'Sair' }).click()
     await expect(page.getByRole('heading', { name: 'Área de admin' })).toBeVisible()
   })

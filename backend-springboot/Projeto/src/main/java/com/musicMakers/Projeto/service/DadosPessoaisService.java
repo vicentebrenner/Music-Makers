@@ -38,6 +38,7 @@ public class DadosPessoaisService {
         CONSULTAS.put("historico", """
                 SELECT b.nome AS banda, h.tipo, h.item, h.criado_em FROM historico h JOIN banda b ON b.id = h.banda_id
                 WHERE h.pessoa_id = ? ORDER BY h.id""");
+        CONSULTAS.put("acessos", "SELECT dia, celular, instalado FROM acesso WHERE usuario_id = ? ORDER BY dia");
         CONSULTAS.put("sessoes", "SELECT criada_em, expira_em FROM sessao WHERE usuario_id = ? ORDER BY id");
     }
 

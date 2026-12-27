@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import java.util.List;
 import java.util.Map;
 
+import com.musicMakers.Projeto.domain.dto.AcessoRequest;
 import com.musicMakers.Projeto.domain.dto.AlterarSenhaRequest;
 import com.musicMakers.Projeto.domain.dto.CadastroRequest;
 import com.musicMakers.Projeto.domain.dto.LinkRequest;
@@ -15,6 +16,7 @@ import com.musicMakers.Projeto.domain.dto.NovaSenhaRequest;
 import com.musicMakers.Projeto.domain.dto.PreferenciasRequest;
 import com.musicMakers.Projeto.domain.dto.RecuperarSenhaRequest;
 import com.musicMakers.Projeto.security.CookieSessao;
+import com.musicMakers.Projeto.service.AcessoService;
 import com.musicMakers.Projeto.service.ContaService;
 import com.musicMakers.Projeto.service.SessaoService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -32,6 +34,7 @@ public class ContaController {
     private final DadosPessoaisService dadosPessoais;
     private final SessaoService sessaoService;
     private final CookieSessao cookie;
+    private final AcessoService acessoService;
 
     @PostMapping
     public void cadastrar(@Valid @RequestBody CadastroRequest dados, HttpServletRequest request) {
@@ -68,6 +71,11 @@ public class ContaController {
     public ResponseEntity<Map<String, List<Map<String, Object>>>> exportar() {
         return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"music-makers-meus-dados.json\"")
                 .cacheControl(CacheControl.noStore()).body(dadosPessoais.exportar());
+    }
+
+    @PostMapping("/acesso")
+    public void registrarAcesso(@RequestBody AcessoRequest dados) {
+        acessoService.registrar(dados);
     }
 
     @PutMapping("/preferencias")

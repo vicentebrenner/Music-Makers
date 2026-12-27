@@ -9,6 +9,7 @@ import com.musicMakers.Projeto.domain.dto.StatusResponse;
 import com.musicMakers.Projeto.domain.entity.Usuario;
 import com.musicMakers.Projeto.exception.ApiException;
 import com.musicMakers.Projeto.security.CookieSessao;
+import com.musicMakers.Projeto.service.AcessoService;
 import com.musicMakers.Projeto.service.AuthService;
 import com.musicMakers.Projeto.service.SessaoService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -29,6 +30,7 @@ public class SessaoController {
     private final CookieSessao cookie;
     private final Demonstracao demonstracao;
     private final LimiteTentativas limite;
+    private final AcessoService acessoService;
 
     @PostMapping
     public StatusResponse entrar(@Valid @RequestBody LoginRequest dados, HttpServletRequest request, HttpServletResponse response) {
@@ -47,7 +49,9 @@ public class SessaoController {
     public StatusResponse entrarNaDemonstracao(HttpServletRequest request, HttpServletResponse response) {
         limite.verificar("demonstracao", request.getRemoteAddr());
         limite.registrar("demonstracao", request.getRemoteAddr());
-        return abrir(demonstracao.conta(), request, response);
+        Usuario conta = demonstracao.conta();
+        acessoService.registrarDemonstracao();
+        return abrir(conta, request, response);
     }
 
     // Sem sessão devolve 204, para a página inicial não gerar erro para quem só está visitando.

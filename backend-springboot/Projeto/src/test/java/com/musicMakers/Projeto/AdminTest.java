@@ -1,5 +1,6 @@
 package com.musicMakers.Projeto;
 
+import com.jayway.jsonpath.JsonPath;
 import com.musicMakers.Projeto.exception.ApiException;
 import com.musicMakers.Projeto.security.GoogleLogin;
 import com.musicMakers.Projeto.security.TokenAleatorio;
@@ -89,6 +90,63 @@ class AdminTest extends ApiTest {
         String removida = cookie(entrarComo("dona"));
         banco.update("UPDATE admin_sessao SET email = 'antigo@teste.com' WHERE token_hash = ?", hash(removida));
         assertThat(pedir("GET", CAMINHO + "/api/registros", removida, null).statusCode()).isEqualTo(401);
+    }
+
+    @Test
+    void mostraQuemUsaSemAbrirOConteudoDasBandas() {
+        String cookie = cookie(entrarComo("dona"));
+        var antes = pedir("GET", CAMINHO + "/api/resumo", cookie, null).body();
+        Conta gestora = conta("GESTOR");
+        Conta musico = conta("MUSICO");
+        long banda = banda(gestora);
+        entrarNaBanda(gestora, banda, musico);
+        chamar("POST", "/musicas/banda/" + banda, gestora, "{\"nome\": \"Música Secreta\", \"status\": \"NOVA\"}").exige(200);
+        for (int i = 0; i < 2; i++) chamar("POST", "/conta/acesso", gestora, "{\"celular\": true, \"instalado\": true}").exige(200);
+        chamar("POST", "/conta/acesso", gestora, "{\"celular\": false, \"instalado\": false}").exige(200);
+        banco.update("UPDATE usuario SET data_cadastro = now() - interval '20 days' WHERE id = ?", gestora.id());
+
+        String resumo = pedir("GET", CAMINHO + "/api/resumo", cookie, null).body();
+        assertThat(mais(antes, resumo, "contas")).isEqualTo(2);
+        assertThat(mais(antes, resumo, "bandas")).isEqualTo(1);
+        assertThat(mais(antes, resumo, "ativosHoje")).isEqualTo(1);
+        assertThat(mais(antes, resumo, "ativos30")).isEqualTo(1);
+        assertThat(mais(antes, resumo, "novas7")).isEqualTo(1);
+        assertThat(mais(antes, resumo, "novas30")).isEqualTo(2);
+        assertThat(mais(antes, resumo, "antigas")).isEqualTo(1);
+        assertThat(mais(antes, resumo, "voltaram")).isEqualTo(1);
+        assertThat(JsonPath.<Integer>read(resumo, "$.dias.length()")).isEqualTo(30);
+
+        String achada = pedir("GET", CAMINHO + "/api/usuarios?busca=" + gestora.email().toUpperCase(), cookie, null).body();
+        assertThat(JsonPath.<Integer>read(achada, "$.itens.length()")).isEqualTo(1);
+        assertThat(achada).contains("\"celular\":true", "\"computador\":true", "\"instalado\":true", "Banda Teste").doesNotContain("senha");
+        assertThat(pedir("GET", CAMINHO + "/api/usuarios?busca=" + musico.email(), cookie, null).body()).contains("\"ultimoAcesso\":null");
+
+        String bandas = pedir("GET", CAMINHO + "/api/bandas", cookie, null).body();
+        assertThat(JsonPath.<Integer>read(bandas, "$.itens[0].musicas")).isEqualTo(1);
+        assertThat(JsonPath.<Integer>read(bandas, "$.itens[0].integrantes")).isEqualTo(2);
+        assertThat(bandas).doesNotContain("Música Secreta");
+        assertThat(pedir("GET", CAMINHO + "/api/uso", cookie, null).body()).contains("REPERTORIO").doesNotContain("Música Secreta");
+        assertThat(chamar("GET", "/conta/dados", gestora, null).corpo()).contains("\"acessos\"");
+    }
+
+    @Test
+    void demonstracaoFicaForaDasListasMasContaAsEntradas() {
+        String cookie = cookie(entrarComo("dona"));
+        var antes = pedir("GET", CAMINHO + "/api/resumo", cookie, null).body();
+        chamar("POST", "/sessao/demonstracao", null, null).exige(200);
+        assertThat(mais(antes, pedir("GET", CAMINHO + "/api/resumo", cookie, null).body(), "demonstracao30")).isEqualTo(1);
+        assertThat(pedir("GET", CAMINHO + "/api/usuarios?busca=musicmakers.invalid", cookie, null).body()).contains("\"itens\":[]");
+    }
+
+    @Test
+    void nenhumDadoSaiSemSessao() {
+        for (String dado : new String[]{"resumo", "usuarios", "bandas", "uso", "registros", "%75suarios"}) {
+            assertThat(pedir("GET", CAMINHO + "/api/" + dado, null, null).statusCode()).as(dado).isEqualTo(401);
+        }
+    }
+
+    private static int mais(String antes, String depois, String campo) {
+        return JsonPath.<Integer>read(depois, "$." + campo) - JsonPath.<Integer>read(antes, "$." + campo);
     }
 
     @Test

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Navigate, Outlet } from 'react-router'
+import { agora, diaDe } from '../agenda/datas'
 import { api, tenta, type Usuario } from '../api/cliente'
 import { memoria } from '../api/useBusca'
 import { usePreferencias } from '../preferencias/contexto'
@@ -43,6 +44,22 @@ export function Sessao({ children }: { children: ReactNode }) {
   const id = usuario?.demonstracao ? undefined : usuario?.id
   useEffect(() => {
     if (id) void religaNotificacoes()
+  }, [id])
+
+  // Conta que a pessoa usou o app hoje. O app instalado pode ficar dias aberto, por isso confere ao voltar para ele
+  useEffect(() => {
+    if (!id) return
+    let contado = ''
+    const conta = () => {
+      const hoje = diaDe(agora())
+      if (document.hidden || contado === hoje) return
+      contado = hoje
+      const aparelho = { celular: matchMedia('(pointer: coarse)').matches, instalado: matchMedia('(display-mode: standalone)').matches }
+      api('POST', '/conta/acesso', aparelho).catch(() => (contado = ''))
+    }
+    conta()
+    document.addEventListener('visibilitychange', conta)
+    return () => document.removeEventListener('visibilitychange', conta)
   }, [id])
 
   // A conta guarda o idioma para os e-mails e as notificações
