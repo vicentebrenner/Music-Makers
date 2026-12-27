@@ -157,7 +157,7 @@ class AdminTest extends ApiTest {
         String conta = "/usuarios/" + gestora.id();
         agir(cookie, "PUT", conta + "/suspensao", null, 200);
         chamar("GET", "/bandas/" + banda, gestora, null).exige(401);
-        assertThat(login(gestora.email(), SENHA).exige(409).corpo()).contains("suspensa");
+        assertThat(login(gestora.email(), SENHA).exige(409).corpo()).contains("contato@vicentebrenner.com");
         when(googleLogin.verificar("suspensa")).thenReturn(new GoogleLogin.Pessoa(gestora.email(), "Suspensa"));
         chamar("POST", "/sessao/google", null, "{\"credential\": \"suspensa\"}").exige(409);
         assertThat(agir(cookie, "GET", "/usuarios?busca=" + gestora.email(), null, 200)).contains("\"suspensa\":true");
