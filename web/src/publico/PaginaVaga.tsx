@@ -5,7 +5,7 @@ import { useBusca } from '../api/useBusca'
 import { esqueceVolta } from '../conta/volta'
 import { usePreferencias } from '../preferencias/contexto'
 import { DetalheVaga } from '../vagas/Detalhe'
-import { Denunciar } from './Denunciar'
+import { DenunciarVaga } from '../vagas/DenunciarVaga'
 import { Pagina } from './Pagina'
 
 export function VagaCompartilhada() {
@@ -14,7 +14,7 @@ export function VagaCompartilhada() {
   useEffect(esqueceVolta, [])
   return (
     <Pagina busca={busca} semPagina={t.vagas.sumiu}>
-      {busca.dados && <div className="mx-auto max-w-4xl"><DetalheVaga vaga={busca.dados} />{busca.dados.aberta && <Denunciar tipo="VAGA" alvo={String(busca.dados.id)} />}</div>}
+      {busca.dados && <div className="mx-auto max-w-4xl"><DetalheVaga vaga={busca.dados} />{busca.dados.aberta && <DenunciarVaga vaga={busca.dados} />}</div>}
     </Pagina>
   )
 }

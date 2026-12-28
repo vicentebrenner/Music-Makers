@@ -2,6 +2,7 @@ package com.musicMakers.Projeto.service;
 
 import java.util.Map;
 import com.musicMakers.Projeto.domain.entity.Historico.Tipo;
+import com.musicMakers.Projeto.repository.BloqueioRepository;
 import com.musicMakers.Projeto.domain.dto.ConviteAbertoResponse;
 import com.musicMakers.Projeto.domain.dto.ConviteRequest;
 import com.musicMakers.Projeto.domain.dto.ConviteResponse;
@@ -42,9 +43,10 @@ public class ConviteService {
     private final AvisoService avisos;
     private final AutorizacaoService autorizacao;
     private final HistoricoService historico;
+    private final BloqueioRepository bloqueioRepository;
 
     public List<ConviteResponse> listarPendentes() {
-        return conviteRepository.findByUsuarioConvidadoIdAndStatusOrderById(autorizacao.usuarioAtual().getId(), PENDENTE)
+        return conviteRepository.pendentes(autorizacao.usuarioAtual().getId())
                 .stream().map(ConviteResponse::de).toList();
     }
 
@@ -65,7 +67,10 @@ public class ConviteService {
             throw ApiException.conflito("Já existe um convite pendente para este músico.");
         }
         ConviteBanda convite = criar(bandaRepository.findById(dados.bandaId()).orElseThrow(), convidado);
-        avisos.convite(convite.getBanda(), convidado);
+        // Para a banda parece um convite normal: quem bloqueou não é avisado, e a banda não fica sabendo
+        if (!bloqueioRepository.existsByUsuarioIdAndBandaId(convidado.getId(), dados.bandaId()) && !bloqueioRepository.entre(convidado.getId(), convite.getUsuarioGestor().getId())) {
+            avisos.convite(convite.getBanda(), convidado);
+        }
         return ConviteResponse.de(convite);
     }
 

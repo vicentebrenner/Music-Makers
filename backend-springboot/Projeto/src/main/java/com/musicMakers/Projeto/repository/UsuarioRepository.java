@@ -20,9 +20,10 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
             WHERE u.demonstracao = false AND u.suspensa = false AND (LOWER(u.email) = LOWER(:termo) OR LOWER(u.username) = LOWER(:termo)
               OR (u.tipoUsuario = 'MUSICO' AND (LOWER(u.nome) LIKE LOWER(CONCAT('%', :termo, '%'))
                 OR LOWER(u.username) LIKE LOWER(CONCAT('%', :termo, '%')))))
+              AND NOT EXISTS (SELECT 1 FROM Bloqueio x WHERE (x.usuario = u AND x.pessoa.id = :eu) OR (x.usuario.id = :eu AND x.pessoa = u))
             ORDER BY u.nome
             LIMIT 20""")
-    List<Usuario> buscarMusicos(String termo);
+    List<Usuario> buscarMusicos(String termo, Long eu);
 
     @Query("SELECT u FROM Usuario u WHERE u.demonstracao = false AND u.suspensa = false AND u.emailVerificado = true")
     List<Usuario> paraAvisar();

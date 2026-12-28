@@ -1,5 +1,5 @@
 import { Mail, MessageCircle } from 'lucide-react'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import type { PerfilPublico } from '../api/cliente'
 import { useBusca } from '../api/useBusca'
 import { estiloLeve } from '../componentes/estilos'
@@ -7,7 +7,8 @@ import { Compartilhar } from '../componentes/Compartilhar'
 import { useSessao } from '../conta/contexto'
 import { instrumentos, lugar, niveis, noIdioma } from '../perfil/listas'
 import { usePreferencias } from '../preferencias/contexto'
-import { Denunciar } from './Denunciar'
+import { Bloquear } from './Bloquear'
+import { Denunciar, estiloDiscreto } from './Denunciar'
 import { linkDoWhatsApp } from './linkContato'
 import { Bloco, Blocos, Capa, estiloChamar, Pagina } from './Pagina'
 import { Videos } from './Videos'
@@ -15,6 +16,7 @@ import { Videos } from './Videos'
 export function PaginaMusico() {
   const { t, idioma } = usePreferencias()
   const { usuario } = useSessao()
+  const vai = useNavigate()
   const username = encodeURIComponent(useParams().username!)
   const busca = useBusca<PerfilPublico>(`/publico/musicos/${username}`)
   const p = busca.dados
@@ -44,7 +46,11 @@ export function PaginaMusico() {
               </Bloco>
             )}
           </Blocos>
-          {p.publico && usuario?.username !== p.username && <Denunciar tipo="MUSICO" alvo={p.username!} />}
+          {p.publico && usuario?.username !== p.username && (
+            <Denunciar tipo="MUSICO" alvo={p.username!}>
+              <Bloquear origem="MUSICO" alvo={p.username!} nome={p.nome} className={estiloDiscreto} depois={() => void vai('/painel')} />
+            </Denunciar>
+          )}
         </>
       )}
     </Pagina>

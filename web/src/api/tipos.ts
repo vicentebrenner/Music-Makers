@@ -1439,6 +1439,7 @@ export interface components {
             convitesPendentes: number;
             idioma: string;
             pronto: boolean;
+            aceitouTermos: boolean;
             demonstracao: boolean;
             foto: string;
         };

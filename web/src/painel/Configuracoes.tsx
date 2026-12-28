@@ -1,4 +1,4 @@
-import { Bell, CalendarDays, Download, KeyRound, LogOut, UserX } from 'lucide-react'
+import { Ban, Bell, CalendarDays, Download, KeyRound, LogOut, ScrollText, UserX } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { api, ErroApi } from '../api/cliente'
@@ -12,6 +12,7 @@ import { Salvo } from '../componentes/Salvo'
 import { Titulo } from '../componentes/Titulo'
 import { useSessao } from '../conta/contexto'
 import { usePreferencias } from '../preferencias/contexto'
+import { Bloqueados } from './Bloqueados'
 import { LinkCalendario } from './LinkCalendario'
 import { Notificacoes } from './Notificacoes'
 import { religaNotificacoes } from './push'
@@ -28,7 +29,7 @@ export function Configuracoes() {
   const { t, temaEscolhido, idiomaEscolhido, escolheTema, escolheIdioma } = usePreferencias()
   const { usuario, atualiza, sai } = useSessao()
   const [salvos, setSalvos] = useState(0)
-  const [janela, setJanela] = useState<'notificacoes' | 'calendario' | 'senha' | 'dados' | 'sair' | 'excluir'>()
+  const [janela, setJanela] = useState<'notificacoes' | 'calendario' | 'senha' | 'dados' | 'bloqueados' | 'sair' | 'excluir'>()
   const fecha = () => setJanela(undefined)
   if (!usuario) return null
 
@@ -46,6 +47,8 @@ export function Configuracoes() {
         <Opcao Icone={CalendarDays} nome={t.config.calendario} texto={t.config.calendarioResumo} aoClicar={() => setJanela('calendario')} />
         <Opcao Icone={KeyRound} nome={t.config.trocarSenha} texto={t.config.senhaResumo} aoClicar={() => setJanela('senha')} />
         <Opcao Icone={Download} nome={t.config.dados} texto={t.config.dadosResumo} aoClicar={() => setJanela('dados')} />
+        <Opcao Icone={Ban} nome={t.bloqueio.lista} texto={t.bloqueio.listaResumo} aoClicar={() => setJanela('bloqueados')} />
+        <Opcao Icone={ScrollText} nome={t.termos.titulo} texto={t.termos.regras} para="/termos" />
       </div>
 
       <h2 className="mt-12 text-2xl">{t.config.conta}</h2>
@@ -93,6 +96,11 @@ export function Configuracoes() {
             <a className={`${estiloBotao} justify-center`} href="/api/conta/dados" download><Download size={18} /> {t.config.baixarDados}</a>
             <Link className={`${estiloLeve} min-h-12 bg-aba`} to="/privacidade">{t.config.verPrivacidade}</Link>
           </div>
+        </Janela>
+      )}
+      {janela === 'bloqueados' && (
+        <Janela titulo={t.bloqueio.lista} aoFechar={fecha}>
+          <Bloqueados />
         </Janela>
       )}
       {janela === 'sair' && <Confirma titulo={t.painel.sairTitulo} texto={t.painel.sairTexto} botao={t.painel.sair} enviar={sai} aoFechar={fecha} />}

@@ -70,8 +70,8 @@ public class AuthService {
         return new StatusResponse(u.getId(), u.getNome(), u.getUsername(), u.getEmail(), u.getTipoUsuario(),
                 membro.map(MembroBanda::getId).orElse(null), membro.map(m -> m.getBanda().getId()).orElse(null),
                 membro.map(MembroBanda::getGestor).orElse(false),
-                conviteRepository.countByUsuarioConvidadoIdAndStatus(u.getId(), "PENDENTE"), u.getIdioma(),
+                conviteRepository.contarPendentes(u.getId()), u.getIdioma(),
                 membro.isPresent() || perfilRepository.existsByUsuarioIdAndInstrumentosPrincipaisIsNotNullAndCidadeIsNotNull(u.getId()),
-                u.isDemonstracao(), u.getFoto());
+                u.isDemonstracao(), u.aceitouTermos(), u.getFoto());
     }
 }

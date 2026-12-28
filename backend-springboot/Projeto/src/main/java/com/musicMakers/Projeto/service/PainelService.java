@@ -42,6 +42,6 @@ public class PainelService {
                 autorizacao.podeVer(membro.get(), "repertorio") ? musicaRepository.resumir(banda.getId()) : null,
                 autorizacao.podeVer(membro.get(), "membros") ? membroRepository.countByBandaId(banda.getId()) : null,
                 gestor ? vagaRepository.contarAbertas(banda.getId(), LocalDate.now()) : null,
-                gestor ? candidaturaRepository.countByVaga_Banda_IdAndStatus(banda.getId(), "PENDENTE") : null);
+                gestor ? candidaturaRepository.pendentesDaBanda(banda.getId()) : null);
     }
 }

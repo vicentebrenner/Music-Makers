@@ -2,6 +2,7 @@ package com.musicMakers.Projeto.service;
 
 import java.util.Map;
 import com.musicMakers.Projeto.domain.entity.Historico.Tipo;
+import com.musicMakers.Projeto.repository.BloqueioRepository;
 import com.musicMakers.Projeto.domain.dto.CandidaturaRequest;
 import com.musicMakers.Projeto.domain.dto.CandidaturaResponse;
 import com.musicMakers.Projeto.domain.dto.PerfilPublicoResponse;
@@ -36,6 +37,7 @@ public class CandidaturaService {
     private final AvisoService avisos;
     private final AutorizacaoService autorizacao;
     private final HistoricoService historico;
+    private final BloqueioRepository bloqueioRepository;
 
     @Transactional
     public void candidatar(CandidaturaRequest dados) {
@@ -56,14 +58,14 @@ public class CandidaturaService {
         candidatura.setMensagem(Campos.limpar(dados.mensagem()));
         candidatura.setStatus(PENDENTE);
         candidaturaRepository.save(candidatura);
-        avisos.candidatura(vaga);
+        if (!bloqueioRepository.porGestorDa(vaga.getBanda().getId(), usuarioId)) avisos.candidatura(vaga);
     }
 
     @Transactional(readOnly = true)
     public List<CandidaturaResponse> listarPorVaga(Long vagaId) {
         Vaga vaga = carregarVaga(vagaId);
         autorizacao.exigirGestor(vaga.getBanda().getId());
-        return candidaturaRepository.findByVagaIdOrderById(vagaId).stream()
+        return candidaturaRepository.daVaga(vagaId).stream()
                 .map(c -> CandidaturaResponse.de(c, null, PerfilPublicoResponse.de(c.getPerfilMusico(), true, List.of()),
                         Compatibilidade.comparar(vaga, c.getPerfilMusico()))).toList();
     }
@@ -85,7 +87,7 @@ public class CandidaturaService {
         Usuario musico = candidatura.getPerfilMusico().getUsuario();
         historico.daPessoa(aprovada ? Tipo.CANDIDATURA_APROVADA : Tipo.CANDIDATURA_RECUSADA, vaga.getBanda(), musico, vaga.getTitulo(), Map.of(), Map.of());
         if (aprovada) convites.garantir(vaga.getBanda(), musico);
-        avisos.candidaturaAvaliada(vaga, musico, aprovada);
+        if (!bloqueioRepository.existsByUsuarioIdAndBandaId(musico.getId(), vaga.getBanda().getId())) avisos.candidaturaAvaliada(vaga, musico, aprovada);
     }
 
     @Transactional

@@ -18,7 +18,7 @@ public class DadosPessoaisService {
     private static final Map<String, String> CONSULTAS = new LinkedHashMap<>();
 
     static {
-        CONSULTAS.put("conta", "SELECT nome, email, username, tipo_usuario, email_verificado, suspensa, idioma, foto, data_cadastro FROM usuario WHERE id = ?");
+        CONSULTAS.put("conta", "SELECT nome, email, username, tipo_usuario, email_verificado, suspensa, termos_aceitos_em, idioma, foto, data_cadastro FROM usuario WHERE id = ?");
         CONSULTAS.put("perfilMusico", "SELECT * FROM perfil_musico WHERE usuario_id = ?");
         CONSULTAS.put("bandas", "SELECT b.nome AS banda, m.funcao, m.gestor FROM membro_banda m JOIN banda b ON b.id = m.banda_id WHERE m.usuario_id = ? ORDER BY m.id");
         CONSULTAS.put("presencas", """
@@ -39,6 +39,9 @@ public class DadosPessoaisService {
                 SELECT b.nome AS banda, h.tipo, h.item, h.criado_em FROM historico h JOIN banda b ON b.id = h.banda_id
                 WHERE h.pessoa_id = ? ORDER BY h.id""");
         CONSULTAS.put("acessos", "SELECT dia, celular, instalado FROM acesso WHERE usuario_id = ? ORDER BY dia");
+        CONSULTAS.put("bloqueios", """
+                SELECT coalesce(p.nome, b.nome) AS nome, x.criado_em FROM bloqueio x LEFT JOIN usuario p ON p.id = x.pessoa_id
+                LEFT JOIN banda b ON b.id = x.banda_id WHERE x.usuario_id = ? ORDER BY x.id""");
         CONSULTAS.put("denuncias", "SELECT tipo, motivo, detalhe, criada_em FROM denuncia WHERE usuario_id = ? ORDER BY id");
         CONSULTAS.put("sessoes", "SELECT criada_em, expira_em FROM sessao WHERE usuario_id = ? ORDER BY id");
     }

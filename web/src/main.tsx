@@ -33,6 +33,8 @@ import { VagaCompartilhada } from './publico/PaginaVaga'
 import { Privacidade } from './privacidade/Privacidade'
 import { Repertorio } from './repertorio/Repertorio'
 import { Show } from './show/Show'
+import { PedeAceite } from './termos/Aceite'
+import { Termos } from './termos/Termos'
 import { Sobre } from './sobre/Sobre'
 import { PaginaVaga } from './vagas/Vaga'
 import { Vagas } from './vagas/Vagas'
@@ -42,7 +44,7 @@ const rotas = createBrowserRouter([
     element: (
       <Preferencias>
         <Sessao>
-          <Outlet />
+          <PedeAceite><Outlet /></PedeAceite>
           <ScrollRestoration />
           <Falhou />
           <Canonica />
@@ -56,6 +58,7 @@ const rotas = createBrowserRouter([
           { path: '/', element: <Inicio /> },
           { path: '/sobre', element: <Sobre /> },
           { path: '/privacidade', element: <Privacidade /> },
+          { path: '/termos', element: <Termos /> },
           { path: '/m/:username', element: <PaginaMusico /> },
           { path: '/b/:endereco', element: <PaginaBanda /> },
           { path: '/v/:id', element: <VagaCompartilhada /> },

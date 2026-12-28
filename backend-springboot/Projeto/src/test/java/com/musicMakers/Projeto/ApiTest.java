@@ -90,7 +90,7 @@ abstract class ApiTest {
     Conta conta(String tipo) {
         String email = "conta" + CONTADOR.incrementAndGet() + "@teste.com";
         chamar("POST", "/conta", null, """
-                {"nome": "Conta %s", "email": "%s", "senha": "%s", "tipoUsuario": "%s"}""".formatted(tipo, email, SENHA, tipo)).exige(200);
+                {"nome": "Conta %s", "email": "%s", "senha": "%s", "tipoUsuario": "%s", "aceitaTermos": true}""".formatted(tipo, email, SENHA, tipo)).exige(200);
         confirmarEmail(email);
         return entrar(email);
     }

@@ -3,6 +3,7 @@ package com.musicMakers.Projeto.domain.entity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -37,6 +38,10 @@ public class Usuario {
     // Pelo admin: não entra e a página pública some
     private boolean suspensa;
 
+    @JsonIgnore
+    @Column(name = "termos_aceitos_em")
+    private Instant termosAceitosEm;
+
     private String idioma;
     private String foto;
 
@@ -46,4 +51,8 @@ public class Usuario {
 
     @Column(name = "data_cadastro")
     private LocalDateTime dataCadastro = LocalDateTime.now();
+
+    public boolean aceitouTermos() {
+        return demonstracao || termosAceitosEm != null;
+    }
 }

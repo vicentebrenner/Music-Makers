@@ -179,7 +179,7 @@ class SessaoTest extends ApiTest {
     }
 
     private Volta cadastrar(String email, String senha) {
-        var volta = pedir("POST", "/conta", null, "{\"nome\": \"Ana Lima\", \"email\": \"%s\", \"senha\": \"%s\"}".formatted(email, senha));
+        var volta = pedir("POST", "/conta", null, "{\"nome\": \"Ana Lima\", \"email\": \"%s\", \"senha\": \"%s\", \"aceitaTermos\": true}".formatted(email, senha));
         assertThat(volta.status()).isEqualTo(200);
         return volta;
     }

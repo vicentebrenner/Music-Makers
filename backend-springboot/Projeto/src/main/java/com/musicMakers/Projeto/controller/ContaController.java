@@ -78,6 +78,11 @@ public class ContaController {
         acessoService.registrar(dados);
     }
 
+    @PutMapping("/termos")
+    public void aceitarTermos() {
+        contaService.aceitarTermos();
+    }
+
     @PutMapping("/preferencias")
     public void salvarPreferencias(@Valid @RequestBody PreferenciasRequest dados) {
         contaService.salvarPreferencias(dados);

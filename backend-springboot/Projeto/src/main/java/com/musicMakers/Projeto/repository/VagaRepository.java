@@ -27,8 +27,9 @@ public interface VagaRepository extends JpaRepository<Vaga, Long> {
               AND (v.nivel IS NULL OR v.nivel LIKE :nivel)
               AND CAST(FUNCTION('sem_acento', COALESCE(v.cidade, '')) AS String) LIKE :cidade
               AND CAST(FUNCTION('sem_acento', COALESCE(b.generoMusical, '')) AS String) LIKE :estilo
+              AND NOT EXISTS (SELECT 1 FROM Bloqueio x WHERE x.usuario.id = :eu AND x.banda = b)
             ORDER BY v.id DESC""")
-    Slice<Vaga> procurar(LocalDate hoje, String instrumento, String nivel, String cidade, String estilo, Pageable pagina);
+    Slice<Vaga> procurar(LocalDate hoje, String instrumento, String nivel, String cidade, String estilo, Long eu, Pageable pagina);
 
     @Query("SELECT COUNT(v) FROM Vaga v WHERE v.banda.id = :bandaId AND v.status = 'ABERTA' AND (v.dataLimite IS NULL OR v.dataLimite >= :hoje)")
     long contarAbertas(Long bandaId, LocalDate hoje);

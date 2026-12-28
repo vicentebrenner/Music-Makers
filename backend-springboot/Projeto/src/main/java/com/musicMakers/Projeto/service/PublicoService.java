@@ -25,11 +25,13 @@ public class PublicoService {
     private final EventoRepository eventoRepository;
     private final VagaRepository vagaRepository;
     private final AutorizacaoService autorizacao;
+    private final BloqueioRepository bloqueioRepository;
 
     @Transactional(readOnly = true)
     public PerfilPublicoResponse musico(String username) {
         Long eu = eu();
         var perfil = perfilRepository.porUsername(username).filter(p -> p.isPublico() && !p.getUsuario().isSuspensa() || p.getUsuario().getId().equals(eu))
+                .filter(p -> eu == null || !bloqueioRepository.entre(eu, p.getUsuario().getId()))
                 .orElseThrow(PublicoService::naoEncontrada);
         var bandas = membroRepository.findByUsuarioIdOrderById(perfil.getUsuario().getId()).stream()
                 .map(MembroBanda::getBanda).filter(Banda::isPublica).map(b -> new PerfilPublicoResponse.BandaDoMusico(b.getNome(), b.getEndereco())).toList();
@@ -41,6 +43,7 @@ public class PublicoService {
         Long eu = eu();
         Banda banda = bandaRepository.findByEndereco(endereco.toLowerCase())
                 .filter(b -> b.isPublica() || eu != null && membroRepository.existsByBandaIdAndUsuarioId(b.getId(), eu))
+                .filter(b -> eu == null || !bloqueioRepository.existsByUsuarioIdAndBandaId(eu, b.getId()))
                 .orElseThrow(PublicoService::naoEncontrada);
         var membros = membroRepository.findByBandaIdOrderById(banda.getId());
         var comPagina = perfilRepository.comPagina(membros.stream().map(m -> m.getUsuario().getId()).toList());

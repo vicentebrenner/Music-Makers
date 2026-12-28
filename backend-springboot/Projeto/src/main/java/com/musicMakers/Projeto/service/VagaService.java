@@ -35,10 +35,11 @@ public class VagaService {
     private final AutorizacaoService autorizacao;
     private final HistoricoService historico;
     private final AvisoService avisos;
+    private final BloqueioRepository bloqueioRepository;
 
     @Transactional(readOnly = true)
     public VagasResponse procurar(String instrumento, String nivel, String cidade, String estilo, int pagina) {
-        var achadas = vagaRepository.procurar(LocalDate.now(), exato(instrumento), exato(nivel), contem(cidade), contem(estilo),
+        var achadas = vagaRepository.procurar(LocalDate.now(), exato(instrumento), exato(nivel), contem(cidade), contem(estilo), autorizacao.usuarioAtual().getId(),
                 PageRequest.of(Math.clamp(pagina, 0, 1000), POR_PAGINA));
         return new VagasResponse(paraOMusico(achadas.getContent(), autorizacao.usuarioAtual().getId()), achadas.hasNext());
     }
@@ -58,8 +59,9 @@ public class VagaService {
         Vaga vaga = carregar(id);
         Long eu = autorizacao.usuarioOpcional().map(Usuario::getId).orElse(null);
         if (eu != null && membroRepository.findByBandaIdAndUsuarioId(vaga.getBanda().getId(), eu).filter(autorizacao::ehGestor).isPresent()) {
-            return VagaResponse.de(vaga, null, null, candidaturaRepository.countByVagaIdAndStatus(id, "PENDENTE"));
+            return VagaResponse.de(vaga, null, null, candidaturaRepository.pendentesDaVaga(id));
         }
+        if (eu != null && bloqueioRepository.existsByUsuarioIdAndBandaId(eu, vaga.getBanda().getId())) throw naoEncontrada();
         VagaResponse resposta = eu == null ? VagaResponse.de(vaga, null, null, null) : paraOMusico(List.of(vaga), eu).getFirst();
         if (!resposta.aberta() && resposta.candidatura() == null) throw naoEncontrada();
         return resposta;
@@ -102,7 +104,7 @@ public class VagaService {
     public List<MusicoCompativelResponse> buscarCompativeis(Long id) {
         Vaga vaga = carregarComoGestor(id);
         var convidados = conviteRepository.convidados(vaga.getBanda().getId());
-        return perfilRepository.compativeis(id, Limit.of(COMPATIVEIS)).stream()
+        return perfilRepository.compativeis(id, autorizacao.usuarioAtual().getId(), Limit.of(COMPATIVEIS)).stream()
                 .map(p -> new MusicoCompativelResponse(p.getUsuario().getId(), PerfilPublicoResponse.resumo(p), Compatibilidade.comparar(vaga, p),
                         convidados.contains(p.getUsuario().getId())))
                 .sorted(Comparator.comparingInt((MusicoCompativelResponse m) -> m.combina().percentual()).reversed())

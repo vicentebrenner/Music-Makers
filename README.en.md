@@ -88,7 +88,7 @@ sequenceDiagram
 
 ## Database
 
-There are 27 PostgreSQL tables, with the schema versioned in [27 Flyway migrations](backend-springboot/Projeto/src/main/resources/db/migration). The diagrams show the main columns.
+There are 28 PostgreSQL tables, with the schema versioned in [28 Flyway migrations](backend-springboot/Projeto/src/main/resources/db/migration). The diagrams show the main columns.
 
 **Band day to day**
 
@@ -111,8 +111,8 @@ There are 27 PostgreSQL tables, with the schema versioned in [27 Flyway migratio
 
 ## Tests
 
-- **Server:** 128 tests against a real PostgreSQL started by Testcontainers.
-- **Screens:** 19 Playwright scenarios, each on desktop and mobile. They cover offline use, language, theme and accessibility (WCAG A and AA).
+- **Server:** 135 tests against a real PostgreSQL started by Testcontainers.
+- **Screens:** 22 Playwright scenarios, each on desktop and mobile. They cover offline use, language, theme and accessibility (WCAG A and AA).
 - **Deployment:** Render only deploys once every GitHub Actions check passes.
 
 ## Running it

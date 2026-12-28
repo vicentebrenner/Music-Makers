@@ -11,8 +11,8 @@ import { Falha } from '../componentes/Falha'
 import { Vazio } from '../componentes/Vazio'
 import { Voltar } from '../componentes/Voltar'
 import { usePreferencias } from '../preferencias/contexto'
-import { Denunciar } from '../publico/Denunciar'
 import { Candidatos } from './Candidatos'
+import { DenunciarVaga } from './DenunciarVaga'
 import { DetalheVaga } from './Detalhe'
 import { FormularioVaga } from './FormularioVaga'
 
@@ -41,7 +41,7 @@ export function PaginaVaga() {
           )}
         </DetalheVaga>
       )}
-      {vaga?.aberta && !gestor && <Denunciar tipo="VAGA" alvo={String(vaga.id)} />}
+      {vaga?.aberta && !gestor && <DenunciarVaga vaga={vaga} />}
       {vaga && gestor && <Candidatos vaga={vaga} />}
       {vaga && editando && <FormularioVaga banda={{ ...vaga.banda, cidade: '', estado: '' }} vaga={vaga} aoFechar={() => setEditando(false)} />}
       {vaga && excluindo && (

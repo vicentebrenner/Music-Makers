@@ -6,6 +6,7 @@
   "A mesma música está duas vezes no setlist.": "The same song is in the setlist twice.",
   "A mesma pessoa está duas vezes na divisão.": "The same person is in the split twice.",
   "A senha deve ter de 8 a 72 caracteres.": "The password must be 8 to 72 characters long.",
+  "Aceite os termos de uso para continuar. Se eles não apareceram, recarregue a página.": "Accept the terms of use to continue. If you can't see them, reload the page.",
   "Andamento inválido.": "Invalid tempo.",
   "Aparelho inválido.": "Invalid device.",
   "Apenas o gestor da banda pode realizar esta ação.": "Only the band manager can do this.",
@@ -142,8 +143,10 @@
   "Usuário não encontrado.": "User not found.",
   "Vaga não encontrada.": "Opening not found.",
   "Valor inválido.": "Invalid value.",
+  "Você faz parte desta banda. Saia dela antes de bloquear.": "You are in this band. Leave it before blocking.",
   "Você já faz parte desta banda.": "You are already in this band.",
   "Você já se candidatou a esta vaga.": "You have already applied to this opening.",
+  "Você não pode bloquear a si mesmo.": "You can't block yourself.",
   "Você não tem permissão para acessar este recurso.": "You don't have permission to access this.",
   "Você não é membro desta banda.": "You are not a member of this band.",
   "Você é o único gestor de uma banda. Exclua a banda antes de excluir a conta.": "You are the only manager of a band. Delete the band before deleting your account."

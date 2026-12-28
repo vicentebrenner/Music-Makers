@@ -13,6 +13,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+
 // Nenhuma resposta daqui revela se um e-mail tem cadastro.
 @Service
 @RequiredArgsConstructor
@@ -34,7 +36,9 @@ public class ContaService {
             links.enviar(existente.get(), Tipo.REDEFINIR);
             return;
         }
-        links.enviar(usuarios.criar(dados.nome(), dados.email(), senha, dados.tipoUsuario(), dados.idioma(), false), Tipo.VERIFICAR);
+        Usuario usuario = usuarios.criar(dados.nome(), dados.email(), senha, dados.tipoUsuario(), dados.idioma(), false);
+        if (Boolean.TRUE.equals(dados.aceitaTermos())) usuario.setTermosAceitosEm(Instant.now());
+        links.enviar(usuario, Tipo.VERIFICAR);
     }
 
     @Transactional
@@ -77,6 +81,11 @@ public class ContaService {
         Usuario usuario = usuarioRepository.findById(autorizacao.usuarioAtual().getId()).orElseThrow();
         Campos.seInformado(dados.nome(), n -> usuario.setNome(n.trim()));
         Campos.seInformado(dados.idioma(), usuario::setIdioma);
+    }
+
+    @Transactional
+    public void aceitarTermos() {
+        usuarioRepository.findById(autorizacao.usuarioAtual().getId()).orElseThrow().setTermosAceitosEm(Instant.now());
     }
 
     private void contarPedido(String email, String ip) {

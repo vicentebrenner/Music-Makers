@@ -5,6 +5,8 @@ import { Confirma } from '../componentes/Confirma'
 import { estiloBotao, estiloLeve } from '../componentes/estilos'
 import { useSessao } from '../conta/contexto'
 import { usePreferencias } from '../preferencias/contexto'
+import { Bloquear } from '../publico/Bloquear'
+import { estiloDiscreto } from '../publico/Denunciar'
 
 export function Convites() {
   const { t } = usePreferencias()
@@ -28,6 +30,7 @@ export function Convites() {
           </div>
           <button className={`${estiloLeve} min-h-12 bg-black/20`} onClick={() => setRecusando(id)}>{t.painel.recusar}</button>
           <button className={`${estiloBotao} !bg-white !text-destaque`} onClick={() => tenta(responde(id, 'aceitar'))}>{t.painel.aceitar}</button>
+          <div className="-mt-2 -mb-3 basis-full"><Bloquear origem="CONVITE" alvo={id} nome={banda.nome} className={`${estiloDiscreto} !px-0 !text-destaque-tinta`} depois={() => void atualiza()} /></div>
         </section>
       ))}
       {recusando && (

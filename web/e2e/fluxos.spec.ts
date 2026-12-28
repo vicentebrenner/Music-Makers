@@ -18,7 +18,7 @@ test.describe('sem conta', () => {
   test.use({ storageState: { cookies: [], origins: [] } })
 
   test('páginas abertas carregam e são acessíveis', async ({ page }) => {
-  for (const caminho of ['/', '/sobre', '/privacidade', '/entrar', '/cadastro']) {
+  for (const caminho of ['/', '/sobre', '/privacidade', '/termos', '/entrar', '/cadastro']) {
     await page.goto(caminho)
     await expect(page.locator('h1').first()).toBeVisible()
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', new RegExp(`${caminho}$`))
@@ -133,6 +133,84 @@ test.describe('sem conta', () => {
     expect(JSON.parse(corpo)).toEqual({ tipo: 'MUSICO', alvo: 'teste', motivo: 'GOLPE', detalhe: '' })
   })
 
+  // Uma conta de verdade não dá para usar aqui: a API dela é simulada
+  const conta = { id: 1, nome: 'Dona Teste', username: 'dona', email: 'dona@exemplo.invalid', tipoUsuario: 'GESTOR', membroId: null, bandaId: null, gestor: false, convitesPendentes: 0, idioma: 'pt-BR', pronto: true, demonstracao: false, foto: null }
+
+  test('cadastro só segue com os termos aceitos', async ({ page }) => {
+    let corpo = ''
+    await page.route('**/api/conta', (rota) => {
+      corpo = rota.request().postData()!
+      return rota.fulfill({ status: 200 })
+    })
+    await page.goto('/cadastro')
+    await page.getByText('Organizo a banda').click()
+    await page.getByLabel('Nome').fill('Dona Teste')
+    await page.getByLabel('E-mail').fill('dona@exemplo.invalid')
+    await page.getByLabel('Senha', { exact: true }).fill('senha-de-teste')
+    await page.getByLabel('Repita a senha').fill('senha-de-teste')
+    await page.getByRole('button', { name: 'Criar conta' }).click()
+    await expect(page.getByRole('alert').filter({ hasText: /\S/ })).toBeVisible()
+    expect(corpo).toBe('')
+    await page.getByRole('checkbox', { name: /Li e aceito/ }).check()
+    await page.getByRole('button', { name: 'Criar conta' }).click()
+    await expect(page.getByRole('heading', { name: 'Confira seu e-mail' })).toBeVisible()
+    expect(JSON.parse(corpo).aceitaTermos).toBe(true)
+  })
+
+  test.describe('com a API simulada', () => {
+    // O service worker faz os próprios pedidos, que escapam da simulação
+    test.use({ serviceWorkers: 'block' })
+
+    test('quem já tinha conta aceita os termos uma vez', async ({ page }) => {
+      let aceitou = false
+      await page.route('**/api/**', (rota) => rota.fulfill({ json: [] }))
+      await page.route('**/api/avisos', (rota) => rota.fulfill({ json: { naoLidos: 0, avisos: [] } }))
+      await page.route('**/api/sessao', (rota) => rota.fulfill({ json: { ...conta, aceitouTermos: aceitou } }))
+      await page.route('**/api/conta/termos', (rota) => {
+        aceitou = true
+        return rota.fulfill({ status: 200 })
+      })
+      await page.goto('/configuracoes')
+      await expect(page.getByRole('heading', { name: 'Antes de continuar' })).toBeVisible()
+      await semFalhasDeAcessibilidade(page)
+      await page.getByRole('checkbox').check()
+      await page.getByRole('button', { name: 'Continuar' }).click()
+      await expect(page.getByRole('heading', { name: 'Configurações' })).toBeVisible()
+    })
+
+    test('bloqueia uma página e desfaz nas configurações', async ({ page }) => {
+      const musico = { nome: 'Músico Teste', publico: true, username: 'teste', instrumentos: ['Baixo'], videos: [], bandas: [], foto: null, cidade: null, estado: null, nivel: null, estilos: null, biografia: null, email: null, whatsapp: null }
+      let bloqueados: object[] = []
+      const pedidos: string[] = []
+      await page.route('**/api/**', (rota) => rota.fulfill({ json: [] }))
+      await page.route('**/api/avisos', (rota) => rota.fulfill({ json: { naoLidos: 0, avisos: [] } }))
+      await page.route('**/api/sessao', (rota) => rota.fulfill({ json: { ...conta, aceitouTermos: true } }))
+      await page.route('**/api/publico/musicos/teste', (rota) => rota.fulfill({ json: musico }))
+      await page.route('**/api/bloqueios**', (rota) => {
+        const metodo = rota.request().method()
+        if (metodo === 'GET') return rota.fulfill({ json: bloqueados })
+        pedidos.push(rota.request().postData() ?? metodo)
+        bloqueados = metodo === 'POST' ? [{ id: 5, nome: 'Músico Teste', foto: null, banda: false }] : []
+        return rota.fulfill({ status: 200 })
+      })
+      await page.route('**/api/bloqueios/5', (rota) => {
+        pedidos.push('DELETE')
+        bloqueados = []
+        return rota.fulfill({ status: 200 })
+      })
+      await page.goto('/m/teste')
+      await page.getByRole('button', { name: 'Bloquear' }).click()
+      await semFalhasDeAcessibilidade(page)
+      await page.getByRole('dialog').getByRole('button', { name: 'Bloquear' }).click()
+      await page.waitForURL('**/painel')
+      await page.goto('/configuracoes')
+      await page.getByRole('button', { name: /Bloqueados/ }).click()
+      await page.getByRole('button', { name: 'Desbloquear Músico Teste' }).click()
+      await expect(page.getByText('Você não bloqueou ninguém')).toBeVisible()
+      expect(pedidos).toEqual(['{"origem":"MUSICO","alvo":"teste"}', 'DELETE'])
+    })
+  })
+
   test('página inicial deixa experimentar agenda, cachê, músicas e mapa', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2027-03-10T12:00:00-03:00'))
     await page.goto('/')
@@ -203,6 +281,7 @@ test.describe('sem conta', () => {
     await criar.click()
     await expect(page.getByText('Preencha o campo que falta')).toBeVisible()
     await page.getByText('Toco ou busco banda').click()
+    await page.getByRole('checkbox', { name: /Li e aceito/ }).check()
     await criar.click()
     await expect(page.getByText('As senhas não são iguais')).toBeVisible()
     expect(enviados).toBe(0)

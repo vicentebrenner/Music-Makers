@@ -12,8 +12,17 @@ import java.util.Set;
 
 public interface ConviteBandaRepository extends JpaRepository<ConviteBanda, Long> {
 
+    // Convite de quem a pessoa bloqueou fica guardado, mas ela não vê
+    String PENDENTES = """
+            FROM ConviteBanda c WHERE c.usuarioConvidado.id = :usuarioId AND c.status = 'PENDENTE'
+              AND NOT EXISTS (SELECT 1 FROM Bloqueio x WHERE x.usuario = c.usuarioConvidado AND (x.banda = c.banda OR x.pessoa = c.usuarioGestor))""";
+
     @EntityGraph(attributePaths = {"banda", "usuarioConvidado", "usuarioGestor"})
-    List<ConviteBanda> findByUsuarioConvidadoIdAndStatusOrderById(Long usuarioId, String status);
+    @Query("SELECT c " + PENDENTES + " ORDER BY c.id")
+    List<ConviteBanda> pendentes(Long usuarioId);
+
+    @Query("SELECT COUNT(c) " + PENDENTES)
+    long contarPendentes(Long usuarioId);
 
     @EntityGraph(attributePaths = {"banda", "usuarioConvidado", "usuarioGestor"})
     List<ConviteBanda> findByBandaIdOrderById(Long bandaId);
@@ -24,8 +33,6 @@ public interface ConviteBandaRepository extends JpaRepository<ConviteBanda, Long
     @Modifying
     @Query("UPDATE ConviteBanda c SET c.status = 'ACEITO', c.dataResposta = :agora WHERE c.banda.id = :bandaId AND c.usuarioConvidado.id = :usuarioId AND c.status = 'PENDENTE'")
     void aceitarPendentes(Long bandaId, Long usuarioId, LocalDateTime agora);
-
-    long countByUsuarioConvidadoIdAndStatus(Long usuarioId, String status);
 
     boolean existsByBandaIdAndUsuarioConvidadoIdAndStatus(Long bandaId, Long usuarioId, String status);
 }

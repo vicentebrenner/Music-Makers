@@ -8,7 +8,9 @@ import { estiloBotao, estiloLeve } from '../componentes/estilos'
 import { Inicial } from '../componentes/Inicial'
 import { instrumentos, lugar, niveis, noIdioma } from '../perfil/listas'
 import { usePreferencias } from '../preferencias/contexto'
+import { Bloquear } from '../publico/Bloquear'
 import { Contato } from '../publico/Contato'
+import { estiloDiscreto } from '../publico/Denunciar'
 import { Videos } from '../publico/Videos'
 import { Combina } from './Combina'
 
@@ -56,6 +58,7 @@ export function Candidatos({ vaga }: { vaga: Vaga }) {
               ) : (
                 <b>{t.vagas.avaliacoes[c.status]}</b>
               )}
+              <Bloquear origem="CANDIDATURA" alvo={c.id} nome={c.perfil!.nome} className={estiloDiscreto} />
             </div>
           </Musico>
         ))}

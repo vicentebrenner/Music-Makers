@@ -13,6 +13,10 @@ import java.util.Optional;
 
 public interface CandidaturaRepository extends JpaRepository<Candidatura, Long> {
 
+    // Se um gestor bloqueou a pessoa, a candidatura dela não aparece para a banda
+    String VISIVEL = " AND NOT EXISTS (SELECT 1 FROM Bloqueio x, MembroBanda m WHERE m.banda = c.vaga.banda AND m.gestor = true"
+            + " AND x.usuario = m.usuario AND x.pessoa = c.perfilMusico.usuario)";
+
     interface Contagem {
         Long getVagaId();
 
@@ -20,14 +24,15 @@ public interface CandidaturaRepository extends JpaRepository<Candidatura, Long> 
     }
 
     @EntityGraph(attributePaths = "perfilMusico.usuario")
-    List<Candidatura> findByVagaIdOrderById(Long vagaId);
+    @Query("SELECT c FROM Candidatura c WHERE c.vaga.id = :vagaId" + VISIVEL + " ORDER BY c.id")
+    List<Candidatura> daVaga(Long vagaId);
 
     @EntityGraph(attributePaths = "vaga.banda")
     List<Candidatura> findByPerfilMusico_UsuarioIdOrderByIdDesc(Long usuarioId);
 
     List<Candidatura> findByPerfilMusico_UsuarioIdAndVagaIdIn(Long usuarioId, Collection<Long> vagas);
 
-    @Query("SELECT c.vaga.id AS vagaId, COUNT(c) AS total FROM Candidatura c WHERE c.vaga.banda.id = :bandaId AND c.status = 'PENDENTE' GROUP BY c.vaga.id")
+    @Query("SELECT c.vaga.id AS vagaId, COUNT(c) AS total FROM Candidatura c WHERE c.vaga.banda.id = :bandaId AND c.status = 'PENDENTE'" + VISIVEL + " GROUP BY c.vaga.id")
     List<Contagem> contarPendentes(Long bandaId);
 
     // A trava impede que dois gestores avaliem a mesma pessoa ao mesmo tempo.
@@ -37,9 +42,11 @@ public interface CandidaturaRepository extends JpaRepository<Candidatura, Long> 
 
     long countByPerfilMusico_UsuarioIdAndStatus(Long usuarioId, String status);
 
-    long countByVagaIdAndStatus(Long vagaId, String status);
+    @Query("SELECT COUNT(c) FROM Candidatura c WHERE c.vaga.id = :vagaId AND c.status = 'PENDENTE'" + VISIVEL)
+    long pendentesDaVaga(Long vagaId);
 
-    long countByVaga_Banda_IdAndStatus(Long bandaId, String status);
+    @Query("SELECT COUNT(c) FROM Candidatura c WHERE c.vaga.banda.id = :bandaId AND c.status = 'PENDENTE'" + VISIVEL)
+    long pendentesDaBanda(Long bandaId);
 
     boolean existsByVagaIdAndPerfilMusicoId(Long vagaId, Long perfilMusicoId);
 }
