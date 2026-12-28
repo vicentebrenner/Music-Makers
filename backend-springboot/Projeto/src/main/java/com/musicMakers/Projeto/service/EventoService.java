@@ -177,10 +177,13 @@ public class EventoService {
         List<MembroBanda> membros = cuida ? membroRepository.findByBandaIdOrderById(eu.getBanda().getId()) : List.of();
         Map<Long, Map<Long, Presenca.Resposta>> respostas = presencaRepository.findByEventoIdIn(eventos.stream().map(Evento::getId).toList()).stream()
                 .collect(Collectors.groupingBy(p -> p.getEvento().getId(), Collectors.toMap(p -> p.getMembro().getId(), Presenca::getResposta)));
+        Map<Long, Long> musicas = eventoRepository.contarMusicas(eventos.stream().map(Evento::getId).toList()).stream()
+                .collect(Collectors.toMap(EventoRepository.Contagem::getEventoId, EventoRepository.Contagem::getTotal));
         return eventos.stream().map(e -> {
             var doEvento = respostas.getOrDefault(e.getId(), Map.of());
             return new EventoResponse(e.getId(), e.getBanda().getId(), e.getTipo(), e.getTitulo(), e.getInicio(), e.getFim(), e.getLocal(), e.getDescricao(),
                     e.getSerie() != null, e.isPublico(), doEvento.get(eu.getId()), doEvento.values().stream().filter(Presenca.Resposta.VOU::equals).count(),
+                    musicas.getOrDefault(e.getId(), 0L),
                     cuida ? membros.stream().map(m -> new EventoResponse.Pessoa(m.getUsuario().getNome(), m.getUsuario().getFoto(), doEvento.get(m.getId()))).toList() : null);
         }).toList();
     }

@@ -13,5 +13,6 @@ public record MusicaRequest(
         @Size(max = 10, message = "Tom muito longo.") String tom,
         @Min(value = 0, message = "Andamento inválido.") @Max(value = 400, message = "Andamento inválido.") Integer bpm,
         @Min(value = 0, message = "Duração inválida.") @Max(value = 36000, message = "Duração inválida.") Integer duracao,
-        @Size(max = 500, message = "Link muito longo.") @Pattern(regexp = "(https?://\\S+)?", message = "O link deve começar com http:// ou https://.") String link) {
+        @Size(max = 500, message = "Link muito longo.") @Pattern(regexp = "(https?://\\S+)?", message = "O link deve começar com http:// ou https://.") String link,
+        @Pattern(regexp = "([0-9a-f]{32})?", message = "Valor inválido.") String capa) {
 }

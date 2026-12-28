@@ -31,7 +31,7 @@ export function Banda() {
   if (!atual) {
     return (
       <>
-        <Titulo texto={t.config.banda} descricao={t.membros.sobre} />
+        <Titulo texto={t.config.banda} />
         <Vazio Icone={Users} texto={t.painel.semBanda} />
       </>
     )
@@ -45,7 +45,7 @@ export function Banda() {
 
   return (
     <>
-      <Titulo texto={t.config.banda} descricao={t.membros.sobre} />
+      <Titulo texto={t.config.banda} />
       <div className="grid grid-cols-1 items-start gap-x-6 gap-y-10 lg:grid-cols-[1fr_340px]">
         <Membros />
         <div className="grid grid-cols-1 gap-3">

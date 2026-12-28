@@ -12,7 +12,7 @@ const banda = ['Lia', 'Teo', 'Nina', 'Caio', 'Bia']
 const primeiroDia = (dia: string) => new Date(Number(dia.slice(0, 4)), Number(dia.slice(5, 7)) - 1, 1)
 
 const marca = (id: number, dia: string, tipo: Evento['tipo'], das: string, ate: string, local: string, confirmados: number): Evento => ({
-  id, tipo, local, confirmados, bandaId: 0, titulo: null, descricao: null, inicio: `${dia}T${das}:00`, fim: `${dia}T${ate}:00`, repete: false, publico: false, minhaResposta: null, pessoas: [],
+  id, tipo, local, confirmados, bandaId: 0, titulo: null, descricao: null, inicio: `${dia}T${das}:00`, fim: `${dia}T${ate}:00`, musicas: 0, repete: false, publico: false, minhaResposta: null, pessoas: [],
 })
 
 // O calendário é o mesmo do app; aqui os compromissos ficam só na memória

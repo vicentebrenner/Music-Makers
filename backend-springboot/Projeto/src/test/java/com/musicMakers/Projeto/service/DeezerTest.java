@@ -44,11 +44,12 @@ class DeezerTest {
     @Test
     void juntaRepetidasEGuardaAResposta() {
         corpo = """
-                {"data": [{"id": 1, "title": "Canção", "duration": 200, "link": "javascript:x", "artist": {"name": "Banda"}},
+                {"data": [{"id": 1, "title": "Canção", "duration": 200, "link": "javascript:x", "artist": {"name": "Banda"}, "album": {"md5_image": "0123456789abcdef0123456789abcdef"}},
                  {"id": 2, "title": "Cancao", "duration": 201, "artist": {"name": "banda"}}, {"id": 3, "title": "", "artist": {"name": "x"}},
-                 {"id": 4, "title": "Canção", "duration": 90, "artist": {"name": "Outra"}}]}""";
+                 {"id": 4, "title": "Canção", "duration": 90, "artist": {"name": "Outra"}, "album": {"md5_image": "../x"}}]}""";
         var achadas = deezer.buscar("Canção & cia");
         assertThat(achadas).extracting("id").containsExactly(1L, 4L);
+        assertThat(achadas).extracting("capa").containsExactly("0123456789abcdef0123456789abcdef", null);
         assertThat(achadas.getFirst().link()).isEqualTo("https://www.deezer.com/track/1");
         assertThat(deezer.buscar(" CANÇÃO & cia ")).isEqualTo(achadas);
         assertThat(pedidos).containsExactly("/search?limit=15&q=cancao+%26+cia");

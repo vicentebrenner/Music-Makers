@@ -32,9 +32,6 @@ public interface VagaRepository extends JpaRepository<Vaga, Long> {
             ORDER BY v.id DESC""")
     Slice<Vaga> procurar(LocalDate hoje, String instrumento, String nivel, String cidade, String estilo, Long eu, Pageable pagina);
 
-    @Query("SELECT COUNT(v) FROM Vaga v WHERE v.banda.id = :bandaId AND v.status = 'ABERTA' AND (v.dataLimite IS NULL OR v.dataLimite >= :hoje)")
-    long contarAbertas(Long bandaId, LocalDate hoje);
-
     @Override
     @EntityGraph(attributePaths = "banda")
     Optional<Vaga> findById(Long id);

@@ -47,9 +47,14 @@ public class Deezer {
             if (titulo.isBlank() || titulo.length() > 255 || artista.length() > 100 || id == 0) continue;
             // A mesma gravação aparece uma vez por disco
             achadas.putIfAbsent(Campos.semAcento(titulo + "|" + artista),
-                    new MusicaAchadaResponse(id, titulo, artista, m.path("duration").asInt(0), "https://www.deezer.com/track/" + id));
+                    new MusicaAchadaResponse(id, titulo, artista, m.path("duration").asInt(0), "https://www.deezer.com/track/" + id, capa(m)));
         }
         return achadas.values().stream().limit(MOSTRA).toList();
+    }
+
+    private static String capa(JsonNode musica) {
+        String codigo = musica.path("album").path("md5_image").asString("");
+        return codigo.matches("[0-9a-f]{32}") ? codigo : null;
     }
 
     // Zero quando o Deezer não sabe.

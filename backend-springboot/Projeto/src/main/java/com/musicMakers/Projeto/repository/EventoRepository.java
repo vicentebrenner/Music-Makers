@@ -38,6 +38,15 @@ public interface EventoRepository extends JpaRepository<Evento, Long> {
     @Query("SELECT e FROM Evento e WHERE e.banda.id = :bandaId AND e.publico = true AND e.tipo = 'SHOW' AND e.fim > :agora ORDER BY e.inicio LIMIT 20")
     List<Evento> showsPublicos(Long bandaId, LocalDateTime agora);
 
+    interface Contagem {
+        Long getEventoId();
+
+        Long getTotal();
+    }
+
+    @Query("SELECT e.id AS eventoId, COUNT(m) AS total FROM Evento e JOIN e.setlist m WHERE e.id IN :ids GROUP BY e.id")
+    List<Contagem> contarMusicas(List<Long> ids);
+
     @EntityGraph(attributePaths = "banda")
     List<Evento> findByLembreteEnviadoFalseAndInicioBetween(LocalDateTime de, LocalDateTime ate);
 

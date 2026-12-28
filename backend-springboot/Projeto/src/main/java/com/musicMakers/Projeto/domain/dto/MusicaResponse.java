@@ -5,10 +5,10 @@ import com.musicMakers.Projeto.domain.entity.Musica;
 import java.util.List;
 
 public record MusicaResponse(Long id, String nome, String origem, String status, String tom, Integer bpm, Integer duracao,
-                             String link, List<ArquivoResponse> arquivos) {
+                             String link, String capa, List<ArquivoResponse> arquivos) {
 
     public static MusicaResponse de(Musica m, List<ArquivoResponse> arquivos) {
         return new MusicaResponse(m.getId(), m.getNome(), m.getOrigem(), m.getStatus(), m.getTom(), m.getBpm(),
-                m.getDuracao(), m.getLink(), arquivos);
+                m.getDuracao(), m.getLink(), m.getCapa(), arquivos);
     }
 }

@@ -48,6 +48,11 @@ public class Usuario {
     private Instant termosAceitosEm;
 
     private String idioma;
+
+    @JsonIgnore
+    @Column(name = "palco_escondido", nullable = false)
+    private String palcoEscondido = "";
+
     private String foto;
 
     @JsonIgnore

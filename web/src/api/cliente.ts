@@ -2,6 +2,7 @@ import type { components } from './tipos'
 
 type Esquemas = components['schemas']
 export type Usuario = Omit<Esquemas['StatusResponse'], 'idioma' | 'foto'> & {
+  palcoEscondido: string
   foto: string | null
   idioma: 'pt-BR' | 'en' | null
 }
@@ -10,13 +11,17 @@ export type Convite = Esquemas['ConviteResponse']
 export type PerfilMusico = Partial<Esquemas['PerfilCompletoResponseDTO']>
 // Cada parte só vem para quem tem acesso a ela
 export type Painel = {
-  [Parte in keyof Esquemas['PainelResponse']]: (Parte extends 'proximo' ? Evento : Esquemas['PainelResponse'][Parte]) | null
+  [Parte in keyof Omit<Esquemas['PainelResponse'], 'vagasAbertas'>]: (Parte extends 'proximo' ? Evento : Esquemas['PainelResponse'][Parte]) | null
+} & {
+  integrantes: { nome: string; foto: string | null }[] | null
+  vagas: { id: number; titulo: string; pendentes: number }[] | null
 }
 export type Resposta = Esquemas['PresencaRequest']['resposta']
 export type Evento = Omit<Esquemas['EventoResponse'], 'titulo' | 'local' | 'descricao' | 'minhaResposta' | 'pessoas'> & {
   titulo: string | null
   local: string | null
   descricao: string | null
+  musicas: number
   minhaResposta: Resposta | null
   pessoas: { nome: string; foto: string | null; resposta: Resposta | null }[] | null
 }
@@ -24,11 +29,11 @@ export type Agenda = { podeEditar: boolean; eventos: Evento[] }
 export type Conflito = Esquemas['ConflitoResponse']
 export type Calendario = { ativo: boolean; endereco: string | null }
 export type Modulo = 'agenda' | 'financeiro' | 'membros' | 'repertorio'
-export type MinhaBanda = { banda: Banda; gestor: boolean; modulos: Modulo[] }
+export type MinhaBanda = { banda: Banda; gestor: boolean; funcao: string | null; modulos: Modulo[] }
 export type Integrante = Omit<Esquemas['IntegranteResponse'], 'funcao' | 'foto' | 'permissoes'> & { foto: string | null; funcao: string | null; permissoes: Record<Modulo, boolean> | null }
-export type Arquivo = Omit<Esquemas['ArquivoResponse'], 'instrumento'> & { instrumento: string | null }
+export type Arquivo = Omit<Esquemas['ArquivoResponse'], 'instrumento' | 'tipo'> & { tipo: Esquemas['ArquivoResponse']['tipo'] | 'AUDIO'; instrumento: string | null }
 export type StatusMusica = 'NOVA' | 'EM_ESTUDO' | 'PRONTA'
-export type MusicaAchada = Esquemas['MusicaAchadaResponse']
+export type MusicaAchada = Esquemas['MusicaAchadaResponse'] & { capa: string | null }
 // Sem acesso ao repertório, os arquivos não vêm
 export type Musica = Pick<Esquemas['MusicaResponse'], 'id' | 'nome'> & {
   origem: string | null
@@ -37,6 +42,8 @@ export type Musica = Pick<Esquemas['MusicaResponse'], 'id' | 'nome'> & {
   bpm: number | null
   duracao: number | null
   link: string | null
+  // Código da capa no Deezer
+  capa: string | null
   arquivos: Arquivo[] | null
 }
 export type DadosSetlist = { podeEditar: boolean; musicas: Musica[] }

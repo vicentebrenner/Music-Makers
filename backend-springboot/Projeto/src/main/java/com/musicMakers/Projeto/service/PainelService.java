@@ -1,6 +1,9 @@
 package com.musicMakers.Projeto.service;
 
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import com.musicMakers.Projeto.domain.dto.BandaResumo;
 import com.musicMakers.Projeto.domain.dto.PainelResponse;
 import com.musicMakers.Projeto.repository.CandidaturaRepository;
@@ -19,6 +22,8 @@ import java.time.LocalDate;
 @RequiredArgsConstructor
 public class PainelService {
 
+    private static final int FOTOS = 6;
+
     private final MembroBandaRepository membroRepository;
     private final FinanceiroRepository financeiroRepository;
     private final MusicaRepository musicaRepository;
@@ -32,7 +37,7 @@ public class PainelService {
         Long usuarioId = autorizacao.usuarioAtual().getId();
         var membro = bandaId == null ? membroRepository.findFirstByUsuarioIdOrderById(usuarioId) : Optional.of(autorizacao.exigirMembro(bandaId));
         if (membro.isEmpty()) {
-            return new PainelResponse(null, null, null, null, null, null, candidaturaRepository.countByPerfilMusico_UsuarioIdAndStatus(usuarioId, "PENDENTE"));
+            return new PainelResponse(null, null, null, null, null, null, null, candidaturaRepository.countByPerfilMusico_UsuarioIdAndStatus(usuarioId, "PENDENTE"));
         }
         var banda = membro.get().getBanda();
         boolean gestor = Boolean.TRUE.equals(membro.get().getGestor());
@@ -41,7 +46,20 @@ public class PainelService {
                 autorizacao.podeVer(membro.get(), "financeiro") ? financeiroRepository.resumir(banda.getId(), mes, mes.plusMonths(1)) : null,
                 autorizacao.podeVer(membro.get(), "repertorio") ? musicaRepository.resumir(banda.getId()) : null,
                 autorizacao.podeVer(membro.get(), "membros") ? membroRepository.countByBandaId(banda.getId()) : null,
-                gestor ? vagaRepository.contarAbertas(banda.getId(), LocalDate.now()) : null,
+                autorizacao.podeVer(membro.get(), "membros") ? integrantes(banda.getId()) : null,
+                gestor ? vagas(banda.getId()) : null,
                 gestor ? candidaturaRepository.pendentesDaBanda(banda.getId()) : null);
+    }
+
+    private List<PainelResponse.Integrante> integrantes(Long bandaId) {
+        return membroRepository.findByBandaIdOrderById(bandaId).stream().limit(FOTOS)
+                .map(m -> new PainelResponse.Integrante(m.getUsuario().getNome(), m.getUsuario().getFoto())).toList();
+    }
+
+    private List<PainelResponse.VagaAberta> vagas(Long bandaId) {
+        Map<Long, Long> pendentes = candidaturaRepository.contarPendentes(bandaId).stream()
+                .collect(Collectors.toMap(CandidaturaRepository.Contagem::getVagaId, CandidaturaRepository.Contagem::getTotal));
+        return vagaRepository.abertasDaBanda(bandaId, LocalDate.now()).stream()
+                .map(v -> new PainelResponse.VagaAberta(v.getId(), v.getTitulo(), pendentes.getOrDefault(v.getId(), 0L))).toList();
     }
 }

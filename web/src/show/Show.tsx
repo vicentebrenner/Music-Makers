@@ -8,6 +8,7 @@ import type { Agenda } from '../api/cliente'
 import { useBusca } from '../api/useBusca'
 import { Carregando } from '../componentes/Carregando'
 import { Falha } from '../componentes/Falha'
+import { Titulo } from '../componentes/Titulo'
 import { Vazio } from '../componentes/Vazio'
 import { Voltar } from '../componentes/Voltar'
 import { usePreferencias } from '../preferencias/contexto'
@@ -26,18 +27,17 @@ export function Show() {
 
   return (
     <>
-      <Voltar para="/agenda" nome={t.agenda.titulo} />
-      {sumiu ? <Vazio Icone={CalendarDays} texto={t.show.sumiu} /> : falhou && <Falha tentar={recarrega} />}
+      {evento ? <Titulo texto={nomeDoEvento(evento, t)} voltar={{ para: '/agenda', nome: t.agenda.titulo }} /> : <Voltar para="/agenda" nome={t.agenda.titulo} />}
+      {sumiu ? <div className="mt-4"><Vazio Icone={CalendarDays} texto={t.show.sumiu} /></div> : falhou && <Falha tentar={recarrega} />}
       {!dados && !falhou && <Carregando quantos={2} />}
       {evento && (
         <>
-          <title>{`${nomeDoEvento(evento, t)} | Music Makers`}</title>
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[380px_1fr]">
             <div className="grid min-w-0 gap-6">
               <Cartao evento={evento} passou={evento.fim <= momento} podeEditar={dados.podeEditar} naPagina aoEditar={() => setEditando(true)} aoExcluir={() => setExcluindo(true)} />
               {evento.tipo === 'SHOW' && <Cache evento={evento} bandaId={evento.bandaId} />}
             </div>
-            <Setlist eventoId={evento.id} bandaId={evento.bandaId} />
+            <Setlist eventoId={evento.id} bandaId={evento.bandaId} eHoje={diaDe(evento.inicio) === diaDe(momento)} inicio={evento.inicio} />
           </div>
           {editando && <FormularioEvento bandaId={evento.bandaId} evento={evento} diaInicial={diaDe(evento.inicio)} aoFechar={() => setEditando(false)} />}
           {excluindo && <ExcluirEvento evento={evento} aoFechar={() => setExcluindo(false)} depois={() => void vai('/agenda', { replace: true })} />}

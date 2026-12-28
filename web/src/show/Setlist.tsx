@@ -1,4 +1,4 @@
-import { ExternalLink, FileText, Maximize, Plus, X } from 'lucide-react'
+import { Clock, ExternalLink, FileText, ListMusic, Maximize, Plus, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { api, type DadosSetlist, type Musica } from '../api/cliente'
@@ -7,13 +7,18 @@ import { Arquivos } from '../componentes/Arquivos'
 import { Erro } from '../componentes/Aviso'
 import { BotaoIcone } from '../componentes/BotaoIcone'
 import { estiloBotao, estiloCaixinha, estiloCampo, estiloLeve } from '../componentes/estilos'
+import { Etiqueta } from '../componentes/Etiqueta'
 import { Janela } from '../componentes/Janela'
 import { Ordenavel } from '../componentes/Ordenavel'
 import { usePreferencias } from '../preferencias/contexto'
-import { detalhes, semAcento, tempo } from '../repertorio/tempo'
+import { detalhes, semAcento } from '../repertorio/tempo'
 import { Palco } from './Palco'
 
-export function Setlist({ eventoId, bandaId }: { eventoId: number; bandaId: number }) {
+// No dia do show, o destaque é o modo palco
+const destaque = `${estiloBotao} justify-center !px-3`
+const comum = `${estiloLeve} min-h-12 bg-fundo !px-3`
+
+export function Setlist({ eventoId, bandaId, eHoje, inicio }: { eventoId: number; bandaId: number; eHoje: boolean; inicio: string }) {
   const { t } = usePreferencias()
   const caminho = `/eventos/${eventoId}/setlist`
   const { dados, recarrega } = useBusca<DadosSetlist>(caminho)
@@ -50,21 +55,14 @@ export function Setlist({ eventoId, bandaId }: { eventoId: number; bandaId: numb
 
   return (
     <section className="min-w-0 rounded-[32px] bg-aba p-4 sm:p-6">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-3xl">{t.show.setlist}</h2>
-          {musicas.length > 0 && (
-            <p className="mt-2 text-suave">
-              {musicas.length} {musicas.length === 1 ? t.show.musica : t.show.musicas}
-              {total > 0 && ` · ${tempo(total)}`}
-              {total > 0 && semTempo > 0 && ` (${semTempo} ${t.show.semTempo})`}
-            </p>
-          )}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {musicas.length > 0 && <button className={`${estiloLeve} min-h-12 bg-fundo`} onClick={() => setParametros({ palco: '1' })}><Maximize size={18} /> {t.show.palco}</button>}
-          {podeEditar && <button className={estiloBotao} onClick={() => setEscolhendo(true)}><Plus size={20} /> {t.show.escolher}</button>}
-        </div>
+      <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h2 className="mr-auto text-3xl">{t.show.setlist}</h2>
+        {musicas.length > 0 && <Etiqueta Icone={ListMusic}>{musicas.length} {musicas.length === 1 ? t.show.musica : t.show.musicas}</Etiqueta>}
+        {total > 0 && <Etiqueta Icone={Clock}>{Math.round(total / 60)} min{semTempo > 0 && ` (${semTempo} ${t.show.semTempo})`}</Etiqueta>}
+      </div>
+      <div className="mb-4 grid auto-cols-fr grid-flow-col gap-2 empty:hidden max-[359px]:grid-flow-row">
+        {musicas.length > 0 && <button className={eHoje || !podeEditar ? destaque : comum} onClick={() => setParametros({ palco: '1' })}><Maximize size={18} /> {t.show.palco}</button>}
+        {podeEditar && <button className={eHoje && musicas.length > 0 ? comum : destaque} onClick={() => setEscolhendo(true)}><Plus size={20} /> {t.show.escolher}</button>}
       </div>
       <Erro texto={erro} />
       {tirada && !erro && (
@@ -79,7 +77,7 @@ export function Setlist({ eventoId, bandaId }: { eventoId: number; bandaId: numb
           <>
             <span className="w-7 shrink-0 text-center font-[850] text-suave tabular-nums">{i + 1}</span>
             <button className="grid h-full min-w-0 flex-1 grid-cols-1 content-center px-2 text-left" onClick={() => setAberta(m)}>
-              <b className="truncate">{m.nome}</b>
+              <b className="line-clamp-2 leading-tight break-words">{m.nome}</b>
               <span className="truncate text-[15px] text-suave max-[359px]:text-xs">{detalhes(m) || m.origem}</span>
             </button>
             {m.arquivos && m.arquivos.length > 0 && <FileText size={18} className="shrink-0 text-suave" aria-label={t.show.temArquivo} />}
@@ -89,7 +87,7 @@ export function Setlist({ eventoId, bandaId }: { eventoId: number; bandaId: numb
           </>
         )}
       </Ordenavel>
-      {musicas.length > 0 && parametros.has('palco') && <Palco musicas={musicas} aoFechar={() => setParametros({}, { replace: true })} />}
+      {musicas.length > 0 && parametros.has('palco') && <Palco musicas={musicas} inicio={inicio} aoFechar={() => setParametros({}, { replace: true })} />}
       {escolhendo && <EscolheMusicas bandaId={bandaId} musicas={musicas} aoMudar={muda} aoFechar={() => setEscolhendo(false)} />}
       {aberta && (
         <Janela titulo={aberta.nome} aoFechar={() => setAberta(undefined)}>

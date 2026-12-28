@@ -30,7 +30,7 @@ export function Vagas() {
 
   return (
     <>
-      <Titulo texto={t.vagas.titulo} descricao={t.vagas.sobre}>
+      <Titulo texto={t.vagas.titulo}>
         {publicar}
       </Titulo>
       <div className="mb-6 max-w-xl">

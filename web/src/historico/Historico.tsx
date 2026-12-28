@@ -13,7 +13,6 @@ import { Opcoes } from '../componentes/Opcoes'
 import { Foto } from '../componentes/Foto'
 import { Titulo } from '../componentes/Titulo'
 import { Vazio } from '../componentes/Vazio'
-import { Voltar } from '../componentes/Voltar'
 import { usePreferencias } from '../preferencias/contexto'
 import { frase, mudancas } from './texto'
 
@@ -47,8 +46,7 @@ export function Historico() {
 
   return (
     <>
-      <Voltar para="/banda" nome={t.config.banda} />
-      <Titulo texto={t.historico.titulo} descricao={t.historico.sobre} />
+      <Titulo voltar={{ para: '/banda', nome: t.config.banda }} texto={t.historico.titulo} descricao={t.historico.sobre} />
       <div role="search" className="mb-6 grid grid-cols-2 items-end gap-3 lg:grid-cols-3">
         <Opcoes rotulo={t.historico.tela} valor={filtros.tela || TODOS} aoMudar={(tela) => filtra('tela', tela)} itens={[{ valor: TODOS, nome: t.repertorio.todas }, ...Object.entries(t.historico.telas).map(([valor, nome]) => ({ valor, nome }))]} />
         <Opcoes

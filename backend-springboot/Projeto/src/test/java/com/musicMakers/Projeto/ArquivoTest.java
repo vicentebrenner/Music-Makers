@@ -81,6 +81,24 @@ class ArquivoTest extends ApiTest {
     }
 
     @Test
+    void audioTemFormatoELimiteProprios() throws Exception {
+        var gestor = conta("GESTOR");
+        long musica = musica(gestor, banda(gestor));
+        criar(gestor, "AUDIO", musica, "audio/mpeg", 15 * 1024 * 1024).exige(201);
+        criar(gestor, "AUDIO", musica, "audio/mpeg", 15 * 1024 * 1024 + 1).exige(400);
+        criar(gestor, "AUDIO", musica, "video/mp4", 20).exige(400);
+        criar(gestor, "AUDIO", musica, "application/pdf", 20).exige(400);
+        criar(gestor, "CIFRA", musica, "audio/mpeg", 20).exige(400);
+        for (String[] caso : new String[][]{{"audio/mpeg", "ID3 audio de teste", "200"}, {"audio/mp4", "0000ftypM4A teste", "200"}, {"audio/mpeg", "<html>audio falso", "400"}, {"audio/mp4", "<html>audio falso", "400"}}) {
+            var novo = criar(gestor, "AUDIO", musica, caso[0], caso[1].length()).exige(201);
+            assertThat(enviar(novo.get("$.url"), caso[0], caso[1])).isEqualTo(200);
+            chamar("PUT", "/arquivos/" + novo.id("$.id") + "/pronto", gestor, null).exige(Integer.parseInt(caso[2]));
+            chamar("GET", "/arquivos/" + novo.id("$.id") + "/conteudo", gestor, null).exige(caso[2].equals("200") ? 302 : 404);
+            chamar("GET", "/arquivos/" + novo.id("$.id") + "/conteudo", conta("MUSICO"), null).exige(403);
+        }
+    }
+
+    @Test
     void soQuemTemOModuloChegaNoArquivo() {
         var gestor = conta("GESTOR");
         long banda = banda(gestor), musica = musica(gestor, banda), lancamento = lancamento(gestor, banda);

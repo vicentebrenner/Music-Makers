@@ -1,10 +1,12 @@
 import { ArrowLeft } from 'lucide-react'
 import { Link } from 'react-router'
 import { usePreferencias } from '../preferencias/contexto'
-import { estiloIcone } from './estilos'
 
 export function Voltar({ para, nome }: { para: string; nome: string }) {
   const { t } = usePreferencias()
-  const rotulo = `${t.voltarPara} ${nome}`
-  return <Link to={para} className={`${estiloIcone} mb-4 bg-aba`} title={rotulo} aria-label={rotulo}><ArrowLeft size={20} /></Link>
+  return (
+    <Link to={para} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-aba pr-5 pl-4 font-bold transition-colors hover:bg-[color-mix(in_srgb,var(--aba),var(--tinta)_10%)]" aria-label={`${t.voltarPara} ${nome}`}>
+      <ArrowLeft size={18} /> {nome}
+    </Link>
+  )
 }

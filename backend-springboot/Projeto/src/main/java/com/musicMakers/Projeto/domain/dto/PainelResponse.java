@@ -1,10 +1,18 @@
 package com.musicMakers.Projeto.domain.dto;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 // Cada parte só vem preenchida para quem tem acesso a ela.
-public record PainelResponse(BandaResumo banda, EventoResponse proximo, Caixa caixa, Repertorio repertorio, Long membros, Long vagasAbertas,
-                             Long candidaturas) {
+public record PainelResponse(BandaResumo banda, EventoResponse proximo, Caixa caixa, Repertorio repertorio, Long membros, List<Integrante> integrantes,
+                             List<VagaAberta> vagas, Long candidaturas) {
+
+    // Só os primeiros, para as fotos
+    public record Integrante(String nome, String foto) {
+    }
+
+    public record VagaAberta(Long id, String titulo, long pendentes) {
+    }
 
     public record Caixa(BigDecimal entradas, BigDecimal saidas, long pendentes) {
     }

@@ -1,6 +1,7 @@
-import { CalendarDays, Music, UserPlus } from 'lucide-react'
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { CalendarDays, CalendarPlus, ChevronRight, Music, UserPlus, Wallet, type LucideIcon } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
+import { Confirmados } from '../agenda/Confirmados'
 import { diaPorExtenso, hora, nomeDoEvento } from '../agenda/datas'
 import { Presenca } from '../agenda/Presenca'
 import type { Painel } from '../api/cliente'
@@ -9,68 +10,66 @@ import { useBanda } from '../banda/contexto'
 import { reais, reaisCurto } from '../caixa/dinheiro'
 import { BotaoLink } from '../componentes/Botao'
 import { Carregando } from '../componentes/Carregando'
+import { Etiqueta } from '../componentes/Etiqueta'
 import { Falha } from '../componentes/Falha'
+import { Foto } from '../componentes/Foto'
 import { Opcao } from '../componentes/Opcao'
 import { Vazio } from '../componentes/Vazio'
 import { useSessao } from '../conta/contexto'
 import { usePreferencias } from '../preferencias/contexto'
 import { Convites } from './Convites'
 
-type BlocoProps = { cor: number; titulo: string; valor: ReactNode; children?: ReactNode; largo?: boolean; para?: string }
-
-function Bloco({ cor, titulo, valor, children, largo, para }: BlocoProps) {
-  const props = {
-    className: `surge flex min-h-36 flex-col justify-between gap-5 rounded-[28px] p-5 flex-1 sm:min-h-44 sm:rounded-[32px] sm:p-6 transition-[background-color,color,filter] duration-300 ${largo ? 'basis-72' : 'basis-36'}`,
-    style: { background: `var(--s${cor})`, color: `var(--i${cor})`, '--n': cor } as CSSProperties,
-  }
-  const dentro = (
-    <>
-      <h2 className="text-base !leading-snug !font-semibold !tracking-normal">{titulo}</h2>
-      <div>
-        <strong className="block text-[clamp(2rem,4.5vw,3.25rem)] leading-none font-[850] tracking-tight">{valor}</strong>
-        {children && <p className="mt-2 text-wrap opacity-80">{children}</p>}
-      </div>
-    </>
+function Bloco({ para, titulo, className = 'bg-aba', children }: { para: string; titulo: string; className?: string; children: ReactNode }) {
+  return (
+    <Link to={para} className={`surge flex min-w-0 flex-col gap-4 rounded-[28px] p-5 transition-[filter] hover:brightness-95 sm:p-6 dark:hover:brightness-125 ${className}`}>
+      <h2 className="flex items-center justify-between text-base !leading-snug !font-semibold !tracking-normal">{titulo} <ChevronRight size={18} className="opacity-60" /></h2>
+      {children}
+    </Link>
   )
-  return para ? <Link to={para} {...props} className={`${props.className} hover:brightness-95 dark:hover:brightness-125`}>{dentro}</Link> : <section {...props}>{dentro}</section>
 }
+
+const estiloNumero = 'block text-[clamp(1.75rem,3.6vw,2.75rem)] leading-none font-[850] tracking-tight'
 
 export function Resumo() {
   const { t, idioma } = usePreferencias()
   const { usuario } = useSessao()
-  const { banda: atual } = useBanda()
+  const { banda: atual, pode } = useBanda()
   const { dados, falhou, recarrega } = useBusca<Painel>(atual ? `/painel?banda=${atual.banda.id}` : '/painel')
-  const [hoje] = useState(() => new Date())
-  const mes = new Intl.DateTimeFormat(idioma, { month: 'long' }).format(hoje)
-  const { banda, proximo, caixa, repertorio, membros, vagasAbertas, candidaturas } = dados ?? {}
+  const [agora] = useState(() => new Date())
+  const saudacao = t.painel.saudacoes[agora.getHours() < 12 ? 0 : agora.getHours() < 18 ? 1 : 2]
+  const { banda, proximo, caixa, repertorio, membros, integrantes, vagas, candidaturas } = dados ?? {}
   const musicas = repertorio ? repertorio.novas + repertorio.emEstudo + repertorio.prontas : -1
 
-  const pessoas = membros != null && <Bloco cor={1} para="/banda" titulo={t.painel.membros} valor={membros} />
-  // Sem vagas nem candidatos, sobe para a linha de cima em vez de ocupar uma inteira
-  const sozinho = !vagasAbertas && !candidaturas
+  const atalhos: [boolean, string, LucideIcon, string][] = [
+    [pode('agenda'), '/agenda?novo=1', CalendarPlus, t.painel.marcarEnsaio],
+    [pode('financeiro'), '/caixa?novo=1', Wallet, t.painel.lancarCaixa],
+    [pode('repertorio'), '/repertorio?novo=1', Music, t.painel.adicionarMusica],
+  ]
+  const liberados = atual ? atalhos.filter(([libera]) => libera) : []
 
   return (
     <>
       <title>{`${t.painel.inicio} | Music Makers`}</title>
-      <h1 className="text-[clamp(2.5rem,6vw,4.5rem)]">{t.painel.oi} {usuario?.nome.split(' ')[0]}!</h1>
-      <p className="mt-3 mb-8 min-h-6 text-suave">
-        {banda && [banda.nome, banda.generoMusical, [banda.cidade, banda.estado].filter(Boolean).join(', ')].filter(Boolean).join(' · ')}
+      <h1 className="text-[clamp(2.25rem,5vw,3.75rem)]">{saudacao}, {usuario?.nome.split(' ')[0]}</h1>
+      <div className="mt-3 mb-7 flex min-h-8 flex-wrap items-center gap-2 text-suave">
+        {banda && atual && <>{banda.nome} <Etiqueta className="bg-(--t-selo) text-(--t-selo-tinta)">{atual.gestor ? t.painel.gestao : atual.funcao || t.conta.tipos.MUSICO}</Etiqueta></>}
         {dados && !banda && t.painel.semBanda}
-      </p>
+      </div>
       {falhou && <Falha tentar={recarrega} />}
       <Convites />
       {!dados && !falhou && <Carregando />}
       {dados && (
         <div className="grid grid-cols-1 gap-3">
           {proximo && (
-            <section className="surge flex flex-wrap items-end justify-between gap-x-6 gap-y-3 rounded-[28px] bg-destaque p-5 text-destaque-tinta sm:rounded-[32px] sm:p-6">
-              <div>
+            <section className="surge flex flex-wrap items-end justify-between gap-x-6 gap-y-5 rounded-[28px] bg-destaque p-5 text-destaque-tinta sm:rounded-[32px] sm:p-6">
+              <div className="min-w-0">
                 <h2 className="text-base !leading-snug !font-semibold !tracking-normal">{t.painel.proximo}</h2>
-                <strong className="mt-3 block text-[clamp(1.75rem,4vw,2.75rem)] leading-none font-[850] tracking-tight"><Link className="hover:underline" to={`/agenda/${proximo.id}`}>{nomeDoEvento(proximo, t)}</Link></strong>
-                <p className="mt-2">
+                <strong className={`${estiloNumero} mt-3`}><Link className="hover:underline" to={`/agenda/${proximo.id}`}>{nomeDoEvento(proximo, t)}</Link></strong>
+                <p className="mt-2 mb-4">
                   {diaPorExtenso(proximo.inicio, idioma)}, {hora(proximo.inicio, idioma)}
                   {proximo.local && ` · ${proximo.local}`}
                 </p>
+                <Confirmados evento={proximo} trilho="bg-black/25" barra="bg-white" />
               </div>
               <div className="max-sm:w-full">
                 <p className="mb-2 font-semibold">{t.agenda.responda}</p>
@@ -83,30 +82,60 @@ export function Resumo() {
           )}
           {atual?.gestor && (musicas === 0 || membros === 1) && (
             <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-              {musicas === 0 && <Opcao Icone={Music} nome={t.painel.primeiraMusica} texto={t.painel.primeiraMusicaTexto} para="/repertorio" />}
+              {musicas === 0 && <Opcao Icone={Music} nome={t.painel.primeiraMusica} texto={t.painel.primeiraMusicaTexto} para="/repertorio?novo=1" />}
               {membros === 1 && <Opcao Icone={UserPlus} nome={t.painel.chameBanda} texto={t.painel.chameBandaTexto} para="/banda" />}
             </div>
           )}
-          <div className="flex flex-wrap gap-3 empty:hidden">
+          {liberados.length > 0 && (
+            <nav aria-label={t.painel.atalhos} className="grid auto-cols-fr grid-flow-col gap-3">
+              {liberados.map(([, para, Icone, nome]) => (
+                <Link key={para} to={para} className="flex min-h-14 items-center justify-center gap-2.5 rounded-[24px] bg-aba px-3 py-3 text-center font-bold transition-[filter] hover:brightness-95 max-sm:flex-col max-sm:gap-1.5 max-sm:text-[14px] max-sm:leading-tight dark:hover:brightness-125">
+                  <Icone size={20} className="shrink-0" /> {nome}
+                </Link>
+              ))}
+            </nav>
+          )}
+          <div className="grid grid-cols-1 gap-3 empty:hidden md:auto-cols-fr md:grid-flow-col">
             {caixa && (
-              <Bloco cor={2} largo para="/caixa" titulo={`${t.painel.saldo} ${mes}`} valor={reaisCurto(caixa.entradas - caixa.saidas, idioma)}>
-                {t.painel.entrou} {reais(caixa.entradas, idioma)}, {t.painel.saiu} {reais(caixa.saidas, idioma)}
-                {caixa.pendentes > 0 && `. ${t.painel.pendentes}: ${caixa.pendentes}`}
+              <Bloco para="/caixa" titulo={`${t.painel.saldo} ${new Intl.DateTimeFormat(idioma, { month: 'long' }).format(agora)}`} className="bg-(--s2) text-(--i2)">
+                <strong className={estiloNumero} title={reais(caixa.entradas - caixa.saidas, idioma)}>{reaisCurto(caixa.entradas - caixa.saidas, idioma)}</strong>
+                <dl className="mt-auto flex flex-wrap gap-x-6 gap-y-2">
+                  {([[t.painel.entrou, reaisCurto(caixa.entradas, idioma)], [t.painel.saiu, reaisCurto(caixa.saidas, idioma)], [t.painel.pendentes, caixa.pendentes]] as const).map(([nome, valor]) => (
+                    <div key={nome}><dt className="text-[15px] opacity-75">{nome}</dt><dd className="font-bold whitespace-nowrap">{valor}</dd></div>
+                  ))}
+                </dl>
               </Bloco>
             )}
             {repertorio && musicas > 0 && (
-              <Bloco cor={3} largo para="/repertorio" titulo={t.painel.prontas} valor={`${repertorio.prontas} / ${musicas}`}>
-                {t.painel.emEstudo}: {repertorio.emEstudo}. {t.painel.novas}: {repertorio.novas}
+              <Bloco para="/repertorio" titulo={t.painel.prontas} className="bg-(--s3) text-(--i3)">
+                <strong className={estiloNumero}>{repertorio.prontas} {t.agenda.de} {musicas}</strong>
+                <div className="h-3 overflow-hidden rounded-full bg-tinta/15"><i className="block h-full rounded-full bg-entrada" style={{ width: `${(repertorio.prontas / musicas) * 100}%` }} /></div>
+                <p className="mt-auto opacity-80">{t.painel.emEstudo}: {repertorio.emEstudo} · {t.painel.novas}: {repertorio.novas}</p>
               </Bloco>
             )}
-            {sozinho && pessoas}
           </div>
-          <div className="flex flex-wrap gap-3 empty:hidden">
-            {!sozinho && pessoas}
-            {Boolean(vagasAbertas) && <Bloco cor={4} para="/vagas?aba=banda" titulo={t.painel.vagas} valor={vagasAbertas} />}
-            {Boolean(candidaturas) && (
-              <Bloco cor={1} para={`/vagas?aba=${banda ? 'banda' : 'minhas'}`} titulo={banda ? t.painel.candidatos : t.painel.minhasCandidaturas} valor={candidaturas} />
+          <div className="grid grid-cols-1 gap-3 empty:hidden md:auto-cols-fr md:grid-flow-col">
+            {integrantes && (
+              <Bloco para="/banda" titulo={t.painel.membros}>
+                <div className="flex items-center gap-3">
+                  <span className="flex -space-x-2.5">{integrantes.map((p, i) => <Foto key={i} foto={p.foto} className="size-11 ring-3 ring-aba" />)}</span>
+                  <b className="text-xl">{membros}</b>
+                </div>
+              </Bloco>
             )}
+            {vagas && vagas.length > 0 && (
+              <Bloco para="/vagas?aba=banda" titulo={t.painel.vagas}>
+                <ul className="grid grid-cols-1 gap-1.5">
+                  {vagas.slice(0, 3).map((v) => (
+                    <li key={v.id} className="flex items-center justify-between gap-3">
+                      <b className="min-w-0 truncate">{v.titulo}</b>
+                      {v.pendentes > 0 && <Etiqueta className="bg-(--t-selo) text-(--t-selo-tinta)">{v.pendentes} {v.pendentes === 1 ? t.painel.candidato : t.painel.candidatos}</Etiqueta>}
+                    </li>
+                  ))}
+                </ul>
+              </Bloco>
+            )}
+            {!banda && Boolean(candidaturas) && <Bloco para="/vagas?aba=minhas" titulo={t.painel.minhasCandidaturas}><strong className={estiloNumero}>{candidaturas}</strong></Bloco>}
           </div>
           {banda && !proximo && !caixa && !repertorio && membros == null && <p className="text-suave">{t.painel.nadaLiberado}</p>}
         </div>

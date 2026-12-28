@@ -4,8 +4,9 @@ import { Link } from 'react-router'
 import { agora, chave, diaDe, diaPorExtenso, somaDias } from '../agenda/datas'
 import { api, tenta, type Lancamento } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
+import { useNovo } from '../api/useNovo'
 import { useBanda } from '../banda/contexto'
-import { Anexar, Arquivos } from '../componentes/Arquivos'
+import { Anexos } from '../componentes/Arquivos'
 import { BotaoIcone } from '../componentes/BotaoIcone'
 import { Carregando } from '../componentes/Carregando'
 import { CampoData } from '../componentes/DataHora'
@@ -42,6 +43,7 @@ export function Caixa() {
   const [soPendentes, setSoPendentes] = useState(false)
   const [editando, setEditando] = useState<Lancamento | 'novo'>()
   const [excluindo, setExcluindo] = useState<Lancamento>()
+  const [novo, fechaNovo] = useNovo()
   const filtro = new URLSearchParams({ ...(de && { de }), ...(ate && { ate }) })
   const { dados, falhou, recarrega } = useBusca<Lancamento[]>(banda ? `/financeiro/banda/${banda.banda.id}?${filtro}` : null)
 
@@ -69,7 +71,7 @@ export function Caixa() {
 
   return (
     <>
-      <Titulo texto={t.caixa.titulo} descricao={t.caixa.sobre}>
+      <Titulo texto={t.caixa.titulo}>
         {lancar}
       </Titulo>
       {falhou && <Falha tentar={recarrega} />}
@@ -160,13 +162,12 @@ export function Caixa() {
                       <div className="flex items-center justify-between max-sm:w-full">
                         <Situacao lancamento={l} />
                         <div className="-mr-2 flex">
-                          <Anexar dono={l.id} alvo={l.descricao || l.categoria} comprovante />
+                          <Anexos arquivos={l.arquivos} dono={l.id} alvo={l.descricao || l.categoria} comprovante />
                           <BotaoIcone nome={t.agenda.editar} alvo={l.descricao || l.categoria} Icone={Pencil} aoClicar={() => setEditando(l)} />
                           <BotaoIcone nome={t.agenda.excluir} alvo={l.descricao || l.categoria} Icone={Trash2} aoClicar={() => setExcluindo(l)} />
                         </div>
                       </div>
                     </div>
-                    {l.arquivos.length > 0 && <div className="mt-1 sm:ml-14"><Arquivos arquivos={l.arquivos} dono={l.id} comprovante /></div>}
                   </li>
                 ))}
               </ul>
@@ -175,7 +176,16 @@ export function Caixa() {
           {lista?.length === 0 && <Vazio Icone={Wallet} texto={dados?.length ? t.caixa.vazio : t.caixa.semNada}>{!dados?.length && lancar}</Vazio>}
         </div>
       </div>
-      {editando && banda && <FormularioLancamento bandaId={banda.banda.id} lancamento={editando === 'novo' ? undefined : editando} aoFechar={() => setEditando(undefined)} />}
+      {(editando || novo) && banda && (
+        <FormularioLancamento
+          bandaId={banda.banda.id}
+          lancamento={editando === 'novo' ? undefined : editando}
+          aoFechar={() => {
+            setEditando(undefined)
+            if (novo) fechaNovo()
+          }}
+        />
+      )}
       {excluindo && (
         <Excluir
           nome={t.caixa.excluir}

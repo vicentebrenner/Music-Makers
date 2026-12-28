@@ -25,6 +25,7 @@ class BandaCompletaTest extends ApiTest {
 
         var musico = conta("MUSICO");
         long membro = entrarNaBanda(gestor, banda, musico);
+        assertThat(chamar("GET", "/eventos/" + show, musico, null).exige(200).id("$.eventos[0].musicas")).isEqualTo(3);
         var visto = chamar("GET", "/eventos/" + show + "/setlist", musico, null).exige(200);
         assertThat(visto.<Integer>get("$.musicas[1].duracao")).isEqualTo(215);
         assertThat(visto.<Object>get("$.musicas[1].arquivos")).isNull();

@@ -28,7 +28,7 @@ export function PaginaVaga() {
 
   return (
     <>
-      <Voltar para="/vagas" nome={t.vagas.titulo} />
+      <div className="mb-4"><Voltar para="/vagas" nome={t.vagas.titulo} /></div>
       {sumiu ? <Vazio Icone={Megaphone} texto={t.vagas.sumiu} /> : falhou && <Falha tentar={recarrega} />}
       {!vaga && !falhou && <Carregando quantos={1} className="" />}
       {vaga && (

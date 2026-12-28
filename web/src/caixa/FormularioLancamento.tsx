@@ -112,7 +112,7 @@ export function FormularioLancamento({ bandaId, lancamento, evento = lancamento?
             <input className="sr-only" tabIndex={-1} aria-hidden="true" required name="categoria" value={categoria} onChange={() => {}} />
           )}
         </fieldset>
-        {!lancamento && <CampoArquivo rotulo={t.caixa.comprovante} required={false} onChange={(e) => setTemArquivo(!!e.target.files?.length)} />}
+        {!lancamento && <CampoArquivo comprovante rotulo={t.caixa.comprovante} required={false} aoEscolher={setTemArquivo} />}
       </Formulario>
     </Janela>
   )

@@ -30,7 +30,7 @@ public class MembroService {
     @Transactional(readOnly = true)
     public List<MinhaBandaResponse> minhasBandas() {
         return membroRepository.findByUsuarioIdOrderById(autorizacao.usuarioAtual().getId()).stream()
-                .map(m -> new MinhaBandaResponse(BandaResumo.de(m.getBanda()), autorizacao.ehGestor(m), permissoes.liberados(m))).toList();
+                .map(m -> new MinhaBandaResponse(BandaResumo.de(m.getBanda()), autorizacao.ehGestor(m), m.getFuncao(), permissoes.liberados(m))).toList();
     }
 
     // Sem o módulo membros, a pessoa vê só a si mesma.

@@ -58,7 +58,7 @@ export function Configuracoes() {
 
   return (
     <>
-      <Titulo texto={t.painel.configuracoes} descricao={t.config.sobre} />
+      <Titulo texto={t.painel.configuracoes} />
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         <Cartao titulo={t.config.tema} texto={t.config.temaTexto}>
           <Escolha className="bg-fundo" rotulo={t.config.tema} atual={temaEscolhido} opcoes={[['sistema', t.config.sistema], ['claro', t.config.claro], ['escuro', t.config.escuro]]} aoEscolher={escolheTema} />

@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react'
+import { Check, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { api, ErroApi, type DadosCache, type Evento } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
@@ -26,6 +26,15 @@ export function Cache({ evento, bandaId }: { evento: Evento; bandaId: number }) 
     void memoria.invalidateQueries()
   }
 
+  // Sem nada lançado, um R$ 0,00 grande só confunde
+  if (podeEditar && !dados.entrou && !dados.gastos && partes.length === 0) {
+    return (
+      <>
+        <button className={`${estiloLeve} min-h-14 w-full bg-aba`} onClick={() => setLancando(true)}><Wallet size={19} /> {t.show.lancarCache}</button>
+        {lancando && <FormularioLancamento bandaId={bandaId} evento={evento} aoFechar={() => setLancando(false)} />}
+      </>
+    )
+  }
   return (
     <section className="rounded-[28px] bg-(--s2) p-5 text-(--i2)">
       <h2 className="text-3xl">{podeEditar ? t.show.cache : t.show.minhaParte}</h2>

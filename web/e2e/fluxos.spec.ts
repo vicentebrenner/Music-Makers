@@ -12,12 +12,8 @@ const escolhe = async (page: Page, campo: string, opcao: string) => {
   await page.getByRole('option', { name: opcao, exact: true }).click()
 }
 
-// O show da demonstração é daqui a 6 dias. No fim do mês, ele cai no mês seguinte
-const mostraFestival = async (page: Page) => {
-  const mes = (dias: number) => new Date(Date.now() + dias * 86_400_000).toLocaleDateString('sv', { timeZone: 'America/Sao_Paulo' }).slice(0, 7)
-  if (mes(0) !== mes(6)) await page.getByRole('button', { name: 'Próximo mês' }).click()
-  await expect(page.getByRole('heading', { name: 'Festival de Verão' })).toBeVisible()
-}
+// O show da demonstração é daqui a 6 dias, então está sempre nos próximos
+const mostraFestival = (page: Page) => expect(page.getByRole('heading', { name: 'Festival de Verão' })).toBeVisible()
 
 test.describe('sem conta', () => {
   test.use({ storageState: { cookies: [], origins: [] } })
@@ -253,6 +249,40 @@ test.describe('sem conta', () => {
 
     const banda = { id: 7, nome: 'Banda Teste', generoMusical: 'Rock, MPB', descricao: null, cidade: 'Montenegro', estado: 'RS', contato: null, foto: null }
 
+    test('repertório toca o áudio, mostra a capa e ordena', async ({ page }) => {
+      const base = { status: 'NOVA', tom: null, bpm: null, link: null, arquivos: [] }
+      const musicas = [
+        { ...base, id: 1, nome: 'Aquarela', origem: 'Zeca', duracao: 300, capa: '0123456789abcdef0123456789abcdef' },
+        { ...base, id: 2, nome: 'Bolero', origem: 'Ana', duracao: 100, capa: null, status: 'PRONTA', arquivos: [{ id: 9, tipo: 'AUDIO', nome: 'bolero.mp3', tamanho: 10, instrumento: null, meu: true }] },
+      ]
+      // Um segundo de silêncio
+      const som = Buffer.alloc(44 + 8000)
+      som.write('RIFF', 0); som.writeUInt32LE(36 + 8000, 4); som.write('WAVEfmt ', 8); som.writeUInt32LE(16, 16); som.writeUInt16LE(1, 20); som.writeUInt16LE(1, 22)
+      som.writeUInt32LE(8000, 24); som.writeUInt32LE(8000, 28); som.writeUInt16LE(1, 32); som.writeUInt16LE(8, 34); som.write('data', 36); som.writeUInt32LE(8000, 40); som.fill(128, 44)
+      await page.route('**/api/**', (rota) => rota.fulfill({ json: [] }))
+      await page.route('**/api/avisos', (rota) => rota.fulfill({ json: { naoLidos: 0, avisos: [] } }))
+      await page.route('**/api/sessao', (rota) => rota.fulfill({ json: { ...conta, aceitouTermos: true, senhaPropria: true } }))
+      await page.route('**/api/bandas', (rota) => rota.fulfill({ json: [{ banda, gestor: true, funcao: null, modulos: ['agenda', 'financeiro', 'membros', 'repertorio'] }] }))
+      await page.route('**/api/musicas/banda/7', (rota) => rota.fulfill({ json: musicas }))
+      await page.route('https://cdn-images.dzcdn.net/**', (rota) => rota.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg"/>' }))
+      await page.route('**/api/arquivos/9/conteudo', (rota) => rota.fulfill({ contentType: 'audio/wav', body: som }))
+      await page.goto('/repertorio')
+      const nomes = page.locator('main li h2')
+      await expect(nomes).toHaveText(['Aquarela', 'Bolero'])
+      await expect(page.locator('main li img')).toHaveAttribute('src', /cover\/0123456789abcdef/)
+      await escolhe(page, 'Ordenar por', 'Duração')
+      await expect(nomes).toHaveText(['Bolero', 'Aquarela'])
+      await page.getByRole('button', { name: 'Tocar: Bolero' }).click()
+      await expect(page.getByRole('button', { name: 'Pausar: Bolero' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Tocar: Bolero' })).toBeVisible()
+      await semFalhasDeAcessibilidade(page)
+      await page.goto('/painel')
+      await page.getByRole('navigation', { name: 'Atalhos' }).getByRole('link', { name: 'Adicionar música' }).click()
+      await expect(page.getByRole('dialog', { name: 'Nova música' })).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(page).toHaveURL(/repertorio$/)
+    })
+
     test('convite do sininho abre por cima da tela e entra na banda', async ({ page }) => {
       const pedidos: string[] = []
       let pendentes = [{ id: 3, banda, usuarioGestor: { id: 2, nome: 'Marina Costa' }, status: 'PENDENTE' }]
@@ -457,18 +487,19 @@ test('demonstração mostra a banda e não deixa mudar nada', async ({ page }) =
   await expect(page.getByText('Paradise City')).toBeVisible()
   await semFalhasDeAcessibilidade(page)
   // Quem canta vê a letra e o que é de todos; o resto fica a um toque
-  const musica = page.getByRole('listitem').filter({ hasText: 'Paradise City' }).first()
-  await expect(musica.getByRole('button', { name: 'Letra · Vocal: letra.pdf', exact: true })).toBeVisible()
-  await expect(musica.getByText('Tablatura · Guitarra')).toBeHidden()
+  await page.getByRole('button', { name: '5 arquivos: Paradise City' }).click()
+  const arquivos = page.getByRole('dialog', { name: 'Paradise City' })
+  await expect(arquivos.getByText('Tablatura · Guitarra')).toBeHidden()
+  await semFalhasDeAcessibilidade(page)
   const [pdf] = await Promise.all([
     page.context().waitForEvent('response', (r) => r.url().includes('/demo/letra.pdf?musica=')),
-    musica.getByRole('button', { name: 'Letra · Vocal: letra.pdf', exact: true }).click(),
+    arquivos.getByRole('button', { name: 'Letra · Vocal: letra.pdf', exact: true }).click(),
   ])
   expect(pdf.status()).toBe(200)
   expect(pdf.headers()['content-type']).toBe('application/pdf')
   await page.bringToFront()
-  await musica.getByRole('button', { name: /^Dos outros/ }).click()
-  await expect(musica.getByText('Tablatura · Guitarra')).toBeVisible()
+  await arquivos.getByRole('button', { name: /^Dos outros/ }).click()
+  await expect(arquivos.getByText('Tablatura · Guitarra')).toBeVisible()
   await page.goto('/caixa')
   await expect(page.getByText('Cordas e baquetas')).toBeVisible()
   await semFalhasDeAcessibilidade(page)
@@ -504,7 +535,7 @@ test('histórico mostra quem mexeu e filtra por tela e pessoa', async ({ page })
 test('modo palco passa as músicas e volta com o botão do navegador', async ({ page }) => {
   await page.goto('/agenda')
   await mostraFestival(page)
-  await page.getByRole('link', { name: 'Setlist e cachê' }).first().click()
+  await page.getByRole('link', { name: /^Setlist, 5 músicas/ }).first().click()
   await page.getByRole('button', { name: 'Modo palco' }).click()
   const palco = page.getByRole('dialog', { name: 'Modo palco' })
   await expect(palco.getByRole('heading')).toHaveText('Welcome to the Jungle')
@@ -512,6 +543,14 @@ test('modo palco passa as músicas e volta com o botão do navegador', async ({ 
   await semFalhasDeAcessibilidade(page)
   await palco.getByRole('button', { name: 'Próxima música' }).click()
   await expect(palco.getByRole('heading')).toHaveText('Sweet Child O\' Mine')
+  // Cada pessoa esconde o que não usa
+  await expect(palco.getByText('Tom', { exact: true })).toBeVisible()
+  await palco.getByRole('button', { name: 'Editar' }).click()
+  await palco.getByRole('switch', { name: 'Tom' }).click()
+  await semFalhasDeAcessibilidade(page)
+  await page.keyboard.press('Escape')
+  await expect(palco.getByText('Tom', { exact: true })).toBeHidden()
+  await expect(palco.getByRole('timer')).toBeVisible()
   await page.goBack()
   await expect(palco).toBeHidden()
   await expect(page.getByRole('heading', { name: 'Setlist' })).toBeVisible()
@@ -642,7 +681,7 @@ test('sair apaga o que estava guardado no aparelho', async ({ browser }) => {
 test('nome da música sugere e preenche o resto', async ({ page }) => {
   await page.route('**/api/musicas/busca**', (rota) =>
     rota.fulfill({ json: [
-      { id: 1, nome: 'Tempo Perdido', artista: 'Legião Urbana', duracao: 300, link: 'https://www.deezer.com/track/1' },
+      { id: 1, nome: 'Tempo Perdido', artista: 'Legião Urbana', duracao: 300, link: 'https://www.deezer.com/track/1', capa: null },
       { id: 2, nome: 'Tempo Perdido (Ao Vivo)', artista: 'Legião Urbana', duracao: 250, link: 'https://www.deezer.com/track/2' },
     ] }))
   await page.route('**/api/musicas/busca/1/andamento', (rota) => rota.fulfill({ json: 93 }))
@@ -656,7 +695,7 @@ test('nome da música sugere e preenche o resto', async ({ page }) => {
   await expect(nome).toHaveValue('Tempo Perdido')
   await expect(nova.getByLabel('Artista')).toHaveValue('Legião Urbana')
   await expect(nova.getByLabel('Duração')).toHaveValue('5:00')
-  await expect(nova.getByLabel('BPM')).toHaveValue('93')
+  await expect(nova.getByLabel('Batida')).toHaveValue('93')
   await nome.fill('tempo perd')
   await expect(nova.getByRole('listbox').getByRole('option')).toHaveCount(2)
   await semFalhasDeAcessibilidade(page)
@@ -668,7 +707,7 @@ test('nome da música sugere e preenche o resto', async ({ page }) => {
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('Enter')
   await expect(nova.getByLabel('Duração')).toHaveValue('4:10')
-  await expect(nova.getByLabel('BPM')).toHaveValue('')
+  await expect(nova.getByLabel('Batida')).toHaveValue('')
   await expect(nova.getByLabel('Link')).toHaveValue('https://www.deezer.com/track/2')
 })
 
@@ -688,7 +727,7 @@ test('agenda mostra os feriados e vagas oferecem aviso', async ({ page }) => {
   await page.goto('/agenda')
   await expect(page.getByRole('list', { name: 'Feriados do mês' }).getByRole('listitem')).toHaveText(['8, Carnaval', '9, Carnaval'])
   await page.getByRole('button', { name: /9 de fevereiro, Carnaval/ }).click()
-  await expect(page.locator('b').filter({ hasText: /^Carnaval$/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Terça-feira, 9 de fevereiro · Carnaval' })).toBeVisible()
   await semFalhasDeAcessibilidade(page)
   await page.goto('/vagas?aba=procurar')
   await page.getByRole('button', { name: 'Me avise' }).click()

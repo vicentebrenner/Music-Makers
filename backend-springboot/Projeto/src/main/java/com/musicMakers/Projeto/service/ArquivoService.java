@@ -29,6 +29,9 @@ import java.util.UUID;
 public class ArquivoService {
 
     private static final Map<String, String> EXTENSOES = Map.of("application/pdf", "pdf", "image/jpeg", "jpg", "image/png", "png", "image/webp", "webp");
+    private static final Map<String, String> AUDIOS = Map.of("audio/mpeg", "mp3", "audio/mp4", "m4a");
+    // Áudio vai até 15 MB; o resto, até 10
+    private static final long MAXIMO = 10L * 1024 * 1024;
     // Os exemplos da demonstração já vêm com o site, fora do armazenamento.
     static final String DEMONSTRACAO = "/demo/";
     private static final int POR_DONO = 20;
@@ -44,8 +47,10 @@ public class ArquivoService {
 
     @Transactional
     public LinkArquivoResponse criar(ArquivoRequest dados) {
-        String extensao = EXTENSOES.get(dados.formato());
-        if (extensao == null) throw ApiException.invalido("Envie um PDF ou uma imagem.");
+        boolean audio = dados.tipo() == Arquivo.Tipo.AUDIO;
+        String extensao = (audio ? AUDIOS : EXTENSOES).get(dados.formato());
+        if (extensao == null) throw ApiException.invalido(audio ? "Envie um áudio em MP3 ou M4A." : "Envie um PDF ou uma imagem.");
+        if (!audio && dados.tamanho() > MAXIMO) throw ApiException.invalido("O arquivo pode ter até 10 MB.");
         Arquivo arquivo = new Arquivo();
         if (dados.tipo() == Arquivo.Tipo.COMPROVANTE) {
             arquivo.setLancamento(financeiroRepository.findById(dados.donoId()).orElseThrow(() -> ApiException.naoEncontrado("Lançamento não encontrado.")));
@@ -78,7 +83,7 @@ public class ArquivoService {
         Arquivo arquivo = carregar(id);
         if (!arquivo.isPronto()) {
             byte[] inicio = armazenamento.inicio(arquivo.getChave(), arquivo.getTamanho());
-            if (!conteudoConfere(arquivo.getFormato(), inicio)) throw ApiException.invalido("O arquivo não chegou inteiro ou não é um PDF ou imagem.");
+            if (!conteudoConfere(arquivo.getFormato(), inicio)) throw ApiException.invalido("O arquivo não chegou inteiro ou não é do tipo que parece.");
             arquivo.setPronto(true);
             registrar(arquivo, Tipo.ARQUIVO_ENVIADO, Tipo.COMPROVANTE_ENVIADO);
         }
@@ -133,6 +138,8 @@ public class ArquivoService {
         return switch (formato) {
             case "application/pdf" -> texto.startsWith("%PDF-");
             case "image/jpeg" -> texto.startsWith("\u00ff\u00d8\u00ff");
+            case "audio/mpeg" -> texto.startsWith("ID3") || inicio.length > 1 && (inicio[0] & 0xFF) == 0xFF && (inicio[1] & 0xE0) == 0xE0;
+            case "audio/mp4" -> texto.startsWith("ftyp", 4);
             case "image/png" -> texto.startsWith("\u0089PNG");
             default -> texto.startsWith("RIFF") && texto.endsWith("WEBP");
         };

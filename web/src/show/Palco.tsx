@@ -1,10 +1,18 @@
-import { ChevronLeft, ChevronRight, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
-import type { Musica } from '../api/cliente'
+import { ChevronLeft, ChevronRight, SlidersHorizontal, X } from 'lucide-react'
+import { useEffect, useRef, useState, type SyntheticEvent } from 'react'
+import { agora } from '../agenda/datas'
+import { api, type Musica } from '../api/cliente'
 import { Arquivos } from '../componentes/Arquivos'
-import { BotaoIcone } from '../componentes/BotaoIcone'
+import { Janela } from '../componentes/Janela'
+import { Liga } from '../componentes/Liga'
+import { Simbolo } from '../componentes/Logo'
+import { Player } from '../componentes/Player'
+import { useSessao } from '../conta/contexto'
 import { usePreferencias } from '../preferencias/contexto'
 import { tempo } from '../repertorio/tempo'
+
+const PARTES = ['TOM', 'BATIDA', 'DURACAO', 'CIFRA', 'PLAYER', 'RELOGIO', 'SEGUIR'] as const
+type Parte = (typeof PARTES)[number]
 
 // Sem isto a tela do celular apaga no meio da música
 function useTelaAcesa() {
@@ -26,11 +34,37 @@ function useTelaAcesa() {
   }, [])
 }
 
-export function Palco({ musicas, aoFechar }: { musicas: Musica[]; aoFechar: () => void }) {
+// Cada pessoa esconde o que não usa. A escolha fica na conta; na demonstração, só na tela
+function useEscondidos() {
+  const { usuario, atualiza } = useSessao()
+  const [escondidos, setEscondidos] = useState(() => (usuario?.palcoEscondido || '').split(',').filter(Boolean) as Parte[])
+  const muda = (parte: Parte, mostra: boolean) => {
+    const novos = mostra ? escondidos.filter((p) => p !== parte) : [...escondidos, parte]
+    setEscondidos(novos)
+    if (!usuario?.demonstracao) api('PUT', '/conta/preferencias', { palcoEscondido: novos.join() }).then(atualiza, () => {})
+  }
+  return [(parte: Parte) => !escondidos.includes(parte), muda] as const
+}
+
+// Conta do começo do show, ou de quando o palco abriu, se ainda não for a hora
+function Relogio({ inicio }: { inicio: string }) {
+  const { t } = usePreferencias()
+  const [desde] = useState(() => (inicio.slice(0, 10) === agora().slice(0, 10) && inicio <= agora() ? Date.parse(`${inicio}-03:00`) : Date.now()))
+  const [passou, setPassou] = useState(() => Date.now() - desde)
+  useEffect(() => {
+    const relogio = setInterval(() => setPassou(Date.now() - desde), 1000)
+    return () => clearInterval(relogio)
+  }, [desde])
+  return <span className="text-xl font-bold tabular-nums" role="timer" aria-label={t.palco.partes.RELOGIO}>{tempo(Math.max(0, Math.floor(passou / 1000)))}</span>
+}
+
+export function Palco({ musicas, inicio, aoFechar }: { musicas: Musica[]; inicio: string; aoFechar: () => void }) {
   const { t } = usePreferencias()
   const janela = useRef<HTMLDialogElement>(null)
   const toque = useRef(0)
   const [posicao, setPosicao] = useState(0)
+  const [editando, setEditando] = useState(false)
+  const [mostra, muda] = useEscondidos()
   useTelaAcesa()
   useEffect(() => {
     if (!janela.current!.open) janela.current!.showModal()
@@ -39,51 +73,69 @@ export function Palco({ musicas, aoFechar }: { musicas: Musica[]; aoFechar: () =
   const atual = musicas[Math.min(posicao, musicas.length - 1)]
   const seguinte = musicas[posicao + 1]
   const anda = (passo: number) => setPosicao(Math.max(0, Math.min(musicas.length - 1, posicao + passo)))
-  const estiloSeta = 'grid h-[clamp(52px,14vh,80px)] flex-1 place-items-center rounded-[28px] bg-aba transition-opacity disabled:opacity-25'
+  const audio = atual.arquivos?.find((a) => a.tipo === 'AUDIO')
+  const papeis = atual.arquivos?.filter((a) => a.tipo !== 'AUDIO') ?? []
+  // Mexer na barra de tempo não pode trocar de música
+  const naBarra = (e: SyntheticEvent) => editando || (e.target as HTMLElement).matches('input')
+
+  const dados: [Parte, string, string | number | null | 0][] = [['TOM', t.repertorio.tom, atual.tom], ['BATIDA', t.repertorio.batida, atual.bpm], ['DURACAO', t.repertorio.duracao, atual.duracao && tempo(atual.duracao)]]
+  const estiloSeta = 'flex h-[clamp(52px,10vh,64px)] flex-1 items-center justify-center gap-2 rounded-[24px] bg-aba text-xl font-bold transition-opacity disabled:opacity-25'
 
   return (
     <dialog
       ref={janela}
       aria-label={t.show.palco}
       data-tema="escuro"
-      onClose={aoFechar}
+      onClose={(e) => e.target === e.currentTarget && aoFechar()}
       onKeyDown={(e) => {
+        if (naBarra(e)) return
         if (e.key === 'ArrowRight') anda(1)
         if (e.key === 'ArrowLeft') anda(-1)
       }}
-      onTouchStart={(e) => { toque.current = e.touches[0].clientX }}
+      onTouchStart={(e) => { toque.current = naBarra(e) ? NaN : e.touches[0].clientX }}
       onTouchEnd={(e) => {
         const andou = e.changedTouches[0].clientX - toque.current
         if (Math.abs(andou) > 70) anda(andou < 0 ? 1 : -1)
       }}
       className="m-0 h-dvh max-h-none w-full max-w-none bg-black text-tinta"
     >
-      <div className="flex min-h-full flex-col gap-[min(1.5rem,3vh)] p-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8">
-        <div className="flex items-center justify-between gap-4 text-suave">
-          <b className="text-xl tabular-nums">{posicao + 1} {t.agenda.de} {musicas.length}</b>
-          <BotaoIcone nome={t.show.sairDoPalco} Icone={X} className="!size-14 bg-aba text-tinta" aoClicar={() => janela.current?.close()} />
+      <div className="flex min-h-full flex-col gap-[min(1.5rem,3vh)] p-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8">
+        <div className="flex items-center gap-3">
+          <Simbolo className="size-8" />
+          <span className="text-[15px] font-bold text-suave max-sm:hidden">Music Makers</span>
+          <b className="text-lg text-suave tabular-nums">{posicao + 1} {t.agenda.de} {musicas.length}</b>
+          <span className="mx-auto">{mostra('RELOGIO') && <Relogio inicio={inicio} />}</span>
+          <button className="inline-flex min-h-12 items-center gap-2 rounded-full px-3 font-bold text-suave" aria-label={t.palco.editar} onClick={() => setEditando(true)}><SlidersHorizontal size={20} /> <span className="max-sm:hidden">{t.palco.editar}</span></button>
+          <button className="-mr-2 grid size-14 shrink-0 place-items-center" aria-label={t.show.sairDoPalco} title={t.show.sairDoPalco} onClick={() => janela.current?.close()}><X size={34} /></button>
         </div>
-        <div key={atual.id} className="surge my-auto grid justify-items-start gap-[min(1.5rem,3vh)]">
-          <h2 className="text-[clamp(2.5rem,min(13vw,24vh),9rem)] break-words hyphens-auto" aria-live="polite">{atual.nome}</h2>
-          <ul className="flex flex-wrap items-center gap-x-8 gap-y-3 text-[clamp(1.5rem,min(5vw,9vh),3rem)] font-bold">
-            {atual.tom && <li className="rounded-3xl bg-destaque px-5 py-1 text-destaque-tinta">{atual.tom}</li>}
-            {atual.bpm && (
-              <li className="flex items-center gap-3">
-                <i className="batida size-5 rounded-full bg-entrada" style={{ animationDuration: `${60 / atual.bpm}s` }} /> {atual.bpm} BPM
-              </li>
-            )}
-            {atual.duracao && <li className="text-suave tabular-nums">{tempo(atual.duracao)}</li>}
-          </ul>
-          {atual.arquivos && atual.arquivos.length > 0 && <div className="[&_li]:rounded-full [&_li]:!bg-aba [&_li]:!text-lg"><Arquivos arquivos={atual.arquivos} /></div>}
+        <div key={atual.id} className="surge my-auto grid grid-cols-1 justify-items-start gap-[min(1.75rem,3vh)]">
+          <h2 className="max-w-full text-[clamp(2.25rem,min(11vw,20vh),7.5rem)] break-words hyphens-auto" aria-live="polite">{atual.nome}</h2>
+          <dl className="flex flex-wrap items-end gap-x-10 gap-y-3 empty:hidden">
+            {dados.filter(([parte, , valor]) => valor && mostra(parte)).map(([parte, nome, valor]) => (
+              <div key={parte}>
+                <dt className="text-lg text-suave">{nome}</dt>
+                <dd className="flex items-center gap-3 text-[clamp(1.5rem,min(5vw,9vh),3rem)] leading-tight font-[850] tabular-nums">
+                  {parte === 'BATIDA' && <i className="batida size-4 rounded-full bg-entrada" style={{ animationDuration: `${60 / Number(valor)}s` }} />} {valor}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          {audio && mostra('PLAYER') && <Player key={audio.id} completo arquivo={audio} nome={atual.nome} className="size-16 bg-destaque text-destaque-tinta" />}
+          {papeis.length > 0 && mostra('CIFRA') && <div className="[&_li]:rounded-full [&_li]:!bg-aba [&_li]:!text-lg"><Arquivos arquivos={papeis} /></div>}
         </div>
         <div>
-          <p className="mb-[min(1rem,2vh)] truncate text-xl text-suave">{seguinte ? <>{t.show.aSeguir} <b className="text-tinta">{seguinte.nome}</b></> : t.show.ultima}</p>
+          {mostra('SEGUIR') && <p className="mb-[min(1rem,2vh)] truncate text-xl text-suave">{seguinte ? <>{t.show.aSeguir} <b className="text-tinta">{seguinte.nome}</b></> : t.show.ultima}</p>}
           <div className="flex gap-3">
-            <button className={estiloSeta} aria-label={t.show.anterior} title={t.show.anterior} disabled={posicao === 0} onClick={() => anda(-1)}><ChevronLeft size={40} /></button>
-            <button className={estiloSeta} aria-label={t.show.proxima} title={t.show.proxima} disabled={!seguinte} onClick={() => anda(1)}><ChevronRight size={40} /></button>
+            <button className={estiloSeta} aria-label={t.show.anterior} disabled={posicao === 0} onClick={() => anda(-1)}><ChevronLeft size={28} /> {t.palco.anterior}</button>
+            <button className={estiloSeta} aria-label={t.show.proxima} disabled={!seguinte} onClick={() => anda(1)}>{t.palco.proxima} <ChevronRight size={28} /></button>
           </div>
         </div>
       </div>
+      {editando && (
+        <Janela titulo={t.palco.oQueMostrar} aoFechar={() => setEditando(false)}>
+          {PARTES.map((parte) => <Liga key={parte} rotulo={t.palco.partes[parte]} ligado={mostra(parte)} aoMudar={(ligado) => muda(parte, ligado)} />)}
+        </Janela>
+      )}
     </dialog>
   )
 }

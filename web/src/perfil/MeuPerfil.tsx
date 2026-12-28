@@ -29,7 +29,7 @@ export function MeuPerfil() {
   }
   return (
     <>
-      <Titulo texto={t.perfil.titulo} descricao={t.config.perfilTexto}>
+      <Titulo texto={t.perfil.titulo}>
         {dados?.username && (
           <div className="flex flex-wrap gap-2">
             <Link className="inline-flex min-h-12 items-center gap-2 rounded-full bg-aba px-5 font-bold" to={`/m/${dados.username}`}><ExternalLink size={18} /> {t.perfil.verPagina}</Link>

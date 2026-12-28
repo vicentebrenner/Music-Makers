@@ -86,7 +86,7 @@ public class MusicaService {
         musica.setNome(dados.nome().trim());
         musica.setOrigem(dados.origem());
         musica.setStatus(dados.status() == null ? "NOVA" : dados.status());
-        preencher(musica, dados.tom(), dados.bpm(), dados.duracao(), dados.link());
+        preencher(musica, dados.tom(), dados.bpm(), dados.duracao(), dados.link(), dados.capa());
         musicaRepository.save(musica);
         historico.registrar(Tipo.MUSICA_CRIADA, musica.getBanda(), musica.getNome(), Map.of(), campos(musica));
         return montar(List.of(musica), true).getFirst();
@@ -99,7 +99,7 @@ public class MusicaService {
         Campos.seInformado(dados.nome(), n -> musica.setNome(n.trim()));
         Campos.seInformado(dados.origem(), musica::setOrigem);
         Campos.seInformado(dados.status(), musica::setStatus);
-        preencher(musica, dados.tom(), dados.bpm(), dados.duracao(), dados.link());
+        preencher(musica, dados.tom(), dados.bpm(), dados.duracao(), dados.link(), dados.capa());
         historico.registrar(Tipo.MUSICA_MUDADA, musica.getBanda(), musica.getNome(), antes, campos(musica));
         return montar(List.of(musica), true).getFirst();
     }
@@ -116,11 +116,12 @@ public class MusicaService {
                 "duracao", m.getDuracao(), "link", m.getLink());
     }
 
-    private static void preencher(Musica musica, String tom, Integer bpm, Integer duracao, String link) {
+    private static void preencher(Musica musica, String tom, Integer bpm, Integer duracao, String link, String capa) {
         Campos.seInformado(tom, v -> musica.setTom(v.isBlank() ? null : v.trim()));
         Campos.seInformado(bpm, v -> musica.setBpm(v == 0 ? null : v));
         Campos.seInformado(duracao, v -> musica.setDuracao(v == 0 ? null : v));
         Campos.seInformado(link, v -> musica.setLink(v.isBlank() ? null : v));
+        Campos.seInformado(capa, v -> musica.setCapa(v.isBlank() ? null : v));
     }
 
     private Musica carregar(Long id) {

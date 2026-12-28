@@ -113,6 +113,10 @@ class FluxosTest extends ApiTest {
         chamar("PUT", "/conta/preferencias", musico, "{\"nome\": \" Ana Souza \"}").exige(200);
         assertThat(chamar("GET", "/sessao", musico, null).exige(200).<String>get("$.nome")).isEqualTo("Ana Souza");
         chamar("PUT", "/conta/preferencias", musico, "{\"nome\": \"  \"}").exige(400);
+        chamar("PUT", "/conta/preferencias", musico, "{\"palcoEscondido\": \"TOM,RELOGIO\"}").exige(200);
+        assertThat(chamar("GET", "/sessao", musico, null).<String>get("$.palcoEscondido")).isEqualTo("TOM,RELOGIO");
+        chamar("PUT", "/conta/preferencias", musico, "{\"palcoEscondido\": \"\"}").exige(200);
+        chamar("PUT", "/conta/preferencias", musico, "{\"palcoEscondido\": \"TOM,OUTRO\"}").exige(400);
     }
 
     @Test

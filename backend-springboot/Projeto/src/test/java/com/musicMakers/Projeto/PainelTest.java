@@ -10,6 +10,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -44,12 +45,15 @@ class PainelTest extends ApiTest {
         assertThat(tudo.id("$.caixa.pendentes")).isEqualTo(1);
         assertThat(tudo.id("$.repertorio.novas")).isEqualTo(1);
         assertThat(tudo.id("$.membros")).isEqualTo(2);
-        assertThat(tudo.id("$.vagasAbertas")).isEqualTo(1);
+        assertThat(tudo.<List<?>>get("$.vagas")).hasSize(1);
+        assertThat(tudo.id("$.vagas[0].pendentes")).isZero();
+        assertThat(tudo.<List<?>>get("$.integrantes")).hasSize(2);
 
         var nada = chamar("GET", "/painel", musico, null).exige(200);
         assertThat(nada.<Object>get("$.caixa")).isNull();
         assertThat(nada.<Object>get("$.repertorio")).isNull();
-        assertThat(nada.<Object>get("$.vagasAbertas")).isNull();
+        assertThat(nada.<Object>get("$.vagas")).isNull();
+        assertThat(nada.<Object>get("$.integrantes")).isNull();
         permitir(gestor, membro, "repertorio");
         var parte = chamar("GET", "/painel", musico, null).exige(200);
         assertThat(parte.<Object>get("$.caixa")).isNull();

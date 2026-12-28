@@ -58,7 +58,7 @@ export function MolduraPainel() {
   const itens = [
     { para: '/painel', nome: t.painel.inicio, Icone: Home },
     { para: '/agenda', nome: t.agenda.titulo, Icone: CalendarDays },
-    ...(valor.pode('repertorio') ? [{ para: '/repertorio', nome: t.repertorio.titulo, Icone: Music }] : []),
+    ...(valor.pode('repertorio') ? [{ para: '/repertorio', nome: t.repertorio.menu, Icone: Music }] : []),
     ...(valor.pode('financeiro') ? [{ para: '/caixa', nome: t.caixa.titulo, Icone: Wallet }] : []),
     { para: '/vagas', nome: t.vagas.titulo, Icone: Megaphone },
     ...(banda ? [{ para: '/banda', nome: t.config.banda, Icone: Users }] : []),

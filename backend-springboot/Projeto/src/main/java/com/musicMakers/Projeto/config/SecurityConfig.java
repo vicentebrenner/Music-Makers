@@ -26,12 +26,12 @@ public class SecurityConfig {
 
     private static final String[] PUBLICAS = {"/api/sessao", "/api/sessao/google", "/api/sessao/demonstracao", "/api/conta", "/api/conta/verificacao", "/api/conta/verificacao/reenviar",
             "/api/conta/senha/esqueci", "/api/conta/senha/redefinir", "/api/erros", "/api/denuncias"};
-    // Só o próprio site, o botão de login do Google e os vídeos do YouTube.
+    // Só o próprio site, o botão de login do Google, os vídeos do YouTube e as capas do Deezer.
     private static final String CSP = String.join("; ",
             "default-src 'self'", "script-src 'self' https://accounts.google.com/gsi/client",
             "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
-            "connect-src 'self' https://accounts.google.com/gsi/ %s", "frame-src https://accounts.google.com/gsi/ https://www.youtube-nocookie.com",
-            "img-src 'self' data: blob: https://i.ytimg.com", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'");
+            "connect-src 'self' https://accounts.google.com/gsi/ %1$s", "frame-src https://accounts.google.com/gsi/ https://www.youtube-nocookie.com",
+            "img-src 'self' data: blob: https://i.ytimg.com https://cdn-images.dzcdn.net", "media-src 'self' %1$s", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'");
 
     @Bean
     public PasswordEncoder passwordEncoder() {

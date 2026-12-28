@@ -84,6 +84,6 @@ public class AuthService {
                 membro.map(MembroBanda::getGestor).orElse(false),
                 conviteRepository.contarPendentes(u.getId()), u.getIdioma(),
                 membro.isPresent() || perfilRepository.existsByUsuarioIdAndInstrumentosPrincipaisIsNotNullAndCidadeIsNotNull(u.getId()),
-                u.isDemonstracao(), u.aceitouTermos(), u.isSenhaPropria(), u.getFoto());
+                u.isDemonstracao(), u.aceitouTermos(), u.isSenhaPropria(), u.getPalcoEscondido(), u.getFoto());
     }
 }

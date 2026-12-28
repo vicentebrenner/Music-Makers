@@ -1,6 +1,6 @@
 import { FileText, Paperclip, X } from 'lucide-react'
 import { useState, type ComponentProps } from 'react'
-import { abreArquivo, enviaArquivo, enviaDaMusica, TODOS } from '../api/arquivos'
+import { abreArquivo, ehAudio, enviaArquivo, enviaDaMusica, TODOS } from '../api/arquivos'
 import { ErroApi, type Arquivo } from '../api/cliente'
 import { memoria } from '../api/useBusca'
 import { emItens, instrumentos, noIdioma } from '../perfil/listas'
@@ -11,11 +11,12 @@ import { Excluir } from './Excluir'
 import { Campo, Formulario } from './Formulario'
 import { Opcoes } from './Opcoes'
 import { Janela } from './Janela'
+import { Player } from './Player'
 
 const estilo = 'flex min-h-11 max-w-full items-center gap-2 rounded-full px-4 text-[15px] font-semibold'
 
 // Cada um lê de um jeito: cifra para o violão, partitura para a gaita, letra para quem canta
-export function TipoArquivo() {
+function TipoArquivo() {
   const { t, idioma } = usePreferencias()
   return (
     <div className="grid grid-cols-2 gap-3">
@@ -25,17 +26,26 @@ export function TipoArquivo() {
   )
 }
 
-export function CampoArquivo(props: ComponentProps<typeof Campo>) {
+// Áudio não tem tipo nem instrumento: serve para a banda toda
+export function CampoArquivo({ comprovante, aoEscolher, ...props }: Omit<ComponentProps<typeof Campo>, 'onChange'> & { comprovante?: boolean; aoEscolher?: (temArquivo: boolean) => void }) {
   const { t } = usePreferencias()
+  const [arquivo, setArquivo] = useState<File>()
   return (
-    <Campo
-      dica={t.arquivos.dica}
-      name="arquivo"
-      type="file"
-      accept="application/pdf,image/jpeg,image/png,image/webp"
-      className="content-center file:mr-3 file:rounded-full file:bg-fundo file:px-3 file:py-1.5 file:font-bold"
-      {...props}
-    />
+    <>
+      <Campo
+        dica={comprovante ? t.arquivos.dica : t.arquivos.dicaMusica}
+        name="arquivo"
+        type="file"
+        accept={`application/pdf,image/jpeg,image/png,image/webp${comprovante ? '' : ',audio/mpeg,audio/mp4,audio/x-m4a,.mp3,.m4a'}`}
+        className="content-center file:mr-3 file:rounded-full file:bg-fundo file:px-3 file:py-1.5 file:font-bold"
+        onChange={(e) => {
+          setArquivo(e.target.files?.[0])
+          aoEscolher?.(Boolean(e.target.files?.length))
+        }}
+        {...props}
+      />
+      {!comprovante && arquivo && !ehAudio(arquivo) && <TipoArquivo />}
+    </>
   )
 }
 
@@ -61,10 +71,14 @@ export function Arquivos({ arquivos, dono, comprovante }: { arquivos: Arquivo[];
       <ul className="flex flex-wrap gap-2">
         {lista.map((arquivo) => (
           <li key={arquivo.id} className={`${estilo} bg-fundo ${dono ? 'pr-1' : ''}`}>
-            <button className="flex min-h-11 min-w-0 items-center gap-2" onClick={() => abre(arquivo.id)}>
-              <FileText size={18} className="shrink-0" />
-              <span className="truncate">{nome(arquivo)}</span>
-            </button>
+            {arquivo.tipo === 'AUDIO' ? (
+              <span className="-ml-3 flex min-w-0 items-center gap-2"><Player arquivo={arquivo} nome={arquivo.nome} className="size-9 bg-destaque text-destaque-tinta" /> <span className="truncate">{arquivo.nome}</span></span>
+            ) : (
+              <button className="flex min-h-11 min-w-0 items-center gap-2" onClick={() => abre(arquivo.id)}>
+                <FileText size={18} className="shrink-0" />
+                <span className="truncate">{nome(arquivo)}</span>
+              </button>
+            )}
             {dono && (
               <BotaoIcone nome={t.agenda.excluir} alvo={arquivo.nome} Icone={X} className="!size-9 hover:bg-aba" aoClicar={() => setExcluindo(arquivo)} />
             )}
@@ -82,25 +96,30 @@ export function Arquivos({ arquivos, dono, comprovante }: { arquivos: Arquivo[];
   )
 }
 
-export function Anexar({ dono, alvo, comprovante }: { dono: number; alvo: string; comprovante?: boolean }) {
+// "Anexar" ou a quantidade. No toque, a lista e o envio
+export function Anexos({ arquivos, dono, alvo, comprovante }: { arquivos: Arquivo[]; dono: number; alvo: string; comprovante?: boolean }) {
   const { t } = usePreferencias()
-  const [enviando, setEnviando] = useState(false)
-  const nome = comprovante ? t.arquivos.anexarComprovante : t.arquivos.anexar
+  const [aberto, setAberto] = useState(false)
+  // Volta o formulário ao começo depois de cada envio
+  const [envios, setEnvios] = useState(0)
+  const quantos = arquivos.length
+  const nome = quantos === 0 ? (comprovante ? t.arquivos.comprovante : t.arquivos.anexarCurto) : quantos === 1 ? t.arquivos.um : `${quantos} ${t.arquivos.varios}`
   return (
     <>
-      <BotaoIcone nome={nome} alvo={alvo} Icone={Paperclip} aoClicar={() => setEnviando(true)} />
-      {enviando && (
-        <Janela titulo={nome} aoFechar={() => setEnviando(false)}>
+      <button type="button" className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[15px] font-bold transition-colors hover:bg-fundo" aria-label={`${nome}: ${alvo}`} onClick={() => setAberto(true)}><Paperclip size={17} /> <span className={comprovante ? 'max-[389px]:sr-only' : ''}>{nome}</span></button>
+      {aberto && (
+        <Janela titulo={alvo} aoFechar={() => setAberto(false)}>
+          {quantos > 0 && <div className="mb-6 rounded-3xl bg-aba p-3"><Arquivos arquivos={arquivos} dono={dono} comprovante={comprovante} /></div>}
           <Formulario
+            key={envios}
             botao={t.arquivos.enviar}
             enviar={async (dados) => {
               await (comprovante ? enviaArquivo('COMPROVANTE', dono, dados.arquivo as unknown as File) : enviaDaMusica(dono, dados))
-              void memoria.invalidateQueries()
-              setEnviando(false)
+              await memoria.invalidateQueries()
+              setEnvios(envios + 1)
             }}
           >
-            {!comprovante && <TipoArquivo />}
-            <CampoArquivo rotulo={t.arquivos.arquivo} />
+            <CampoArquivo comprovante={comprovante} rotulo={comprovante ? t.arquivos.anexarComprovante : t.arquivos.anexar} />
           </Formulario>
         </Janela>
       )}

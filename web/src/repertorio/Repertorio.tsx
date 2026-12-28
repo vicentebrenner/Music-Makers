@@ -4,8 +4,9 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { enviaDaMusica } from '../api/arquivos'
 import { api, tenta, ErroApi, type Musica, type MusicaAchada, type StatusMusica } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
+import { useNovo } from '../api/useNovo'
 import { useBanda } from '../banda/contexto'
-import { Anexar, Arquivos, CampoArquivo, TipoArquivo } from '../componentes/Arquivos'
+import { Anexos, CampoArquivo } from '../componentes/Arquivos'
 import { BotaoIcone } from '../componentes/BotaoIcone'
 import { CampoSugestao } from '../componentes/CampoSugestao'
 import { Carregando } from '../componentes/Carregando'
@@ -15,15 +16,26 @@ import { Excluir } from '../componentes/Excluir'
 import { Falha } from '../componentes/Falha'
 import { Campo, Formulario } from '../componentes/Formulario'
 import { Janela } from '../componentes/Janela'
+import { Etiqueta } from '../componentes/Etiqueta'
 import { Lista } from '../componentes/Lista'
 import { duracao, inteiro } from '../componentes/mascaras'
 import { Opcoes } from '../componentes/Opcoes'
+import { Player } from '../componentes/Player'
 import { Titulo } from '../componentes/Titulo'
 import { Vazio } from '../componentes/Vazio'
 import { usePreferencias } from '../preferencias/contexto'
-import { detalhes, leTempo, semAcento, tempo } from './tempo'
+import { Capa } from './Capa'
+import { leTempo, semAcento, tempo } from './tempo'
 
 const situacoes: StatusMusica[] = ['NOVA', 'EM_ESTUDO', 'PRONTA']
+type Ordem = 'nome' | 'artista' | 'situacao' | 'duracao'
+// Sem artista ou sem duração, a música vai para o fim
+const compara: Record<Ordem, (a: Musica, b: Musica) => number> = {
+  nome: () => 0,
+  artista: (a, b) => Number(!a.origem) - Number(!b.origem) || (a.origem ?? '').localeCompare(b.origem ?? ''),
+  situacao: (a, b) => situacoes.indexOf(a.status) - situacoes.indexOf(b.status),
+  duracao: (a, b) => (a.duracao ?? Infinity) - (b.duracao ?? Infinity) || 0,
+}
 
 export function Repertorio() {
   const { t } = usePreferencias()
@@ -33,20 +45,22 @@ export function Repertorio() {
   const [situacao, setSituacao] = useState<StatusMusica | 'TODAS'>('TODAS')
   const [editando, setEditando] = useState<Musica | 'nova'>()
   const [excluindo, setExcluindo] = useState<Musica>()
-  const lista = dados?.filter(
-    (m) => (situacao === 'TODAS' || m.status === situacao) && semAcento(`${m.nome} ${m.origem ?? ''}`).includes(semAcento(busca)),
-  )
+  const [ordem, setOrdem] = useState<Ordem>('nome')
+  const [novo, fechaNovo] = useNovo()
+  const lista = dados
+    ?.filter((m) => (situacao === 'TODAS' || m.status === situacao) && semAcento(`${m.nome} ${m.origem ?? ''}`).includes(semAcento(busca)))
+    .sort((a, b) => compara[ordem](a, b) || a.nome.localeCompare(b.nome))
   const nova = <button className={estiloBotao} onClick={() => setEditando('nova')}><Plus size={20} /> {t.repertorio.nova}</button>
 
   return (
     <>
-      <Titulo texto={t.repertorio.titulo} descricao={t.repertorio.sobre}>
+      <Titulo texto={t.repertorio.titulo}>
         {nova}
       </Titulo>
       {falhou && <Falha tentar={recarrega} />}
       {dados && dados.length > 0 && <Andamento musicas={dados} />}
       {dados && dados.length > 0 && (
-        <div className="mb-6 grid gap-3 lg:grid-cols-[1fr_auto]">
+        <div className="mb-6 grid items-end gap-3 lg:grid-cols-[1fr_auto_200px]">
           <input type="search" aria-label={t.repertorio.buscar} placeholder={t.repertorio.buscar} className={estiloCampo} value={busca} onChange={(e) => setBusca(e.target.value)} />
           <Escolha
             rotulo={t.repertorio.situacao}
@@ -55,6 +69,7 @@ export function Repertorio() {
             aoEscolher={setSituacao}
             className="bg-aba max-sm:text-[15px]"
           />
+          <Opcoes rotulo={t.repertorio.ordenar} valor={ordem} aoMudar={(nova) => setOrdem(nova as Ordem)} itens={Object.entries(t.repertorio.ordens).map(([valor, nome]) => ({ valor, nome }))} />
         </div>
       )}
       {!dados && !falhou && <Carregando />}
@@ -64,7 +79,16 @@ export function Repertorio() {
         ))}
       </ul>
       {lista?.length === 0 && <Vazio Icone={Music} texto={dados?.length ? t.repertorio.nada : t.repertorio.vazio}>{!dados?.length && nova}</Vazio>}
-      {editando && banda && <FormularioMusica bandaId={banda.banda.id} musica={editando === 'nova' ? undefined : editando} aoFechar={() => setEditando(undefined)} />}
+      {(editando || novo) && banda && (
+        <FormularioMusica
+          bandaId={banda.banda.id}
+          musica={editando === 'nova' ? undefined : editando}
+          aoFechar={() => {
+            setEditando(undefined)
+            if (novo) fechaNovo()
+          }}
+        />
+      )}
       {excluindo && (
         <Excluir nome={t.repertorio.excluir} texto={`${excluindo.nome}. ${t.repertorio.excluirTexto}`} caminho={`/musicas/${excluindo.id}`} aoFechar={() => setExcluindo(undefined)} />
       )}
@@ -77,22 +101,31 @@ const bolinhas: Record<StatusMusica, string> = { NOVA: 'bg-suave', EM_ESTUDO: 'b
 
 function Cartao({ musica, aoEditar, aoExcluir }: { musica: Musica; aoEditar: () => void; aoExcluir: () => void }) {
   const { t } = usePreferencias()
+  const audio = musica.arquivos?.find((a) => a.tipo === 'AUDIO')
   return (
-    <li className="surge flex min-w-0 flex-col gap-3 rounded-[28px] bg-aba p-5">
-      <div>
-        <h2 className="text-2xl break-words">{musica.nome}</h2>
-        <p className="mt-1.5 break-words text-suave">{[musica.origem, detalhes(musica)].filter(Boolean).join(' · ')}</p>
+    <li className="surge flex min-w-0 flex-col gap-3 rounded-[28px] bg-aba p-4 sm:p-5">
+      <div className="flex items-start gap-4">
+        <Capa capa={musica.capa} />
+        <div className="min-w-0 flex-1">
+          <h2 className="text-xl !leading-tight break-words">{musica.nome}</h2>
+          {musica.origem && <p className="mt-0.5 break-words text-suave">{musica.origem}</p>}
+        </div>
+        {audio && <Player arquivo={audio} nome={musica.nome} className="size-12 bg-destaque text-destaque-tinta" />}
       </div>
-      <Arquivos arquivos={musica.arquivos ?? []} dono={musica.id} />
+      <div className="flex flex-wrap gap-1.5 empty:hidden">
+        {musica.tom && <Etiqueta nome={t.repertorio.tom}>{musica.tom}</Etiqueta>}
+        {musica.bpm && <Etiqueta nome={t.repertorio.batida}>{musica.bpm}</Etiqueta>}
+        {musica.duracao && <Etiqueta nome={t.repertorio.duracao}>{tempo(musica.duracao)}</Etiqueta>}
+      </div>
       <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
         <Situacao musica={musica} />
-        <div className="-mr-2 flex">
+        <div className="-mr-2 flex items-center">
+          <Anexos arquivos={musica.arquivos ?? []} dono={musica.id} alvo={musica.nome} />
           {musica.link && (
             <a className={estiloIcone} href={musica.link} target="_blank" rel="noopener noreferrer" aria-label={`${t.repertorio.ouvir}: ${musica.nome}`} title={t.repertorio.ouvir}>
               <ExternalLink size={18} />
             </a>
           )}
-          <Anexar dono={musica.id} alvo={musica.nome} />
           <BotaoIcone nome={t.agenda.editar} alvo={musica.nome} Icone={Pencil} aoClicar={aoEditar} />
           <BotaoIcone nome={t.agenda.excluir} alvo={musica.nome} Icone={Trash2} aoClicar={aoExcluir} />
         </div>
@@ -155,6 +188,7 @@ function FormularioMusica({ bandaId, musica, aoFechar }: { bandaId: number; musi
     bpm: String(musica?.bpm ?? ''),
     duracao: musica?.duracao ? tempo(musica.duracao) : '',
     link: musica?.link ?? '',
+    capa: musica?.capa ?? '',
   })
   const muda = (novos: Partial<typeof campos>) => setCampos((atuais) => ({ ...atuais, ...novos }))
   const liga = (nome: keyof typeof campos) => ({ name: nome, value: campos[nome], onChange: (e: ChangeEvent<HTMLInputElement>) => muda({ [nome]: e.target.value }) })
@@ -177,7 +211,7 @@ function FormularioMusica({ bandaId, musica, aoFechar }: { bandaId: number; musi
     escolhida.current = m.id
     // O link que a pessoa colou fica; o da sugestão anterior sai
     const link = !campos.link || campos.link.startsWith('https://www.deezer.com/track/') ? m.link : campos.link
-    muda({ nome: m.nome, origem: m.artista, duracao: m.duracao ? tempo(m.duracao) : '', bpm: '', link })
+    muda({ nome: m.nome, origem: m.artista, duracao: m.duracao ? tempo(m.duracao) : '', bpm: '', link, capa: m.capa ?? '' })
     api<number>('GET', `/musicas/busca/${m.id}/andamento`).then(
       (bpm) => bpm > 0 && escolhida.current === m.id && setCampos((atuais) => ({ ...atuais, bpm: atuais.bpm || String(bpm) })),
       () => {},
@@ -190,7 +224,7 @@ function FormularioMusica({ bandaId, musica, aoFechar }: { bandaId: number; musi
         enviar={async ({ tipo, instrumento, arquivo, ...dados }) => {
           const segundos = leTempo(dados.duracao)
           if (segundos === undefined) throw new ErroApi(0, t.repertorio.duracaoErrada)
-          const corpo = { ...dados, duracao: segundos, bpm: Number(dados.bpm) }
+          const corpo = { ...dados, capa: campos.capa, duracao: segundos, bpm: Number(dados.bpm) }
           const nova = await (salva ? api<Musica>('PUT', `/musicas/${salva.id}`, corpo) : api<Musica>('POST', `/musicas/banda/${bandaId}`, corpo))
           setSalva(nova)
           try {
@@ -215,16 +249,16 @@ function FormularioMusica({ bandaId, musica, aoFechar }: { bandaId: number; musi
           }}
           aoEscolher={preenche}
         />
+        {campos.capa && <div className="surge flex items-center gap-3 rounded-3xl bg-aba p-2.5"><Capa capa={campos.capa} className="size-14" /> <b className="min-w-0 break-words">{campos.nome}</b></div>}
         <Campo rotulo={t.repertorio.artista} {...liga('origem')} required={false} maxLength={100} />
         <Opcoes rotulo={t.repertorio.situacao} name="status" inicial={musica?.status ?? 'NOVA'} itens={situacoes.map((s) => ({ valor: s, nome: t.repertorio.situacoes[s] }))} />
         <div className="grid grid-cols-3 gap-3">
           <Campo rotulo={t.repertorio.tom} name="tom" required={false} maxLength={10} placeholder="Am" defaultValue={musica?.tom ?? ''} />
-          <Campo rotulo="BPM" {...liga('bpm')} required={false} inputMode="numeric" mascara={inteiro(400)} placeholder="120" />
+          <Campo rotulo={t.repertorio.batida} {...liga('bpm')} required={false} inputMode="numeric" mascara={inteiro(400)} placeholder="120" />
           <Campo rotulo={t.repertorio.duracao} {...liga('duracao')} required={false} inputMode="numeric" mascara={duracao} placeholder="3:35" />
         </div>
         <Campo rotulo={t.repertorio.link} dica={t.repertorio.dicaLink} {...liga('link')} required={false} maxLength={500} inputMode="url" placeholder="https://" />
-        {!musica && <CampoArquivo rotulo={t.repertorio.anexo} required={false} onChange={(e) => setTemArquivo(!!e.target.files?.length)} />}
-        {temArquivo && <TipoArquivo />}
+        {!musica && <CampoArquivo rotulo={t.repertorio.anexo} required={false} aoEscolher={setTemArquivo} />}
       </Formulario>
     </Janela>
   )
