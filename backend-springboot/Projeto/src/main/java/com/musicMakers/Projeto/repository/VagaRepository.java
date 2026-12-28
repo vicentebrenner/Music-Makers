@@ -21,7 +21,7 @@ public interface VagaRepository extends JpaRepository<Vaga, Long> {
     // Os filtros chegam prontos para o LIKE. Vaga sem nível aceita qualquer um.
     @Query("""
             SELECT v FROM Vaga v JOIN FETCH v.banda b
-            WHERE v.status = 'ABERTA' AND (v.dataLimite IS NULL OR v.dataLimite >= :hoje)
+            WHERE v.status = 'ABERTA' AND (v.dataLimite IS NULL OR v.dataLimite >= :hoje) AND b.testeDe IS NULL
               AND v.instrumento LIKE :instrumento
               AND (v.nivel IS NULL OR v.nivel LIKE :nivel)
               AND CAST(FUNCTION('sem_acento', COALESCE(v.cidade, '')) AS String) LIKE :cidade

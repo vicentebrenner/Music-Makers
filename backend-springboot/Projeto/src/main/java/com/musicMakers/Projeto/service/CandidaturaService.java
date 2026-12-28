@@ -49,6 +49,7 @@ public class CandidaturaService {
         Vaga vaga = carregarVaga(dados.vagaId());
         if (!vaga.aceitaCandidaturas()) throw ApiException.conflito("Esta vaga não está mais aberta para candidaturas.");
         if (membroRepository.existsByBandaIdAndUsuarioId(vaga.getBanda().getId(), usuarioId)) throw ApiException.conflito("Você já faz parte desta banda.");
+        if (vaga.getBanda().getTesteDe() != null) throw ApiException.naoEncontrado("Vaga não encontrada.");
         if (candidaturaRepository.existsByVagaIdAndPerfilMusicoId(vaga.getId(), perfil.getId())) {
             throw ApiException.conflito("Você já se candidatou a esta vaga.");
         }

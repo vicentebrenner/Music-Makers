@@ -868,6 +868,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sessao/admin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["enderecoDoAdmin"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/push/chave": {
         parameters: {
             query?: never;
@@ -1568,6 +1584,7 @@ export interface components {
             senhaPropria: boolean;
             palcoEscondido: string;
             foto: string;
+            admin: boolean;
         };
         GoogleRequest: {
             credential: string;
@@ -1785,6 +1802,9 @@ export interface components {
             email: string;
             whatsapp: string;
             bandas: components["schemas"]["BandaDoMusico"][];
+        };
+        Endereco: {
+            caminho: string;
         };
         ConviteAbertoResponse: {
             banda: string;
@@ -3774,6 +3794,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["UsuarioResumo"][];
+                };
+            };
+        };
+    };
+    enderecoDoAdmin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Endereco"];
                 };
             };
         };

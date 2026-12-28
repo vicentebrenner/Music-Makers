@@ -27,4 +27,7 @@ public class Sessao {
 
     @Column(name = "expira_em", nullable = false)
     private LocalDateTime expiraEm;
+
+    @Column(name = "pelo_google", nullable = false)
+    private boolean peloGoogle;
 }

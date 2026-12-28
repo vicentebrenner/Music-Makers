@@ -189,6 +189,7 @@ export const en: Textos = {
     minhasCandidaturas: 'Applications under review',
     pecaAcesso: "You don't have access to this area yet. Ask the band manager.",
     nadaLiberado: "The manager hasn't given you access to any area yet.",
+    admin: 'Admin area',
   },
   agenda: {
     proximos: 'Upcoming events',
@@ -493,6 +494,20 @@ export const en: Textos = {
     endereco: 'Address',
     descricao: 'About the band (optional)',
     quemVe: 'Anyone with the link can see the band page.',
+  },
+  teste: {
+    titulo: 'Test mode',
+    desligado: 'Off',
+    texto: 'A test band of your own, with made-up data, to see the app as a manager or as a musician. Your real bands stay the same.',
+    recomecar: 'Start over',
+    recomecarTitulo: 'Start the test band over?',
+    recomecarTexto: 'Everything you changed in it is lost, and the data goes back to the start.',
+    desligarTitulo: 'Turn off test mode?',
+    desligarTexto: 'The test band is deleted, and your account goes back to how it was.',
+  },
+  virar: {
+    titulo: 'Turn your phone',
+    texto: 'Music Makers works upright.',
   },
   termos: {
     curto: 'terms',

@@ -11,6 +11,7 @@ import { Banda } from './banda/Banda'
 import { Historico } from './historico/Historico'
 import { Caixa } from './caixa/Caixa'
 import { Canonica } from './componentes/Canonica'
+import { EmPe } from './componentes/EmPe'
 import { Falhou } from './componentes/Falhou'
 import { NaoEncontrada } from './componentes/NaoEncontrada'
 import { Quebrou } from './componentes/Quebrou'
@@ -47,6 +48,7 @@ const rotas = createBrowserRouter([
           <PedeAceite><Outlet /></PedeAceite>
           <ScrollRestoration />
           <Falhou />
+          <EmPe />
           <Canonica />
         </Sessao>
       </Preferencias>

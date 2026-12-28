@@ -187,6 +187,7 @@ export const pt = {
     minhasCandidaturas: 'Candidaturas em análise',
     pecaAcesso: 'Você ainda não tem acesso a esta área. Peça ao gestor da banda.',
     nadaLiberado: 'O gestor ainda não liberou nenhuma área para você.',
+    admin: 'Área de admin',
   },
   agenda: {
     proximos: 'Próximos compromissos',
@@ -491,6 +492,20 @@ export const pt = {
     endereco: 'Endereço',
     descricao: 'Sobre a banda (opcional)',
     quemVe: 'Quem tiver o link consegue ver a página da banda.',
+  },
+  teste: {
+    titulo: 'Modo de teste',
+    desligado: 'Desligado',
+    texto: 'Uma Banda de Teste só sua, com dados fictícios, para ver o app como gestor ou como músico. Suas bandas de verdade não mudam.',
+    recomecar: 'Recomeçar',
+    recomecarTitulo: 'Recomeçar a Banda de Teste?',
+    recomecarTexto: 'Tudo o que você mudou nela se perde, e os dados voltam ao começo.',
+    desligarTitulo: 'Desligar o modo de teste?',
+    desligarTexto: 'A Banda de Teste é apagada, e a sua conta volta a ser como era.',
+  },
+  virar: {
+    titulo: 'Vire o celular',
+    texto: 'O Music Makers funciona em pé.',
   },
   termos: {
     curto: 'termos',

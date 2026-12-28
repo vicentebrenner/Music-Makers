@@ -43,19 +43,36 @@ public class Demonstracao {
     @Scheduled(cron = "0 0 4 * * *", zone = "America/Sao_Paulo")
     @Transactional
     public void montar() {
-        banco.update("DELETE FROM arquivo WHERE chave LIKE ?", ArquivoService.DEMONSTRACAO + "%");
-        banco.update("DELETE FROM banda b WHERE EXISTS (SELECT 1 FROM membro_banda m JOIN usuario u ON u.id = m.usuario_id WHERE m.banda_id = b.id AND u.demonstracao)");
-        banco.update("DELETE FROM usuario WHERE demonstracao");
-        if (!ligada) return;
+        // Os arquivos ficam sem banda quando ela sai: vão antes. A Banda de Teste de cada admin não é daqui
+        banco.update("DELETE FROM arquivo WHERE chave LIKE ? AND (banda_id IS NULL OR banda_id IN (SELECT id FROM banda WHERE teste_de IS NULL))", ArquivoService.DEMONSTRACAO + "%");
+        banco.update("DELETE FROM banda b WHERE teste_de IS NULL AND EXISTS (SELECT 1 FROM membro_banda m JOIN usuario u ON u.id = m.usuario_id WHERE m.banda_id = b.id AND u.demonstracao)");
+        banco.update("DELETE FROM usuario u WHERE demonstracao AND NOT EXISTS (SELECT 1 FROM membro_banda m WHERE m.usuario_id = u.id)");
+        if (ligada) criar("Paradise Cover", EMAIL, "");
+    }
 
-        long marina = pessoa("Marina Costa", EMAIL, "GESTOR");
-        long rafael = pessoa("Rafael Lima", "rafael@musicmakers.invalid", "MUSICO");
-        long teo = pessoa("Téo Martins", "teo@musicmakers.invalid", "MUSICO");
-        long bia = pessoa("Bia Souza", "bia@musicmakers.invalid", "MUSICO");
-        long caio = pessoa("Caio Nunes", "caio@musicmakers.invalid", "MUSICO");
+    // A mesma banda fictícia, só que de um admin, onde ele mexe de verdade
+    long criarTeste(long admin) {
+        long banda = criar("Banda de Teste", "marina-teste" + admin + "@musicmakers.invalid", "-teste" + admin);
+        banco.update("UPDATE banda SET teste_de = ?, teste_tipo = (SELECT tipo_usuario FROM usuario WHERE id = ?) WHERE id = ?", admin, admin, banda);
+        return banda;
+    }
+
+    void apagarTeste(long banda) {
+        banco.update("DELETE FROM arquivo WHERE chave LIKE ? AND banda_id = ?", ArquivoService.DEMONSTRACAO + "%", banda);
+        var pessoas = banco.queryForList("SELECT u.id FROM usuario u JOIN membro_banda m ON m.usuario_id = u.id WHERE m.banda_id = ? AND u.demonstracao", Long.class, banda);
+        banco.update("DELETE FROM banda WHERE id = ?", banda);
+        for (Long pessoa : pessoas) banco.update("DELETE FROM usuario WHERE id = ?", pessoa);
+    }
+
+    private long criar(String nome, String email, String fim) {
+        long marina = pessoa("Marina Costa", email, "GESTOR");
+        long rafael = pessoa("Rafael Lima", "rafael" + fim + "@musicmakers.invalid", "MUSICO");
+        long teo = pessoa("Téo Martins", "teo" + fim + "@musicmakers.invalid", "MUSICO");
+        long bia = pessoa("Bia Souza", "bia" + fim + "@musicmakers.invalid", "MUSICO");
+        long caio = pessoa("Caio Nunes", "caio" + fim + "@musicmakers.invalid", "MUSICO");
         long banda = id("""
                 INSERT INTO banda (nome, genero_musical, descricao, cidade, estado) VALUES
-                ('Paradise Cover', 'Hard rock', 'Cover de Guns N'' Roses para bares, festas e encontros de motos.', 'Porto Alegre', 'RS') RETURNING id""");
+                (?, 'Hard rock', 'Cover de Guns N'' Roses para bares, festas e encontros de motos.', 'Porto Alegre', 'RS') RETURNING id""", nome);
         long[] membros = {membro(marina, banda, "Vocal", true), membro(rafael, banda, "Guitarra", false), membro(teo, banda, "Guitarra", false),
                 membro(bia, banda, "Baixo", false), membro(caio, banda, "Bateria", false)};
         for (int i = 1; i < membros.length; i++) {
@@ -123,6 +140,7 @@ public class Demonstracao {
                 "Welcome to the Jungle\nSweet Child O' Mine\nPatience\nKnockin' on Heaven's Door",
                 "Welcome to the Jungle\nSweet Child O' Mine\nPatience\nKnockin' on Heaven's Door\nParadise City");
         historico(banda, rafael, null, "MUSICA_EXCLUIDA", "Live and Let Die", null, 2, "artista", "Paul McCartney", null);
+        return banda;
     }
 
     private long pessoa(String nome, String email, String tipo) {

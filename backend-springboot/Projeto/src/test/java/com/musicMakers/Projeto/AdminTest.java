@@ -4,6 +4,7 @@ import com.jayway.jsonpath.JsonPath;
 import com.musicMakers.Projeto.exception.ApiException;
 import com.musicMakers.Projeto.security.GoogleLogin;
 import com.musicMakers.Projeto.security.TokenAleatorio;
+import com.musicMakers.Projeto.service.Demonstracao;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +17,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
+import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -31,6 +33,9 @@ class AdminTest extends ApiTest {
 
     @Autowired
     private Environment ambiente;
+
+    @Autowired
+    private Demonstracao demonstracao;
 
     @BeforeEach
     void contasDoGoogle() {
@@ -329,6 +334,113 @@ class AdminTest extends ApiTest {
 
     private static int mais(String antes, String depois, String campo) {
         return JsonPath.<Integer>read(depois, "$." + campo) - JsonPath.<Integer>read(antes, "$." + campo);
+    }
+
+    @Test
+    void entrarNoAppPeloGoogleAbreOAdminEComSenhaNao() {
+        Conta conta = contaDaDona();
+        assertThat(login("dona@teste.com", SENHA).exige(200).<Boolean>get("$.admin")).isTrue();
+        // Com senha, nem o endereço aparece
+        var comSenha = pedir("POST", "/api/sessao", null, "{\"email\": \"dona@teste.com\", \"senha\": \"%s\"}".formatted(SENHA));
+        assertThat(comSenha.headers().allValues("Set-Cookie").toString()).doesNotContain("admin=");
+        assertThat(pedir("GET", "/api/sessao/admin", cookie(comSenha), null).statusCode()).isEqualTo(403);
+
+        var google = pedir("POST", "/api/sessao/google", null, "{\"credential\": \"dona\"}");
+        assertThat(google.body()).contains("\"admin\":true").doesNotContain(CAMINHO);
+        var cookies = google.headers().allValues("Set-Cookie").stream().map(x -> x.split(";")[0]).toList();
+        assertThat(pedir("GET", "/api/sessao/admin", cookies.getFirst(), null).body()).isEqualTo("{\"caminho\":\"" + CAMINHO + "\"}");
+        assertThat(pedir("GET", CAMINHO + "/api/registros", cookies.getLast(), null).statusCode()).isEqualTo(200);
+
+        // Outra pessoa que entra pelo Google não descobre nada
+        Conta outra = conta("GESTOR");
+        when(googleLogin.verificar("outra")).thenReturn(new GoogleLogin.Pessoa(outra.email(), "Outra", null));
+        var estranha = pedir("POST", "/api/sessao/google", null, "{\"credential\": \"outra\"}");
+        assertThat(estranha.body()).contains("\"admin\":false");
+        assertThat(estranha.headers().allValues("Set-Cookie")).hasSize(1);
+        assertThat(pedir("GET", "/api/sessao/admin", cookie(estranha), null).statusCode()).isEqualTo(404);
+        assertThat(pedir("GET", "/api/sessao/admin", null, null).statusCode()).isEqualTo(401);
+        banco.update("DELETE FROM usuario WHERE id = ?", conta.id());
+    }
+
+    @Test
+    void modoDeTesteTrocaOPapelSemMexerNoResto() {
+        String cookie = cookie(entrarComo("dona"));
+        Conta dona = contaDaDona(), musico = conta("MUSICO");
+        for (String pedido : new String[]{"GET ", "DELETE ", "POST /recomeco"}) chamar(pedido.split(" ")[0], "/teste" + pedido.substring(pedido.indexOf(' ') + 1), musico, null).exige(404);
+        long deVerdade = banda(dona);
+        var antes = agir(cookie, "GET", "/resumo", null, 200);
+
+        long teste = chamar("PUT", "/teste", dona, "{\"tipoUsuario\": \"GESTOR\"}").exige(200).id("$.bandaId");
+        chamar("GET", "/financeiro/banda/" + teste, dona, null).exige(200);
+        assertThat(mais(antes, agir(cookie, "GET", "/resumo", null, 200), "bandas")).isZero();
+        assertThat(agir(cookie, "GET", "/bandas?busca=Banda%20de%20Teste", null, 200)).contains("\"itens\":[]");
+
+        // Ninguém de fora vê, entra ou recebe algo
+        chamar("PUT", "/bandas/" + teste, dona, "{\"publica\": true, \"endereco\": \"teste-%d\"}".formatted(teste)).exige(409);
+        long vaga = vaga(dona, teste, "");
+        chamar("GET", "/publico/vagas/" + vaga, musico, null).exige(404);
+        chamar("GET", "/publico/vagas/" + vaga, null, null).exige(404);
+        chamar("GET", "/publico/vagas/" + vaga, dona, null).exige(200);
+        perfilDeGuitarrista(musico);
+        chamar("POST", "/candidaturas", musico, "{\"vagaId\": %d}".formatted(vaga)).exige(404);
+        assertThat(chamar("GET", "/vagas", musico, null).<List<Integer>>get("$.vagas[*].id")).doesNotContain((int) vaga);
+        chamar("POST", "/convites", dona, "{\"bandaId\": %d, \"usuarioConvidadoId\": %d}".formatted(teste, musico.id())).exige(409);
+        String link = chamar("POST", "/convites/link/" + teste, dona, null).status() == 200 ? banco.queryForObject("SELECT convite_token FROM banda WHERE id = ?", String.class, teste) : null;
+        if (link != null) chamar("POST", "/convites/link/" + link + "/entrar", musico, null).exige(409);
+        chamar("DELETE", "/bandas/" + teste, dona, null).exige(409);
+
+        // A demonstração se refaz toda noite, e a Banda de Teste fica como está
+        demonstracao.montar();
+        assertThat(chamar("GET", "/bandas/" + teste + "/membros", dona, null).exige(200).<List<?>>get("$")).hasSize(6);
+
+        chamar("PUT", "/teste", dona, "{\"tipoUsuario\": \"MUSICO\"}").exige(200);
+        chamar("GET", "/financeiro/banda/" + teste, dona, null).exige(403);
+        chamar("GET", "/musicas/banda/" + teste, dona, null).exige(200);
+        chamar("GET", "/financeiro/banda/" + deVerdade, dona, null).exige(200);
+        assertThat(donos(teste)).isEqualTo(1);
+        chamar("PUT", "/teste", dona, "{\"tipoUsuario\": \"GESTOR\"}").exige(200);
+        assertThat(donos(teste)).isEqualTo(1);
+
+        long outra = chamar("POST", "/teste/recomeco", dona, null).exige(200).id("$.bandaId");
+        assertThat(outra).isNotEqualTo(teste);
+        assertThat(chamar("GET", "/bandas", dona, null).<List<?>>get("$")).hasSize(2);
+        chamar("PUT", "/teste", dona, "{\"tipoUsuario\": \"MUSICO\"}").exige(200);
+        chamar("DELETE", "/teste", dona, null).exige(200);
+        assertThat(chamar("GET", "/teste", dona, null).exige(200).<Object>get("$.papel")).isNull();
+        assertThat(chamar("GET", "/sessao", dona, null).<String>get("$.tipoUsuario")).isEqualTo("GESTOR");
+        assertThat(chamar("GET", "/bandas", dona, null).<List<?>>get("$")).hasSize(1);
+        assertThat(banco.queryForObject("SELECT count(*) FROM usuario WHERE email LIKE '%-teste" + dona.id() + "@%'", Integer.class)).isZero();
+        assertThat(banco.queryForObject("SELECT count(*) FROM arquivo WHERE banda_id IS NULL AND chave LIKE '/demo/%'", Integer.class)).isZero();
+        banco.update("DELETE FROM banda WHERE id = ?", deVerdade);
+        banco.update("DELETE FROM usuario WHERE id = ?", dona.id());
+    }
+
+    @Test
+    void contaComBandaDeTestePodeSerExcluida() {
+        Conta dona = contaDaDona();
+        chamar("PUT", "/teste", dona, "{\"tipoUsuario\": \"GESTOR\"}").exige(200);
+        chamar("DELETE", "/usuarios/" + dona.id(), dona, "{\"senha\": \"%s\"}".formatted(SENHA)).exige(200);
+        demonstracao.montar();
+        assertThat(banco.queryForObject("SELECT count(*) FROM usuario WHERE email LIKE '%-teste" + dona.id() + "@%'", Integer.class)).isZero();
+    }
+
+    @Test
+    void planilhaDeUsuariosFicaNoRegistro() {
+        String cookie = cookie(entrarComo("dona"));
+        Conta conta = conta("MUSICO");
+        assertThat(agir(cookie, "POST", "/usuarios/planilha", null, 200)).contains(conta.email()).doesNotContain("senha", "musicmakers.invalid");
+        assertThat(agir(cookie, "GET", "/registros", null, 200)).contains("EXPORTOU");
+        assertThat(pedir("POST", CAMINHO + "/api/usuarios/planilha", null, null).statusCode()).isEqualTo(401);
+    }
+
+    private Conta contaDaDona() {
+        Conta conta = conta("GESTOR");
+        banco.update("UPDATE usuario SET email = 'dona@teste.com' WHERE id = ?", conta.id());
+        return conta;
+    }
+
+    private int donos(long banda) {
+        return banco.queryForObject("SELECT count(*) FROM membro_banda WHERE dono AND gestor AND banda_id = ?", Integer.class, banda);
     }
 
     @Test

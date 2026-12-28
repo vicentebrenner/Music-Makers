@@ -1,7 +1,7 @@
-import { CalendarDays, Ellipsis, Home, Megaphone, Music, Settings, Users, Wallet } from 'lucide-react'
+import { CalendarDays, Ellipsis, Home, Megaphone, Music, Settings, ShieldCheck, Users, Wallet } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Navigate, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
-import type { MinhaBanda, Modulo } from '../api/cliente'
+import { tenta, type MinhaBanda, type Modulo } from '../api/cliente'
 import { useBusca } from '../api/useBusca'
 import { Sino } from '../avisos/Sino'
 import { useAvisos } from '../avisos/useAvisos'
@@ -14,11 +14,13 @@ import { estiloIcone as estiloRedondo } from '../componentes/estilos'
 import { Janela } from '../componentes/Janela'
 import { Logo } from '../componentes/Logo'
 import { JanelaConvite, JanelaLink } from '../convite/Janelas'
+import { abreAdmin } from '../conta/abreAdmin'
 import { AvisoDemo } from '../conta/BotaoDemo'
 import { SemInternet } from '../componentes/SemInternet'
 import { useSessao } from '../conta/contexto'
 import { usePreferencias } from '../preferencias/contexto'
 
+const vaiAoAdmin = () => void tenta(abreAdmin())
 const modulos: Record<string, Modulo | undefined> = { '/repertorio': 'repertorio', '/caixa': 'financeiro' }
 
 export function MolduraPainel() {
@@ -93,6 +95,7 @@ export function MolduraPainel() {
               <Icone size={20} /> {nome}
             </NavLink>
           ))}
+          {pronto && usuario.admin && <button className="flex min-h-12 items-center gap-3 rounded-full px-4 font-semibold transition-colors hover:bg-aba" onClick={vaiAoAdmin}><ShieldCheck size={20} /> {t.painel.admin}</button>}
         </nav>
         <div className="mt-auto flex items-center gap-1 rounded-full bg-aba p-1.5">
           <NavLink to="/perfil" className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full pr-3 pl-1 transition-colors hover:bg-fundo aria-[current=page]:bg-fundo" title={t.perfil.titulo}>
@@ -144,6 +147,7 @@ export function MolduraPainel() {
             ))}
             <NavLink to="/perfil" className={estiloMais} onClick={() => setMais(false)}><Foto foto={usuario.foto} className="-mx-1.5 size-9" /> {t.perfil.titulo}</NavLink>
             <NavLink to="/configuracoes" className={estiloMais} onClick={() => setMais(false)}><Settings size={22} /> {t.painel.configuracoes}</NavLink>
+            {usuario.admin && <button className={estiloMais} onClick={vaiAoAdmin}><ShieldCheck size={22} /> {t.painel.admin}</button>}
           </nav>
         </Janela>
       )}

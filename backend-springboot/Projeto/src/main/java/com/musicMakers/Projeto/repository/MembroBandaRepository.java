@@ -30,7 +30,8 @@ public interface MembroBandaRepository extends JpaRepository<MembroBanda, Long> 
     @Query("SELECT m.id FROM MembroBanda m WHERE m.banda.id = :bandaId AND m.dono = true")
     Long idDoDono(Long bandaId);
 
-    boolean existsByUsuarioIdAndDonoTrue(Long usuarioId);
+    // A Banda de Teste sai junto com a conta
+    boolean existsByUsuarioIdAndDonoTrueAndBanda_TesteDeIsNull(Long usuarioId);
 
     @EntityGraph(attributePaths = {"banda", "usuario"})
     List<MembroBanda> findByGestorTrueAndGestorAteBefore(LocalDate hoje);

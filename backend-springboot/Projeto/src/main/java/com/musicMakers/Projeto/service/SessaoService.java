@@ -22,7 +22,7 @@ public class SessaoService {
     private final SessaoRepository repository;
     private final JdbcTemplate banco;
 
-    public String abrir(Usuario usuario) {
+    public String abrir(Usuario usuario, boolean peloGoogle) {
         LocalDateTime agora = LocalDateTime.now();
         repository.encerrarAnterioresA(usuario.getId(), agora);
         String token = TokenAleatorio.novo();
@@ -31,6 +31,7 @@ public class SessaoService {
         sessao.setTokenHash(TokenAleatorio.hash(token));
         sessao.setCriadaEm(agora);
         sessao.setExpiraEm(agora.plus(VALIDADE));
+        sessao.setPeloGoogle(peloGoogle);
         repository.save(sessao);
         return token;
     }

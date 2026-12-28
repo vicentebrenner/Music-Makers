@@ -105,9 +105,9 @@ export function Caixa() {
             className={`${estiloContorno} !px-4 disabled:opacity-50`}
             disabled={!lista?.length}
             onClick={() =>
-              baixaCsv(`${t.caixa.menu.toLowerCase()}${de && `-${de}`}.csv`, t.caixa.colunas, lista!, idioma, (l) => [
+              baixaCsv(`${t.caixa.menu.toLowerCase()}${de && `-${de}`}.csv`, t.caixa.colunas, lista!.map((l) => [
                 l.dataTransacao, t.caixa.tipos[l.tipo], l.descricao ?? '', l.categoria, paraCampo(l.valor, idioma), t.caixa.situacoes[l.status], l.evento ? (l.evento.titulo ?? t.agenda.tipos[l.evento.tipo]) : '',
-              ])
+              ]), idioma)
             }
           >
             <Download size={18} className="shrink-0" /> {t.caixa.baixar}

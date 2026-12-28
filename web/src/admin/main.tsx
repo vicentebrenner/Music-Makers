@@ -5,6 +5,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { usaApi } from '../api/cliente'
 import { memoria } from '../api/useBusca'
+import { EmPe } from '../componentes/EmPe'
 import { Falhou } from '../componentes/Falhou'
 import { Preferencias } from '../preferencias/Preferencias'
 import { Admin } from './Admin'
@@ -18,6 +19,7 @@ createRoot(document.getElementById('root')!).render(
       <Preferencias>
         <Admin />
         <Falhou />
+        <EmPe />
       </Preferencias>
     </QueryClientProvider>
   </StrictMode>,

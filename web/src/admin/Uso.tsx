@@ -13,20 +13,20 @@ type DadosUso = {
   instalado: number
 }
 
-const PARTES = { AGENDA: 'Agenda', REPERTORIO: 'Repertório', CAIXA: 'Caixa', BANDA: 'Mais de um integrante', VAGAS: 'Vagas' }
+const PARTES = { AGENDA: 'Agenda', REPERTORIO: 'Repertório', CAIXA: 'Financeiro', BANDA: 'Mais de um integrante', VAGAS: 'Vagas' }
 
 export function Uso() {
   const { dados: d, falhou, recarrega } = useBusca<DadosUso>('/uso')
   return (
     <>
-      <Titulo texto="Uso" descricao="O que as bandas usam e em qual aparelho." />
+      <Titulo texto="Uso" descricao="Quais partes do app as bandas usam e em qual aparelho. Serve para decidir o que melhorar primeiro." />
       {falhou && <Falha tentar={() => void recarrega()} />}
       {!d && !falhou && <Carregando />}
       {d && (
         <div className="grid items-start gap-3 lg:grid-cols-2">
           <Proporcoes
             titulo="Partes do app"
-            sobre={`Quantas das ${numero(d.bandas)} bandas já usaram cada parte`}
+            sobre={`Quantas das ${numero(d.bandas)} bandas já cadastraram algo em cada parte`}
             total={d.bandas}
             linhas={d.partes.map((p) => ({ nome: PARTES[p.tela], valor: p.bandas, detalhe: `${numero(p.mudancas30)} ${p.mudancas30 === 1 ? 'mudança' : 'mudanças'} em 30 dias` })).sort((a, b) => b.valor - a.valor)}
           />

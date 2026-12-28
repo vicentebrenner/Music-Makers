@@ -10,9 +10,9 @@ import { Vazio } from '../componentes/Vazio'
 
 export const Datas = ({ children }: { children: ReactNode }) => <div className="text-[15px] text-suave max-md:mt-2 md:shrink-0 md:text-right">{children}</div>
 
-type Props<T> = { titulo: string; descricao: string; caminho: string; buscar: string; children: (item: T) => ReactNode }
+type Props<T> = { titulo: string; descricao: string; caminho: string; buscar: string; acoes?: ReactNode; ajuda?: ReactNode; children: (item: T) => ReactNode }
 
-export function Lista<T extends { id: number; tipo?: string }>({ titulo, descricao, caminho, buscar, children }: Props<T>) {
+export function Lista<T extends { id: number; tipo?: string }>({ titulo, descricao, caminho, buscar, acoes, ajuda, children }: Props<T>) {
   const [texto, setTexto] = useState('')
   const busca = useDeferredValue(texto)
   const { data: paginas, isError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery({
@@ -25,7 +25,8 @@ export function Lista<T extends { id: number; tipo?: string }>({ titulo, descric
   const itens = paginas?.pages.flatMap((p) => p.itens)
   return (
     <>
-      <Titulo texto={titulo} descricao={descricao} />
+      <Titulo texto={titulo} descricao={descricao}>{acoes}</Titulo>
+      {ajuda}
       <input type="search" aria-label={buscar} placeholder={buscar} className={`${estiloCampo} mb-4`} value={texto} onChange={(e) => setTexto(e.target.value)} />
       {isError && <Falha tentar={() => void refetch()} />}
       {!itens && !isError && <Carregando className="" />}

@@ -46,7 +46,7 @@ test.describe('sem conta', () => {
       { id: 1, email: null, acao: 'RECUSADO', alvo: null, criadoEm: '2026-12-27T20:58:00Z' },
     ]
     const dias = Array.from({ length: 30 }, (_, i) => ({ dia: `2026-12-${String(i + 1).padStart(2, '0')}`, ativos: i, novas: i % 3 }))
-    const resumo = { contas: 12, semConfirmar: 2, bandas: 4, ativosHoje: 29, ativos7: 6, ativos30: 9, novas7: 1, novas30: 5, antigas: 10, voltaram: 7, demonstracao30: 40, dias }
+    const resumo = { contas: 12, semConfirmar: 2, bandas: 4, ativosHoje: 29, ativos7: 6, ativos30: 9, novas7: 1, novas30: 5, antigas: 10, voltaram: 7, demonstracao30: 40, ativos30Antes: 5, novas30Antes: 6, demonstracao30Antes: 40, bandas30: 1, dias }
     const conta = {
       id: 1, nome: 'Dona Teste', email: 'dona@exemplo.invalid', tipo: 'GESTOR', confirmada: false, suspensa: false, admin: false, cadastro: '2026-12-01T10:00:00',
       ultimoAcesso: '2026-12-27', celular: true, computador: true, instalado: true, bandas: ['Banda Teste'],
@@ -70,21 +70,35 @@ test.describe('sem conta', () => {
     await page.route(/\/api\/(usuarios|publicos|denuncias)\/.+/, (rota) => {
       if (rota.request().method() === 'GET') return rota.fulfill({ json: 1 })
       pedidos.push(`${rota.request().method()} ${rota.request().url().split('/api')[1]}`)
-      return rota.fulfill({ status: 200 })
+      return rota.fulfill({ json: [conta] })
     })
     await page.route('**/api/uso', (rota) => rota.fulfill({ json: uso }))
     await page.route('**/api/registros', (rota) => rota.fulfill({ json: registros }))
     await page.route('**/api/sessao', (rota) =>
       rota.request().method() === 'DELETE' ? rota.fulfill({ status: 200 }) : rota.fulfill({ json: { email: 'dona@exemplo.invalid' } }))
     await page.reload()
-    const telas = { 'Visão geral': '7 de 10 contas', Usuários: 'E-mail sem confirmar', Bandas: '1 integrante · 2 eventos', Denúncias: 'por alguém sem conta', Público: 'Fora do ar', Avisar: 'de 12 pessoas', Uso: '2 (50%)', Saúde: 'Perto do limite', Registro: 'Uma conta sem acesso tentou entrar' }
-    for (const [tela, texto] of Object.entries(telas)) {
-      await page.getByRole('link', { name: tela }).click()
-      await expect(page.getByRole('heading', { name: tela === 'Avisar' ? 'Aviso para todos' : tela, level: 1 })).toBeVisible()
+    const celular = page.viewportSize()!.width < 768
+    const vai = async (grupo: string, tela?: string) => {
+      if (celular && ['Sistema', 'Avisar'].includes(grupo)) await page.getByRole('button', { name: 'Mais' }).click()
+      await page.getByRole('link', { name: new RegExp(`^${grupo}`) }).locator('visible=true').click()
+      if (tela) await page.getByRole('main').getByRole('link', { name: tela, exact: true }).click()
+    }
+    await expect(page.getByRole('heading', { name: 'Início', level: 1 })).toBeVisible()
+    for (const texto of ['1 denúncia aberta', 'E-mails hoje: 85% do limite', '2 e-mails falharam neste mês', '+4 que no mês anterior', '−1 que no mês anterior']) await expect(page.getByText(texto)).toBeVisible()
+    await semFalhasDeAcessibilidade(page)
+    const telas = [
+      ['Números', 'Visão geral', '7 abriram o app'], ['Pessoas', 'Usuários', 'E-mail sem confirmar'], ['Pessoas', 'Bandas', '1 integrante · 2 eventos'], ['Moderação', 'Denúncias', 'por alguém sem conta'],
+      ['Moderação', 'Público', 'Fora do ar'], ['Avisar', '', 'hoje 12 pessoas'], ['Números', 'Uso', '2 (50%)'], ['Sistema', 'Saúde', 'Perto do limite'], ['Sistema', 'Registro', 'Uma conta sem acesso tentou entrar'],
+    ]
+    for (const [grupo, tela, texto] of telas) {
+      await vai(grupo, tela)
+      await expect(page.getByRole('heading', { name: tela || 'Aviso para todos', level: 1 })).toBeVisible()
       await expect(page.getByText(texto)).toBeVisible()
       await semFalhasDeAcessibilidade(page)
     }
-    await page.getByRole('link', { name: 'Usuários' }).click()
+    await vai('Pessoas', 'Usuários')
+    const [planilha] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Baixar planilha' }).click()])
+    expect(planilha.suggestedFilename()).toBe('usuarios-music-makers.csv')
     await page.getByRole('searchbox').fill('zz')
     await expect(page.getByText('Nada encontrado.')).toBeVisible()
     await page.getByRole('searchbox').fill('')
@@ -97,20 +111,22 @@ test.describe('sem conta', () => {
       await expect(janela).toBeHidden()
     }
     for (const botao of ['Suspender', 'Encerrar sessões', 'Reenviar confirmação']) await confirma(botao)
-    await page.getByRole('link', { name: 'Denúncias' }).click()
+    await vai('Moderação')
     await expect(page.getByText('Texto ofensivo')).toBeVisible()
     for (const botao of ['Tirar do ar', 'Arquivar', 'Suspender conta']) await confirma(botao)
-    await page.getByRole('link', { name: 'Público' }).click()
+    await vai('Moderação', 'Público')
     for (const botao of ['Tirar do ar', 'Liberar']) await confirma(botao)
-    await page.getByRole('link', { name: 'Avisar' }).click()
+    await vai('Avisar')
     await page.getByLabel('Mensagem').fill('Novidade no app')
     await confirma('Revisar e enviar')
     await expect(page.getByText('Aviso enviado.')).toBeVisible()
     expect(pedidos).toEqual([
-      'PUT /usuarios/1/suspensao', 'DELETE /usuarios/1/sessoes', 'POST /usuarios/1/confirmacao',
+      'POST /usuarios/planilha', 'PUT /usuarios/1/suspensao', 'DELETE /usuarios/1/sessoes', 'POST /usuarios/1/confirmacao',
       'PUT /publicos/BANDA/5/bloqueio', 'DELETE /denuncias/7', 'PUT /usuarios/12/suspensao',
       'PUT /publicos/BANDA/1/bloqueio', 'DELETE /publicos/VAGA/1/bloqueio', '{"texto":"Novidade no app"}',
     ])
+    if (celular) await page.getByRole('button', { name: 'Mais' }).click()
+    await expect(page.getByRole('link', { name: 'Abrir o app' })).toHaveAttribute('href', '/painel')
     await page.getByRole('button', { name: 'Sair' }).click()
     await expect(page.getByRole('heading', { name: 'Área de admin' })).toBeVisible()
   })
@@ -805,4 +821,50 @@ test('dono escolhe quem fica antes de sair e dá o cargo com prazo', async ({ pa
   await editar.getByRole('button', { name: 'Salvar' }).click()
   await expect(editar.getByText('Escolha até que dia vai o cargo.')).toBeVisible()
   await expect(editar.getByRole('button', { name: 'Passar a banda' })).toBeVisible()
+})
+
+test('celular deitado pede para virar, por cima até das janelas', async ({ page }, info) => {
+  test.skip(info.project.name !== 'celular')
+  await page.goto('/banda')
+  await page.getByRole('button', { name: 'Dados da banda' }).click()
+  const aviso = page.getByRole('dialog', { name: 'Vire o celular' })
+  await expect(aviso).toBeHidden()
+  await page.setViewportSize({ width: 839, height: 412 })
+  await expect(aviso).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(aviso).toBeVisible()
+  await semFalhasDeAcessibilidade(page)
+  await page.setViewportSize({ width: 412, height: 839 })
+  await expect(aviso).toBeHidden()
+  await expect(page.getByRole('dialog', { name: 'Dados da banda' })).toBeVisible()
+})
+
+test.describe('quem cuida do app', () => {
+  test.use({ serviceWorkers: 'block' })
+  test('liga o modo de teste e abre a área de admin', async ({ page }) => {
+    const pedidos: string[] = []
+    let papel: string | null = null
+    const conta = await (await page.request.get('/api/sessao')).json()
+    await page.route('**/api/sessao', (rota) => rota.fulfill({ json: { ...conta, admin: true } }))
+    await page.route('**/api/teste**', (rota) => {
+      if (rota.request().method() !== 'GET') pedidos.push(rota.request().method())
+      papel = { PUT: 'GESTOR', DELETE: null }[rota.request().method()] ?? (rota.request().method() === 'DELETE' ? null : papel)
+      return rota.fulfill({ json: { papel, bandaId: null } })
+    })
+    await page.route('**/api/sessao/admin', (rota) => rota.fulfill({ json: { caminho: '/endereco-de-admin-somente-neste-computador' } }))
+    await page.goto('/configuracoes')
+    const modo = page.getByRole('group', { name: 'Modo de teste' })
+    await expect(modo.getByRole('button', { name: 'Desligado' })).toHaveAttribute('aria-pressed', 'true')
+    await modo.getByRole('button', { name: 'Gestor' }).click()
+    await expect(modo.getByRole('button', { name: 'Gestor' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('button', { name: 'Recomeçar' })).toBeVisible()
+    await semFalhasDeAcessibilidade(page)
+    await modo.getByRole('button', { name: 'Desligado' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Desligar' }).click()
+    await expect(modo.getByRole('button', { name: 'Desligado' })).toHaveAttribute('aria-pressed', 'true')
+    expect(pedidos).toEqual(['PUT', 'DELETE'])
+    if (page.viewportSize()!.width < 768) await page.getByRole('button', { name: 'Mais' }).click()
+    await page.getByRole('button', { name: 'Área de admin' }).click()
+    await expect(page).toHaveURL(/endereco-de-admin/)
+  })
 })

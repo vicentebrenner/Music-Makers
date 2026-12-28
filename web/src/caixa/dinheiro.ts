@@ -1,4 +1,3 @@
-import type { Lancamento } from '../api/cliente'
 import type { Idioma } from '../preferencias/contexto'
 
 export const reais = (valor: number, idioma: Idioma) => new Intl.NumberFormat(idioma, { style: 'currency', currency: 'BRL' }).format(valor)
@@ -30,11 +29,11 @@ export function reparte(total: number, pessoas: number) {
   return Array.from({ length: pessoas }, (_, i) => (Math.floor(centavos / pessoas) + (i < centavos % pessoas ? 1 : 0)) / 100)
 }
 
-export function baixaCsv(nome: string, cabecalho: string[], lancamentos: Lancamento[], idioma: Idioma, linha: (l: Lancamento) => string[]) {
+export function baixaCsv(nome: string, cabecalho: string[], linhas: string[][], idioma: Idioma) {
   const separador = idioma === 'en' ? ',' : ';'
   // Aspas em volta e apóstrofo no começo: a planilha não pode ler o texto como fórmula
   const celula = (texto: string) => `"${texto.replace(/^(?=[=+\-@\t\r])/, "'").replaceAll('"', '""')}"`
-  const texto = [cabecalho, ...lancamentos.map(linha)].map((l) => l.map(celula).join(separador)).join('\r\n')
+  const texto = [cabecalho, ...linhas].map((l) => l.map(celula).join(separador)).join('\r\n')
   const url = URL.createObjectURL(new Blob(['\uFEFF', texto], { type: 'text/csv;charset=utf-8' }))
   const a = Object.assign(document.createElement('a'), { href: url, download: nome })
   a.click()

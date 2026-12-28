@@ -49,4 +49,9 @@ public class Banda {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "convite_de")
     private Usuario conviteDe;
+
+    // Banda de Teste: de qual admin ela é
+    @JsonIgnore
+    @Column(name = "teste_de", updatable = false)
+    private Long testeDe;
 }

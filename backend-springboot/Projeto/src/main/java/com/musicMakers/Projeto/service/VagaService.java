@@ -65,6 +65,7 @@ public class VagaService {
         if (eu != null && membroRepository.findByBandaIdAndUsuarioId(vaga.getBanda().getId(), eu).filter(autorizacao::ehGestor).isPresent()) {
             return VagaResponse.de(vaga, null, null, candidaturaRepository.pendentesDaVaga(id));
         }
+        if (vaga.getBanda().getTesteDe() != null) throw naoEncontrada();
         if (eu != null && bloqueioRepository.existsByUsuarioIdAndBandaId(eu, vaga.getBanda().getId())) throw naoEncontrada();
         VagaResponse resposta = eu == null ? VagaResponse.de(vaga, null, null, null) : paraOMusico(List.of(vaga), eu).getFirst();
         if (!resposta.aberta() && resposta.candidatura() == null) throw naoEncontrada();
@@ -80,7 +81,7 @@ public class VagaService {
         preencher(vaga, dados);
         vagaRepository.save(vaga);
         historico.registrar(Tipo.VAGA_CRIADA, vaga.getBanda(), vaga.getTitulo(), Map.of(), campos(vaga));
-        if (vaga.aceitaCandidaturas()) avisos.vagaNova(vaga);
+        if (vaga.aceitaCandidaturas() && vaga.getBanda().getTesteDe() == null) avisos.vagaNova(vaga);
         return VagaResponse.de(vaga, null, null, 0L);
     }
 

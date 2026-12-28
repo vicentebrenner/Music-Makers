@@ -1,13 +1,15 @@
-import { LogOut } from 'lucide-react'
-import { useEffect, useRef, useSyncExternalStore } from 'react'
+import { AppWindow, ChartColumn, Ellipsis, Home, LogOut, Megaphone, ServerCog, ShieldAlert, Users, type LucideIcon } from 'lucide-react'
+import { useEffect, useState, useSyncExternalStore, type ComponentType } from 'react'
 import { api, tenta } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
 import { Carregando } from '../componentes/Carregando'
-import { estiloLeve } from '../componentes/estilos'
 import { Falha } from '../componentes/Falha'
+import { Janela } from '../componentes/Janela'
+import { Simbolo } from '../componentes/Logo'
 import { EntrarComGoogle } from '../conta/BotaoGoogle'
 import { Comunicado } from './Comunicado'
 import { Denuncias } from './Denuncias'
+import { Inicio } from './Inicio'
 import { Bandas, Publicos, Usuarios } from './Listas'
 import { Registros } from './Registros'
 import { Saude } from './Saude'
@@ -15,18 +17,19 @@ import { Uso } from './Uso'
 import { VisaoGeral } from './VisaoGeral'
 
 type Sessao = { email: string }
+type Grupo = { nome: string; Icone: LucideIcon; telas: [ancora: string, nome: string, Tela: ComponentType][] }
 
-const TELAS = [
-  { ancora: '', nome: 'Visão geral', Tela: VisaoGeral },
-  { ancora: '#usuarios', nome: 'Usuários', Tela: Usuarios },
-  { ancora: '#bandas', nome: 'Bandas', Tela: Bandas },
-  { ancora: '#denuncias', nome: 'Denúncias', Tela: Denuncias },
-  { ancora: '#publico', nome: 'Público', Tela: Publicos },
-  { ancora: '#avisar', nome: 'Avisar', Tela: Comunicado },
-  { ancora: '#uso', nome: 'Uso', Tela: Uso },
-  { ancora: '#saude', nome: 'Saúde', Tela: Saude },
-  { ancora: '#registro', nome: 'Registro', Tela: Registros },
+const GRUPOS: Grupo[] = [
+  { nome: 'Início', Icone: Home, telas: [['', 'Início', Inicio]] },
+  { nome: 'Pessoas', Icone: Users, telas: [['#usuarios', 'Usuários', Usuarios], ['#bandas', 'Bandas', Bandas]] },
+  { nome: 'Moderação', Icone: ShieldAlert, telas: [['#denuncias', 'Denúncias', Denuncias], ['#publico', 'Público', Publicos]] },
+  { nome: 'Números', Icone: ChartColumn, telas: [['#numeros', 'Visão geral', VisaoGeral], ['#uso', 'Uso', Uso]] },
+  { nome: 'Sistema', Icone: ServerCog, telas: [['#saude', 'Saúde', Saude], ['#registro', 'Registro', Registros]] },
+  { nome: 'Avisar', Icone: Megaphone, telas: [['#avisar', 'Avisar', Comunicado]] },
 ]
+// No celular cabem quatro na barra de baixo; o resto fica em "Mais"
+const NA_BARRA = 4
+
 const ouveAncora = (muda: () => void) => {
   addEventListener('hashchange', muda)
   return () => removeEventListener('hashchange', muda)
@@ -37,47 +40,82 @@ const fecha = () => {
   guarda(null)
   memoria.removeQueries({ predicate: (busca) => busca.queryKey[0] !== '/sessao' })
 }
+const sai = () => void tenta(api('DELETE', '/sessao').then(fecha))
 
 export function Admin() {
   const { dados: sessao, falhou, recarrega } = useBusca<Sessao | null>('/sessao')
   const { dados: denuncias } = useBusca<number>(sessao ? '/denuncias/total' : null)
   const ancora = useSyncExternalStore(ouveAncora, () => location.hash)
-  const abas = useRef<HTMLElement>(null)
-  // No celular as telas não cabem na largura: a escolhida vem para a vista
-  useEffect(() => {
-    abas.current?.querySelector('[aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' })
-  }, [ancora, sessao])
+  const [mais, setMais] = useState(false)
   useEffect(() => {
     addEventListener('sessao-expirada', fecha)
     return () => removeEventListener('sessao-expirada', fecha)
   }, [])
+  useEffect(() => void scrollTo(0, 0), [ancora])
 
   if (sessao === undefined) {
     return <main className="mx-auto max-w-xl px-5 py-10">{falhou ? <Falha tentar={() => void recarrega()} /> : <Carregando className="" />}</main>
   }
   if (!sessao) return <Entrada />
 
-  const { nome, Tela } = TELAS.find((t) => t.ancora === ancora) ?? TELAS[0]
+  const grupo = GRUPOS.find((g) => g.telas.some(([a]) => a === ancora)) ?? GRUPOS[0]
+  const [, nome, Tela] = grupo.telas.find(([a]) => a === ancora) ?? grupo.telas[0]
+  const numeroDe = (g: Grupo) => g.nome === 'Moderação' && Boolean(denuncias) && <b className="grid h-6 min-w-6 place-items-center rounded-full bg-destaque px-1.5 text-[13px] text-destaque-tinta">{denuncias}</b>
+  const linhas = (grupos: Grupo[], estilo: string) =>
+    grupos.map((g) => (
+      <a key={g.nome} href={g.telas[0][0] || '#'} aria-current={g === grupo ? 'page' : undefined} className={estilo} onClick={() => setMais(false)}>
+        <g.Icone size={20} aria-hidden="true" /> <span className="flex-1">{g.nome}</span> {numeroDe(g)}
+      </a>
+    ))
+  const estiloLinha = 'flex min-h-12 w-full items-center gap-3 rounded-full px-4 text-left font-semibold transition-colors hover:bg-aba aria-[current=page]:bg-botao aria-[current=page]:text-botao-tinta'
+  const saidas = (
+    <>
+      <a href="/painel" className={estiloLinha}><AppWindow size={20} aria-hidden="true" /> Abrir o app</a>
+      <button className={estiloLinha} onClick={sai}><LogOut size={20} aria-hidden="true" /> Sair</button>
+    </>
+  )
+  const estiloAba = 'relative grid min-h-16 min-w-0 flex-1 place-content-center justify-items-center gap-0.5 text-[12px] font-semibold text-suave aria-[current=page]:text-tinta [&>span]:rounded-full [&>span]:px-4 [&>span]:py-1 aria-[current=page]:[&>span]:bg-aba'
+
   return (
-    <div className="mx-auto max-w-[1100px] px-[max(4vw,16px)] pb-16">
-      <header className="flex items-center gap-4 py-4">
-        <b className="mr-auto text-xl font-[850] tracking-tight whitespace-nowrap">Music Makers</b>
-        <span className="min-w-0 truncate text-[15px] text-suave max-sm:hidden">{sessao.email}</span>
-        <button className={`${estiloLeve} bg-aba`} onClick={() => void tenta(api('DELETE', '/sessao').then(fecha))}>
-          <LogOut size={18} aria-hidden="true" /> Sair
-        </button>
-      </header>
-      <nav ref={abas} aria-label="Telas do admin" className="-mx-[max(4vw,16px)] flex gap-2 overflow-x-auto px-[max(4vw,16px)] py-2">
-        {TELAS.map((t) => (
-          <a key={t.nome} href={t.ancora || '#'} aria-current={t.nome === nome ? 'page' : undefined} className={`${estiloLeve} shrink-0 bg-aba aria-[current]:bg-botao aria-[current]:text-botao-tinta`}>
-            {t.nome}
-            {t.Tela === Denuncias && Boolean(denuncias) && <b className="grid h-6 min-w-6 place-items-center rounded-full bg-destaque px-1.5 text-[13px] text-destaque-tinta">{denuncias}</b>}
-          </a>
-        ))}
-      </nav>
-      <main className="pt-8">
+    <div className="min-h-svh md:grid md:grid-cols-[260px_1fr]">
+      <aside className="sticky top-0 flex h-svh flex-col overflow-y-auto p-5 max-md:hidden">
+        <b className="flex items-center gap-2.5 text-[1.375rem] font-[850] tracking-tight"><Simbolo /> Admin</b>
+        <nav aria-label="Telas do admin" className="mt-7 grid gap-1">{linhas(GRUPOS, estiloLinha)}</nav>
+        <div className="mt-auto grid gap-1 pt-6">
+          <p className="truncate px-4 pb-1 text-[15px] text-suave" title={sessao.email}>{sessao.email}</p>
+          {saidas}
+        </div>
+      </aside>
+
+      <main className="mx-auto w-full max-w-[1100px] px-4 pt-6 pb-32 md:px-10 md:py-10">
+        {grupo.telas.length > 1 && (
+          <nav aria-label={grupo.nome} className="mb-7 flex rounded-full bg-aba p-1.5 md:w-fit">
+            {grupo.telas.map(([a, titulo]) => (
+              <a key={a} href={a} aria-current={titulo === nome ? 'page' : undefined} className="flex min-h-12 flex-1 items-center justify-center rounded-full px-5 font-bold whitespace-nowrap transition-colors aria-[current=page]:bg-botao aria-[current=page]:text-botao-tinta">{titulo}</a>
+            ))}
+          </nav>
+        )}
         <Tela />
       </main>
+
+      <nav aria-label="Telas do admin" className="fixed inset-x-0 bottom-0 z-10 flex justify-around border-t border-aba bg-fundo pb-[env(safe-area-inset-bottom)] md:hidden">
+        {GRUPOS.slice(0, NA_BARRA).map((g) => (
+          <a key={g.nome} href={g.telas[0][0] || '#'} aria-current={g === grupo ? 'page' : undefined} className={estiloAba}>
+            <span><g.Icone size={22} aria-hidden="true" /></span>
+            {g.nome}
+            <i className="absolute top-1 left-[calc(50%+0.25rem)] not-italic">{numeroDe(g)}</i>
+          </a>
+        ))}
+        <button className={estiloAba} aria-current={GRUPOS.indexOf(grupo) >= NA_BARRA ? 'page' : undefined} onClick={() => setMais(true)}>
+          <span><Ellipsis size={22} aria-hidden="true" /></span>
+          Mais
+        </button>
+      </nav>
+      {mais && (
+        <Janela titulo="Mais" aoFechar={() => setMais(false)}>
+          <nav aria-label="Mais telas" className="grid gap-1">{linhas(GRUPOS.slice(NA_BARRA), estiloLinha)}{saidas}</nav>
+        </Janela>
+      )}
     </div>
   )
 }
@@ -87,7 +125,7 @@ function Entrada() {
     <main className="surge mx-auto grid min-h-svh w-full max-w-[400px] content-center gap-6 px-5 py-10 text-center">
       <img className="mx-auto" src="/favicon.svg?v=2" alt="" width={72} height={72} />
       <h1 className="text-[clamp(2.5rem,5vw,3.5rem)]">Área de admin</h1>
-      <p className="text-suave">Entre com a conta Google autorizada.</p>
+      <p className="text-suave">Entre com a conta Google autorizada. A entrada vale por 8 horas.</p>
       <EntrarComGoogle
         envia={async (credential) => guarda(await api<Sessao>('POST', '/sessao', { credential }))}
         semGoogle={<p role="alert">O Google não abriu. Recarregue a página.</p>}

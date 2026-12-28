@@ -118,7 +118,7 @@ public class ArquivoService {
     public void limpar() {
         if (!armazenamento.ligado()) return;
         for (Arquivo arquivo : arquivoRepository.soltos(LocalDateTime.now().minusHours(1))) {
-            if (armazenamento.apagar(arquivo.getChave())) arquivoRepository.deleteById(arquivo.getId());
+            if (arquivo.getChave().startsWith(DEMONSTRACAO) || armazenamento.apagar(arquivo.getChave())) arquivoRepository.deleteById(arquivo.getId());
         }
     }
 

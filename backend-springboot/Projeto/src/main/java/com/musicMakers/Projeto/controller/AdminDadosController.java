@@ -50,6 +50,11 @@ public class AdminDadosController {
         return dados.usuarios(busca, pagina);
     }
 
+    @PostMapping("/usuarios/planilha")
+    public List<AdminDadosService.Conta> exportar(@RequestAttribute("admin") String quem) {
+        return controle.exportar(quem);
+    }
+
     @GetMapping("/bandas")
     public AdminDadosService.Pagina<AdminDadosService.Banda> bandas(@RequestParam(defaultValue = "") String busca, @RequestParam(defaultValue = "0") int pagina) {
         return dados.bandas(busca, pagina);

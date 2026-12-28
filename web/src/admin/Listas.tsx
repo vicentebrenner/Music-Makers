@@ -1,8 +1,13 @@
-import { ExternalLink, Monitor, Smartphone } from 'lucide-react'
+import { Download, ExternalLink, Monitor, Smartphone } from 'lucide-react'
 import { useState } from 'react'
 import { agora, diaDe } from '../agenda/datas'
+import { api, tenta } from '../api/cliente'
+import { memoria } from '../api/useBusca'
+import { baixaCsv } from '../caixa/dinheiro'
+import { estiloContorno } from '../componentes/estilos'
 import { Acao, type Pedido } from './Acao'
 import { botao, TIPOS } from './comum'
+import { OQueFaz } from './OQueFaz'
 import { bloqueia, suspende } from './pedidos'
 import { Datas, Lista } from './Lista'
 import { numero } from './numero'
@@ -43,11 +48,28 @@ const conta = (n: number, um: string, varios: string) => `${numero(n)} ${n === 1
 
 const selo = 'mt-2 mr-2 inline-block rounded-full bg-erro px-3 py-0.5 text-[15px] font-semibold text-erro-tinta'
 
+const COLUNAS = ['Nome', 'E-mail', 'Tipo', 'Bandas', 'Cadastro', 'Último acesso', 'E-mail confirmado', 'Suspensa']
+
 export function Usuarios() {
   const [pedido, setPedido] = useState<Pedido>()
+  const [baixando, setBaixando] = useState(false)
+  const baixa = async () => {
+    setBaixando(true)
+    await tenta(
+      api<Conta[]>('POST', '/usuarios/planilha').then((contas) =>
+        baixaCsv('usuarios-music-makers.csv', COLUNAS, contas.map((c) => [
+          c.nome, c.email, c.tipo === 'GESTOR' ? 'Gestor' : 'Músico', c.bandas.join(', '), data(c.cadastro), c.ultimoAcesso ? data(c.ultimoAcesso) : '', c.confirmada ? 'Sim' : 'Não', c.suspensa ? 'Sim' : 'Não',
+        ]), 'pt-BR'),
+      ),
+    )
+    void memoria.invalidateQueries({ queryKey: ['/registros'] })
+    setBaixando(false)
+  }
   return (
     <>
-      <Lista<Conta> titulo="Usuários" descricao="Quem abriu o app por último aparece primeiro." caminho="/usuarios" buscar="Buscar por nome ou e-mail">
+      <Lista<Conta> titulo="Usuários" descricao="Todas as contas do app. Quem abriu por último aparece primeiro. Serve para ajudar alguém que não consegue entrar ou parar quem está atrapalhando." caminho="/usuarios" buscar="Buscar por nome ou e-mail"
+        acoes={<button className={`${estiloContorno} disabled:opacity-60`} disabled={baixando} onClick={() => void baixa()}><Download size={18} /> Baixar planilha</button>}
+        ajuda={<OQueFaz itens={[['Reenviar confirmação', 'manda outro e-mail com o link, para quem nunca confirmou a conta.'], ['Encerrar sessões', 'a pessoa sai em todos os aparelhos e precisa entrar de novo. Use se alguém perdeu o celular.'], ['Suspender', 'a pessoa sai do app na hora e não entra até você reativar. Nada é apagado.'], ['Baixar planilha', 'nome, e-mail e datas de todas as contas. São dados pessoais: guarde com cuidado. Fica no Registro quem baixou.']]} />}>
         {(c) => (
           <>
             <div className="min-w-0">
@@ -89,7 +111,8 @@ export function Publicos() {
   const [pedido, setPedido] = useState<Pedido>()
   return (
     <>
-      <Lista<Publico> titulo="Público" descricao="Páginas e vagas que qualquer pessoa vê." caminho="/publicos" buscar="Buscar por nome ou cidade">
+      <Lista<Publico> titulo="Público" descricao="Páginas e vagas que qualquer pessoa vê na internet, e o que você tirou do ar. Serve para conferir se há algo impróprio." caminho="/publicos" buscar="Buscar por nome ou cidade"
+        ajuda={<OQueFaz itens={[['Tirar do ar', 'some para todo mundo, e quem cuida recebe um aviso. Ele não consegue ligar de novo.'], ['Liberar', 'devolve a escolha para quem cuida. Não volta sozinho: ele precisa ligar.']]} />}>
         {(p) => (
           <>
             <div className="min-w-0">
@@ -110,7 +133,7 @@ export function Publicos() {
 
 export function Bandas() {
   return (
-    <Lista<Banda> titulo="Bandas" descricao="Só quantidades: o conteúdo é da banda." caminho="/bandas" buscar="Buscar por nome ou cidade">
+    <Lista<Banda> titulo="Bandas" descricao="Quem está usando e quanto cada banda já cadastrou. Só aparecem quantidades, porque o conteúdo é da banda. A que mudou algo por último vem primeiro." caminho="/bandas" buscar="Buscar por nome ou cidade">
       {(b) => (
         <>
           <div className="min-w-0">

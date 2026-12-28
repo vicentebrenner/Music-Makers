@@ -1,4 +1,4 @@
-import { Archive, Ban, EyeOff, LogIn, LogOut, MailCheck, Megaphone, MonitorX, ShieldAlert, Undo2 } from 'lucide-react'
+import { Archive, Ban, Download, EyeOff, LogIn, LogOut, MailCheck, Megaphone, MonitorX, ShieldAlert, Undo2 } from 'lucide-react'
 import { useBusca } from '../api/useBusca'
 import { Carregando } from '../componentes/Carregando'
 import { Falha } from '../componentes/Falha'
@@ -18,15 +18,16 @@ const ACOES = {
   TIROU_DO_AR: { texto: 'tirou do ar', Icone: EyeOff },
   LIBEROU: { texto: 'liberou', Icone: Undo2 },
   ARQUIVOU_DENUNCIA: { texto: 'arquivou a denúncia', Icone: Archive },
+  EXPORTOU: { texto: 'baixou a planilha de usuários', Icone: Download },
   AVISOU: { texto: 'avisou todos:', Icone: Megaphone },
 }
-const SEM_ALVO = ['ENTROU', 'SAIU', 'RECUSADO']
+const SEM_ALVO = ['ENTROU', 'SAIU', 'RECUSADO', 'EXPORTOU']
 
 export function Registros() {
   const { dados, falhou, recarrega } = useBusca<Registro[]>('/registros')
   return (
     <>
-      <Titulo texto="Registro" descricao="O que foi feito na área de admin. Ninguém apaga." />
+      <Titulo texto="Registro" descricao="Tudo o que você e o outro admin fizeram aqui, do mais novo para o mais antigo. Mostra os últimos 100, e ninguém consegue apagar." />
       {falhou && <Falha tentar={() => void recarrega()} />}
       {!dados && !falhou && <Carregando className="" />}
       {dados && (

@@ -15,7 +15,7 @@ export function Comunicado() {
   const pessoas = dados && `${numero(dados.pessoas)} ${dados.pessoas === 1 ? 'pessoa' : 'pessoas'}`
   return (
     <>
-      <Titulo texto="Aviso para todos" descricao={`Aparece nos avisos do app${pessoas ? ` de ${pessoas}` : ''}, e como notificação para quem ligou. Não sai e-mail.`} />
+      <Titulo texto="Aviso para todos" descricao={`Um recado do Music Makers para todo mundo${pessoas ? `, hoje ${pessoas}` : ''}. Aparece no sininho e como notificação para quem ligou. Não sai e-mail. Use pouco: novidade grande ou parada do app.`} />
       <div className="max-w-xl rounded-[28px] bg-aba p-5 [&_textarea]:bg-fundo">
         <Formulario botao="Revisar e enviar" enviar={async () => setConfirmando(texto.trim() !== '')}>
           <Texto rotulo="Mensagem" maxLength={LIMITE} rows={4} value={texto} onChange={(e) => {

@@ -81,7 +81,7 @@ public class UsuarioService {
             limite.registrar(email, "excluir" + id);
             throw e;
         }
-        if (membroRepository.existsByUsuarioIdAndDonoTrue(id)) {
+        if (membroRepository.existsByUsuarioIdAndDonoTrueAndBanda_TesteDeIsNull(id)) {
             throw ApiException.conflito("Você é dono de uma banda. Na tela Banda, passe ela para outra pessoa ou exclua, e tente de novo.");
         }
         // A parte do cachê fica na conta da banda, mas sem o nome de quem saiu.

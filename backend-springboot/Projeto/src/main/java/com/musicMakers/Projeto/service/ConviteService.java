@@ -44,6 +44,7 @@ public class ConviteService {
     private final AutorizacaoService autorizacao;
     private final HistoricoService historico;
     private final BloqueioRepository bloqueioRepository;
+    private final AdminService admin;
 
     public List<ConviteResponse> listarPendentes() {
         return conviteRepository.pendentes(autorizacao.usuarioAtual().getId())
@@ -82,6 +83,7 @@ public class ConviteService {
     }
 
     private ConviteBanda criar(Banda banda, Usuario convidado) {
+        exigirDoTeste(banda, convidado);
         ConviteBanda convite = new ConviteBanda();
         convite.setBanda(banda);
         convite.setUsuarioGestor(autorizacao.usuarioAtual());
@@ -156,7 +158,13 @@ public class ConviteService {
                 .orElseThrow(() -> ApiException.naoEncontrado("Este convite não vale mais. Peça outro para a banda."));
     }
 
+    // Gente de verdade não recebe convite de uma banda fictícia
+    private void exigirDoTeste(Banda banda, Usuario pessoa) {
+        if (banda.getTesteDe() != null && !admin.ehAdmin(pessoa.getEmail())) throw ApiException.conflito("Na Banda de Teste só entra quem cuida do app.");
+    }
+
     private MembroBanda entrar(Banda banda, Usuario usuario) {
+        exigirDoTeste(banda, usuario);
         PerfilMusico perfil = perfilRepository.findByUsuarioId(usuario.getId());
         String instrumentos = perfil == null ? null : perfil.getInstrumentosPrincipais();
 

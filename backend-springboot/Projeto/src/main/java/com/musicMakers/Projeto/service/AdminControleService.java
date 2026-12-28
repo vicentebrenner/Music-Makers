@@ -35,6 +35,7 @@ public class AdminControleService {
     private final LinkEmailService links;
     private final AvisoService avisos;
     private final DenunciaService denuncias;
+    private final AdminDadosService dados;
 
     @Transactional
     public void suspender(String quem, Long id, boolean suspensa) {
@@ -97,6 +98,12 @@ public class AdminControleService {
     @Transactional
     public void arquivarDenuncia(String quem, Long id) {
         if (denuncias.arquivar(id)) admin.registrar(quem, Acao.ARQUIVOU_DENUNCIA, null, "nº " + id);
+    }
+
+    @Transactional
+    public List<AdminDadosService.Conta> exportar(String quem) {
+        admin.registrar(quem, Acao.EXPORTOU, null, null);
+        return dados.todasAsContas();
     }
 
     @Transactional(readOnly = true)

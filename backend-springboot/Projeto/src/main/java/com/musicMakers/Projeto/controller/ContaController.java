@@ -64,7 +64,7 @@ public class ContaController {
     // Encerra todas as sessões e abre outra só para quem trocou.
     @PutMapping("/senha")
     public void trocarSenha(@Valid @RequestBody AlterarSenhaRequest dados, HttpServletResponse response) {
-        cookie.gravar(response, sessaoService.abrir(contaService.trocarSenha(dados)));
+        cookie.gravar(response, sessaoService.abrir(contaService.trocarSenha(dados), false));
     }
 
     @GetMapping("/dados")

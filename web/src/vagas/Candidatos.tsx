@@ -112,7 +112,7 @@ function Trecho({ titulo, texto }: { titulo: string; texto: string }) {
   )
 }
 
-const mostra = (li: HTMLLIElement | null) => li?.scrollIntoView({ block: 'center' })
+const mostra = (li: HTMLLIElement | null) => void li?.scrollIntoView({ block: 'center' })
 
 function Musico({ perfil, combina, destaque, children }: { perfil: PerfilPublico; combina: DadosCombina; destaque?: boolean; children: ReactNode }) {
   const { idioma } = usePreferencias()

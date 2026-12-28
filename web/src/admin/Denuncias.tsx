@@ -8,6 +8,7 @@ import { Vazio } from '../componentes/Vazio'
 import { pt } from '../preferencias/pt'
 import { Acao, type Pedido } from './Acao'
 import { botao, quando, TIPOS } from './comum'
+import { OQueFaz } from './OQueFaz'
 import { bloqueia, suspende } from './pedidos'
 
 type Denuncia = {
@@ -30,9 +31,10 @@ export function Denuncias() {
   const [pedido, setPedido] = useState<Pedido>()
   return (
     <>
-      <Titulo texto="Denúncias" descricao="Abra, confira e decida. Quem foi denunciado não fica sabendo quem denunciou." />
+      <Titulo texto="Denúncias" descricao="Páginas, vagas e candidaturas que alguém apontou como problema. Abra, confira e decida. Quem foi denunciado não fica sabendo quem denunciou." />
       {falhou && <Falha tentar={() => void recarrega()} />}
       {!dados && !falhou && <Carregando className="" />}
+      <OQueFaz itens={[['Tirar do ar', 'a página ou a vaga some para todo mundo, e quem cuida recebe um aviso. Dá para liberar depois, em Público.'], ['Suspender conta', 'aparece nas candidaturas. A pessoa sai do app na hora e não entra até você reativar. Nada é apagado.'], ['Arquivar', 'a denúncia sai da lista, e nada muda para quem foi denunciado.']]} />
       {dados?.length === 0 && <Vazio Icone={ShieldCheck} texto="Nenhuma denúncia para ver." />}
       {dados && dados.length > 0 && (
         <ul className="rounded-[28px] bg-aba px-4 sm:px-5">

@@ -18,7 +18,7 @@ import { Cargo } from './Cargo'
 import { Editar } from './Editar'
 import { LinkConvite } from './LinkConvite'
 
-const mostra = (li: HTMLLIElement | null) => li?.scrollIntoView({ block: 'center' })
+const mostra = (li: HTMLLIElement | null) => void li?.scrollIntoView({ block: 'center' })
 
 export function Membros() {
   const { t } = usePreferencias()

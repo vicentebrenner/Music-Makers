@@ -18,7 +18,7 @@ public class AdminService {
 
     public static final Duration VALIDADE = Duration.ofHours(8);
 
-    public enum Acao { ENTROU, SAIU, RECUSADO, SUSPENDEU, REATIVOU, ENCERROU_SESSOES, REENVIOU_CONFIRMACAO, TIROU_DO_AR, LIBEROU, AVISOU, ARQUIVOU_DENUNCIA }
+    public enum Acao { ENTROU, SAIU, RECUSADO, SUSPENDEU, REATIVOU, ENCERROU_SESSOES, REENVIOU_CONFIRMACAO, TIROU_DO_AR, LIBEROU, AVISOU, ARQUIVOU_DENUNCIA, EXPORTOU }
 
     public record Registro(long id, String email, Acao acao, String alvo, Instant criadoEm) {
     }
@@ -27,10 +27,13 @@ public class AdminService {
     private final GoogleLogin google;
     @Getter
     private final List<String> emails;
+    @Getter
+    private final String caminho;
 
-    public AdminService(JdbcTemplate banco, GoogleLogin google, @Value("${admin.emails}") List<String> emails) {
+    public AdminService(JdbcTemplate banco, GoogleLogin google, @Value("${admin.emails}") List<String> emails, @Value("${admin.caminho}") String caminho) {
         this.banco = banco;
         this.google = google;
+        this.caminho = caminho;
         this.emails = emails.stream().map(e -> e.trim().toLowerCase()).toList();
     }
 
@@ -40,6 +43,12 @@ public class AdminService {
             registrar(null, Acao.RECUSADO, null, null);
             throw ApiException.acessoNegado("Esta conta não tem acesso.");
         }
+        return abrir(email);
+    }
+
+    // Só para quem o Google acabou de confirmar
+    public String abrir(String email) {
+        email = email.toLowerCase();
         String token = TokenAleatorio.novo();
         banco.update("DELETE FROM admin_sessao WHERE expira_em < now()");
         banco.update("INSERT INTO admin_sessao (token_hash, email, expira_em) VALUES (?, ?, now() + make_interval(secs => ?))",
@@ -64,6 +73,11 @@ public class AdminService {
                 SELECT r.id, r.email, r.acao, r.criado_em, coalesce(r.detalhe, u.nome || ' (' || u.email || ')') AS alvo
                 FROM admin_registro r LEFT JOIN usuario u ON u.id = r.usuario_id ORDER BY r.id DESC LIMIT 100""",
                 (r, i) -> new Registro(r.getLong("id"), r.getString("email"), Acao.valueOf(r.getString("acao")), r.getString("alvo"), r.getTimestamp("criado_em").toInstant()));
+    }
+
+    // A mesma regra que liga o AdminController
+    public boolean ligada() {
+        return caminho.matches("[\\w-]{32,}");
     }
 
     public boolean ehAdmin(String email) {

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { api, ErroApi, type Usuario } from '../api/cliente'
 import { Erro } from '../componentes/Aviso'
 import { usePreferencias } from '../preferencias/contexto'
-import { useSessao } from './contexto'
+import { abreAdmin } from './abreAdmin'
+import { lembraConta, useSessao } from './contexto'
 
 type Google = {
   accounts: {
@@ -38,7 +39,12 @@ export function BotaoGoogle({ antes }: { antes?: boolean }) {
   const { idioma, t } = usePreferencias()
   const { entra } = useSessao()
   return (
-    <EntrarComGoogle embaixo={antes} envia={async (credential) => entra(await api<Usuario>('POST', '/sessao/google', { credential, idioma }))}>
+    <EntrarComGoogle embaixo={antes} envia={async (credential) => {
+      const usuario = await api<Usuario>('POST', '/sessao/google', { credential, idioma })
+      if (!usuario.admin) return entra(usuario)
+      lembraConta(true)
+      await abreAdmin()
+    }}>
       <div className="flex items-center gap-4 text-[15px] text-suave before:h-px before:flex-1 before:bg-current before:opacity-30 after:h-px after:flex-1 after:bg-current after:opacity-30">
         {t.conta.ou}
       </div>

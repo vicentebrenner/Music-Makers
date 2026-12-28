@@ -20,6 +20,7 @@ import { useSessao } from '../conta/contexto'
 import { usePreferencias } from '../preferencias/contexto'
 import { Bloqueados } from './Bloqueados'
 import { LinkCalendario } from './LinkCalendario'
+import { ModoTeste } from './ModoTeste'
 import { Notificacoes } from './Notificacoes'
 import { religaNotificacoes } from './push'
 
@@ -95,6 +96,7 @@ export function Configuracoes() {
         <Opcao Icone={Download} nome={t.config.dados} aoClicar={() => setJanela('dados')} />
         <Opcao Icone={ScrollText} nome={t.termos.titulo} para="/termos" />
       </Secao>
+      {usuario.admin && <Secao titulo={t.teste.titulo}><ModoTeste /></Secao>}
       <button className="min-h-11 text-[15px] font-semibold text-erro-tinta underline" onClick={() => setJanela('excluir')}>{t.config.excluir}</button>
 
       {janela === 'notificacoes' && (

@@ -26,14 +26,15 @@ public class AdminDadosService {
 
     private static final int POR_PAGINA = 50;
     private static final String BANDA_DE_VERDADE = """
-            NOT EXISTS (SELECT 1 FROM membro_banda m JOIN usuario u ON u.id = m.usuario_id WHERE m.banda_id = b.id AND u.demonstracao)""";
+            b.teste_de IS NULL AND NOT EXISTS (SELECT 1 FROM membro_banda m JOIN usuario u ON u.id = m.usuario_id WHERE m.banda_id = b.id AND u.demonstracao)""";
 
     public record Dia(LocalDate dia, int ativos, int novas) {
     }
 
+    // Os que terminam em Antes são dos 30 dias anteriores aos últimos 30, para comparar
     // voltaram: das contas com mais de 7 dias (antigas), quantas abriram o app nos últimos 30
     public record Resumo(int contas, int semConfirmar, int bandas, int ativosHoje, int ativos7, int ativos30, int novas7, int novas30,
-                         int antigas, int voltaram, int demonstracao30, List<Dia> dias) {
+                         int antigas, int voltaram, int demonstracao30, int ativos30Antes, int novas30Antes, int bandas30, int demonstracao30Antes, List<Dia> dias) {
     }
 
     public record Pagina<T>(List<T> itens, boolean temMais) {
@@ -75,22 +76,34 @@ public class AdminDadosService {
                 WITH h AS (SELECT ?::date AS dia)
                 SELECT count(*) AS contas, count(*) FILTER (WHERE NOT email_verificado) AS sem_confirmar,
                        count(*) FILTER (WHERE data_cadastro::date > h.dia - 7) AS novas7, count(*) FILTER (WHERE data_cadastro::date > h.dia - 30) AS novas30,
+                       count(*) FILTER (WHERE data_cadastro::date > h.dia - 60 AND data_cadastro::date <= h.dia - 30) AS novas30_antes,
                        count(*) FILTER (WHERE data_cadastro::date <= h.dia - 7) AS antigas,
                        count(*) FILTER (WHERE data_cadastro::date <= h.dia - 7 AND EXISTS (SELECT 1 FROM acesso a WHERE a.usuario_id = u.id AND a.dia > h.dia - 30)) AS voltaram,
-                       (SELECT count(*) FROM banda b WHERE %s) AS bandas,
+                       (SELECT count(*) FROM banda b WHERE %1$s) AS bandas,
+                       (SELECT count(*) FROM banda b WHERE %1$s AND b.criada_em > (SELECT dia FROM h) - 30) AS bandas30,
+                       (SELECT count(DISTINCT usuario_id) FROM acesso a WHERE a.dia > (SELECT dia FROM h) - 60 AND a.dia <= (SELECT dia FROM h) - 30) AS ativos30_antes,
+                       (SELECT coalesce(sum(entradas), 0) FROM demonstracao_dia d WHERE d.dia > (SELECT dia FROM h) - 60 AND d.dia <= (SELECT dia FROM h) - 30) AS demonstracao30_antes,
                        (SELECT count(DISTINCT usuario_id) FROM acesso a WHERE a.dia > (SELECT dia FROM h) - 7) AS ativos7,
                        (SELECT count(DISTINCT usuario_id) FROM acesso a WHERE a.dia > (SELECT dia FROM h) - 30) AS ativos30,
                        (SELECT coalesce(sum(entradas), 0) FROM demonstracao_dia d WHERE d.dia > (SELECT dia FROM h) - 30) AS demonstracao30
                 FROM usuario u CROSS JOIN h WHERE NOT u.demonstracao""".formatted(BANDA_DE_VERDADE),
                 (r, i) -> new Resumo(r.getInt("contas"), r.getInt("sem_confirmar"), r.getInt("bandas"), dias.getLast().ativos(), r.getInt("ativos7"),
                         r.getInt("ativos30"), r.getInt("novas7"), r.getInt("novas30"), r.getInt("antigas"), r.getInt("voltaram"),
-                        r.getInt("demonstracao30"), dias), hoje);
+                        r.getInt("demonstracao30"), r.getInt("ativos30_antes"), r.getInt("novas30_antes"), r.getInt("bandas30"), r.getInt("demonstracao30_antes"), dias), hoje);
     }
 
     public Pagina<Conta> usuarios(String busca, int pagina) {
-        return pagina(banco.query("""
+        return pagina(contas(busca.trim(), POR_PAGINA + 1, inicio(pagina)));
+    }
+
+    public List<Conta> todasAsContas() {
+        return contas("", Integer.MAX_VALUE, 0);
+    }
+
+    private List<Conta> contas(String busca, int limite, long pula) {
+        return banco.query("""
                 SELECT u.id, u.nome, u.email, u.tipo_usuario, u.email_verificado, u.suspensa, u.data_cadastro, a.*,
-                       ARRAY(SELECT b.nome FROM membro_banda m JOIN banda b ON b.id = m.banda_id WHERE m.usuario_id = u.id ORDER BY m.id) AS bandas
+                       ARRAY(SELECT b.nome FROM membro_banda m JOIN banda b ON b.id = m.banda_id WHERE m.usuario_id = u.id AND b.teste_de IS NULL ORDER BY m.id) AS bandas
                 FROM usuario u CROSS JOIN LATERAL (SELECT max(dia) AS ultimo, bool_or(celular) AS celular, bool_or(NOT celular) AS computador,
                        bool_or(instalado) AS instalado FROM acesso WHERE usuario_id = u.id) a
                 WHERE NOT u.demonstracao AND strpos(lower(concat_ws(' ', u.nome, u.email, u.username)), lower(?)) > 0
@@ -99,7 +112,7 @@ public class AdminDadosService {
                         r.getBoolean("suspensa"), admin.ehAdmin(r.getString("email")),
                         r.getObject("data_cadastro", LocalDateTime.class), r.getObject("ultimo", LocalDate.class),
                         r.getBoolean("celular"), r.getBoolean("computador"), r.getBoolean("instalado"), textos(r.getArray("bandas"))),
-                busca.trim(), POR_PAGINA + 1, inicio(pagina)));
+                busca, limite, pula);
     }
 
     public Pagina<Banda> bandas(String busca, int pagina) {
