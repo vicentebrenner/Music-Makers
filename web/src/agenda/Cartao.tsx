@@ -1,13 +1,13 @@
 import { ListMusic, MapPin, Pencil, Trash2 } from 'lucide-react'
 import { Link } from 'react-router'
 import type { Evento } from '../api/cliente'
-import { BotaoIcone } from '../componentes/BotaoIcone'
+import { Acoes } from '../componentes/Acoes'
 import { DiaMes } from '../componentes/DiaMes'
 import { estiloLeve } from '../componentes/estilos'
 import { Foto } from '../componentes/Foto'
 import { usePreferencias } from '../preferencias/contexto'
 import { Confirmados } from './Confirmados'
-import { diaPorExtenso, hora, nomeDoEvento } from './datas'
+import { diaDaSemana, diaPorExtenso, hora, nomeDoEvento } from './datas'
 import { cores } from './estilos'
 import { Cobrar } from './Cobrar'
 import { Presenca } from './Presenca'
@@ -18,6 +18,18 @@ export function Cartao({ evento, passou, podeEditar, naPagina, aoEditar, aoExclu
   const { t, idioma } = usePreferencias()
   const nome = nomeDoEvento(evento, t)
 
+  const quando = (
+    <p className={`flex items-baseline gap-2 text-[15px] text-suave ${naPagina ? '' : 'mt-1.5'}`}>
+      <i className={`size-2.5 shrink-0 rounded-full ${cores[evento.tipo]}`} />
+      {/* O quadradinho já mostra o dia e o mês */}
+      <span>
+        {(evento.titulo || naPagina) && `${t.agenda.tipos[evento.tipo]} · `}
+        <span className="sr-only">{diaPorExtenso(evento.inicio, idioma)}</span><span aria-hidden="true">{diaDaSemana(evento.inicio, idioma)}</span>
+        {', '}<b className="whitespace-nowrap text-tinta">{hora(evento.inicio, idioma)} – {hora(evento.fim, idioma)}</b>
+      </span>
+    </p>
+  )
+
   return (
     <article
       draggable={podeEditar && !naPagina}
@@ -27,12 +39,11 @@ export function Cartao({ evento, passou, podeEditar, naPagina, aoEditar, aoExclu
       <div className="flex items-start gap-4">
         <DiaMes data={evento.inicio} className="bg-fundo" />
         <div className="min-w-0 flex-1">
-          {!naPagina && <h2 className="text-2xl break-words"><Link className="hover:underline" to={`/agenda/${evento.id}`}>{nome}</Link></h2>}
-          <p className={`flex items-center gap-2 text-[15px] text-suave ${naPagina ? '' : 'mt-1.5'}`}>
-            <i className={`size-2.5 shrink-0 rounded-full ${cores[evento.tipo]}`} />
-            <span>{(evento.titulo || naPagina) && `${t.agenda.tipos[evento.tipo]} · `}{diaPorExtenso(evento.inicio, idioma)}</span>
-          </p>
-          <p className="mt-1 font-semibold">{hora(evento.inicio, idioma)} – {hora(evento.fim, idioma)}</p>
+          <div className="flex items-start gap-2">
+            <div className="min-w-0 flex-1">{naPagina ? quando : <h2 className="text-2xl break-words"><Link className="hover:underline" to={`/agenda/${evento.id}`}>{nome}</Link></h2>}</div>
+            {podeEditar && <Acoes className="-my-2 -mr-2" alvo={nome} itens={[[t.agenda.editar, Pencil, aoEditar], [t.agenda.excluir, Trash2, aoExcluir]]} />}
+          </div>
+          {!naPagina && quando}
           {evento.local && (
             <a
               className="mt-1 flex items-start gap-1.5 hover:underline"
@@ -46,12 +57,6 @@ export function Cartao({ evento, passou, podeEditar, naPagina, aoEditar, aoExclu
             </a>
           )}
         </div>
-        {podeEditar && (
-          <div className="-mt-1 -mr-2 flex max-[389px]:flex-col">
-            <BotaoIcone nome={t.agenda.editar} alvo={nome} Icone={Pencil} aoClicar={aoEditar} />
-            <BotaoIcone nome={t.agenda.excluir} alvo={nome} Icone={Trash2} aoClicar={aoExcluir} />
-          </div>
-        )}
       </div>
       {evento.descricao && <p className="mt-3 text-wrap break-words whitespace-pre-line text-suave">{evento.descricao}</p>}
       {!passou && <div className="mt-4"><Presenca evento={evento} className="bg-fundo" /></div>}
@@ -59,7 +64,7 @@ export function Cartao({ evento, passou, podeEditar, naPagina, aoEditar, aoExclu
         <Confirmados evento={evento} />
         {!naPagina && (
           <Link className={`${estiloLeve} bg-fundo`} to={`/agenda/${evento.id}`}>
-            <ListMusic size={18} /> {t.show.setlist}{evento.musicas > 0 && `, ${evento.musicas} ${evento.musicas === 1 ? t.show.musica : t.show.musicas}`}
+            <ListMusic size={18} /> <span>{t.show.setlist}{evento.musicas > 0 && <span>, {evento.musicas}<span className="max-sm:sr-only"> {evento.musicas === 1 ? t.show.musica : t.show.musicas}</span></span>}</span>
           </Link>
         )}
       </div>

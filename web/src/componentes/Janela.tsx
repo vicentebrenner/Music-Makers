@@ -15,7 +15,12 @@ export function Janela({ titulo, aoFechar, children }: { titulo: string; aoFecha
   const fecha = () => (perderia() ? setPerguntando(true) : ref.current!.close())
   useEffect(() => {
     const janela = ref.current!
-    if (!janela.open) janela.showModal()
+    if (janela.open) return
+    janela.showModal()
+    // Com mouse, já começa no formulário. No celular não, para o teclado não subir sozinho
+    if (!matchMedia('(pointer: fine)').matches) return
+    const primeiro = [...janela.querySelectorAll<HTMLElement>('form :is(input:not([tabindex="-1"], [type=file]), textarea, button)')].find((campo) => campo.checkVisibility())
+    ;(janela.querySelector<HTMLElement>('[data-foco]') ?? primeiro)?.focus()
   }, [])
 
   return (

@@ -1,9 +1,10 @@
-import { Download, ExternalLink, Monitor, Smartphone } from 'lucide-react'
+import { Ban, Download, ExternalLink, LogOut, MailCheck, Monitor, Smartphone } from 'lucide-react'
 import { useState } from 'react'
 import { agora, diaDe } from '../agenda/datas'
 import { api, tenta } from '../api/cliente'
 import { memoria } from '../api/useBusca'
 import { baixaCsv } from '../caixa/dinheiro'
+import { Menu, type AcaoDoItem } from '../componentes/Acoes'
 import { estiloContorno } from '../componentes/estilos'
 import { Acao, type Pedido } from './Acao'
 import { botao, TIPOS } from './comum'
@@ -53,6 +54,11 @@ const COLUNAS = ['Nome', 'E-mail', 'Tipo', 'Bandas', 'Cadastro', 'Último acesso
 export function Usuarios() {
   const [pedido, setPedido] = useState<Pedido>()
   const [baixando, setBaixando] = useState(false)
+  const acoes = (c: Conta): AcaoDoItem[] => [
+    ...(c.confirmada ? [] : [['Reenviar confirmação', MailCheck, () => setPedido(reenvia(c))] satisfies AcaoDoItem]),
+    ...(c.suspensa ? [] : [['Encerrar sessões', LogOut, () => setPedido(encerra(c))] satisfies AcaoDoItem]),
+    ...(c.admin ? [] : [[c.suspensa ? 'Reativar' : 'Suspender', Ban, () => setPedido(suspende(c))] satisfies AcaoDoItem]),
+  ]
   const baixa = async () => {
     setBaixando(true)
     await tenta(
@@ -72,17 +78,16 @@ export function Usuarios() {
         ajuda={<OQueFaz itens={[['Reenviar confirmação', 'manda outro e-mail com o link, para quem nunca confirmou a conta.'], ['Encerrar sessões', 'a pessoa sai em todos os aparelhos e precisa entrar de novo. Use se alguém perdeu o celular.'], ['Suspender', 'a pessoa sai do app na hora e não entra até você reativar. Nada é apagado.'], ['Baixar planilha', 'nome, e-mail e datas de todas as contas. São dados pessoais: guarde com cuidado. Fica no Registro quem baixou.']]} />}>
         {(c) => (
           <>
-            <div className="min-w-0">
+            <div className="min-w-0 max-md:pr-10">
               <p className="break-words"><b>{c.nome}</b> <span className="text-suave">· {c.tipo === 'GESTOR' ? 'Gestor' : 'Músico'}</span></p>
               <p className="text-[15px] break-all text-suave">{c.email}</p>
               {c.bandas.length > 0 && <p className="mt-1 text-[15px] break-words">{c.bandas.join(', ')}</p>}
               {!c.confirmada && <p className={selo}>E-mail sem confirmar</p>}
               {c.suspensa && <p className={selo}>Suspensa</p>}
-              <div className="mt-3 flex flex-wrap gap-2">
-                {!c.confirmada && <button className={botao} onClick={() => setPedido(reenvia(c))}>Reenviar confirmação</button>}
-                {!c.suspensa && <button className={botao} onClick={() => setPedido(encerra(c))}>Encerrar sessões</button>}
-                {!c.admin && <button className={botao} onClick={() => setPedido(suspende(c))}>{c.suspensa ? 'Reativar' : 'Suspender'}</button>}
+              <div className="mt-3 flex flex-wrap gap-2 max-md:hidden">
+                {acoes(c).map(([nome, , faz]) => <button key={nome} className={botao} onClick={faz}>{nome}</button>)}
               </div>
+              <Menu className="absolute top-2 -right-2" alvo={c.nome} itens={acoes(c)} />
             </div>
             <Datas>
               <p>{c.ultimoAcesso ? <>Último acesso em <b className="text-tinta">{data(c.ultimoAcesso)}</b></> : 'Nenhum acesso contado'}</p>

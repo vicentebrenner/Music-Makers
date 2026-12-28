@@ -1,11 +1,13 @@
+import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { agora, chave, diaDe, diaPorExtenso, nomeDoEvento, somaDias } from '../agenda/datas'
 import { enviaArquivo } from '../api/arquivos'
 import { api, ErroApi, type Agenda, type Lancamento } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
-import { CampoArquivo } from '../componentes/Arquivos'
+import { Anexos, CampoArquivo } from '../componentes/Arquivos'
 import { CampoData } from '../componentes/DataHora'
 import { Escolha } from '../componentes/Escolha'
+import { estiloLeve } from '../componentes/estilos'
 import { Campo, Formulario } from '../componentes/Formulario'
 import { Opcoes } from '../componentes/Opcoes'
 import { Janela } from '../componentes/Janela'
@@ -15,9 +17,9 @@ import { leValor, mascara, paraCampo } from './dinheiro'
 
 const estiloCategoria = 'flex min-h-11 items-center gap-2 rounded-full bg-aba px-4 font-semibold transition-colors aria-pressed:bg-botao aria-pressed:text-botao-tinta'
 
-type Props = { bandaId: number; lancamento?: Lancamento; evento?: Lancamento['evento']; aoFechar: () => void }
+type Props = { bandaId: number; lancamento?: Lancamento; evento?: Lancamento['evento']; aoExcluir?: (lancamento: Lancamento) => void; aoFechar: () => void }
 
-export function FormularioLancamento({ bandaId, lancamento, evento = lancamento?.evento, aoFechar }: Props) {
+export function FormularioLancamento({ bandaId, lancamento, evento = lancamento?.evento, aoExcluir, aoFechar }: Props) {
   const { t, idioma } = usePreferencias()
   // Se só o envio do comprovante falhar, tentar de novo não lança outra vez
   const [salvo, setSalvo] = useState(lancamento)
@@ -53,6 +55,7 @@ export function FormularioLancamento({ bandaId, lancamento, evento = lancamento?
       >
         <Escolha rotulo={t.agenda.tipo} atual={tipo} opcoes={[['RECEITA', t.caixa.tipos.RECEITA], ['DESPESA', t.caixa.tipos.DESPESA]]} aoEscolher={setTipo} />
         <Campo
+          data-foco
           rotulo={`${t.caixa.valor} (R$)`}
           inputMode="numeric"
           autoComplete="off"
@@ -114,6 +117,12 @@ export function FormularioLancamento({ bandaId, lancamento, evento = lancamento?
         </fieldset>
         {!lancamento && <CampoArquivo comprovante rotulo={t.caixa.comprovante} required={false} aoEscolher={setTemArquivo} />}
       </Formulario>
+      {lancamento && aoExcluir && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 lg:hidden">
+          <Anexos inteiro comprovante arquivos={lancamento.arquivos} dono={lancamento.id} alvo={lancamento.descricao || lancamento.categoria} />
+          <button type="button" className={`${estiloLeve} !px-3 text-erro-tinta`} onClick={() => aoExcluir(lancamento)}><Trash2 size={18} /> {t.agenda.excluir}</button>
+        </div>
+      )}
     </Janela>
   )
 }

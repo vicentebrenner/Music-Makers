@@ -1,5 +1,5 @@
 import { CalendarDays, Ellipsis, Home, Lock, Megaphone, Music, Settings, ShieldCheck, Users, Wallet } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Navigate, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { tenta, type MinhaBanda, type Modulo } from '../api/cliente'
 import { useBusca } from '../api/useBusca'
@@ -31,6 +31,7 @@ export function MolduraPainel() {
   const { usuario } = useSessao()
   const { pathname } = useLocation()
   const vai = useNavigate()
+  const conteudo = useRef<HTMLElement>(null)
   const { dados: bandas, falhou, recarrega } = useBusca<MinhaBanda[]>(usuario ? '/bandas' : null)
   const [escolhida, setEscolhida] = useState(() => Number(localStorage.getItem('banda')))
   // Já pede o painel da última banda usada, sem esperar a lista de bandas
@@ -81,6 +82,7 @@ export function MolduraPainel() {
 
   return (
     <div className="min-h-svh md:grid md:grid-cols-[260px_1fr]">
+      <button className="fixed top-3 left-3 z-20 -translate-y-24 rounded-full bg-botao px-5 py-3 font-bold text-botao-tinta focus:translate-y-0" onClick={() => conteudo.current?.focus()}>{t.painel.pular}</button>
       <aside className="sticky top-0 flex h-svh flex-col p-5 max-md:hidden">
         <div className="flex items-center justify-between gap-2">
           <Logo className="!gap-2 !text-[1.2rem]" />
@@ -109,7 +111,7 @@ export function MolduraPainel() {
         </div>
       </aside>
 
-      <main className="mx-auto w-full max-w-[1100px] px-4 pt-4 pb-32 md:px-10 md:py-10">
+      <main ref={conteudo} tabIndex={-1} className="mx-auto outline-none w-full max-w-[1100px] px-4 pt-4 pb-32 md:px-10 md:py-10">
         <div className="mb-5 flex items-center gap-2 md:hidden">
           <div className="grid min-w-0 flex-1">{banda ? <SeletorBanda {...valor} /> : <Logo />}</div>
           {sino}

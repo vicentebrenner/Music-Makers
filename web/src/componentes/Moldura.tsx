@@ -47,12 +47,12 @@ export function Chamada() {
 export function Rodape() {
   const { t } = usePreferencias()
   return (
-    <footer className="sticky top-[100vh] flex flex-wrap items-center gap-x-7 gap-y-3 px-[max(5vw,20px)] pt-6 pb-9 text-[15px]">
+    <footer className="sticky top-[100vh] grid grid-cols-2 items-center gap-x-7 gap-y-1 px-[max(5vw,20px)] pt-6 pb-9 text-[15px] sm:flex sm:flex-wrap sm:gap-y-3">
       <Link className="py-2" to="/sobre">{t.sobre}</Link>
       <Link className="py-2" to="/privacidade">{t.privacidade.titulo}</Link>
       <Link className="py-2" to="/termos">{t.termos.titulo}</Link>
       <a className="py-2" href="mailto:contato@vicentebrenner.com">{t.contato}</a>
-      <p className="py-2 text-suave sm:ml-auto">© {ano} Music Makers. {t.direitos}</p>
+      <p className="col-span-2 py-2 text-suave max-sm:text-[13px] sm:ml-auto">© {ano} Music Makers. {t.direitos}</p>
     </footer>
   )
 }

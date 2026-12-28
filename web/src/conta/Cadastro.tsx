@@ -31,7 +31,7 @@ export function Cadastro() {
           {([['GESTOR', UsersRound], ['MUSICO', Guitar]] as const).map(([opcao, Icone]) => (
             <label
               key={opcao}
-              className="grid cursor-pointer justify-items-center gap-2 rounded-2xl bg-aba p-4 text-center font-bold transition-colors has-checked:bg-botao has-checked:text-botao-tinta has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-[#3f8cff]"
+              className="grid cursor-pointer justify-items-center gap-2 rounded-2xl border-2 border-transparent bg-aba p-3.5 text-center font-bold transition-colors group-data-tentou/form:has-invalid:border-erro-tinta has-checked:bg-botao has-checked:text-botao-tinta has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-[#3f8cff]"
             >
               <input className="sr-only" required type="radio" name="tipo" checked={tipo === opcao} onChange={() => setTipo(opcao)} />
               <Icone size={26} />

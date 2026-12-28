@@ -96,8 +96,8 @@ export function Arquivos({ arquivos, dono, comprovante }: { arquivos: Arquivo[];
   )
 }
 
-// "Anexar" ou a quantidade. No toque, a lista e o envio
-export function Anexos({ arquivos, dono, alvo, comprovante }: { arquivos: Arquivo[]; dono: number; alvo: string; comprovante?: boolean }) {
+// "Anexar" ou a quantidade. No celular só o clipe e o número, a não ser que venha "inteiro". No toque, a lista e o envio
+export function Anexos({ arquivos, dono, alvo, comprovante, inteiro }: { arquivos: Arquivo[]; dono: number; alvo: string; comprovante?: boolean; inteiro?: boolean }) {
   const { t } = usePreferencias()
   const [aberto, setAberto] = useState(false)
   // Volta o formulário ao começo depois de cada envio
@@ -106,7 +106,7 @@ export function Anexos({ arquivos, dono, alvo, comprovante }: { arquivos: Arquiv
   const nome = quantos === 0 ? (comprovante ? t.arquivos.comprovante : t.arquivos.anexarCurto) : quantos === 1 ? t.arquivos.um : `${quantos} ${t.arquivos.varios}`
   return (
     <>
-      <button type="button" className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[15px] font-bold transition-colors hover:bg-fundo" aria-label={`${nome}: ${alvo}`} onClick={() => setAberto(true)}><Paperclip size={17} /> <span className={comprovante ? 'max-[389px]:sr-only' : ''}>{nome}</span></button>
+      <button type="button" className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[15px] font-bold transition-colors hover:bg-fundo" aria-label={`${nome}: ${alvo}`} onClick={() => setAberto(true)}><Paperclip size={17} /> <span className={inteiro ? '' : 'max-md:sr-only'}>{nome}</span>{!inteiro && quantos > 0 && <span className="md:hidden" aria-hidden="true">{quantos}</span>}</button>
       {aberto && (
         <Janela titulo={alvo} aoFechar={() => setAberto(false)}>
           {quantos > 0 && <div className="mb-6 rounded-3xl bg-aba p-3"><Arquivos arquivos={arquivos} dono={dono} comprovante={comprovante} /></div>}

@@ -6,7 +6,7 @@ import { memoria, useBusca } from '../api/useBusca'
 import { useBanda } from '../banda/contexto'
 import { BotaoIcone } from '../componentes/BotaoIcone'
 import { Carregando } from '../componentes/Carregando'
-import { Compartilhar } from '../componentes/Compartilhar'
+import { Compartilhar, estiloPequeno } from '../componentes/Compartilhar'
 import { estiloLeve } from '../componentes/estilos'
 import { Excluir } from '../componentes/Excluir'
 import { Falha } from '../componentes/Falha'
@@ -44,7 +44,7 @@ export function PaginaVaga() {
             {gestor && vaga.status !== 'PREENCHIDA' && (
               <button className={`${estiloLeve} bg-aba`} disabled={ocupado} onClick={() => void troca(vaga)}>{vaga.status === 'ABERTA' ? <Pause size={18} /> : <Play size={18} />} {vaga.status === 'ABERTA' ? t.vagas.pausar : t.vagas.reabrir}</button>
             )}
-            {vaga.aberta && <Compartilhar titulo={`${vaga.titulo} · ${vaga.banda.nome}`} caminho={`/v/${vaga.id}`} />}
+            {vaga.aberta && <Compartilhar className={`${estiloPequeno} bg-aba ${gestor ? 'max-sm:px-3.5 max-sm:[&>span]:sr-only' : ''}`} titulo={`${vaga.titulo} · ${vaga.banda.nome}`} caminho={`/v/${vaga.id}`} />}
             {gestor && (
               <>
                 <BotaoIcone nome={t.agenda.editar} Icone={Pencil} className="bg-aba" aoClicar={() => setEditando(true)} />

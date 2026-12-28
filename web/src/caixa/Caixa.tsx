@@ -1,4 +1,4 @@
-import { ArrowDownLeft, ArrowUpRight, Check, Download, Pencil, Plus, SlidersHorizontal, Trash2, TrendingDown, TrendingUp, Wallet } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, Check, Download, Paperclip, Pencil, Plus, SlidersHorizontal, Trash2, TrendingDown, TrendingUp, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { agora, chave, diaDe, diaPorExtenso, somaDias } from '../agenda/datas'
@@ -21,7 +21,7 @@ import { Vazio } from '../componentes/Vazio'
 import { usePreferencias } from '../preferencias/contexto'
 import type { Textos } from '../preferencias/pt'
 import { Categorias } from './Categorias'
-import { baixaCsv, paraCampo, reais, reaisCurto } from './dinheiro'
+import { baixaCsv, paraCampo, reais } from './dinheiro'
 import { FormularioLancamento } from './FormularioLancamento'
 import { Meses } from './Meses'
 
@@ -101,9 +101,10 @@ export function Caixa() {
   return (
     <>
       <Titulo texto={t.caixa.titulo}>
-        <div className="flex flex-wrap gap-1.5 max-sm:w-full max-sm:*:flex-1 max-sm:*:justify-center max-sm:*:!px-2">
+        <div className="flex gap-1.5 max-sm:w-full max-sm:*:last:flex-1 max-sm:*:last:justify-center">
           <button
-            className={`${estiloContorno} !px-4 disabled:opacity-50`}
+            className={`${estiloContorno} order-last !px-4 disabled:opacity-50 sm:order-none`}
+            title={t.caixa.baixar}
             disabled={!lista?.length}
             onClick={() =>
               baixaCsv(`${t.caixa.menu.toLowerCase()}${de && `-${de}`}.csv`, t.caixa.colunas, lista!.map((l) => [
@@ -111,7 +112,7 @@ export function Caixa() {
               ]), idioma)
             }
           >
-            <Download size={18} className="shrink-0" /> {t.caixa.baixar}
+            <Download size={18} className="shrink-0" /> <span className="max-sm:sr-only">{t.caixa.baixar}</span>
           </button>
           {lancar}
         </div>
@@ -121,12 +122,12 @@ export function Caixa() {
       <section aria-label={t.caixa.resumo} className="mb-10 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="col-span-full rounded-[32px] bg-(--s2) p-5 text-(--i2) sm:p-6">
           <h2 className="text-base !leading-snug !font-semibold !tracking-normal">{t.caixa.saldo}</h2>
-          <strong title={reais(entrou - saiu, idioma)} className="mt-2 block text-[clamp(2rem,6vw,3.5rem)] leading-none font-[850] tracking-tight">{reaisCurto(entrou - saiu, idioma)}</strong>
+          <strong className="mt-2 block text-[clamp(1.75rem,6vw,3.5rem)] leading-none font-[850] tracking-tight">{reais(entrou - saiu, idioma)}</strong>
         </div>
         {numeros.map(([nome, valor, Icone, cor]) => (
           <div key={nome} className="min-w-0 rounded-[28px] bg-aba p-4 sm:p-5">
             <h2 className="flex items-center gap-2 text-[15px] !leading-snug !font-semibold !tracking-normal text-suave"><Icone size={17} className="shrink-0" /> {nome}</h2>
-            <strong title={reais(valor, idioma)} className={`mt-2 block text-[clamp(0.85rem,4.4vw,1.375rem)] font-[850] tracking-tight whitespace-nowrap lg:text-[clamp(1rem,1.6vw,1.375rem)] ${cor}`}>{reaisCurto(valor, idioma)}</strong>
+            <strong className={`mt-2 block font-[850] tracking-tight whitespace-nowrap lg:text-[clamp(1rem,1.6vw,1.375rem)] ${valor < 1e6 ? 'text-[clamp(0.85rem,4.4vw,1.375rem)]' : 'text-[clamp(0.75rem,4vw,1.375rem)]'} ${cor}`}>{reais(valor, idioma)}</strong>
           </div>
         ))}
       </section>
@@ -168,25 +169,27 @@ export function Caixa() {
               <h3 className="mb-2 pl-1 font-semibold text-suave">{diaPorExtenso(dia, idioma)}{!dia.startsWith(hoje.slice(0, 4)) && `, ${dia.slice(0, 4)}`}</h3>
               <ul className="rounded-[28px] bg-aba px-4 sm:px-5">
                 {doDia.map((l) => (
-                  <li key={l.id} className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3.5 border-t-2 border-fundo py-3 first:border-0 lg:grid-cols-[auto_1fr_auto_8.5rem_auto]">
+                  <li key={l.id} className="relative grid grid-cols-[auto_1fr_auto] items-center gap-x-3.5 border-t-2 border-fundo py-3 first:border-0 lg:grid-cols-[auto_1fr_auto_8.5rem_auto]">
                     <span className={`grid size-10 place-items-center rounded-full ${l.tipo === 'RECEITA' ? 'bg-entrada text-fundo' : 'bg-erro text-erro-tinta'}`}>
                       {l.tipo === 'RECEITA' ? <ArrowDownLeft size={18} /> : <ArrowUpRight size={18} />}
                     </span>
                     <div className="min-w-0">
-                      <b className="line-clamp-2 break-words">{nomeDo(l)}</b>
+                      {/* No celular a linha inteira abre a edição */}
+                      <button className="line-clamp-2 text-left font-bold break-words after:absolute after:inset-0 lg:after:hidden" aria-label={`${t.agenda.editar}: ${nomeDo(l)}`} onClick={() => setEditando(l)}>{nomeDo(l)}</button>
                       <span className="block text-[15px] break-words text-suave">
                         {l.descricao && l.categoria}
                         {l.descricao && l.evento && ' · '}
-                        {l.evento && <Link className="underline" to={`/agenda/${l.evento.id}`}>{l.evento.titulo ?? t.agenda.tipos[l.evento.tipo]}</Link>}
+                        {l.evento && <Link className="relative z-1 underline" to={`/agenda/${l.evento.id}`}>{l.evento.titulo ?? t.agenda.tipos[l.evento.tipo]}</Link>}
+                        {l.arquivos.length > 0 && <Paperclip size={15} className="ml-1.5 inline lg:hidden" aria-label={t.arquivos.comprovante} />}
                       </span>
                     </div>
                     <div className="text-right lg:contents">
                       <strong className={`block font-[850] tracking-tight whitespace-nowrap lg:order-2 lg:text-right ${l.tipo === 'RECEITA' ? 'text-entrada' : 'text-erro-tinta'}`}>
                         {l.tipo === 'RECEITA' ? '+' : '−'} {reais(l.valor, idioma)}
                       </strong>
-                      <span className="mt-1.5 inline-block lg:order-1 lg:mt-0"><Situacao lancamento={l} /></span>
+                      <span className="relative z-1 mt-1.5 inline-block lg:order-1 lg:mt-0"><Situacao lancamento={l} /></span>
                     </div>
-                    <div className="col-span-full -mr-2 flex items-center justify-end lg:order-3 lg:col-span-1">
+                    <div className="-mr-2 flex items-center justify-end max-lg:hidden lg:order-3">
                       <Anexos arquivos={l.arquivos} dono={l.id} alvo={nomeDo(l)} comprovante />
                       <BotaoIcone nome={t.agenda.editar} alvo={nomeDo(l)} Icone={Pencil} aoClicar={() => setEditando(l)} />
                       <BotaoIcone nome={t.agenda.excluir} alvo={nomeDo(l)} Icone={Trash2} aoClicar={() => setExcluindo(l)} />
@@ -229,7 +232,12 @@ export function Caixa() {
       {(editando || novo) && banda && (
         <FormularioLancamento
           bandaId={banda.banda.id}
-          lancamento={editando === 'novo' ? undefined : editando}
+          // O comprovante enviado com a janela aberta precisa aparecer nela
+          lancamento={editando === 'novo' ? undefined : (dados?.find((l) => l.id === editando?.id) ?? editando)}
+          aoExcluir={(l) => {
+            setEditando(undefined)
+            setExcluindo(l)
+          }}
           aoFechar={() => {
             setEditando(undefined)
             if (novo) fechaNovo()

@@ -103,14 +103,17 @@ test.describe('sem conta', () => {
     await expect(page.getByText('Nada encontrado.')).toBeVisible()
     await page.getByRole('searchbox').fill('')
 
-    const confirma = async (botao: string) => {
-      await page.getByRole('main').getByRole('button', { name: botao, exact: true }).first().click()
+    const confirma = async (botao: string, noMenu = false) => {
+      if (noMenu) {
+        await page.getByRole('main').getByRole('button', { name: /^Opções: / }).first().click()
+        await page.getByRole('option', { name: botao }).click()
+      } else await page.getByRole('main').getByRole('button', { name: botao, exact: true }).first().click()
       const janela = page.getByRole('dialog')
       await semFalhasDeAcessibilidade(page)
       await janela.getByRole('button').last().click()
       await expect(janela).toBeHidden()
     }
-    for (const botao of ['Suspender', 'Encerrar sessões', 'Reenviar confirmação']) await confirma(botao)
+    for (const botao of ['Suspender', 'Encerrar sessões', 'Reenviar confirmação']) await confirma(botao, celular)
     await vai('Moderação')
     await expect(page.getByText('Texto ofensivo')).toBeVisible()
     for (const botao of ['Tirar do ar', 'Arquivar', 'Suspender conta']) await confirma(botao)
@@ -425,12 +428,12 @@ test.describe('sem conta', () => {
 
     const baixados: string[] = []
     page.on('request', (r) => r.url().endsWith('.mp3') && baixados.push(r.url()))
-    await page.getByRole('button', { name: 'Tocar The Blue Danube' }).click()
+    await page.getByRole('button', { name: /^The Blue Danube.*Tocar$/ }).click()
     await expect(page.locator('.andamento')).toBeVisible()
     expect(baixados).toHaveLength(1)
-    await page.getByRole('button', { name: 'Tocar Bella Ciao' }).click()
-    await page.getByRole('button', { name: 'Pausar Bella Ciao' }).click()
-    await expect(page.getByRole('button', { name: 'Tocar Bella Ciao' })).toBeVisible()
+    await page.getByRole('button', { name: /^Bella Ciao.*Tocar$/ }).click()
+    await page.getByRole('button', { name: /^Bella Ciao.*Pausar$/ }).click()
+    await expect(page.getByRole('button', { name: /^Bella Ciao.*Tocar$/ })).toBeVisible()
 
     await expect(page.getByText('O Music Makers recomenda')).toBeVisible()
     await page.getByRole('button', { name: 'Ravi Alves, Teclado, Pelotas, 55%' }).click()
@@ -481,7 +484,7 @@ test.describe('sem conta', () => {
     await page.getByLabel('Confirmar senha').fill('outra-senha')
     const criar = page.getByRole('button', { name: 'Criar conta' })
     await criar.click()
-    await expect(page.getByText('Preencha o campo que falta')).toBeVisible()
+    await expect(page.getByText('Preencha os campos marcados')).toBeVisible()
     await page.getByText('Músico', { exact: true }).click()
     await page.getByRole('checkbox', { name: /Aceito os/ }).check()
     await criar.click()
@@ -1074,4 +1077,38 @@ test.describe('com animação', () => {
     await page.goto('/entrar')
     await expect(page.locator('h1')).toBeVisible()
   })
+})
+
+test('celular junta as ações em um menu e abre o lançamento no toque', async ({ page }, info) => {
+  const celular = info.project.name === 'celular'
+  await page.goto('/agenda')
+  await mostraFestival(page)
+  if (celular) {
+    await page.getByRole('button', { name: 'Opções: Festival de Verão' }).click()
+    await semFalhasDeAcessibilidade(page)
+    await page.getByRole('option', { name: 'Editar' }).click()
+  } else await page.getByRole('button', { name: 'Editar: Festival de Verão' }).click()
+  await expect(page.getByRole('dialog', { name: 'Editar' }).getByLabel('Nome (opcional)')).toHaveValue('Festival de Verão')
+
+  await page.goto('/caixa')
+  await page.locator('section').filter({ has: page.getByRole('heading', { name: 'Saldo por mês' }) }).getByRole('button').nth(1).click()
+  await page.getByRole('button', { name: 'Editar: Aluguel do estúdio' }).first().click()
+  const janela = page.getByRole('dialog', { name: 'Editar' })
+  await expect(janela.getByLabel('Descrição (opcional)')).toHaveValue('Aluguel do estúdio')
+  await semFalhasDeAcessibilidade(page)
+  // Com mouse, o cursor já está no valor
+  if (!celular) return expect(janela.getByLabel(/^Valor/)).toBeFocused()
+  await expect(janela.getByRole('button', { name: /omprovante/ })).toBeVisible()
+  await janela.getByRole('button', { name: 'Excluir' }).click()
+  await expect(page.getByRole('dialog', { name: 'Excluir o lançamento?' })).toBeVisible()
+})
+
+test('teclado pula o menu e vai direto ao conteúdo', async ({ page }) => {
+  await page.goto('/repertorio')
+  await expect(page.getByRole('heading', { name: 'Repertório da banda' })).toBeVisible()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('button', { name: 'Pular para o conteúdo' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Tab')
+  expect(await page.evaluate(() => document.querySelector('main')!.contains(document.activeElement))).toBe(true)
 })

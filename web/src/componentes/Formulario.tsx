@@ -37,7 +37,7 @@ export function Formulario({ botao, perigo, enviar, children, limpa, desligado, 
     const campo = form.querySelector<HTMLInputElement>('input:invalid')
     if (!campo) return ''
     campo.focus()
-    if (campo.validity.valueMissing) return t.formulario.vazio
+    if (campo.validity.valueMissing) return new Set([...form.querySelectorAll<HTMLInputElement>('input:invalid')].map((c) => c.name || c)).size > 1 ? t.formulario.vazios : t.formulario.vazio
     if (campo.validity.customError) return campo.validationMessage
     if (campo.type === 'email') return t.formulario.email
     if (campo.type === 'tel') return t.formulario.telefone

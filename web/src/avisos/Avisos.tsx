@@ -71,7 +71,10 @@ export function Avisos({ avisos, escolheBanda, abreConvite }: Props) {
     <div className="md:w-[26rem] md:p-2">
       <header ref={topo} className="mb-2 flex min-h-11 items-center justify-between gap-3 pl-2">
         <h2 className="text-2xl">{t.avisos.titulo}</h2>
-        {avisos.length > 0 && <button className="min-h-11 rounded-full px-3 text-[15px] font-semibold text-suave hover:underline" onClick={() => setLimpando(true)}>{t.avisos.limpar}</button>}
+        <span className="flex items-center">
+          {avisos.length > 0 && <button className="min-h-11 rounded-full px-3 text-[15px] font-semibold text-suave hover:underline" onClick={() => setLimpando(true)}>{t.avisos.limpar}</button>}
+          <button className="grid size-12 place-items-center rounded-full md:hidden" title={t.agenda.fechar} aria-label={t.agenda.fechar} onClick={() => topo.current!.closest('dialog')!.close()}><X size={28} /></button>
+        </span>
       </header>
       {avisos.length === 0 && <p className="px-2 pt-2 pb-4 text-wrap text-suave">{t.avisos.vazio}</p>}
       {grupos.map(([nome, lista]) => lista.length > 0 && (

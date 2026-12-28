@@ -89,12 +89,12 @@ export function FormularioMusico({ perfil, completo, botao, aoSalvar }: Props) {
           </section>
           <section className={estiloCartao}><CampoVideos name="linkVideos" inicial={perfil?.linkVideos} /></section>
           <section className={estiloCartao}>
-            <h2 className="text-2xl">{t.contato}</h2>
+            <div className="-my-2 flex items-center gap-1"><h2 className="text-2xl">{t.contato}</h2><Ajuda texto={t.perfil.contatoTexto} /></div>
             <div className="grid grid-cols-1 items-start gap-x-8 gap-y-3 md:grid-cols-2">
               <Campo rotulo={t.perfil.whatsapp} name="whatsapp" type="tel" autoComplete="tel-national" placeholder="(51) 99999-0000" mascara={telefone} pattern={TELEFONE} required={false} defaultValue={telefone(perfil?.whatsapp ?? '')} />
               <div>
-                <div className="flex items-center gap-1"><div className="min-w-0 flex-1"><Liga rotulo={t.perfil.mostraWhatsapp} name="mostraWhatsapp" ligado={whatsapp} aoMudar={setWhatsapp} /></div><Ajuda texto={t.perfil.contatoTexto} /></div>
-                <div className="pr-12"><Liga rotulo={t.perfil.mostraEmail} name="mostraEmail" ligado={email} aoMudar={setEmail} /></div>
+                <Liga rotulo={t.perfil.mostraWhatsapp} name="mostraWhatsapp" ligado={whatsapp} aoMudar={setWhatsapp} />
+                <Liga rotulo={t.perfil.mostraEmail} name="mostraEmail" ligado={email} aoMudar={setEmail} />
               </div>
             </div>
           </section>

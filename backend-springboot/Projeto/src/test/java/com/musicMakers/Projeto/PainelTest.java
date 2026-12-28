@@ -79,6 +79,7 @@ class PainelTest extends ApiTest {
             var resposta = abrir(pagina);
             assertThat(resposta.statusCode()).as(pagina).isEqualTo(200);
             assertThat(resposta.body()).contains("<title>site</title>");
+            assertThat(resposta.headers().firstValue("Content-Language")).as(pagina).isEmpty();
             assertThat(resposta.headers().firstValue("Cache-Control")).as(pagina).hasValue("no-cache");
             assertThat(resposta.headers().firstValue("Content-Security-Policy").orElse("")).contains("frame-ancestors 'none'");
         }

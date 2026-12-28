@@ -19,6 +19,11 @@ export function diaPorExtenso(texto: string, idioma: Idioma) {
   return nome[0].toUpperCase() + nome.slice(1)
 }
 
+export function diaDaSemana(texto: string, idioma: Idioma) {
+  const nome = new Intl.DateTimeFormat(idioma, { weekday: 'short' }).format(new Date(`${diaDe(texto)}T12:00`)).replace('.', '')
+  return nome[0].toUpperCase() + nome.slice(1)
+}
+
 export const nomeDoEvento = (evento: Pick<Evento, 'tipo' | 'titulo'>, t: Textos) => evento.titulo ?? t.agenda.tipos[evento.tipo]
 
 // As semanas inteiras que cobrem o mês, começando no domingo. Recebe o dia 1º

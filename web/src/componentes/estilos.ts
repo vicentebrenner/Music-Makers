@@ -17,4 +17,4 @@ export const estiloCampo =
 // Um de vários para marcar: instrumentos, estilos
 export const estiloEscolha = 'min-h-11 rounded-full bg-aba px-4 font-semibold transition-colors aria-pressed:bg-botao aria-pressed:text-botao-tinta'
 
-export const estiloCaixinha = 'caixinha size-6 shrink-0 cursor-pointer appearance-none rounded-lg border-2 border-suave bg-fundo transition-colors checked:border-destaque checked:bg-destaque'
+export const estiloCaixinha = 'caixinha size-6 shrink-0 cursor-pointer appearance-none rounded-lg border-2 border-suave bg-fundo transition-colors group-data-tentou/form:invalid:border-erro-tinta checked:border-destaque checked:bg-destaque'

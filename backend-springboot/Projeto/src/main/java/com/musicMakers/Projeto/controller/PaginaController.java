@@ -7,6 +7,7 @@ import com.musicMakers.Projeto.service.VagaService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -36,6 +37,12 @@ public class PaginaController {
 
     @Value("${app.frontend-url}")
     private String frontendUrl;
+
+    // Sem isto o Spring responde a página inicial dizendo que ela está em inglês
+    @GetMapping("/")
+    public ResponseEntity<Resource> inicio() {
+        return ResponseEntity.ok().contentType(new MediaType(MediaType.TEXT_HTML, StandardCharsets.UTF_8)).cacheControl(CacheControl.noCache()).body(new ClassPathResource("static/index.html"));
+    }
 
     @GetMapping("/m/{username:[^.]+}")
     public ResponseEntity<String> musico(@PathVariable String username) throws IOException {

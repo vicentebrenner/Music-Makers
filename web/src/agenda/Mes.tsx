@@ -28,7 +28,7 @@ export function Mes({ mes, dias, hoje, escolhido, eventos, aoEscolher, aoMudar, 
     const feriado = feriadoDe(chave(d))
     return feriado ? [{ dia: d.getDate(), nome: t.agenda.feriados[feriado] }] : []
   })
-  const semana = new Intl.DateTimeFormat(idioma, { weekday: 'narrow' })
+  const [semana, semanaCurta] = (['narrow', 'short'] as const).map((weekday) => new Intl.DateTimeFormat(idioma, { weekday }))
 
   return (
     <section className={`rounded-[32px] bg-aba p-4 sm:p-5 ${grande ? '' : 'lg:sticky lg:top-10'}`}>
@@ -42,7 +42,10 @@ export function Mes({ mes, dias, hoje, escolhido, eventos, aoEscolher, aoMudar, 
       </div>
       <div className="grid grid-cols-7 text-center">
         {dias.slice(0, 7).map((d) => (
-          <span key={d.getDay()} className={`pb-2 text-[13px] font-bold text-suave uppercase ${grande ? 'lg:pl-3 lg:text-left' : ''}`}>{semana.format(d)}</span>
+          <span key={d.getDay()} className={`pb-2 text-[13px] font-bold text-suave uppercase ${grande ? 'lg:pl-3 lg:text-left' : ''}`}>
+            <span className={grande ? 'lg:hidden' : ''}>{semana.format(d)}</span>
+            {grande && <span className="max-lg:hidden">{semanaCurta.format(d).replace('.', '')}</span>}
+          </span>
         ))}
         {dias.map((d) => {
           const dia = chave(d)

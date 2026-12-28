@@ -33,7 +33,7 @@ export function Lista<T extends { id: number; tipo?: string }>({ titulo, descric
       {itens?.length === 0 && <Vazio Icone={SearchX} texto="Nada encontrado." />}
       {itens && itens.length > 0 && (
         <ul className="rounded-[28px] bg-aba px-4 sm:px-5">
-          {itens.map((item) => <li key={`${item.tipo}${item.id}`} className="border-t-2 border-fundo py-4 first:border-0 md:flex md:justify-between md:gap-6">{children(item)}</li>)}
+          {itens.map((item) => <li key={`${item.tipo}${item.id}`} className="relative border-t-2 border-fundo py-4 first:border-0 md:flex md:justify-between md:gap-6">{children(item)}</li>)}
         </ul>
       )}
       {hasNextPage && <button className={`${estiloBotao} mt-6`} disabled={isFetchingNextPage} onClick={() => void fetchNextPage()}>Mostrar mais</button>}

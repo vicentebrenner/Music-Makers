@@ -25,6 +25,7 @@ export const en: Textos = {
     continuar: 'Keep writing',
     descartar: 'Discard',
     vazio: 'Fill in the missing field.',
+    vazios: 'Fill in the highlighted fields.',
     email: 'Check the email: it looks incomplete.',
     senhaCurta: 'The password needs 8 characters or more.',
     invalido: 'Check the highlighted field.',
@@ -199,6 +200,7 @@ export const en: Textos = {
     pecaAcesso: "You don't have access to this area yet. Ask the band manager.",
     nadaLiberado: "The manager hasn't given you access to any area yet.",
     admin: 'Admin area',
+    pular: 'Skip to content',
   },
   agenda: {
     proximos: 'Upcoming events',
@@ -862,4 +864,5 @@ export const en: Textos = {
   },
   telas: { pronta: 'Ready', emEstudo: 'Learning', nova: 'New' },
   ajuda: 'Learn more',
+  opcoes: 'Options',
 }

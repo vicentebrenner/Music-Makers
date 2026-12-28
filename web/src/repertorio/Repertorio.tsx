@@ -7,7 +7,7 @@ import { memoria, useBusca } from '../api/useBusca'
 import { useNovo } from '../api/useNovo'
 import { useBanda } from '../banda/contexto'
 import { Anexos, CampoArquivo } from '../componentes/Arquivos'
-import { BotaoIcone } from '../componentes/BotaoIcone'
+import { Acoes } from '../componentes/Acoes'
 import { CampoSugestao } from '../componentes/CampoSugestao'
 import { Carregando } from '../componentes/Carregando'
 import { Escolha } from '../componentes/Escolha'
@@ -126,8 +126,7 @@ function Cartao({ musica, aoEditar, aoExcluir }: { musica: Musica; aoEditar: () 
               <ExternalLink size={18} />
             </a>
           )}
-          <BotaoIcone nome={t.agenda.editar} alvo={musica.nome} Icone={Pencil} aoClicar={aoEditar} />
-          <BotaoIcone nome={t.agenda.excluir} alvo={musica.nome} Icone={Trash2} aoClicar={aoExcluir} />
+          <Acoes alvo={musica.nome} itens={[[t.agenda.editar, Pencil, aoEditar], [t.agenda.excluir, Trash2, aoExcluir]]} />
         </div>
       </div>
     </li>

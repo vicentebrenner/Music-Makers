@@ -65,7 +65,6 @@ export function Tocador() {
             <li key={nome}>
               <button
                 className={`group flex w-full items-center gap-3 rounded-2xl p-2 text-left transition-colors hover:bg-aba ${i === atual ? 'bg-aba' : ''}`}
-                aria-label={`${esta ? t.inicio.tocador.pausar : t.inicio.tocador.tocar} ${nome}`}
                 onClick={() => (esta ? pausa() : toca(i))}
               >
                 <span className="relative grid place-items-center">
@@ -79,6 +78,7 @@ export function Tocador() {
                   <span className="text-[15px] text-suave">{tom} · {bpm} BPM</span>
                 </span>
                 <span className={`rounded-full px-3 py-1 text-[13px] font-bold whitespace-nowrap ${situacao === 'pronta' ? 'bg-entrada text-fundo' : 'bg-(--t-selo) text-(--t-selo-tinta)'}`}>{t.telas[situacao]}</span>
+                <span className="sr-only">{esta ? t.inicio.tocador.pausar : t.inicio.tocador.tocar}</span>
               </button>
             </li>
           )

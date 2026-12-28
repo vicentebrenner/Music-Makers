@@ -23,6 +23,7 @@ export const pt = {
     continuar: 'Continuar escrevendo',
     descartar: 'Descartar',
     vazio: 'Preencha o campo que falta.',
+    vazios: 'Preencha os campos marcados.',
     email: 'Confira o e-mail: parece incompleto.',
     senhaCurta: 'A senha precisa ter 8 caracteres ou mais.',
     invalido: 'Confira o campo destacado.',
@@ -197,6 +198,7 @@ export const pt = {
     pecaAcesso: 'Você ainda não tem acesso a esta área. Peça ao gestor da banda.',
     nadaLiberado: 'O gestor ainda não liberou nenhuma área para você.',
     admin: 'Área de admin',
+    pular: 'Pular para o conteúdo',
   },
   agenda: {
     proximos: 'Próximos compromissos',
@@ -860,6 +862,7 @@ export const pt = {
   },
   telas: { pronta: 'Pronta', emEstudo: 'Em estudo', nova: 'Nova' },
   ajuda: 'Saiba mais',
+  opcoes: 'Opções',
 }
 
 export type Textos = typeof pt
