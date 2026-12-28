@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 public interface FinanceiroRepository extends JpaRepository<Financeiro, Long> {
 
@@ -16,6 +18,8 @@ public interface FinanceiroRepository extends JpaRepository<Financeiro, Long> {
 
     @EntityGraph(attributePaths = "pessoa")
     List<Financeiro> findByEventoIdOrderById(Long eventoId);
+
+    Optional<Financeiro> findByBandaIdAndPedido(Long bandaId, UUID pedido);
 
     @Query("""
             SELECT new com.musicMakers.Projeto.domain.dto.PainelResponse$Caixa(

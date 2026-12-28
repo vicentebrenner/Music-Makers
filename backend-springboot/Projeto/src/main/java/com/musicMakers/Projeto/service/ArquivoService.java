@@ -35,7 +35,7 @@ public class ArquivoService {
     // Os exemplos da demonstração já vêm com o site, fora do armazenamento.
     static final String DEMONSTRACAO = "/demo/";
     private static final int POR_DONO = 20;
-    private static final long POR_BANDA = 200L * 1024 * 1024;
+    private static final long POR_DONO_DE_BANDA = 200L * 1024 * 1024;
 
     private final ArquivoRepository arquivoRepository;
     private final MusicaRepository musicaRepository;
@@ -64,8 +64,8 @@ public class ArquivoService {
         Banda banda = bandaRepository.travar(arquivo.getBanda().getId());
         long quantos = arquivo.getMusica() == null ? arquivoRepository.countByLancamentoId(dados.donoId()) : arquivoRepository.countByMusicaId(dados.donoId());
         if (quantos >= POR_DONO) throw ApiException.conflito("Já há 20 arquivos aqui. Apague um para enviar outro.");
-        if (arquivoRepository.espacoUsado(banda.getId()) + dados.tamanho() > POR_BANDA) {
-            throw ApiException.conflito("A banda já usou os 200 MB de arquivos. Apague algum para enviar outro.");
+        if (arquivoRepository.espacoUsado(banda.getId()) + dados.tamanho() > POR_DONO_DE_BANDA) {
+            throw ApiException.conflito("Os 200 MB de arquivos acabaram. Eles valem para todas as bandas do mesmo dono. Apague algum para enviar outro.");
         }
         arquivo.setTipo(dados.tipo());
         arquivo.setNome(dados.nome().trim());

@@ -54,7 +54,7 @@ export function Cache({ evento, bandaId }: { evento: Evento; bandaId: number }) 
             {podeEditar ? (
               <button
                 aria-pressed={p.pago}
-                aria-label={`${t.show.recebeu}: ${p.nome}`}
+                aria-label={`${p.pago ? t.caixa.situacoes.PAGO : t.caixa.aPagar}: ${p.nome}`}
                 className="flex min-h-11 items-center gap-2 rounded-full bg-white/15 px-4 font-bold transition-colors aria-pressed:bg-white aria-pressed:text-[#17181c]"
                 onClick={() => paga(p.lancamentoId, !p.pago)}
               >

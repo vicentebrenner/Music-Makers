@@ -95,7 +95,7 @@ class RegrasTest extends ApiTest {
         var musico = conta("MUSICO");
         long banda = banda(gestor);
         String json = """
-                {"bandaId": %d, "usuarioConvidadoId": %d}""".formatted(banda, musico.id());
+                {"bandaId": %d, "usuarioConvidadoId": %d, "busca": "%s"}""".formatted(banda, musico.id(), musico.email());
 
         long convite = convidar(gestor, banda, musico);
         chamar("POST", "/convites", gestor, json).exige(409);

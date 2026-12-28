@@ -1,7 +1,7 @@
 import { Clock, Copy, ExternalLink, FileText, ListMusic, Maximize, Plus, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { api, type DadosSetlist, type Musica } from '../api/cliente'
+import { api, ErroApi, type DadosSetlist, type Musica } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
 import { diaPorExtenso } from '../agenda/datas'
 import { Arquivos } from '../componentes/Arquivos'
@@ -45,9 +45,10 @@ export function Setlist({ eventoId, bandaId, eHoje, inicio, nome }: { eventoId: 
     setTirada(undefined)
     memoria.setQueryData([caminho], { ...dados, musicas: novas })
     fila.current = fila.current
-      .then(() => api('PUT', caminho, { musicas: novas.map((m) => m.id) }))
-      .catch(() => {
-        setErro(t.formulario.semConexao)
+      .then(() => api('PUT', caminho, { musicas: novas.map((m) => m.id), antes: musicas.map((m) => m.id) }))
+      .catch((e) => {
+        setErro((e instanceof ErroApi && e.message) || t.formulario.semConexao)
+        setTirada(undefined)
         void recarrega()
       })
   }

@@ -26,6 +26,7 @@ export function Opcoes({ rotulo, itens, name, inicial = '', valor, aoMudar, curt
   const atual = valor ?? escolhido
   const item = itens.find((i) => i.valor === atual)
   const texto = item && (curto ? item.valor : item.nome)
+  const mostra = texto ?? (curto ? 'UF' : t.dataHora.escolher)
 
   return (
     <div className="relative min-w-0">
@@ -37,12 +38,12 @@ export function Opcoes({ rotulo, itens, name, inicial = '', valor, aoMudar, curt
         type="button"
         aria-haspopup="listbox"
         aria-expanded={aberta}
-        aria-label={`${rotulo}: ${texto ?? t.dataHora.escolher}`}
+        aria-label={`${rotulo}: ${mostra}`}
         className={`${estiloCampo} flex items-center gap-2 text-left font-medium group-data-tentou/form:peer-invalid:border-erro-tinta`}
         onClick={() => setAberta(true)}
       >
         {item?.icone}
-        <span className={`min-w-0 flex-1 truncate ${texto ? '' : 'text-suave'}`}>{texto ?? (curto ? 'UF' : t.dataHora.escolher)}</span>
+        <span className={`min-w-0 flex-1 truncate ${texto ? '' : 'text-suave'}`}>{mostra}</span>
         <ChevronDown size={18} className={`shrink-0 text-suave transition-transform ${aberta ? 'rotate-180' : ''}`} />
       </button>
       {aberta && (

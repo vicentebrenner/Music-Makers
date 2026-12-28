@@ -3,7 +3,7 @@ name: Backup do banco
 # Uma cópia por dia, cifrada, no armazenamento privado. O nome usa o dia do mês: guarda os últimos 31 dias.
 on:
   schedule:
-    - cron: "0 7 * * *"
+    - cron: "37 4 * * *"
   workflow_dispatch:
 
 permissions:
@@ -28,10 +28,32 @@ jobs:
     steps:
       - name: Copiar, cifrar e enviar
         run: |
-          if [ -z "$PGHOST" ] || [ -z "$SENHA" ] || [ -z "$S3_URL" ]; then echo "Segredos do backup não configurados"; exit 0; fi
+          if [ -z "$PGHOST" ] || [ -z "$SENHA" ] || [ -z "$S3_URL" ]; then echo "Segredos do backup não configurados"; exit 1; fi
           docker run --rm -e PGHOST -e PGPORT -e PGDATABASE -e PGUSER -e PGPASSWORD -e PGSSLMODE=require \
             postgres:17-alpine pg_dump --format=custom --no-owner > banco.dump
           test -s banco.dump
           openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -pass env:SENHA -in banco.dump -out banco.dump.enc
           curl --fail --silent --show-error --aws-sigv4 "aws:amz:$S3_REGIAO:s3" --user "$S3_CHAVE:$S3_SEGREDO" \
             --upload-file banco.dump.enc "$S3_URL/$S3_BUCKET/backups/dia-$(date -u +%d).dump.enc"
+      # Outra empresa guarda uma cópia do banco e dos arquivos. O que for apagado no app fica em apagados/ até a regra de 30 dias do bucket
+      - name: Copiar para o segundo lugar
+        env:
+          RCLONE_CONFIG_APP_TYPE: s3
+          RCLONE_CONFIG_APP_PROVIDER: Other
+          RCLONE_CONFIG_APP_ENDPOINT: ${{ secrets.S3_URL }}
+          RCLONE_CONFIG_APP_REGION: ${{ secrets.S3_REGIAO }}
+          RCLONE_CONFIG_APP_ACCESS_KEY_ID: ${{ secrets.S3_CHAVE }}
+          RCLONE_CONFIG_APP_SECRET_ACCESS_KEY: ${{ secrets.S3_SEGREDO }}
+          RCLONE_CONFIG_COPIA_TYPE: s3
+          RCLONE_CONFIG_COPIA_PROVIDER: Cloudflare
+          RCLONE_CONFIG_COPIA_NO_CHECK_BUCKET: "true"
+          RCLONE_CONFIG_COPIA_ENDPOINT: ${{ secrets.COPIA_URL }}
+          RCLONE_CONFIG_COPIA_ACCESS_KEY_ID: ${{ secrets.COPIA_CHAVE }}
+          RCLONE_CONFIG_COPIA_SECRET_ACCESS_KEY: ${{ secrets.COPIA_SEGREDO }}
+          COPIA_BUCKET: ${{ secrets.COPIA_BUCKET }}
+        run: |
+          if [ -z "$COPIA_BUCKET" ] || [ -z "$RCLONE_CONFIG_COPIA_ENDPOINT" ]; then echo "Segredos do segundo lugar não configurados"; exit 1; fi
+          env | grep '^RCLONE_CONFIG_' | cut -d= -f1 > nomes.env
+          copia() { docker run --rm --env-file nomes.env -v "$PWD:/data" rclone/rclone:1 "$@"; }
+          copia copyto /data/banco.dump.enc "copia:$COPIA_BUCKET/backups/dia-$(date -u +%d).dump.enc"
+          copia sync "app:$S3_BUCKET" "copia:$COPIA_BUCKET/arquivos" --exclude "/backups/**" --backup-dir "copia:$COPIA_BUCKET/apagados"

@@ -79,7 +79,7 @@ sequenceDiagram
     participant B as Bucket
     N->>A: asks to upload (name, type, size)
     A->>A: checks permission and band quota
-    A-->>N: signed link, valid for 10 minutes
+    A-->>N: signed link, valid for 2 minutes
     N->>B: uploads the file
     N->>A: confirms
     A->>B: reads the first bytes, checks type and size
@@ -88,7 +88,7 @@ sequenceDiagram
 
 ## Database
 
-There are 28 PostgreSQL tables, with the schema versioned in [28 Flyway migrations](backend-springboot/Projeto/src/main/resources/db/migration). The diagrams show the main columns.
+There are 28 PostgreSQL tables, with the schema versioned in [Flyway migrations](backend-springboot/Projeto/src/main/resources/db/migration). The diagrams show the main columns.
 
 **Band day to day**
 
@@ -111,8 +111,8 @@ There are 28 PostgreSQL tables, with the schema versioned in [28 Flyway migratio
 
 ## Tests
 
-- **Server:** 135 tests against a real PostgreSQL started by Testcontainers.
-- **Screens:** 22 Playwright scenarios, each on desktop and mobile. They cover offline use, language, theme and accessibility (WCAG A and AA).
+- **Server:** tests against a real PostgreSQL started by Testcontainers.
+- **Screens:** Playwright scenarios, each on desktop and mobile. They cover offline use, language, theme and accessibility (WCAG A and AA).
 - **Deployment:** Render only deploys once every GitHub Actions check passes.
 
 ## Running it
@@ -127,6 +127,12 @@ docker compose up -d --build
 ```
 
 The app opens at http://localhost:8081 with a local database and storage. Google sign-in and email need their keys in `.env`.
+
+Without the email key, the confirmation never arrives. To sign in anyway, create the account on the site and confirm it in the database:
+
+```bash
+docker compose exec db psql -U postgres -d musicmakers_db -c "UPDATE usuario SET email_verificado = true WHERE email = 'you@example.com'"
+```
 
 <details>
 <summary>Developing and testing</summary>

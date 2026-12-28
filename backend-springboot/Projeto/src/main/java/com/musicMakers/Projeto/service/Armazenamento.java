@@ -50,7 +50,7 @@ public class Armazenamento {
 
     // O tipo e o tamanho entram na assinatura: outro arquivo não passa por este endereço.
     public String linkDeEnvio(String chave, String formato, long tamanho) {
-        return assinar("PUT", chave, Duration.ofMinutes(10), Map.of("content-type", formato, "content-length", String.valueOf(tamanho)));
+        return assinar("PUT", chave, Duration.ofMinutes(2), Map.of("content-type", formato, "content-length", String.valueOf(tamanho)));
     }
 
     public String linkDeLeitura(String chave) {

@@ -79,7 +79,7 @@ sequenceDiagram
     participant B as Bucket
     N->>A: pede para enviar (nome, tipo, tamanho)
     A->>A: confere permissão e espaço da banda
-    A-->>N: link assinado, vale 10 minutos
+    A-->>N: link assinado, vale 2 minutos
     N->>B: envia o arquivo
     N->>A: confirma
     A->>B: lê o começo e confere tipo e tamanho
@@ -88,7 +88,7 @@ sequenceDiagram
 
 ## Banco de dados
 
-São 28 tabelas em PostgreSQL, com o esquema versionado em [28 migrações do Flyway](backend-springboot/Projeto/src/main/resources/db/migration). Os diagramas mostram as colunas principais.
+São 28 tabelas em PostgreSQL, com o esquema versionado em [migrações do Flyway](backend-springboot/Projeto/src/main/resources/db/migration). Os diagramas mostram as colunas principais.
 
 **Dia a dia da banda**
 
@@ -111,8 +111,8 @@ São 28 tabelas em PostgreSQL, com o esquema versionado em [28 migrações do Fl
 
 ## Testes
 
-- **Servidor:** 135 testes contra um PostgreSQL de verdade, criado pelo Testcontainers.
-- **Telas:** 22 cenários no Playwright, cada um em computador e celular. Cobrem uso sem internet, idioma, tema e acessibilidade (WCAG A e AA).
+- **Servidor:** testes contra um PostgreSQL de verdade, criado pelo Testcontainers.
+- **Telas:** cenários no Playwright, cada um em computador e celular. Cobrem uso sem internet, idioma, tema e acessibilidade (WCAG A e AA).
 - **Publicação:** o Render só publica quando todas as verificações do GitHub Actions passam.
 
 ## Como executar
@@ -127,6 +127,12 @@ docker compose up -d --build
 ```
 
 O app abre em http://localhost:8081, com banco e armazenamento locais. Login com Google e envio de e-mail precisam das chaves no `.env`.
+
+Sem a chave de e-mail, a confirmação da conta não chega. Para entrar assim mesmo, crie a conta no site e libere no banco:
+
+```bash
+docker compose exec db psql -U postgres -d musicmakers_db -c "UPDATE usuario SET email_verificado = true WHERE email = 'voce@exemplo.com'"
+```
 
 <details>
 <summary>Desenvolver e testar</summary>

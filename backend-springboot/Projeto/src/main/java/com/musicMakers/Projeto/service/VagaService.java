@@ -109,11 +109,15 @@ public class VagaService {
     public List<MusicoCompativelResponse> buscarCompativeis(Long id) {
         Vaga vaga = carregarComoGestor(id);
         var convidados = conviteRepository.convidados(vaga.getBanda().getId());
-        return perfilRepository.compativeis(id, autorizacao.usuarioAtual().getId(), Limit.of(COMPATIVEIS)).stream()
+        return compativeis(id).stream()
                 .map(p -> new MusicoCompativelResponse(p.getUsuario().getId(), PerfilPublicoResponse.resumo(p), Compatibilidade.comparar(vaga, p),
                         convidados.contains(p.getUsuario().getId())))
                 .sorted(Comparator.comparingInt((MusicoCompativelResponse m) -> m.combina().percentual()).reversed())
                 .toList();
+    }
+
+    List<PerfilMusico> compativeis(Long id) {
+        return perfilRepository.compativeis(id, autorizacao.usuarioAtual().getId(), Limit.of(COMPATIVEIS));
     }
 
     private List<VagaResponse> paraOMusico(List<Vaga> vagas, Long usuarioId) {

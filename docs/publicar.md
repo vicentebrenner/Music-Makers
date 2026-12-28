@@ -14,11 +14,12 @@ Nada daqui vai para o git. Cada valor fica no painel do serviço.
 | Erros (Sentry) | `SENTRY_DSN`, de um projeto Java. |
 | Render | `FRONTEND_URL=https://musicmakers.vicentebrenner.com` e os valores acima. |
 | Cloudflare | Registro `CNAME musicmakers` apontando para o endereço `.onrender.com`. |
-| GitHub (Settings > Secrets > Actions) | Para o backup: os `DB_*`, os `S3_*` e `BACKUP_SENHA` (longa, guardada também fora do GitHub). |
+| Segunda cópia (Cloudflare R2) | Bucket privado só para isso, com uma regra que apaga `apagados/` depois de 30 dias, e uma chave com acesso só a ele. |
+| GitHub (Settings > Secrets > Actions) | Para o backup: os `DB_*`, os `S3_*`, `BACKUP_SENHA` (longa, guardada também fora do GitHub) e `COPIA_URL`, `COPIA_BUCKET`, `COPIA_CHAVE` e `COPIA_SEGREDO` da segunda cópia. |
 
 ## Backup
 
-O GitHub Actions copia o banco todo dia (`.github/workflows/backup.yml`), cifra com `BACKUP_SENHA` e guarda em `backups/dia-DD.dump.enc` no bucket. Sem a senha, a cópia não abre.
+O GitHub Actions copia o banco todo dia (`.github/workflows/backup.yml`), cifra com `BACKUP_SENHA` e guarda em `backups/dia-DD.dump.enc` no bucket. Sem a senha, a cópia não abre. Depois copia o mesmo arquivo e os arquivos das bandas para o segundo lugar, em outra empresa. Se faltar um segredo, a tarefa falha.
 
 Para restaurar em um banco vazio (só o esquema `public`: o resto é interno do Supabase):
 

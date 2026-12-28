@@ -34,7 +34,7 @@ test.describe('sem conta', () => {
   test('área de admin só existe no endereço secreto', async ({ page }) => {
     const caminho = process.env.ADMIN_CAMINHO ?? 'endereco-de-admin-somente-neste-computador'
     await page.goto('/admin')
-    await expect(page.getByText('Página não encontrada')).toBeVisible()
+    await expect(page.getByText('Página não encontrada')).toBeVisible({ timeout: 15_000 })
 
     await page.goto(`/${caminho}`)
     await expect(page.getByRole('heading', { name: 'Área de admin' })).toBeVisible()

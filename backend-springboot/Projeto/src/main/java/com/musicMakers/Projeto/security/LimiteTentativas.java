@@ -18,6 +18,11 @@ public class LimiteTentativas {
     private static final int POR_IP = 30;
     // O plano grátis do Resend manda 100 por dia: uma pessoa só não pode gastar tudo.
     private static final int EMAILS_POR_DIA = 20;
+    // A partir daqui a agenda da banda avisa só no app
+    private static final int EMAILS_DA_BANDA = 30;
+    private static final int CONVITES_POR_DIA = 30;
+    // Vindos de qualquer lugar: trocar de IP não zera
+    private static final int ERROS_POR_HORA = 50;
     // O Deezer bloqueia o servidor inteiro se um só exagerar.
     private static final int BUSCAS_POR_MINUTO = 60;
 
@@ -25,7 +30,11 @@ public class LimiteTentativas {
             .expireAfterWrite(Duration.ofMinutes(1))
             .maximumSize(50_000)
             .build();
-    private final Cache<String, AtomicInteger> emails = Caffeine.newBuilder()
+    private final Cache<String, AtomicInteger> erros = Caffeine.newBuilder()
+            .expireAfterWrite(Duration.ofHours(1))
+            .maximumSize(50_000)
+            .build();
+    private final Cache<String, AtomicInteger> doDia = Caffeine.newBuilder()
             .expireAfterWrite(Duration.ofDays(1))
             .maximumSize(50_000)
             .build();
@@ -40,7 +49,27 @@ public class LimiteTentativas {
     }
 
     public void registrarEmail(String ip) {
-        if (emails.get(rede(ip), k -> new AtomicInteger()).incrementAndGet() > EMAILS_POR_DIA) throw ApiException.muitosEmails();
+        if (doDia.get(rede(ip), k -> new AtomicInteger()).incrementAndGet() > EMAILS_POR_DIA) throw ApiException.muitosEmails();
+    }
+
+    public void registrarConvite(Long usuarioId) {
+        if (doDia.get("convite|" + usuarioId, k -> new AtomicInteger()).incrementAndGet() > CONVITES_POR_DIA) throw ApiException.muitosConvites();
+    }
+
+    public boolean cabeEmailDaBanda(Long bandaId, int quantos) {
+        return doDia.get("banda|" + bandaId, k -> new AtomicInteger()).getAndAdd(quantos) < EMAILS_DA_BANDA;
+    }
+
+    // Conta antes de conferir a senha: pedidos juntos não passam na frente da conta
+    public void contarLogin(String email, String ip) {
+        if (somar(conta(email, ip)) > POR_CONTA || somar(rede(ip)) > POR_IP) throw ApiException.muitasTentativas();
+        if (erros.get(email.trim().toLowerCase(), k -> new AtomicInteger()).incrementAndGet() > ERROS_POR_HORA) throw ApiException.contaTravada();
+    }
+
+    public void acertou(String email, String ip) {
+        for (var contador : new AtomicInteger[]{contadores.getIfPresent(conta(email, ip)), contadores.getIfPresent(rede(ip)), erros.getIfPresent(email.trim().toLowerCase())}) {
+            if (contador != null) contador.decrementAndGet();
+        }
     }
 
     public void registrarBusca(Long usuarioId) {
@@ -68,7 +97,7 @@ public class LimiteTentativas {
         return contador == null ? 0 : contador.get();
     }
 
-    private void somar(String chave) {
-        contadores.get(chave, k -> new AtomicInteger()).incrementAndGet();
+    private int somar(String chave) {
+        return contadores.get(chave, k -> new AtomicInteger()).incrementAndGet();
     }
 }

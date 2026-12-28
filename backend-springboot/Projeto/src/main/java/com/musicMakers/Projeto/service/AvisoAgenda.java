@@ -8,8 +8,10 @@ import com.musicMakers.Projeto.repository.EventoRepository;
 import com.musicMakers.Projeto.repository.MembroBandaRepository;
 import com.musicMakers.Projeto.repository.PresencaRepository;
 import com.musicMakers.Projeto.security.AutorizacaoService;
+import com.musicMakers.Projeto.security.LimiteTentativas;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +33,7 @@ public class AvisoAgenda {
 
     private static final Locale PT = Locale.of("pt", "BR");
     private static final int COMECA_AS = 9;
+    private static final int DA_AGENDA_POR_DIA = 70;
 
     private final EventoRepository eventoRepository;
     private final MembroBandaRepository membroRepository;
@@ -38,6 +41,8 @@ public class AvisoAgenda {
     private final AutorizacaoService autorizacao;
     private final EmailService emailService;
     private final AvisoService avisos;
+    private final LimiteTentativas limite;
+    private final JdbcTemplate banco;
 
     @Value("${app.frontend-url}")
     private String frontendUrl;
@@ -106,7 +111,13 @@ public class AvisoAgenda {
                             "extra", extra.apply(ingles)));
                     return new EmailService.Mensagem(usuario, modelo, frontendUrl + pagina, dados);
                 }).toList();
-        if (!mensagens.isEmpty()) emailService.enviar(mensagens);
+        // Passou da conta, o aviso segue no app e na notificação
+        if (!mensagens.isEmpty() && sobraEmail(mensagens.size()) && limite.cabeEmailDaBanda(evento.getBanda().getId(), mensagens.size())) emailService.enviar(mensagens);
+    }
+
+    // O Resend grátis manda 100 por dia. O que sobra é de quem confirma a conta ou troca a senha
+    private boolean sobraEmail(int quantos) {
+        return banco.queryForObject("SELECT coalesce(sum(enviados), 0) FROM email_dia WHERE dia = ?", Integer.class, AcessoService.hoje()) + quantos <= DA_AGENDA_POR_DIA;
     }
 
     static String nome(Evento evento, boolean ingles) {

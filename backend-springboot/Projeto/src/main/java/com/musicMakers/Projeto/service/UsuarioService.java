@@ -34,9 +34,13 @@ public class UsuarioService {
 
     public List<UsuarioResumo> buscarMusicos(String termo) {
         autorizacao.exigirQueOrganize();
+        return achar(termo).stream().map(UsuarioResumo::de).toList();
+    }
+
+    List<Usuario> achar(String termo) {
         String busca = termo == null ? "" : termo.trim().replaceFirst("^@", "");
         // Na demonstração entra qualquer um, sem conta
-        return busca.isEmpty() || autorizacao.usuarioAtual().isDemonstracao() ? List.of() : usuarioRepository.buscarMusicos(busca, autorizacao.usuarioAtual().getId()).stream().map(UsuarioResumo::de).toList();
+        return busca.isEmpty() || autorizacao.usuarioAtual().isDemonstracao() ? List.of() : usuarioRepository.buscarMusicos(busca, autorizacao.usuarioAtual().getId());
     }
 
     Usuario criar(String nome, String email, String senhaCifrada, String tipo, String idioma, boolean emailVerificado) {

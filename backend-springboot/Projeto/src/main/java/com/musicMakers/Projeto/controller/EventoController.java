@@ -52,7 +52,7 @@ public class EventoController {
 
     @PutMapping("/{id}/setlist")
     public void salvarSetlist(@PathVariable Long id, @Valid @RequestBody SetlistRequest dados) {
-        setlistService.salvar(id, dados.musicas());
+        setlistService.salvar(id, dados.musicas(), dados.antes());
     }
 
     @GetMapping("/{id}/cache")

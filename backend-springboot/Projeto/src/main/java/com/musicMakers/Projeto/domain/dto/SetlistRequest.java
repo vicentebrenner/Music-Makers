@@ -5,5 +5,7 @@ import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
-public record SetlistRequest(@NotNull(message = "Informe as músicas.") @Size(max = 100, message = "O setlist pode ter até 100 músicas.") List<Long> musicas) {
+// antes: a lista que a pessoa via quando mexeu
+public record SetlistRequest(@NotNull(message = "Informe as músicas.") @Size(max = 100, message = "O setlist pode ter até 100 músicas.") List<Long> musicas,
+                             List<Long> antes) {
 }

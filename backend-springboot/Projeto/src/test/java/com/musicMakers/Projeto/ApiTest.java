@@ -115,7 +115,7 @@ abstract class ApiTest {
 
     long convidar(Conta gestor, long banda, Conta musico) {
         return chamar("POST", "/convites", gestor, """
-                {"bandaId": %d, "gestorId": %d, "usuarioConvidadoId": %d}""".formatted(banda, gestor.id(), musico.id())).exige(200).id("$.id");
+                {"bandaId": %d, "usuarioConvidadoId": %d, "busca": "%s"}""".formatted(banda, musico.id(), musico.email())).exige(200).id("$.id");
     }
 
     long entrarNaBanda(Conta gestor, long banda, Conta musico) {

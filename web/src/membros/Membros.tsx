@@ -102,7 +102,7 @@ function Convidar({ banda, aoFechar }: { banda: Banda; aoFechar: () => void }) {
   const convida = async (usuarioConvidadoId: number) => {
     setErro('')
     try {
-      await api('POST', '/convites', { bandaId: banda.id, usuarioConvidadoId })
+      await api('POST', '/convites', { bandaId: banda.id, usuarioConvidadoId, busca })
       setEnviados([...enviados, usuarioConvidadoId])
       void memoria.invalidateQueries()
     } catch (e) {

@@ -1,7 +1,11 @@
 {
   "A banda já foi lembrada hoje.": "The band was already reminded today.",
   "Acabou de sair um e-mail. Espere um minuto.": "An email was just sent. Wait a minute.",
-  "A banda já usou os 200 MB de arquivos. Apague algum para enviar outro.": "The band has used its 200 MB of files. Delete some to send another.",
+  "Os 200 MB de arquivos acabaram. Eles valem para todas as bandas do mesmo dono. Apague algum para enviar outro.": "The 200 MB of files are used up. They are shared by all bands of the same owner. Delete some to send another.",
+  "Você já é dono de 5 bandas.": "You already own 5 bands.",
+  "Outra pessoa mudou o setlist. Veja como ficou e tente de novo.": "Someone else changed the setlist. See how it looks now and try again.",
+  "Muitos convites hoje. Tente de novo amanhã ou mande o link da banda.": "Too many invites today. Try again tomorrow or share the band link.",
+  "Muitas senhas erradas nesta conta. Tente de novo em uma hora ou entre pelo Google.": "Too many wrong passwords for this account. Try again in an hour or sign in with Google.",
   "A foto ficou grande demais. Escolha outra.": "The photo is too large. Choose another one.",
   "A mesma música está duas vezes no setlist.": "The same song is in the setlist twice.",
   "A mesma pessoa está duas vezes na divisão.": "The same person is in the split twice.",

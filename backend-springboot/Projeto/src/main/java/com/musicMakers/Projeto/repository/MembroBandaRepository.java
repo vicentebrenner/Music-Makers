@@ -33,6 +33,8 @@ public interface MembroBandaRepository extends JpaRepository<MembroBanda, Long> 
     // A Banda de Teste sai junto com a conta
     boolean existsByUsuarioIdAndDonoTrueAndBanda_TesteDeIsNull(Long usuarioId);
 
+    long countByUsuarioIdAndDonoTrueAndBanda_TesteDeIsNull(Long usuarioId);
+
     @EntityGraph(attributePaths = {"banda", "usuario"})
     List<MembroBanda> findByGestorTrueAndGestorAteBefore(LocalDate hoje);
 

@@ -41,6 +41,14 @@ public class ApiException extends RuntimeException {
         return new ApiException(HttpStatus.TOO_MANY_REQUESTS, "Muitos pedidos de e-mail hoje. Tente de novo amanhã.");
     }
 
+    public static ApiException muitosConvites() {
+        return new ApiException(HttpStatus.TOO_MANY_REQUESTS, "Muitos convites hoje. Tente de novo amanhã ou mande o link da banda.");
+    }
+
+    public static ApiException contaTravada() {
+        return new ApiException(HttpStatus.TOO_MANY_REQUESTS, "Muitas senhas erradas nesta conta. Tente de novo em uma hora ou entre pelo Google.");
+    }
+
     public static ApiException muitasTentativas() {
         return new ApiException(HttpStatus.TOO_MANY_REQUESTS, "Muitas tentativas. Aguarde um minuto e tente de novo.");
     }

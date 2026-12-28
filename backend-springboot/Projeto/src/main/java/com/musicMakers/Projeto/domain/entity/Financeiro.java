@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.UUID;
 
 @Entity
 @Getter
@@ -40,4 +41,8 @@ public class Financeiro {
     private String categoria;
 
     private String status; // PAGO, PENDENTE
+
+    // Um por formulário aberto: tentar de novo não lança outra vez
+    @Column(updatable = false)
+    private UUID pedido;
 }

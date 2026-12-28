@@ -4,6 +4,7 @@ import com.musicMakers.Projeto.domain.dto.ErroResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.catalina.connector.ClientAbortException;
+import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
@@ -33,7 +34,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Object> tratar(DataIntegrityViolationException e) {
-        log.warn("Dados recusados pelo banco: {}", e.getClass().getSimpleName());
+        log.warn("Dados recusados pelo banco: {}", e.getCause() instanceof ConstraintViolationException c ? c.getConstraintName() : e.getClass().getSimpleName());
         return responder(HttpStatus.CONFLICT, "Não foi possível salvar: algum dado já existe ou passa do tamanho permitido.");
     }
 

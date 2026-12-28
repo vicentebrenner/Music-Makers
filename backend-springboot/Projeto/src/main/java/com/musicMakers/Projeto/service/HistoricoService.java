@@ -43,6 +43,7 @@ public class HistoricoService {
     @Transactional(readOnly = true)
     public HistoricoResponse listar(Long bandaId, Tela tela, Long pessoaId, LocalDate dia, Integer dias, Long antesDe) {
         autorizacao.exigirGestor(bandaId);
+        Campos.data(dia);
         var tipos = Stream.of(Tipo.values()).filter(t -> tela == null || t.getTela() == tela).toList();
         // Um dia só ou os últimos tantos, contando hoje
         LocalDate comeco = dia != null || dias == null ? dia : LocalDate.now(EventoService.FUSO).minusDays(Math.clamp(dias, 1, 366) - 1);

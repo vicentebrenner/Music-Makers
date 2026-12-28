@@ -6,7 +6,7 @@ import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 import java.util.List;
 
-public record CacheRequest(@NotNull(message = "Informe as partes.") @Size(max = 100, message = "Partes demais.") List<@Valid @NotNull Parte> partes) {
+public record CacheRequest(@NotNull(message = "Informe as partes.") @Size(max = 100, message = "Partes demais.") List<@Valid @NotNull(message = "Informe as partes.") Parte> partes) {
 
     public record Parte(
             @NotNull(message = "Informe a pessoa.") Long usuarioId,

@@ -46,12 +46,12 @@ public class AuthService {
     }
 
     public Usuario autenticar(LoginRequest dados, String ip) {
-        limite.verificar(dados.email(), ip);
+        limite.contarLogin(dados.email(), ip);
         Optional<Usuario> usuario = usuarioRepository.findFirstByEmailIgnoreCase(dados.email().trim());
         if (!passwordEncoder.matches(dados.senha(), usuario.map(Usuario::getSenha).orElse(hashFalso)) || usuario.isEmpty()) {
-            limite.registrar(dados.email(), ip);
             throw ApiException.naoAutenticado("E-mail ou senha inválidos.");
         }
+        limite.acertou(dados.email(), ip);
         return usuario.get();
     }
 

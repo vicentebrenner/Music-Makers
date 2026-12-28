@@ -1,0 +1,52 @@
+import { execFileSync } from 'node:child_process'
+import { createHash, randomBytes } from 'node:crypto'
+import { expect, test } from '@playwright/test'
+
+test.skip(Boolean(process.env.SITE), 'grava no banco: só com o app local')
+test.use({ storageState: { cookies: [], origins: [] } })
+
+const banco = (sql: string) => execFileSync('docker', ['exec', '-i', 'musicmakers-db', 'psql', '-U', 'postgres', '-d', 'musicmakers_db', '-v', 'ON_ERROR_STOP=1', '-qAt'], { input: sql }).toString().trim()
+
+test('o que se cria pela tela continua lá depois de recarregar', async ({ page, context }, info) => {
+  const email = `escrita-${randomBytes(6).toString('hex')}@exemplo.invalid`
+  const limpa = () => banco(`DELETE FROM banda WHERE id IN (SELECT m.banda_id FROM membro_banda m JOIN usuario u ON u.id = m.usuario_id WHERE u.email = '${email}'); DELETE FROM usuario WHERE email = '${email}';`)
+  const token = randomBytes(32).toString('base64url')
+  try {
+    banco(`WITH u AS (INSERT INTO usuario (nome, email, senha, tipo_usuario, email_verificado, termos_aceitos_em) VALUES ('Lia Escrita', '${email}', '!', 'GESTOR', true, now()) RETURNING id),
+      s AS (INSERT INTO sessao (usuario_id, token_hash, criada_em, expira_em) SELECT id, '${createHash('sha256').update(token).digest('base64')}', now(), now() + interval '1 hour' FROM u),
+      b AS (INSERT INTO banda (nome) VALUES ('Banda da Escrita') RETURNING id)
+      INSERT INTO membro_banda (usuario_id, banda_id, funcao, gestor, dono) SELECT u.id, b.id, 'Fundador', true, true FROM u, b;`)
+    await context.addCookies([{ name: 'sessao', value: token, url: info.project.use.baseURL }])
+    const janela = page.getByRole('dialog')
+    const salva = () => janela.getByRole('button', { name: 'Salvar' }).dblclick()
+
+    await page.goto('/agenda')
+    await page.getByRole('button', { name: 'Novo compromisso' }).first().click()
+    await janela.getByRole('textbox', { name: 'Local (opcional)' }).fill('Garagem da Lia')
+    await salva()
+    await expect(janela).toBeHidden()
+    await page.reload()
+    await expect(page.getByText('Garagem da Lia')).toHaveCount(1)
+
+    await page.goto('/caixa')
+    await page.getByRole('button', { name: 'Novo lançamento' }).first().click()
+    await janela.getByLabel(/^Valor/).fill('15000')
+    await janela.getByRole('button', { name: 'Equipamento' }).click()
+    // O servidor grava, mas a resposta se perde: tentar de novo não pode lançar outra vez
+    await page.route('**/api/financeiro/banda/*', async (rota) => {
+      if (rota.request().method() !== 'POST') return rota.fallback()
+      await rota.fetch()
+      await rota.abort()
+    })
+    await janela.getByRole('button', { name: 'Salvar' }).click()
+    await expect(janela.getByText('Não deu para falar com o servidor')).toBeVisible()
+    await page.unrouteAll()
+    await janela.getByRole('button', { name: 'Salvar' }).click()
+    await expect(janela).toBeHidden()
+    await page.reload()
+    await expect(page.getByRole('button', { name: 'Editar: Equipamento' }).first()).toBeVisible()
+    expect(banco(`SELECT count(*), sum(f.valor) FROM financeiro f JOIN banda b ON b.id = f.banda_id JOIN membro_banda m ON m.banda_id = b.id JOIN usuario u ON u.id = m.usuario_id WHERE u.email = '${email}'`)).toBe('1|150.00')
+  } finally {
+    limpa()
+  }
+})

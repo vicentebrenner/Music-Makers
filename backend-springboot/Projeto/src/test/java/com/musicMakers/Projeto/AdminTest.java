@@ -384,7 +384,7 @@ class AdminTest extends ApiTest {
         perfilDeGuitarrista(musico);
         chamar("POST", "/candidaturas", musico, "{\"vagaId\": %d}".formatted(vaga)).exige(404);
         assertThat(chamar("GET", "/vagas", musico, null).<List<Integer>>get("$.vagas[*].id")).doesNotContain((int) vaga);
-        chamar("POST", "/convites", dona, "{\"bandaId\": %d, \"usuarioConvidadoId\": %d}".formatted(teste, musico.id())).exige(409);
+        chamar("POST", "/convites", dona, "{\"bandaId\": %d, \"usuarioConvidadoId\": %d, \"busca\": \"%s\"}".formatted(teste, musico.id(), musico.email())).exige(409);
         String link = chamar("POST", "/convites/link/" + teste, dona, null).status() == 200 ? banco.queryForObject("SELECT convite_token FROM banda WHERE id = ?", String.class, teste) : null;
         if (link != null) chamar("POST", "/convites/link/" + link + "/entrar", musico, null).exige(409);
         chamar("DELETE", "/bandas/" + teste, dona, null).exige(409);

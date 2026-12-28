@@ -1,6 +1,7 @@
 package com.musicMakers.Projeto.service;
 
 import java.util.Map;
+import java.util.stream.Stream;
 import com.musicMakers.Projeto.domain.entity.Historico.Tipo;
 import com.musicMakers.Projeto.repository.BloqueioRepository;
 import com.musicMakers.Projeto.domain.dto.ConviteAbertoResponse;
@@ -17,8 +18,8 @@ import com.musicMakers.Projeto.repository.BandaRepository;
 import com.musicMakers.Projeto.repository.ConviteBandaRepository;
 import com.musicMakers.Projeto.repository.MembroBandaRepository;
 import com.musicMakers.Projeto.repository.PerfilMusicoRepository;
-import com.musicMakers.Projeto.repository.UsuarioRepository;
 import com.musicMakers.Projeto.security.AutorizacaoService;
+import com.musicMakers.Projeto.security.LimiteTentativas;
 import com.musicMakers.Projeto.security.TokenAleatorio;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -37,7 +38,6 @@ public class ConviteService {
 
     private final ConviteBandaRepository conviteRepository;
     private final BandaRepository bandaRepository;
-    private final UsuarioRepository usuarioRepository;
     private final PerfilMusicoRepository perfilRepository;
     private final MembroBandaRepository membroRepository;
     private final AvisoService avisos;
@@ -45,6 +45,9 @@ public class ConviteService {
     private final HistoricoService historico;
     private final BloqueioRepository bloqueioRepository;
     private final AdminService admin;
+    private final UsuarioService usuarios;
+    private final VagaService vagas;
+    private final LimiteTentativas limite;
 
     public List<ConviteResponse> listarPendentes() {
         return conviteRepository.pendentes(autorizacao.usuarioAtual().getId())
@@ -59,15 +62,17 @@ public class ConviteService {
     @Transactional
     public ConviteResponse enviar(ConviteRequest dados) {
         autorizacao.exigirGestor(dados.bandaId());
-        Usuario convidado = usuarioRepository.findById(dados.usuarioConvidadoId())
+        limite.registrarConvite(autorizacao.usuarioAtual().getId());
+        Usuario convidado = achados(dados).filter(u -> u.getId().equals(dados.usuarioConvidadoId())).findFirst()
                 .orElseThrow(() -> ApiException.naoEncontrado("Músico não encontrado."));
+        Banda banda = bandaRepository.travar(dados.bandaId());
         if (membroRepository.existsByBandaIdAndUsuarioId(dados.bandaId(), convidado.getId())) {
             throw ApiException.conflito("Este músico já é integrante da sua banda.");
         }
         if (conviteRepository.existsByBandaIdAndUsuarioConvidadoIdAndStatus(dados.bandaId(), convidado.getId(), PENDENTE)) {
             throw ApiException.conflito("Já existe um convite pendente para este músico.");
         }
-        ConviteBanda convite = criar(bandaRepository.findById(dados.bandaId()).orElseThrow(), convidado);
+        ConviteBanda convite = criar(banda, convidado);
         // Para a banda parece um convite normal: quem bloqueou não é avisado, e a banda não fica sabendo
         if (!bloqueioRepository.existsByUsuarioIdAndBandaId(convidado.getId(), dados.bandaId()) && !bloqueioRepository.entre(convidado.getId(), convite.getUsuarioGestor().getId())) {
             avisos.convite(convite.getBanda(), convidado);
@@ -75,8 +80,16 @@ public class ConviteService {
         return ConviteResponse.de(convite);
     }
 
+    // Só dá para convidar quem se consegue ver: assim ninguém descobre nomes testando números
+    private Stream<Usuario> achados(ConviteRequest dados) {
+        if (dados.vagaId() == null) return usuarios.achar(dados.busca()).stream();
+        return vagas.listarPorBanda(dados.bandaId()).stream().filter(v -> v.id().equals(dados.vagaId()))
+                .flatMap(v -> vagas.compativeis(v.id()).stream()).map(PerfilMusico::getUsuario);
+    }
+
     // Quem foi aprovado em uma vaga já pode ter convite ou estar na banda.
     void garantir(Banda banda, Usuario convidado) {
+        bandaRepository.travar(banda.getId());
         if (membroRepository.existsByBandaIdAndUsuarioId(banda.getId(), convidado.getId())
                 || conviteRepository.existsByBandaIdAndUsuarioConvidadoIdAndStatus(banda.getId(), convidado.getId(), PENDENTE)) return;
         criar(banda, convidado);
@@ -149,7 +162,6 @@ public class ConviteService {
         Banda banda = bandaDoLink(token);
         Usuario usuario = autorizacao.usuarioAtual();
         if (membroRepository.existsByBandaIdAndUsuarioId(banda.getId(), usuario.getId())) throw ApiException.conflito("Você já faz parte desta banda.");
-        conviteRepository.aceitarPendentes(banda.getId(), usuario.getId(), LocalDateTime.now());
         return entrar(banda, usuario);
     }
 
@@ -165,6 +177,7 @@ public class ConviteService {
 
     private MembroBanda entrar(Banda banda, Usuario usuario) {
         exigirDoTeste(banda, usuario);
+        conviteRepository.aceitarPendentes(banda.getId(), usuario.getId(), LocalDateTime.now());
         PerfilMusico perfil = perfilRepository.findByUsuarioId(usuario.getId());
         String instrumentos = perfil == null ? null : perfil.getInstrumentosPrincipais();
 

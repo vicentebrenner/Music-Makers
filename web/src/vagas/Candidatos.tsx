@@ -30,7 +30,7 @@ export function Candidatos({ vaga }: { vaga: Vaga }) {
     setErro('')
     setOcupado(true)
     try {
-      await api('POST', '/convites', { bandaId: vaga.banda.id, usuarioConvidadoId })
+      await api('POST', '/convites', { bandaId: vaga.banda.id, usuarioConvidadoId, vagaId: vaga.id })
     } catch (e) {
       setErro((e instanceof ErroApi && e.message) || t.formulario.semConexao)
     }

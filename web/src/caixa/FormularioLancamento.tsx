@@ -23,6 +23,8 @@ export function FormularioLancamento({ bandaId, lancamento, evento = lancamento?
   const { t, idioma } = usePreferencias()
   // Se só o envio do comprovante falhar, tentar de novo não lança outra vez
   const [salvo, setSalvo] = useState(lancamento)
+  // Se a resposta se perder, o servidor reconhece o mesmo pedido e não lança outra vez
+  const [pedido] = useState(() => crypto.randomUUID())
   const [temArquivo, setTemArquivo] = useState(false)
   const [valor, setValor] = useState(lancamento ? mascara(lancamento.valor.toFixed(2), idioma) : '')
   const [status, setStatus] = useState(lancamento?.status ?? 'PAGO')
@@ -43,7 +45,7 @@ export function FormularioLancamento({ bandaId, lancamento, evento = lancamento?
           const numero = leValor(valor)
           if (!(numero > 0)) throw new ErroApi(0, t.caixa.valorErrado)
           const corpo = { ...dados, tipo, valor: numero, status, eventoId: Number(eventoId) }
-          const novo = await (salvo ? api<Lancamento>('PUT', `/financeiro/${salvo.id}`, corpo) : api<Lancamento>('POST', `/financeiro/banda/${bandaId}`, corpo))
+          const novo = await (salvo ? api<Lancamento>('PUT', `/financeiro/${salvo.id}`, corpo) : api<Lancamento>('POST', `/financeiro/banda/${bandaId}`, { ...corpo, pedido }))
           setSalvo(novo)
           try {
             if (temArquivo) await enviaArquivo('COMPROVANTE', novo.id, arquivo as unknown as File)

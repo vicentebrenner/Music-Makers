@@ -8,6 +8,7 @@ import com.musicMakers.Projeto.repository.EventoRepository;
 import com.musicMakers.Projeto.repository.ArquivoRepository;
 import java.util.stream.Collectors;
 import java.util.Map;
+import java.util.Optional;
 import com.musicMakers.Projeto.domain.dto.FinanceiroRequest;
 import com.musicMakers.Projeto.domain.dto.FinanceiroUpdateDTO;
 import com.musicMakers.Projeto.domain.entity.Financeiro;
@@ -54,7 +55,13 @@ public class FinanceiroService {
     @Transactional
     public FinanceiroResponse adicionar(Long bandaId, FinanceiroRequest dados) {
         autorizacao.exigirModulo(bandaId, MODULO);
+        // A resposta se perdeu e a pessoa tentou de novo, talvez já com outro valor
+        var salvo = dados.pedido() == null ? Optional.<Financeiro>empty() : financeiroRepository.findByBandaIdAndPedido(bandaId, dados.pedido());
+        if (salvo.isPresent()) {
+            return atualizar(salvo.get().getId(), new FinanceiroUpdateDTO(dados.tipo(), dados.descricao(), dados.valor(), dados.dataTransacao(), dados.categoria(), dados.status(), dados.eventoId()));
+        }
         Financeiro lancamento = new Financeiro();
+        lancamento.setPedido(dados.pedido());
         lancamento.setBanda(bandaRepository.getReferenceById(bandaId));
         lancamento.setTipo(dados.tipo());
         lancamento.setDescricao(dados.descricao());

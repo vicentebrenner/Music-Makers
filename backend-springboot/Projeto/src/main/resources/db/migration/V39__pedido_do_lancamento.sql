@@ -1,0 +1,1 @@
+ALTER TABLE financeiro ADD COLUMN pedido UUID UNIQUE;

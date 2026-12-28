@@ -44,6 +44,26 @@ public class PaginaController {
         return ResponseEntity.ok().contentType(new MediaType(MediaType.TEXT_HTML, StandardCharsets.UTF_8)).cacheControl(CacheControl.noCache()).body(new ClassPathResource("static/index.html"));
     }
 
+    @GetMapping("/sobre")
+    public ResponseEntity<String> sobre() throws IOException {
+        return pagina(() -> new Resumo("Sobre", "Quem faz o Music Makers e como um projeto do curso técnico virou um app para bandas", null));
+    }
+
+    @GetMapping("/cadastro")
+    public ResponseEntity<String> cadastro() throws IOException {
+        return pagina(() -> new Resumo("Crie sua conta", "Crie sua conta grátis para organizar a banda ou achar uma que precisa de músico", null));
+    }
+
+    @GetMapping("/termos")
+    public ResponseEntity<String> termos() throws IOException {
+        return pagina(() -> new Resumo("Termos de uso", "O que você pode e não pode fazer no Music Makers, em poucas linhas", null));
+    }
+
+    @GetMapping("/privacidade")
+    public ResponseEntity<String> privacidade() throws IOException {
+        return pagina(() -> new Resumo("Política de privacidade", "O que o Music Makers guarda sobre você, para quê, e como baixar ou apagar tudo", null));
+    }
+
     @GetMapping("/m/{username:[^.]+}")
     public ResponseEntity<String> musico(@PathVariable String username) throws IOException {
         return pagina(() -> {

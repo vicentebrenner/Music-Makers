@@ -7,6 +7,7 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.UUID;
 
 public record FinanceiroRequest(
         @NotNull(message = "Informe o tipo.") @Pattern(regexp = "RECEITA|DESPESA", message = "O tipo deve ser RECEITA ou DESPESA.") String tipo,
@@ -15,5 +16,6 @@ public record FinanceiroRequest(
         LocalDate dataTransacao,
         @Size(max = 100, message = "Categoria muito longa.") String categoria,
         @Pattern(regexp = "PAGO|PENDENTE", message = "Status inválido.") String status,
-        Long eventoId) {
+        Long eventoId,
+        UUID pedido) {
 }

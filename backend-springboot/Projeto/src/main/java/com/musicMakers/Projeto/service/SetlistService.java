@@ -4,6 +4,7 @@ import com.musicMakers.Projeto.domain.dto.SetlistResponse;
 import com.musicMakers.Projeto.domain.entity.Evento;
 import com.musicMakers.Projeto.domain.entity.Musica;
 import com.musicMakers.Projeto.exception.ApiException;
+import com.musicMakers.Projeto.repository.BandaRepository;
 import com.musicMakers.Projeto.repository.MusicaRepository;
 import com.musicMakers.Projeto.security.AutorizacaoService;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +27,7 @@ public class SetlistService {
     private final EventoService eventos;
     private final MusicaService musicas;
     private final MusicaRepository musicaRepository;
+    private final BandaRepository bandaRepository;
     private final AutorizacaoService autorizacao;
     private final HistoricoService historico;
 
@@ -38,9 +40,13 @@ public class SetlistService {
     }
 
     @Transactional
-    public void salvar(Long eventoId, List<Long> ordem) {
+    public void salvar(Long eventoId, List<Long> ordem, List<Long> vista) {
         Evento evento = eventos.carregarDaMinhaBanda(eventoId);
         autorizacao.exigirModulo(evento.getBanda().getId(), MODULO);
+        bandaRepository.travar(evento.getBanda().getId());
+        if (vista != null && !vista.equals(evento.getSetlist().stream().filter(Objects::nonNull).map(Musica::getId).toList())) {
+            throw ApiException.conflito("Outra pessoa mudou o setlist. Veja como ficou e tente de novo.");
+        }
         if (new HashSet<>(ordem).size() != ordem.size()) throw ApiException.invalido("A mesma música está duas vezes no setlist.");
         Map<Long, Musica> daBanda = musicaRepository.findByBandaIdOrderByNome(evento.getBanda().getId()).stream()
                 .collect(Collectors.toMap(Musica::getId, Function.identity()));

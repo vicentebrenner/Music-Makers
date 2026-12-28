@@ -19,6 +19,8 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class BandaService {
 
+    private static final int POR_DONO = 5;
+
     private final BandaRepository bandaRepository;
     private final MembroBandaRepository membroRepository;
     private final AutorizacaoService autorizacao;
@@ -32,6 +34,7 @@ public class BandaService {
     @Transactional
     public Banda criar(BandaRequest dados) {
         Usuario gestor = autorizacao.usuarioAtual();
+        if (membroRepository.countByUsuarioIdAndDonoTrueAndBanda_TesteDeIsNull(gestor.getId()) >= POR_DONO) throw ApiException.conflito("Você já é dono de 5 bandas.");
         Banda banda = new Banda();
         banda.setNome(dados.nome().trim());
         banda.setGeneroMusical(dados.generoMusical());

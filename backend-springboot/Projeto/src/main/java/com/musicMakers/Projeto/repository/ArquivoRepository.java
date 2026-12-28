@@ -18,7 +18,10 @@ public interface ArquivoRepository extends JpaRepository<Arquivo, Long> {
 
     long countByLancamentoId(Long lancamentoId);
 
-    @Query("SELECT COALESCE(SUM(a.tamanho), 0) FROM Arquivo a WHERE a.banda.id = :bandaId")
+    // De todas as bandas do mesmo dono
+    @Query("""
+            SELECT COALESCE(SUM(a.tamanho), 0) FROM Arquivo a WHERE a.banda.id IN (SELECT m.banda.id FROM MembroBanda m
+              WHERE m.dono = true AND m.usuario.id = (SELECT d.usuario.id FROM MembroBanda d WHERE d.banda.id = :bandaId AND d.dono = true))""")
     long espacoUsado(Long bandaId);
 
     @Query("""
