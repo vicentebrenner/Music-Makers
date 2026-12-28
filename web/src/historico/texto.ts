@@ -27,6 +27,7 @@ function mostra(campo: string, valor: string, t: Textos, idioma: Idioma): string
     case 'duracao': return tempo(Number(valor))
     case 'inicio':
     case 'fim': return data(valor, idioma)
+    case 'gestorAte':
     case 'data':
     case 'prazo': return data(valor, idioma, false)
     case 'evento':
@@ -39,14 +40,16 @@ function mostra(campo: string, valor: string, t: Textos, idioma: Idioma): string
   }
 }
 
-// Nome do campo e o que mudou nele
-export function mudancas({ tipo, item, mudancas }: Registro, t: Textos, idioma: Idioma): [string, string][] {
+type Mudanca = { nome: string; antes?: string; depois?: string }
+
+// Nome do campo e o que mudou nele. Só o que mudou tem antes e depois
+export function mudancas({ tipo, item, mudancas }: Registro, t: Textos, idioma: Idioma): Mudanca[] {
   if (tipo === 'SETLIST_MUDADO') {
     const [antes, depois] = [mudancas[0].de, mudancas[0].para].map((lista) => lista?.split('\n') ?? [])
     const entrou = depois.filter((m) => !antes.includes(m)).join(', ')
     const saiu = antes.filter((m) => !depois.includes(m)).join(', ')
-    if (!entrou && !saiu) return [[t.historico.ordem, '']]
-    return ([[t.historico.entrou, entrou], [t.historico.saiu, saiu]] as [string, string][]).filter(([, nomes]) => nomes)
+    if (!entrou && !saiu) return [{ nome: t.historico.ordem }]
+    return [{ nome: t.historico.entrou, depois: entrou }, { nome: t.historico.saiu, depois: saiu }].filter(({ depois }) => depois)
   }
   const mudou = /MUDAD[OA]$/.test(tipo)
   return mudancas
@@ -56,6 +59,6 @@ export function mudancas({ tipo, item, mudancas }: Registro, t: Textos, idioma: 
       const nome = t.historico.campos[campo as keyof Textos['historico']['campos']] ?? campo
       const vazio = de === 'true' || para === 'true' ? t.historico.nao : t.historico.semValor
       const [antes, depois] = [de, para].map((valor) => (valor === null ? vazio : mostra(campo, valor, t, idioma)))
-      return [nome, mudou && campo !== 'datas' ? `${antes} → ${depois}` : de === null ? depois : antes]
+      return mudou && campo !== 'datas' ? { nome, antes, depois } : { nome, depois: de === null ? depois : antes }
     })
 }

@@ -1,7 +1,6 @@
 {
   "Acabou de sair um e-mail. Espere um minuto.": "An email was just sent. Wait a minute.",
   "A banda já usou os 200 MB de arquivos. Apague algum para enviar outro.": "The band has used its 200 MB of files. Delete some to send another.",
-  "A banda precisa de um gestor. Escolha outro antes.": "The band needs a manager. Choose another one first.",
   "A foto ficou grande demais. Escolha outra.": "The photo is too large. Choose another one.",
   "A mesma música está duas vezes no setlist.": "The same song is in the setlist twice.",
   "A mesma pessoa está duas vezes na divisão.": "The same person is in the split twice.",
@@ -9,6 +8,14 @@
   "Aceite os termos de uso para continuar. Se eles não apareceram, recarregue a página.": "Accept the terms of use to continue. If you can't see them, reload the page.",
   "Andamento inválido.": "Invalid tempo.",
   "Aparelho inválido.": "Invalid device.",
+  "Apenas o dono da banda pode realizar esta ação.": "Only the band owner can do this.",
+  "O dono é sempre gestor. Para deixar o cargo, passe a banda para outra pessoa.": "The owner is always a manager. To step down, hand the band over to someone else.",
+  "Só o dono da banda muda o cargo de outro gestor.": "Only the band owner can change another manager's role.",
+  "Gestor temporário não dá o cargo a outra pessoa.": "A temporary manager cannot give the role to someone else.",
+  "Escolha um dia de hoje em diante.": "Choose today or a later day.",
+  "Esta pessoa já é dona da banda.": "This person already owns the band.",
+  "Escolha quem vai ficar no seu lugar. Se você é a única pessoa, exclua a banda.": "Choose who takes your place. If you are the only one, delete the band.",
+  "A banda acabou de mudar de dono.": "The band just changed owners.",
   "Apenas o gestor da banda pode realizar esta ação.": "Only the band manager can do this.",
   "Arquivo não encontrado.": "File not found.",
   "Banda não encontrada.": "Band not found.",
@@ -151,5 +158,5 @@
   "Você não pode bloquear a si mesmo.": "You can't block yourself.",
   "Você não tem permissão para acessar este recurso.": "You don't have permission to access this.",
   "Você não é membro desta banda.": "You are not a member of this band.",
-  "Você é o único gestor de uma banda. Exclua a banda antes de excluir a conta.": "You are the only manager of a band. Delete the band before deleting your account."
+  "Você é dono de uma banda. Na tela Banda, passe ela para outra pessoa ou exclua, e tente de novo.": "You own a band. On the Band screen, hand it over to someone else or delete it, and try again."
 }

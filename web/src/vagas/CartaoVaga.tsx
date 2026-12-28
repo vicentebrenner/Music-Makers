@@ -1,39 +1,48 @@
-import { ChevronRight } from 'lucide-react'
-import { createElement, type ReactNode } from 'react'
+import { CalendarClock, MapPin, Music2 } from 'lucide-react'
+import { createElement } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import type { Vaga } from '../api/cliente'
+import { Etiqueta } from '../componentes/Etiqueta'
+import { Foto } from '../componentes/Foto'
+import { Informacoes } from '../componentes/Informacoes'
 import { iconeDo } from '../perfil/icones'
 import { instrumentos, lugar, noIdioma } from '../perfil/listas'
 import { usePreferencias } from '../preferencias/contexto'
-import { Combina } from './Combina'
-
-const Selo = ({ children }: { children: ReactNode }) => <span className="rounded-full bg-(--t-selo) px-3 py-1 text-[15px] font-bold text-(--t-selo-tinta)">{children}</span>
+import { Motivos, SeloCombina } from './Combina'
+import { prazoDa } from './prazo'
 
 const cobre = 'after:absolute after:inset-0 after:rounded-[28px]'
+const destaque = 'bg-(--t-selo) text-(--t-selo-tinta)'
 
-export function CartaoVaga({ vaga, daBanda, children }: { vaga: Vaga; daBanda?: boolean; children?: ReactNode }) {
+export function CartaoVaga({ vaga, daBanda }: { vaga: Vaga; daBanda?: boolean }) {
   const { t, idioma } = usePreferencias()
   const [busca] = useSearchParams()
+  const { banda, candidatura, candidatos, combina } = vaga
   return (
-    <li className="surge relative flex flex-col rounded-[28px] bg-aba p-5 transition-[filter] has-[a:hover]:brightness-95 dark:has-[a:hover]:brightness-125 sm:p-6">
-      <div className="flex items-start gap-4">
-        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-fundo">{createElement(iconeDo(vaga.instrumento), { size: 22 })}</span>
-        <div className="min-w-0 flex-1">
-          <h2 className="text-2xl break-words">
-            {/* O link cobre o cartão inteiro. A vaga dos outros abre por cima da lista */}
-            {daBanda ? <Link className={cobre} to={`/vagas/${vaga.id}`}>{vaga.titulo}</Link> : <Link className={cobre} to={`?${new URLSearchParams({ ...Object.fromEntries(busca), vaga: String(vaga.id) })}`}>{vaga.titulo}</Link>}
-          </h2>
-          <p className="mt-2 text-wrap break-words text-suave">{[...(daBanda ? [noIdioma(vaga.instrumento, instrumentos, idioma)] : [vaga.banda.nome, vaga.banda.generoMusical]), lugar(vaga)].filter(Boolean).join(' · ')}</p>
+    <li className="surge relative flex flex-col gap-5 rounded-[28px] bg-aba p-5 transition-[filter] has-[a:hover]:brightness-95 dark:has-[a:hover]:brightness-125 sm:p-6">
+      <div className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-2">
+        <Foto banda foto={banda.foto} className="size-11" />
+        <b className="min-w-0 flex-1 basis-24 break-words">{banda.nome}</b>
+        {daBanda && <Etiqueta className={vaga.aberta ? destaque : 'bg-fundo'}>{vaga.status === 'ABERTA' && !vaga.aberta ? t.vagas.venceu : t.vagas.status[vaga.status]}</Etiqueta>}
+        {candidatura ? <Etiqueta className={destaque}>{t.vagas.situacoes[candidatura.status]}</Etiqueta> : combina && <SeloCombina dados={combina} />}
+      </div>
+      <h2 className="flex items-start gap-2.5 text-2xl">
+        {createElement(iconeDo(vaga.instrumento), { size: 24, className: 'mt-0.5 shrink-0', 'aria-label': noIdioma(vaga.instrumento, instrumentos, idioma) })}
+        {/* O link cobre o cartão inteiro. A vaga dos outros abre por cima da lista */}
+        <Link className={`min-w-0 break-words ${cobre}`} to={daBanda ? `/vagas/${vaga.id}` : `?${new URLSearchParams({ ...Object.fromEntries(busca), vaga: String(vaga.id) })}`}>{vaga.titulo}</Link>
+      </h2>
+      <Informacoes className="" itens={[[Music2, t.perfil.estilo, banda.generoMusical], [MapPin, t.perfil.cidade, lugar(vaga)], [CalendarClock, t.vagas.prazo, prazoDa(vaga, idioma)]]} />
+      {!candidatura && combina && <Motivos dados={combina} />}
+      {daBanda && (
+        <div className="mt-auto flex items-center gap-3 border-t-2 border-fundo pt-4">
+          {candidatos?.length ? (
+            <>
+              <span className="flex shrink-0 -space-x-2.5">{candidatos.map((c, i) => <Foto key={i} foto={c.foto} className="size-9 ring-3 ring-aba" />)}</span>
+              <span className="min-w-0 flex-1 text-[15px] text-wrap"><b>{candidatos.map((c) => c.nome.split(' ')[0]).join(', ')}</b>{vaga.pendentes! > candidatos.length && ` +${vaga.pendentes! - candidatos.length}`}</span>
+            </>
+          ) : <span className="text-[15px] text-suave">{t.vagas.semEspera}</span>}
         </div>
-        <ChevronRight size={22} className="shrink-0 text-suave" />
-      </div>
-      {vaga.combina && <Combina dados={vaga.combina} />}
-      <div className="mt-3 flex flex-wrap gap-1.5 empty:hidden">
-        {vaga.candidatura && <Selo>{t.vagas.situacoes[vaga.candidatura.status]}</Selo>}
-        {vaga.pendentes !== null && !vaga.aberta && <Selo>{vaga.status === 'ABERTA' ? t.vagas.venceu : t.vagas.status[vaga.status]}</Selo>}
-        {Boolean(vaga.pendentes) && <Selo>{t.vagas.esperando}: {vaga.pendentes}</Selo>}
-      </div>
-      {children}
+      )}
     </li>
   )
 }

@@ -36,6 +36,7 @@ public class AvisoAgenda {
     private final PresencaRepository presencaRepository;
     private final AutorizacaoService autorizacao;
     private final EmailService emailService;
+    private final AvisoService avisos;
 
     @Value("${app.frontend-url}")
     private String frontendUrl;
@@ -68,6 +69,8 @@ public class AvisoAgenda {
             var naoVao = presencaRepository.findByEventoIdIn(List.of(evento.getId())).stream()
                     .filter(p -> p.getResposta() == Presenca.Resposta.NAO_VOU).map(p -> p.getMembro().getId()).collect(Collectors.toSet());
             enviar(evento, "EVENTO_LEMBRETE", ingles -> "", membro -> !naoVao.contains(membro.getId()));
+            avisos.lembrete(evento, membroRepository.findByBandaIdOrderById(evento.getBanda().getId()).stream()
+                    .filter(membro -> !naoVao.contains(membro.getId())).map(MembroBanda::getUsuario).toList());
         }
     }
 

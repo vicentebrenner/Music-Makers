@@ -188,6 +188,7 @@ class AgendaTest extends ApiTest {
         boolean saiu = eventoRepository.findById(evento).orElseThrow().isLembreteEnviado();
         assertThat(saiu).isEqualTo(agora.getHour() >= 9);
         if (saiu) assertThat(enviadas().stream().filter(m -> m.usuario().getEmail().equals(gestor.email()))).hasSize(1);
+        assertThat(chamar("GET", "/avisos", gestor, null).<List<String>>get("$.avisos[*].tipo")).isEqualTo(saiu ? List.of("EVENTO_LEMBRETE") : List.of());
     }
 
     @Test

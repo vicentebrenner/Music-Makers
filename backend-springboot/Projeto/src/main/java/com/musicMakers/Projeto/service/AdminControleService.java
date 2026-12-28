@@ -117,7 +117,7 @@ public class AdminControleService {
     }
 
     private List<Usuario> gestores(Banda banda) {
-        return membroRepository.findByBandaIdOrderById(banda.getId()).stream().filter(m -> Boolean.TRUE.equals(m.getGestor())).map(MembroBanda::getUsuario).toList();
+        return membroRepository.findByBandaIdOrderById(banda.getId()).stream().filter(m -> m.ehGestor()).map(MembroBanda::getUsuario).toList();
     }
 
     private static ApiException naoEncontrado() {

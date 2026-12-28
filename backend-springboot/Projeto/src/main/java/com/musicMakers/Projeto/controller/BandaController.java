@@ -48,8 +48,8 @@ public class BandaController {
 
     @GetMapping("/{id}/historico")
     public HistoricoResponse historico(@PathVariable Long id, @RequestParam(required = false) Historico.Tela tela, @RequestParam(required = false) Long pessoa,
-                                       @RequestParam(required = false) LocalDate dia, @RequestParam(required = false) Long antesDe) {
-        return historicoService.listar(id, tela, pessoa, dia, antesDe);
+                                       @RequestParam(required = false) LocalDate dia, @RequestParam(required = false) Integer dias, @RequestParam(required = false) Long antesDe) {
+        return historicoService.listar(id, tela, pessoa, dia, dias, antesDe);
     }
 
     @PutMapping("/membros/{membroId}")
@@ -59,8 +59,13 @@ public class BandaController {
 
     @DeleteMapping("/{id}/saida")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void sair(@PathVariable Long id) {
-        membroService.sair(id);
+    public void sair(@PathVariable Long id, @RequestParam(required = false) Long novoDono) {
+        membroService.sair(id, novoDono);
+    }
+
+    @PutMapping("/{id}/dono/{membroId}")
+    public void passarBanda(@PathVariable Long id, @PathVariable Long membroId) {
+        membroService.passarBanda(id, membroId);
     }
 
     @GetMapping("/{id}")

@@ -132,7 +132,7 @@ public class Demonstracao {
     }
 
     private long membro(long usuario, long banda, String funcao, boolean gestor) {
-        return id("INSERT INTO membro_banda (usuario_id, banda_id, funcao, gestor) VALUES (?, ?, ?, ?) RETURNING id", usuario, banda, funcao, gestor);
+        return id("INSERT INTO membro_banda (usuario_id, banda_id, funcao, gestor, dono) VALUES (?, ?, ?, ?, ?) RETURNING id", usuario, banda, funcao, gestor, gestor);
     }
 
     // Desenhos feitos para a demonstração, sem gente de verdade.

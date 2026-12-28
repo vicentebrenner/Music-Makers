@@ -1,12 +1,11 @@
-import { Camera, LoaderCircle, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { Camera, Image, LoaderCircle, Pencil, Trash2 } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { api, ErroApi } from '../api/cliente'
 import { usePreferencias } from '../preferencias/contexto'
 import { Erro } from './Aviso'
-import { BotaoIcone } from './BotaoIcone'
 import { Excluir } from './Excluir'
-import { estiloLeve } from './estilos'
 import { Foto } from './Foto'
+import { Lista } from './Lista'
 
 const LADO = 512
 
@@ -25,11 +24,16 @@ async function corta(arquivo: File) {
 
 type Props = { banda?: boolean; foto?: string | null; caminho: string; aoMudar: () => Promise<void> | void; className?: string }
 
-export function TrocarFoto({ banda, foto, caminho, aoMudar, className = 'bg-fundo' }: Props) {
+// Tocar na foto abre as opções. A câmera só aparece onde ela costuma existir
+export function TrocarFoto({ banda, foto, caminho, aoMudar, className = 'size-24' }: Props) {
   const { t } = usePreferencias()
+  const botao = useRef<HTMLButtonElement>(null)
+  const campo = useRef<HTMLInputElement>(null)
+  const [aberta, setAberta] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [tirando, setTirando] = useState(false)
   const [erro, setErro] = useState('')
+  const celular = matchMedia('(pointer: coarse)').matches
 
   const envia = async (arquivo: File) => {
     setErro('')
@@ -46,29 +50,46 @@ export function TrocarFoto({ banda, foto, caminho, aoMudar, className = 'bg-fund
       setEnviando(false)
     }
   }
+  const escolhe = (acao: string) => {
+    if (acao === 'tirar') return setTirando(true)
+    const lado = banda ? 'environment' : 'user'
+    if (acao === 'camera') campo.current!.setAttribute('capture', lado)
+    else campo.current!.removeAttribute('capture')
+    campo.current!.click()
+  }
+  const nome = foto ? t.foto.trocar : t.foto.colocar
 
   return (
-    <div>
-      <div className="flex flex-wrap items-center gap-4">
-        <Foto banda={banda} foto={foto} className="size-20" />
-        <div className="flex items-center gap-1">
-          <label className={`${estiloLeve} cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-[#3f8cff] ${className}`}>
-            {enviando ? <LoaderCircle size={18} className="animate-spin" /> : <Camera size={18} />} {foto ? t.foto.trocar : t.foto.colocar}
-            <input
-              type="file"
-              accept="image/*"
-              className="sr-only"
-              disabled={enviando}
-              onChange={(e) => {
-                const arquivo = e.target.files?.[0]
-                e.target.value = ''
-                if (arquivo) void envia(arquivo)
-              }}
-            />
-          </label>
-          {foto && <BotaoIcone nome={t.foto.tirar} Icone={Trash2} aoClicar={() => setTirando(true)} />}
-        </div>
-      </div>
+    <div className="shrink-0">
+      <button ref={botao} type="button" className="group relative block rounded-full" aria-label={nome} title={nome} aria-haspopup="listbox" aria-expanded={aberta} disabled={enviando} onClick={() => setAberta(true)}>
+        <Foto banda={banda} foto={foto} className={className} />
+        <span className={`absolute inset-0 grid place-items-center rounded-full bg-black/50 text-white transition-opacity ${enviando ? '' : 'opacity-0 pointer-fine:group-hover:opacity-100'}`}>{enviando ? <LoaderCircle size={26} className="animate-spin" /> : <Camera size={26} />}</span>
+        <span className="absolute -right-0.5 -bottom-0.5 grid size-9 place-items-center rounded-full bg-botao text-botao-tinta ring-4 ring-aba pointer-fine:hidden"><Pencil size={15} /></span>
+      </button>
+      <input
+        ref={campo}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => {
+          const arquivo = e.target.files?.[0]
+          e.target.value = ''
+          if (arquivo) void envia(arquivo)
+        }}
+      />
+      {aberta && (
+        <Lista
+          ancora={botao}
+          rotulo={nome}
+          itens={[
+            ...(celular ? [{ valor: 'camera', nome: t.foto.camera, icone: <Camera size={20} /> }] : []),
+            { valor: 'galeria', nome: celular ? t.foto.galeria : t.foto.enviar, icone: <Image size={20} /> },
+            ...(foto ? [{ valor: 'tirar', nome: t.foto.tirar, icone: <Trash2 size={20} /> }] : []),
+          ]}
+          aoEscolher={escolhe}
+          aoFechar={() => setAberta(false)}
+        />
+      )}
       {erro && <div className="mt-3"><Erro texto={erro} /></div>}
       {tirando && <Excluir nome={t.foto.tirar} texto={t.foto.tirarTexto} botao={t.foto.tirar} caminho={caminho} aoFechar={() => setTirando(false)} depois={() => void aoMudar()} />}
     </div>

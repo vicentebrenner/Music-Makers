@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Navigate, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
 import type { MinhaBanda, Modulo } from '../api/cliente'
 import { useBusca } from '../api/useBusca'
-import { Avisos, Sino } from '../avisos/Avisos'
+import { Sino } from '../avisos/Sino'
 import { useAvisos } from '../avisos/useAvisos'
 import type { ValorBanda } from '../banda/contexto'
 import { SeletorBanda } from '../banda/SeletorBanda'
@@ -39,7 +39,7 @@ export function MolduraPainel() {
   const [convite, setConvite] = useState<number>()
   const [busca, setBusca] = useSearchParams()
   const link = pathname === '/painel' && busca.get('convite')
-  const [janela, setJanela] = useState<'avisos' | 'mais'>()
+  const [mais, setMais] = useState(false)
   if (!usuario) return null
   // Sem banda nem perfil ainda dá para sair ou excluir a conta
   if (!usuario.pronto && pathname !== '/configuracoes') return <Navigate to="/comeco" replace />
@@ -59,7 +59,7 @@ export function MolduraPainel() {
     { para: '/painel', nome: t.painel.inicio, Icone: Home },
     { para: '/agenda', nome: t.agenda.titulo, Icone: CalendarDays },
     ...(valor.pode('repertorio') ? [{ para: '/repertorio', nome: t.repertorio.menu, Icone: Music }] : []),
-    ...(valor.pode('financeiro') ? [{ para: '/caixa', nome: t.caixa.titulo, Icone: Wallet }] : []),
+    ...(valor.pode('financeiro') ? [{ para: '/caixa', nome: t.caixa.menu, Icone: Wallet }] : []),
     { para: '/vagas', nome: t.vagas.titulo, Icone: Megaphone },
     ...(banda ? [{ para: '/banda', nome: t.config.banda, Icone: Users }] : []),
   ]
@@ -69,7 +69,7 @@ export function MolduraPainel() {
   // No celular cabem quatro na barra; o resto fica em "Mais"
   const resto = itens.slice(4)
   const doMais = [...resto.map((i) => i.para), '/perfil', '/configuracoes']
-  const sino = <Sino naoLidos={avisos?.naoLidos ?? 0} aoAbrir={() => setJanela('avisos')} />
+  const sino = <Sino dados={avisos} escolheBanda={(id) => bandas?.some((b) => b.banda.id === id) && valor.escolhe(id)} abreConvite={setConvite} />
   const estiloMais = 'flex min-h-14 items-center gap-4 rounded-full px-5 text-lg font-bold aria-[current=page]:bg-aba'
   const estiloAba = 'group grid min-h-16 min-w-0 flex-1 place-content-center justify-items-center gap-0.5 text-[12px] font-semibold text-suave aria-[current=page]:text-tinta'
   const estiloIcone = 'rounded-full px-4 py-1 transition-colors group-aria-[current=page]:bg-aba'
@@ -126,25 +126,24 @@ export function MolduraPainel() {
             {nome}
           </NavLink>
         ))}
-        <button className={`${estiloAba} ${pronto ? '' : 'invisible'}`} aria-current={doMais.some((para) => pathname.startsWith(para)) ? 'page' : undefined} onClick={() => setJanela('mais')}>
+        <button className={`${estiloAba} ${pronto ? '' : 'invisible'}`} aria-current={doMais.some((para) => pathname.startsWith(para)) ? 'page' : undefined} onClick={() => setMais(true)}>
           <span className={estiloIcone}><Ellipsis size={22} /></span>
           {t.painel.mais}
         </button>
       </nav>
 
-      {janela === 'avisos' && <Avisos avisos={avisos?.avisos ?? []} escolheBanda={(id) => bandas?.some((b) => b.banda.id === id) && valor.escolhe(id)} abreConvite={setConvite} aoFechar={() => setJanela(undefined)} />}
       {convite !== undefined && <JanelaConvite bandaId={convite} escolheBanda={valor.escolhe} aoFechar={() => setConvite(undefined)} />}
       {link && <JanelaLink token={link} escolheBanda={valor.escolhe} aoFechar={() => setBusca({}, { replace: true })} />}
-      {janela === 'mais' && (
-        <Janela titulo={t.painel.mais} aoFechar={() => setJanela(undefined)}>
+      {mais && (
+        <Janela titulo={t.painel.mais} aoFechar={() => setMais(false)}>
           <nav className="grid gap-1">
             {resto.map(({ para, nome, Icone }) => (
-              <NavLink key={para} to={para} className={estiloMais} onClick={() => setJanela(undefined)}>
+              <NavLink key={para} to={para} className={estiloMais} onClick={() => setMais(false)}>
                 <Icone size={22} /> {nome}
               </NavLink>
             ))}
-            <NavLink to="/perfil" className={estiloMais} onClick={() => setJanela(undefined)}><Foto foto={usuario.foto} className="-mx-1.5 size-9" /> {t.perfil.titulo}</NavLink>
-            <NavLink to="/configuracoes" className={estiloMais} onClick={() => setJanela(undefined)}><Settings size={22} /> {t.painel.configuracoes}</NavLink>
+            <NavLink to="/perfil" className={estiloMais} onClick={() => setMais(false)}><Foto foto={usuario.foto} className="-mx-1.5 size-9" /> {t.perfil.titulo}</NavLink>
+            <NavLink to="/configuracoes" className={estiloMais} onClick={() => setMais(false)}><Settings size={22} /> {t.painel.configuracoes}</NavLink>
           </nav>
         </Janela>
       )}

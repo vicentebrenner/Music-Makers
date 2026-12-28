@@ -19,6 +19,11 @@ public interface AvisoRepository extends JpaRepository<Aviso, Long> {
     @Query("UPDATE Aviso a SET a.lido = true WHERE a.usuario.id = :usuarioId AND a.id <= :ate AND a.lido = false")
     void marcarLidos(Long usuarioId, Long ate);
 
+    // Sem id, apaga todos da pessoa
+    @Modifying
+    @Query("DELETE FROM Aviso a WHERE a.usuario.id = :usuarioId AND (:id IS NULL OR a.id = :id)")
+    void apagar(Long usuarioId, Long id);
+
     // Quem muda de ideia várias vezes gera um aviso só.
     @Modifying
     @Query("""

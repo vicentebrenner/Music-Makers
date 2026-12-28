@@ -40,7 +40,7 @@ public class PainelService {
             return new PainelResponse(null, null, null, null, null, null, null, candidaturaRepository.countByPerfilMusico_UsuarioIdAndStatus(usuarioId, "PENDENTE"));
         }
         var banda = membro.get().getBanda();
-        boolean gestor = Boolean.TRUE.equals(membro.get().getGestor());
+        boolean gestor = membro.get().ehGestor();
         LocalDate mes = LocalDate.now().withDayOfMonth(1);
         return new PainelResponse(BandaResumo.de(banda), eventoService.proximo(membro.get()).orElse(null),
                 autorizacao.podeVer(membro.get(), "financeiro") ? financeiroRepository.resumir(banda.getId(), mes, mes.plusMonths(1)) : null,

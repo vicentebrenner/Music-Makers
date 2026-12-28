@@ -1,12 +1,16 @@
-import { Ban, Bell, CalendarDays, Check, Download, KeyRound, LogOut, ScrollText, UserX } from 'lucide-react'
+import { Ban, Bell, CalendarDays, Check, Download, Globe, KeyRound, LogOut, ScrollText } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { api, ErroApi } from '../api/cliente'
 import { Erro } from '../componentes/Aviso'
+import { Brasil, EstadosUnidos } from '../componentes/Bandeiras'
+import { estiloPequeno } from '../componentes/Compartilhar'
 import { Confirma } from '../componentes/Confirma'
 import { Escolha } from '../componentes/Escolha'
+import { EscolhaTema } from '../componentes/EscolhaTema'
 import { estiloBotao, estiloLeve } from '../componentes/estilos'
 import { Campo, Formulario } from '../componentes/Formulario'
+import { Foto } from '../componentes/Foto'
 import { Janela } from '../componentes/Janela'
 import { Opcao } from '../componentes/Opcao'
 import { Salvo } from '../componentes/Salvo'
@@ -19,12 +23,18 @@ import { LinkCalendario } from './LinkCalendario'
 import { Notificacoes } from './Notificacoes'
 import { religaNotificacoes } from './push'
 
-const Cartao = ({ titulo, texto, children }: { titulo: string; texto: string; children: ReactNode }) => (
-  <section className="flex flex-col rounded-[28px] bg-aba p-5">
-    <h2 className="text-2xl">{titulo}</h2>
-    <p className="mt-2 mb-4 text-[15px] text-suave">{texto}</p>
-    <div className="mt-auto">{children}</div>
+const Secao = ({ titulo, children }: { titulo: string; children: ReactNode }) => (
+  <section className="mb-10">
+    <h2 className="mb-4 text-2xl">{titulo}</h2>
+    <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">{children}</div>
   </section>
+)
+
+const Cartao = ({ titulo, children }: { titulo: string; children: ReactNode }) => (
+  <div className="rounded-[28px] bg-aba p-5">
+    <h3 className="mb-3 text-lg !leading-snug !font-bold !tracking-normal">{titulo}</h3>
+    {children}
+  </div>
 )
 
 type ProvaProps = { rotulo: string; temSenha: boolean; credential?: string; aoConfirmar: (credential: string) => void }
@@ -44,7 +54,7 @@ function ProvaDono({ rotulo, temSenha, credential, aoConfirmar }: ProvaProps) {
 }
 
 export function Configuracoes() {
-  const { t, temaEscolhido, idiomaEscolhido, escolheTema, escolheIdioma } = usePreferencias()
+  const { t, idiomaEscolhido, escolheIdioma } = usePreferencias()
   const { usuario, atualiza, sai } = useSessao()
   const [salvos, setSalvos] = useState(0)
   const [janela, setJanela] = useState<'notificacoes' | 'calendario' | 'senha' | 'dados' | 'bloqueados' | 'sair' | 'excluir'>()
@@ -59,27 +69,33 @@ export function Configuracoes() {
   return (
     <>
       <Titulo texto={t.painel.configuracoes} />
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-        <Cartao titulo={t.config.tema} texto={t.config.temaTexto}>
-          <Escolha className="bg-fundo" rotulo={t.config.tema} atual={temaEscolhido} opcoes={[['sistema', t.config.sistema], ['claro', t.config.claro], ['escuro', t.config.escuro]]} aoEscolher={escolheTema} />
+      <Secao titulo={t.config.conta}>
+        <div className="flex items-center gap-4 rounded-[28px] bg-aba p-5 lg:col-span-2">
+          <Foto foto={usuario.foto} className="size-14" />
+          <div className="min-w-0 flex-1">
+            <b className="block text-xl leading-tight break-words">{usuario.nome}</b>
+            <span className="text-[15px] break-all text-suave">{usuario.email}</span>
+          </div>
+          <button className={`${estiloPequeno} bg-fundo`} onClick={() => setJanela('sair')}><LogOut size={17} /> {t.painel.sair}</button>
+        </div>
+      </Secao>
+      <Secao titulo={t.config.aparencia}>
+        <Cartao titulo={t.config.tema}><EscolhaTema className="bg-fundo" /></Cartao>
+        <Cartao titulo={t.config.idioma}>
+          <Escolha className="bg-fundo" rotulo={t.config.idioma} atual={idiomaEscolhido} opcoes={[['sistema', t.config.sistema, Globe], ['pt-BR', 'Português', Brasil, 'PT'], ['en', 'English', EstadosUnidos, 'EN']]} aoEscolher={escolheIdioma} />
         </Cartao>
-        <Cartao titulo={t.config.idioma} texto={t.config.idiomaTexto}>
-          <Escolha className="bg-fundo" rotulo={t.config.idioma} atual={idiomaEscolhido} opcoes={[['sistema', t.config.sistema], ['pt-BR', 'Português'], ['en', 'English']]} aoEscolher={escolheIdioma} />
-        </Cartao>
-        <Opcao Icone={Bell} nome={t.config.notificacoes} texto={t.config.notificacoesResumo} aoClicar={() => setJanela('notificacoes')} />
-        <Opcao Icone={CalendarDays} nome={t.config.calendario} texto={t.config.calendarioResumo} aoClicar={() => setJanela('calendario')} />
-        <Opcao Icone={KeyRound} nome={nomeSenha} texto={usuario.senhaPropria ? t.config.senhaResumo : t.config.criarSenhaResumo} aoClicar={() => setJanela('senha')} />
-        <Opcao Icone={Download} nome={t.config.dados} texto={t.config.dadosResumo} aoClicar={() => setJanela('dados')} />
-        <Opcao Icone={Ban} nome={t.bloqueio.lista} texto={t.bloqueio.listaResumo} aoClicar={() => setJanela('bloqueados')} />
-        <Opcao Icone={ScrollText} nome={t.termos.titulo} texto={t.termos.regras} para="/termos" />
-      </div>
-
-      <h2 className="mt-12 text-2xl">{t.config.conta}</h2>
-      <p className="mt-2 mb-4 break-all text-suave">{usuario.email}</p>
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-        <Opcao Icone={LogOut} nome={t.painel.sair} aoClicar={() => setJanela('sair')} />
-        <Opcao perigo Icone={UserX} nome={t.config.excluir} aoClicar={() => setJanela('excluir')} />
-      </div>
+      </Secao>
+      <Secao titulo={t.config.avisosECalendario}>
+        <Opcao Icone={Bell} nome={t.config.notificacoes} aoClicar={() => setJanela('notificacoes')} />
+        <Opcao Icone={CalendarDays} nome={t.config.calendario} aoClicar={() => setJanela('calendario')} />
+      </Secao>
+      <Secao titulo={t.config.privacidade}>
+        <Opcao Icone={KeyRound} nome={nomeSenha} aoClicar={() => setJanela('senha')} />
+        <Opcao Icone={Ban} nome={t.bloqueio.lista} aoClicar={() => setJanela('bloqueados')} />
+        <Opcao Icone={Download} nome={t.config.dados} aoClicar={() => setJanela('dados')} />
+        <Opcao Icone={ScrollText} nome={t.termos.titulo} para="/termos" />
+      </Secao>
+      <button className="min-h-11 text-[15px] font-semibold text-erro-tinta underline" onClick={() => setJanela('excluir')}>{t.config.excluir}</button>
 
       {janela === 'notificacoes' && (
         <Janela titulo={t.config.notificacoes} aoFechar={fecha}>

@@ -46,6 +46,7 @@ public class BandaService {
         membro.setUsuario(gestor);
         membro.setFuncao("Fundador");
         membro.setGestor(true);
+        membro.setDono(true);
         membroRepository.save(membro);
         return banda;
     }
@@ -81,7 +82,7 @@ public class BandaService {
 
     @Transactional
     public void excluir(Long id) {
-        autorizacao.exigirGestor(id);
+        autorizacao.exigirDono(id);
         bandaRepository.excluir(id);
     }
 

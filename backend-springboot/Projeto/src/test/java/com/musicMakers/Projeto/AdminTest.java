@@ -278,6 +278,23 @@ class AdminTest extends ApiTest {
     }
 
     @Test
+    void soQuemRecebeuDenunciaACandidatura() {
+        String cookie = cookie(entrarComo("dona"));
+        Conta gestora = conta("GESTOR"), musico = conta("MUSICO"), intruso = conta("GESTOR");
+        long vaga = vaga(gestora, banda(gestora), "");
+        perfilDeGuitarrista(musico);
+        chamar("POST", "/candidaturas", musico, "{\"vagaId\": %d, \"mensagem\": \"texto ofensivo\"}".formatted(vaga)).exige(200);
+        long id = chamar("GET", "/candidaturas/minhas", musico, null).id("$[0].id");
+        String denuncia = "{\"tipo\": \"CANDIDATURA\", \"alvo\": \"%d\", \"motivo\": \"OFENSA\"}".formatted(id);
+        chamar("POST", "/denuncias", null, denuncia).exige(404);
+        chamar("POST", "/denuncias", intruso, denuncia).exige(403);
+        chamar("POST", "/denuncias", gestora, denuncia).exige(200);
+        String lista = agir(cookie, "GET", "/denuncias", null, 200);
+        assertThat(lista).contains("texto ofensivo", "\"autorId\":" + musico.id());
+        agir(cookie, "DELETE", "/denuncias/" + JsonPath.<Integer>read(lista, "$[0].id"), null, 200);
+    }
+
+    @Test
     void arquivaDenunciaDePerfilEDeVaga() {
         String cookie = cookie(entrarComo("dona"));
         Conta gestora = conta("GESTOR");

@@ -46,6 +46,16 @@ public class AvisoService {
         avisoRepository.marcarLidos(autorizacao.usuarioAtual().getId(), ate);
     }
 
+    @Transactional
+    public void apagar(Long id) {
+        avisoRepository.apagar(autorizacao.usuarioAtual().getId(), id);
+    }
+
+    @Transactional
+    public void apagarTodos() {
+        avisoRepository.apagar(autorizacao.usuarioAtual().getId(), null);
+    }
+
     void convite(Banda banda, Usuario convidado) {
         enviar(Stream.of(convidado), novo(Tipo.CONVITE, banda));
     }
@@ -83,6 +93,18 @@ public class AvisoService {
             aviso.setUsuario(pessoa);
             return aviso;
         }).toList()));
+    }
+
+    void bandaPassada(Banda banda, Usuario novoDono) {
+        enviar(Stream.of(novoDono), novo(Tipo.BANDA_PASSADA, banda));
+    }
+
+    // Quem avisa é o relógio: não há pessoa por trás
+    void lembrete(Evento evento, List<Usuario> pessoas) {
+        Aviso modelo = new Aviso();
+        modelo.setTipo(Tipo.EVENTO_LEMBRETE);
+        modelo.setBanda(evento.getBanda());
+        enviar(pessoas.stream(), completar(modelo, evento));
     }
 
     void evento(Tipo tipo, Evento evento) {
@@ -129,7 +151,10 @@ public class AvisoService {
     }
 
     private Aviso doEvento(Tipo tipo, Evento evento) {
-        Aviso aviso = novo(tipo, evento.getBanda());
+        return completar(novo(tipo, evento.getBanda()), evento);
+    }
+
+    private static Aviso completar(Aviso aviso, Evento evento) {
         aviso.setAlvoId(evento.getId());
         aviso.setAssunto(evento.getTitulo() == null ? evento.getTipo().name() : evento.getTitulo());
         aviso.setQuando(evento.getInicio());
@@ -137,7 +162,7 @@ public class AvisoService {
     }
 
     private void enviar(Stream<Usuario> pessoas, Aviso modelo) {
-        List<Aviso> avisos = pessoas.filter(p -> !p.getId().equals(modelo.getPessoa().getId())).map(pessoa -> {
+        List<Aviso> avisos = pessoas.filter(p -> modelo.getPessoa() == null || !p.getId().equals(modelo.getPessoa().getId())).map(pessoa -> {
             Aviso aviso = new Aviso();
             BeanUtils.copyProperties(modelo, aviso);
             aviso.setUsuario(pessoa);

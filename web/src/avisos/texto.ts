@@ -1,10 +1,10 @@
-import { diaPorExtenso, hora } from '../agenda/datas'
+import { agora, chave, diaDe, diaPorExtenso, hora, somaDias } from '../agenda/datas'
 import type { Aviso } from '../api/cliente'
 import type { Idioma } from '../preferencias/contexto'
 import type { Textos } from '../preferencias/pt'
 
 // Também usado pelo service worker, para a notificação no aparelho
-export const destino = ({ tipo, alvoId }: Aviso) => {
+export const destino = ({ tipo, alvoId, pessoaId }: Aviso) => {
   switch (tipo) {
     case 'CONVITE':
     case 'CANDIDATURA_APROVADA':
@@ -13,11 +13,14 @@ export const destino = ({ tipo, alvoId }: Aviso) => {
     case 'DENUNCIA':
       return '/painel'
     case 'CONVITE_ACEITO':
+      return `/banda?pessoa=${pessoaId}`
     case 'CONVITE_RECUSADO':
+    case 'BANDA_PASSADA':
       return '/banda'
     case 'CANDIDATURA':
+      return `/vagas/${alvoId}?pessoa=${pessoaId}`
     case 'VAGA':
-      return `/vagas/${alvoId}`
+      return `/vagas?aba=procurar&vaga=${alvoId}`
     case 'CANDIDATURA_RECUSADA':
       return '/vagas?aba=minhas'
     case 'EVENTO_CANCELADO':
@@ -27,14 +30,18 @@ export const destino = ({ tipo, alvoId }: Aviso) => {
   }
 }
 
-export function texto({ tipo, resposta, banda, pessoa, assunto, quando }: Aviso, t: Textos, idioma: Idioma) {
-  const dia = quando && diaPorExtenso(quando, idioma)
-  const partes: Record<string, string | null> = {
-    banda,
-    pessoa,
-    // Evento sem nome chega com o tipo no lugar
-    assunto: t.agenda.tipos[assunto as keyof Textos['agenda']['tipos']] ?? assunto,
-    quando: dia && `${idioma === 'en' ? dia : dia[0].toLowerCase() + dia.slice(1)}, ${hora(quando, idioma)}`,
-  }
-  return (tipo === 'PRESENCA' ? t.avisos.respostas[resposta!] : t.avisos.tipos[tipo]).replace(/\{(\w+)\}/g, (_, nome) => partes[nome] ?? '')
+function lembrete(quando: string, t: Textos) {
+  const [dia, hoje] = [diaDe(quando), diaDe(agora())]
+  if (dia === hoje) return t.avisos.lembretes.hoje
+  return dia === chave(somaDias(new Date(`${hoje}T12:00`), 1)) ? t.avisos.lembretes.amanha : t.avisos.lembretes.outro
 }
+
+export function texto({ tipo, resposta, banda, pessoa, assunto, quando }: Aviso, t: Textos) {
+  // Evento sem nome chega com o tipo no lugar
+  const partes: Record<string, string | null> = { banda, pessoa: pessoa ?? t.avisos.alguem, assunto: t.agenda.tipos[assunto as keyof Textos['agenda']['tipos']] ?? assunto }
+  const frase = tipo === 'PRESENCA' ? t.avisos.respostas[resposta!] : tipo === 'EVENTO_LEMBRETE' ? lembrete(quando!, t) : t.avisos.tipos[tipo]
+  return frase.replace(/\{(\w+)\}/g, (_, nome) => partes[nome] ?? '')
+}
+
+export const data = ({ tipo, quando }: Aviso, t: Textos, idioma: Idioma) =>
+  quando && `${tipo === 'EVENTO_MUDOU' ? `${t.avisos.agora} ` : ''}${diaPorExtenso(quando, idioma)}, ${hora(quando, idioma)}`

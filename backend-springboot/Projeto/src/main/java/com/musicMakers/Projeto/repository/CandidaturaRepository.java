@@ -35,6 +35,10 @@ public interface CandidaturaRepository extends JpaRepository<Candidatura, Long> 
     @Query("SELECT c.vaga.id AS vagaId, COUNT(c) AS total FROM Candidatura c WHERE c.vaga.banda.id = :bandaId AND c.status = 'PENDENTE'" + VISIVEL + " GROUP BY c.vaga.id")
     List<Contagem> contarPendentes(Long bandaId);
 
+    @EntityGraph(attributePaths = "perfilMusico.usuario")
+    @Query("SELECT c FROM Candidatura c WHERE c.vaga.banda.id = :bandaId AND c.status = 'PENDENTE'" + VISIVEL + " ORDER BY c.id")
+    List<Candidatura> esperandoNaBanda(Long bandaId);
+
     // A trava impede que dois gestores avaliem a mesma pessoa ao mesmo tempo.
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT c FROM Candidatura c WHERE c.id = :id")

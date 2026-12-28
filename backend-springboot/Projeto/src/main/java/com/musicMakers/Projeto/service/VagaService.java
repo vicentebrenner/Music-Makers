@@ -8,7 +8,6 @@ import com.musicMakers.Projeto.repository.*;
 import com.musicMakers.Projeto.security.AutorizacaoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Limit;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +23,8 @@ import java.util.stream.Collectors;
 public class VagaService {
 
     private static final int POR_PAGINA = 20;
+    // Ordenar pela combinação exige ver todas; além disso, só as mais novas entram
+    private static final int NA_BUSCA = 300;
     private static final int COMPATIVEIS = 30;
 
     private final VagaRepository vagaRepository;
@@ -38,19 +39,22 @@ public class VagaService {
     private final BloqueioRepository bloqueioRepository;
 
     @Transactional(readOnly = true)
-    public VagasResponse procurar(String instrumento, String nivel, String cidade, String estilo, int pagina) {
-        var achadas = vagaRepository.procurar(LocalDate.now(), exato(instrumento), exato(nivel), contem(cidade), contem(estilo), autorizacao.usuarioAtual().getId(),
-                PageRequest.of(Math.clamp(pagina, 0, 1000), POR_PAGINA));
-        return new VagasResponse(paraOMusico(achadas.getContent(), autorizacao.usuarioAtual().getId()), achadas.hasNext());
+    public VagasResponse procurar(String instrumento, String nivel, String cidade, String estado, String estilo, int pagina) {
+        Long eu = autorizacao.usuarioAtual().getId();
+        var achadas = paraOMusico(vagaRepository.procurar(LocalDate.now(), exato(instrumento), exato(nivel), contem(cidade), exato(estado), contem(estilo), eu, Limit.of(NA_BUSCA)), eu);
+        // As que mais combinam primeiro; no empate, as mais novas
+        var ordem = achadas.stream().sorted(Comparator.comparingInt((VagaResponse v) -> v.combina() == null ? 0 : v.combina().percentual()).reversed()).toList();
+        int de = Math.min(Math.clamp(pagina, 0, 1000) * POR_PAGINA, ordem.size()), ate = Math.min(de + POR_PAGINA, ordem.size());
+        return new VagasResponse(ordem.subList(de, ate), ate < ordem.size(), ordem.size());
     }
 
     @Transactional(readOnly = true)
     public List<VagaResponse> listarPorBanda(Long bandaId) {
         autorizacao.exigirGestor(bandaId);
-        Map<Long, Long> pendentes = candidaturaRepository.contarPendentes(bandaId).stream()
-                .collect(Collectors.toMap(CandidaturaRepository.Contagem::getVagaId, CandidaturaRepository.Contagem::getTotal));
+        Map<Long, List<VagaResponse.Candidato>> esperando = candidaturaRepository.esperandoNaBanda(bandaId).stream().collect(Collectors.groupingBy(c -> c.getVaga().getId(),
+                Collectors.mapping(c -> new VagaResponse.Candidato(c.getPerfilMusico().getUsuario().getNome(), c.getPerfilMusico().getUsuario().getFoto()), Collectors.toList())));
         return vagaRepository.listarPorBanda(bandaId).stream()
-                .map(v -> VagaResponse.de(v, null, null, pendentes.getOrDefault(v.getId(), 0L))).toList();
+                .map(v -> VagaResponse.de(v, null, null, null).com(esperando.getOrDefault(v.getId(), List.of()))).toList();
     }
 
     // Vaga aberta é pública. Fechada, só o gestor e quem se candidatou veem.

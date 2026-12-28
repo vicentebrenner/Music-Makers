@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { agora, diaDe } from '../agenda/datas'
 import { Acao, type Pedido } from './Acao'
 import { botao, TIPOS } from './comum'
-import { bloqueia } from './pedidos'
+import { bloqueia, suspende } from './pedidos'
 import { Datas, Lista } from './Lista'
 import { numero } from './numero'
 
@@ -85,14 +85,6 @@ const reenvia = (c: Conta): Pedido => ({
 const encerra = (c: Conta): Pedido => ({
   titulo: 'Encerrar sessões?', texto: `${c.nome} sai do app em todos os aparelhos e precisa entrar de novo.`, botao: 'Encerrar', metodo: 'DELETE', caminho: `/usuarios/${c.id}/sessoes`,
 })
-const suspende = (c: Conta): Pedido =>
-  c.suspensa
-    ? { titulo: 'Reativar conta?', texto: `${c.nome} volta a entrar no app.`, botao: 'Reativar', metodo: 'DELETE', caminho: `/usuarios/${c.id}/suspensao` }
-    : {
-        titulo: 'Suspender conta?', texto: `${c.nome} sai do app na hora e não entra mais. A página pública some. Nada é apagado, e dá para reativar.`,
-        botao: 'Suspender', perigo: true, metodo: 'PUT', caminho: `/usuarios/${c.id}/suspensao`,
-      }
-
 export function Publicos() {
   const [pedido, setPedido] = useState<Pedido>()
   return (

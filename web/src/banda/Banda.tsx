@@ -1,19 +1,21 @@
-import { Globe, History, LogOut, Pencil, Trash2, Users } from 'lucide-react'
+import { Globe, History, LogOut, MapPin, Music2, Pencil, Phone, Trash2, Users } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { api, ErroApi } from '../api/cliente'
 import { memoria } from '../api/useBusca'
-import { Excluir } from '../componentes/Excluir'
+import { estiloLeve } from '../componentes/estilos'
 import { Campo, Formulario } from '../componentes/Formulario'
 import { Foto } from '../componentes/Foto'
+import { Informacoes } from '../componentes/Informacoes'
 import { Janela } from '../componentes/Janela'
 import { Opcao } from '../componentes/Opcao'
 import { Salvo } from '../componentes/Salvo'
-import { TrocarFoto } from '../componentes/TrocarFoto'
 import { Titulo } from '../componentes/Titulo'
+import { TrocarFoto } from '../componentes/TrocarFoto'
 import { Vazio } from '../componentes/Vazio'
 import { useSessao } from '../conta/contexto'
 import { Membros } from '../membros/Membros'
+import { Sair } from '../membros/Sair'
 import { FormularioBanda } from '../perfil/FormularioBanda'
 import { FormularioPagina } from '../perfil/FormularioPagina'
 import { lugar } from '../perfil/listas'
@@ -36,7 +38,7 @@ export function Banda() {
       </>
     )
   }
-  const { banda, gestor } = atual
+  const { banda, gestor, dono } = atual
   const salvou = () => {
     void memoria.invalidateQueries()
     setSalvos((n) => n + 1)
@@ -46,25 +48,24 @@ export function Banda() {
   return (
     <>
       <Titulo texto={t.config.banda} />
-      <div className="grid grid-cols-1 items-start gap-x-6 gap-y-10 lg:grid-cols-[1fr_340px]">
-        <Membros />
-        <div className="grid grid-cols-1 gap-3">
-          <section className="rounded-[28px] bg-(--s2) p-6 text-(--i2)">
-            {gestor ? (
-              <TrocarFoto banda foto={banda.foto} caminho={`/fotos/banda/${banda.id}`} aoMudar={salvou} className="bg-white/15" />
-            ) : (
-              <Foto banda foto={banda.foto} className="size-20" />
-            )}
-            <h2 className="mt-5 text-3xl break-words">{banda.nome}</h2>
-            <p className="mt-3 break-words opacity-80">{[banda.generoMusical, lugar(banda)].filter(Boolean).join(' · ')}</p>
-            {banda.contato && <p className="mt-1 break-words opacity-80">{banda.contato}</p>}
-          </section>
-          {gestor && <Opcao Icone={Pencil} nome={t.membros.dados} texto={t.membros.dadosTexto} aoClicar={() => setJanela('dados')} />}
-          {gestor && <Opcao Icone={Globe} nome={t.pagina.titulo} texto={t.pagina.resumo} aoClicar={() => setJanela('pagina')} />}
-          {gestor && <Opcao Icone={History} nome={t.historico.titulo} texto={t.historico.resumo} para="/historico" />}
-          <Opcao Icone={LogOut} nome={t.membros.sair} aoClicar={() => setJanela('sair')} />
-          {gestor && <Opcao perigo Icone={Trash2} nome={t.config.excluirBanda} aoClicar={() => setJanela('excluir')} />}
+      <section className={`${gestor ? 'mb-3' : 'mb-10'} flex flex-wrap items-center gap-x-6 gap-y-5 rounded-[32px] bg-aba p-5 sm:p-6`}>
+        {gestor ? <TrocarFoto banda foto={banda.foto} caminho={`/fotos/banda/${banda.id}`} aoMudar={salvou} className="size-24 sm:size-32" /> : <Foto banda foto={banda.foto} className="size-24 sm:size-32" />}
+        <h2 className="min-w-0 flex-1 basis-40 text-[clamp(1.75rem,4vw,3rem)] break-words">{banda.nome}</h2>
+        <div className="basis-full">
+          <Informacoes className="max-sm:grid-cols-1 sm:grid-cols-3" itens={[[Music2, t.perfil.estilo, banda.generoMusical], [MapPin, t.perfil.cidade, lugar(banda)], [Phone, t.historico.campos.contato, banda.contato]]} />
         </div>
+      </section>
+      {gestor && (
+        <div className="mb-10 grid grid-cols-1 gap-3 md:grid-cols-3">
+          <Opcao Icone={Pencil} nome={t.membros.dados} aoClicar={() => setJanela('dados')} />
+          <Opcao Icone={Globe} nome={t.pagina.titulo} aoClicar={() => setJanela('pagina')} />
+          <Opcao Icone={History} nome={t.historico.titulo} para="/historico" />
+        </div>
+      )}
+      <Membros />
+      <div className="mt-14 flex flex-wrap gap-2 border-t-2 border-aba pt-6">
+        <button className={`${estiloLeve} bg-aba`} onClick={() => setJanela('sair')}><LogOut size={18} /> {t.membros.sair}</button>
+        {dono && <button className={`${estiloLeve} text-erro-tinta`} onClick={() => setJanela('excluir')}><Trash2 size={18} /> {t.config.excluirBanda}</button>}
       </div>
 
       {janela === 'dados' && (
@@ -78,19 +79,7 @@ export function Banda() {
           <FormularioPagina bandaId={banda.id} aoSalvar={salvou} />
         </Janela>
       )}
-      {janela === 'sair' && (
-        <Excluir
-          nome={t.membros.sair}
-          texto={`${banda.nome}: ${t.membros.sairTexto}`}
-          botao={t.membros.sair}
-          caminho={`/bandas/${banda.id}/saida`}
-          aoFechar={fecha}
-          depois={() => {
-            void atualiza()
-            void vai('/painel')
-          }}
-        />
-      )}
+      {janela === 'sair' && <Sair aoFechar={fecha} aoExcluir={() => setJanela('excluir')} />}
       {janela === 'excluir' && (
         <Janela titulo={t.config.excluirBanda} aoFechar={fecha}>
           <p className="mb-5 text-wrap">{t.config.excluirBandaTexto}</p>

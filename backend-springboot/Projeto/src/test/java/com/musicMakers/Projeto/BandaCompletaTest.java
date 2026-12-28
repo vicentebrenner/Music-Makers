@@ -1,6 +1,8 @@
 package com.musicMakers.Projeto;
 
+import com.musicMakers.Projeto.service.MembroService;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -11,6 +13,9 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class BandaCompletaTest extends ApiTest {
+
+    @Autowired
+    private MembroService membroService;
 
     @Test
     void setlistGuardaAOrdemETodoMembroVe() {
@@ -142,32 +147,105 @@ class BandaCompletaTest extends ApiTest {
     }
 
     @Test
-    void bandaTemMaisDeUmGestorMasNuncaNenhum() {
+    void soODonoExcluiABandaETiraOCargo() {
         var ana = conta("GESTOR");
         long banda = banda(ana);
         var leo = conta("MUSICO");
         long membroLeo = entrarNaBanda(ana, banda, leo);
-        long membroAna = chamar("GET", "/bandas/" + banda + "/membros", ana, null).exige(200).id("$[0].id");
+        long membroAna = membroDe(ana, banda);
+        var bia = conta("MUSICO");
+        long membroBia = entrarNaBanda(ana, banda, bia);
 
-        assertThat(chamar("GET", "/bandas/" + banda + "/membros", leo, null).exige(200).<List<?>>get("$")).hasSize(1);
         chamar("PUT", "/bandas/membros/" + membroLeo, leo, integrante("Dono", true)).exige(403);
+        // Dono sozinho no cargo não sai nem deixa de ser gestor
         chamar("DELETE", "/bandas/" + banda + "/saida", ana, null).exige(409);
         chamar("PUT", "/bandas/membros/" + membroAna, ana, integrante("Voz", false)).exige(409);
 
         chamar("PUT", "/bandas/membros/" + membroLeo, ana, integrante("Bateria", true)).exige(200);
-        assertThat(chamar("GET", "/bandas", leo, null).exige(200).<List<?>>get("$[0].modulos")).hasSize(4);
+        chamar("PUT", "/bandas/membros/" + membroBia, leo, integrante("Baixo", true)).exige(200);
+        var minhas = chamar("GET", "/bandas", leo, null).exige(200);
+        assertThat(minhas.<List<?>>get("$[0].modulos")).hasSize(4);
+        assertThat(minhas.<Boolean>get("$[0].dono")).isFalse();
         chamar("GET", "/usuarios/buscar?nome=" + ana.email(), leo, null).exige(200);
+
+        chamar("DELETE", "/bandas/" + banda, leo, null).exige(403);
+        chamar("PUT", "/bandas/" + banda + "/dono/" + membroLeo, leo, null).exige(403);
         chamar("DELETE", "/bandas/membros/" + membroAna, leo, null).exige(409);
+        chamar("PUT", "/bandas/membros/" + membroAna, leo, integrante("Voz", false)).exige(409);
+        chamar("PUT", "/bandas/membros/" + membroBia, leo, integrante("Baixo", false)).exige(403);
+        // Mudar só a função de outro gestor continua podendo, e cada um deixa o próprio cargo
+        chamar("PUT", "/bandas/membros/" + membroBia, leo, integrante("Baixo e voz", true)).exige(200);
+        chamar("PUT", "/bandas/membros/" + membroBia, bia, integrante("Baixo", false)).exige(200);
+        chamar("PUT", "/bandas/membros/" + membroLeo, ana, integrante("Bateria", false)).exige(200);
+    }
 
-        var rebaixas = Stream.of(new Object[]{ana, membroLeo}, new Object[]{leo, membroAna}).map(par -> CompletableFuture.supplyAsync(() ->
-                chamar("PUT", "/bandas/membros/" + par[1], (Conta) par[0], integrante("Voz", false)).status())).toList();
-        assertThat(rebaixas.stream().map(CompletableFuture::join).filter(s -> s == 200)).hasSize(1);
-        long gestores = Stream.of(ana, leo).filter(c -> chamar("GET", "/bandas", c, null).<Boolean>get("$[0].gestor")).count();
-        assertThat(gestores).isEqualTo(1);
+    @Test
+    void donoPassaABandaESai() {
+        var ana = conta("GESTOR");
+        long banda = banda(ana), outra = banda(ana);
+        var leo = conta("MUSICO");
+        long membroLeo = entrarNaBanda(ana, banda, leo), membroAna = membroDe(ana, banda);
+        var bia = conta("MUSICO");
+        long membroBia = entrarNaBanda(ana, banda, bia);
+        String senha = "{\"senha\": \"%s\"}".formatted(SENHA);
 
-        var sobrou = chamar("GET", "/bandas", ana, null).<Boolean>get("$[0].gestor") ? leo : ana;
-        chamar("DELETE", "/bandas/" + banda + "/saida", sobrou, null).exige(204);
-        chamar("GET", "/bandas/" + banda + "/membros", sobrou, null).exige(403);
+        chamar("PUT", "/bandas/" + banda + "/dono/" + membroDe(ana, outra), ana, null).exige(404);
+        chamar("PUT", "/bandas/" + banda + "/dono/" + membroAna, ana, null).exige(409);
+        chamar("DELETE", "/usuarios/" + ana.id(), ana, senha).exige(409);
+
+        // Ao mesmo tempo, só uma troca vale, e a banda nunca fica com dois donos nem sem nenhum
+        var trocas = Stream.of(membroLeo, membroBia).map(m -> CompletableFuture.supplyAsync(() -> chamar("PUT", "/bandas/" + banda + "/dono/" + m, ana, null).status())).toList();
+        assertThat(trocas.stream().map(CompletableFuture::join).filter(s -> s == 200)).hasSize(1);
+        assertThat(banco.queryForObject("SELECT count(*) FROM membro_banda WHERE dono AND gestor AND banda_id = ?", Integer.class, banda)).isEqualTo(1);
+
+        var dono = chamar("GET", "/bandas", leo, null).<Boolean>get("$[0].dono") ? leo : bia;
+        long proximo = dono == leo ? membroBia : membroLeo;
+        assertThat(chamar("GET", "/avisos", dono, null).<List<String>>get("$.avisos[*].tipo")).contains("BANDA_PASSADA");
+        assertThat(chamar("GET", "/bandas", ana, null).<Boolean>get("$[0].gestor")).isTrue();
+        chamar("DELETE", "/bandas/" + banda, ana, null).exige(403);
+        chamar("DELETE", "/bandas/" + banda + "/saida", ana, null).exige(204);
+        chamar("DELETE", "/bandas/" + banda + "/saida?novoDono=" + proximo, dono, null).exige(204);
+        chamar("GET", "/bandas/" + banda + "/membros", dono, null).exige(403);
+        var ultimo = dono == leo ? bia : leo;
+        assertThat(chamar("GET", "/bandas", ultimo, null).<Boolean>get("$[0].dono")).isTrue();
+        assertThat(chamar("GET", "/bandas/" + banda + "/historico", ultimo, null).exige(200).<List<String>>get("$.itens[*].tipo")).contains("BANDA_PASSADA", "INTEGRANTE_SAIU");
+        chamar("DELETE", "/bandas/" + banda + "/saida", ultimo, null).exige(409);
+        chamar("DELETE", "/bandas/" + banda, ultimo, null).exige(204);
+    }
+
+    @Test
+    void gestorTemporarioPerdeOCargoNoDia() {
+        var ana = conta("GESTOR");
+        long banda = banda(ana);
+        var leo = conta("MUSICO");
+        long membroLeo = entrarNaBanda(ana, banda, leo);
+        var bia = conta("MUSICO");
+        long membroBia = entrarNaBanda(ana, banda, bia);
+        LocalDate hoje = LocalDate.now();
+        chamar("PUT", "/bandas/membros/" + membroLeo, ana, temporario(hoje.minusDays(1))).exige(400);
+        chamar("PUT", "/bandas/membros/" + membroLeo, ana, temporario(hoje)).exige(200);
+        chamar("GET", "/financeiro/banda/" + banda, leo, null).exige(200);
+        // Não estica o próprio prazo nem dá o cargo a outra pessoa
+        chamar("PUT", "/bandas/membros/" + membroLeo, leo, temporario(hoje.plusDays(30))).exige(403);
+        chamar("PUT", "/bandas/membros/" + membroLeo, leo, integrante("Voz", true)).exige(403);
+        chamar("PUT", "/bandas/membros/" + membroBia, leo, integrante("Voz", true)).exige(403);
+
+        banco.update("UPDATE membro_banda SET gestor_ate = ? WHERE id = ?", hoje.minusDays(1), membroLeo);
+        chamar("GET", "/financeiro/banda/" + banda, leo, null).exige(403);
+        assertThat(chamar("GET", "/bandas", leo, null).<Boolean>get("$[0].gestor")).isFalse();
+        membroService.encerrarTemporarios();
+        membroService.encerrarTemporarios();
+        assertThat(banco.queryForObject("SELECT gestor FROM membro_banda WHERE id = ?", Boolean.class, membroLeo)).isFalse();
+        assertThat(chamar("GET", "/bandas/" + banda + "/historico", ana, null).exige(200).<List<String>>get("$.itens[?(@.tipo == 'GESTOR_VENCEU')].pessoa.nome")).hasSize(1);
+    }
+
+    private static String temporario(LocalDate ate) {
+        return """
+                {"funcao": "Voz", "gestor": true, "gestorAte": "%s", "permissoes": {}}""".formatted(ate);
+    }
+
+    private long membroDe(Conta conta, long banda) {
+        return ((Number) chamar("GET", "/bandas/" + banda + "/membros", conta, null).exige(200).<List<Object>>get("$[?(@.eu == true)].id").getFirst()).longValue();
     }
 
     @Test

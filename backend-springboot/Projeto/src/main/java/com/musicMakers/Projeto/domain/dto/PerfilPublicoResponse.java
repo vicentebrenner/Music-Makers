@@ -21,6 +21,14 @@ public record PerfilPublicoResponse(String nome, String foto, String username, b
                 comContato && p.isMostraEmail() ? u.getEmail() : null, comContato && p.isMostraWhatsapp() ? p.getWhatsapp() : null, bandas);
     }
 
+    // O contato só aparece depois da aprovação. Aprovada, a pessoa que foi avisada mostra o que tem; as outras, só o que já é público no perfil.
+    public static PerfilPublicoResponse doCandidato(PerfilMusico p, boolean aprovado, boolean avisado) {
+        var r = de(p, aprovado, List.of());
+        if (!aprovado || !avisado) return r;
+        return new PerfilPublicoResponse(r.nome, r.foto, r.username, r.publico, r.instrumentos, r.nivel, r.estilos, r.cidade, r.estado, r.biografia, r.videos,
+                true, p.getUsuario().getEmail(), p.getWhatsapp(), r.bandas);
+    }
+
     // Para quem ainda não teve contato com a pessoa: sem página ligada, vai só o básico.
     public static PerfilPublicoResponse resumo(PerfilMusico p) {
         return p.isPublico() ? de(p, true, List.of()) : new PerfilPublicoResponse(p.getUsuario().getNome(), null, null, false,

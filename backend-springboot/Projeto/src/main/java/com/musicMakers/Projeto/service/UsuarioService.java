@@ -81,8 +81,8 @@ public class UsuarioService {
             limite.registrar(email, "excluir" + id);
             throw e;
         }
-        if (membroRepository.ehUnicoGestorDeAlgumaBanda(id)) {
-            throw ApiException.conflito("Você é o único gestor de uma banda. Exclua a banda antes de excluir a conta.");
+        if (membroRepository.existsByUsuarioIdAndDonoTrue(id)) {
+            throw ApiException.conflito("Você é dono de uma banda. Na tela Banda, passe ela para outra pessoa ou exclua, e tente de novo.");
         }
         // A parte do cachê fica na conta da banda, mas sem o nome de quem saiu.
         banco.update("UPDATE financeiro SET descricao = 'Cachê' WHERE pessoa_id = ?", id);

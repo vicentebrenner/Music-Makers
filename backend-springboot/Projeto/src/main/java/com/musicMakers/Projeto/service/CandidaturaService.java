@@ -57,6 +57,7 @@ public class CandidaturaService {
         candidatura.setPerfilMusico(perfil);
         candidatura.setMensagem(Campos.limpar(dados.mensagem()));
         candidatura.setStatus(PENDENTE);
+        candidatura.setMostraContato(Boolean.TRUE.equals(dados.mostraContato()));
         candidaturaRepository.save(candidatura);
         if (!bloqueioRepository.porGestorDa(vaga.getBanda().getId(), usuarioId)) avisos.candidatura(vaga);
     }
@@ -66,7 +67,7 @@ public class CandidaturaService {
         Vaga vaga = carregarVaga(vagaId);
         autorizacao.exigirGestor(vaga.getBanda().getId());
         return candidaturaRepository.daVaga(vagaId).stream()
-                .map(c -> CandidaturaResponse.de(c, null, PerfilPublicoResponse.de(c.getPerfilMusico(), true, List.of()),
+                .map(c -> CandidaturaResponse.de(c, null, PerfilPublicoResponse.doCandidato(c.getPerfilMusico(), "APROVADO".equals(c.getStatus()), c.isMostraContato()),
                         Compatibilidade.comparar(vaga, c.getPerfilMusico()))).toList();
     }
 

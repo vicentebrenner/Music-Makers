@@ -12,7 +12,7 @@ export function CampoVideos({ name, inicial }: { name: string; inicial?: string 
   const [links, setLinks] = useState(() => (inicial ?? '').split('\n').filter((l) => l.trim()))
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-1.5 font-semibold">{t.perfil.videos}</legend>
+      <legend className="mb-1.5 flex w-full justify-between gap-3 font-semibold">{t.perfil.videos} <span className="font-medium text-suave">{links.length}/{MAXIMO}</span></legend>
       <ul className="grid gap-2">
         {links.map((link, i) => (
           <li key={i} className="flex items-center gap-1">
@@ -32,7 +32,6 @@ export function CampoVideos({ name, inicial }: { name: string; inicial?: string 
       {links.length < MAXIMO && (
         <button type="button" className={`${estiloLeve} mt-2 bg-fundo`} onClick={() => setLinks([...links, ''])}><Plus size={18} /> {t.perfil.maisVideo}</button>
       )}
-      <p className="mt-1.5 text-[15px] text-suave">{t.perfil.dicaVideos}</p>
       <input type="hidden" name={name} value={links.map((l) => l.trim()).filter(Boolean).join('\n')} />
     </fieldset>
   )

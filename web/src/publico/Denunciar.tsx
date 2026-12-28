@@ -8,12 +8,12 @@ import { usePreferencias } from '../preferencias/contexto'
 
 export const estiloDiscreto = 'inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[15px] font-semibold text-suave hover:underline'
 
-export function Denunciar({ tipo, alvo, children }: { tipo: 'MUSICO' | 'BANDA' | 'VAGA'; alvo: string; children?: ReactNode }) {
+export function Denunciar({ tipo, alvo, className = 'mt-3 text-center', children }: { tipo: 'MUSICO' | 'BANDA' | 'VAGA' | 'CANDIDATURA'; alvo: string; className?: string; children?: ReactNode }) {
   const { t } = usePreferencias()
   const [aberto, setAberto] = useState(false)
   const [enviada, setEnviada] = useState(false)
   return (
-    <div className="mt-3 text-center">
+    <div className={className}>
       <button className={estiloDiscreto} onClick={() => setAberto(true)}>
         <Flag size={16} aria-hidden="true" /> {t.denuncia.botao}
       </button>
@@ -31,7 +31,7 @@ export function Denunciar({ tipo, alvo, children }: { tipo: 'MUSICO' | 'BANDA' |
                   setEnviada(true)
                 }}
               >
-                <p className="text-wrap text-suave">{t.denuncia.texto}</p>
+                <p className="text-wrap text-suave">{tipo === 'CANDIDATURA' ? t.denuncia.textoCandidatura : t.denuncia.texto}</p>
                 <Opcoes rotulo={t.denuncia.motivo} name="motivo" itens={Object.entries(t.denuncia.motivos).map(([valor, nome]) => ({ valor, nome }))} />
                 <Texto rotulo={t.denuncia.detalhe} name="detalhe" maxLength={500} />
               </Formulario>

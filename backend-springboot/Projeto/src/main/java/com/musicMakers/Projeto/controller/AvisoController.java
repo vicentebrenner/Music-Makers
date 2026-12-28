@@ -21,4 +21,14 @@ public class AvisoController {
     public void marcarLidos(@RequestParam Long ate) {
         avisoService.marcarLidos(ate);
     }
+
+    @DeleteMapping("/{id}")
+    public void apagar(@PathVariable Long id) {
+        avisoService.apagar(id);
+    }
+
+    @DeleteMapping
+    public void apagarTodos() {
+        avisoService.apagarTodos();
+    }
 }

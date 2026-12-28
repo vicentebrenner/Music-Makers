@@ -6,11 +6,16 @@ import { memoria } from '../api/useBusca'
 const chave = ['/avisos']
 export const recarregaAvisos = () => memoria.invalidateQueries({ queryKey: chave })
 
+type Dados = { naoLidos: number; avisos: Aviso[] }
+// Some da lista na hora, sem esperar o servidor
+export const tiraAvisos = (id?: number) =>
+  memoria.setQueryData<Dados>(chave, (d) => d && { ...d, avisos: id ? d.avisos.filter((a) => a.id !== id) : [] })
+
 // Pergunta de tempos em tempos, e só com a aba na frente
 export function useAvisos(ligado: boolean) {
   const { data } = useQuery({
     queryKey: chave,
-    queryFn: () => api<{ naoLidos: number; avisos: Aviso[] }>('GET', '/avisos'),
+    queryFn: () => api<Dados>('GET', '/avisos'),
     enabled: ligado,
     refetchInterval: 20_000,
     refetchOnWindowFocus: 'always',

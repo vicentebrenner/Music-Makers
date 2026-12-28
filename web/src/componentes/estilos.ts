@@ -1,6 +1,10 @@
 export const estiloBotao =
   'inline-flex min-h-12 items-center gap-2 rounded-full bg-botao px-6 font-bold whitespace-nowrap text-botao-tinta transition-colors hover:bg-[color-mix(in_srgb,var(--botao),#fff_12%)]'
 
+// Botão só com a borda
+export const estiloContorno =
+  'inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-tinta/25 px-5 font-bold whitespace-nowrap transition-colors hover:border-tinta'
+
 // Botão secundário. A cor do fundo depende de onde ele está
 export const estiloLeve =
   'inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 font-bold transition-opacity hover:opacity-75 disabled:opacity-60'

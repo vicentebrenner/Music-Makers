@@ -27,4 +27,8 @@ public class Candidatura {
     
     private String status; // PENDENTE, APROVADO, REJEITADO
     private String mensagem;
+
+    // A pessoa foi avisada de que, aprovada, a banda vê o contato dela
+    @Column(name = "mostra_contato", nullable = false)
+    private boolean mostraContato;
 }

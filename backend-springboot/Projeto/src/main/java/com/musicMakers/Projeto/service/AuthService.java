@@ -81,7 +81,7 @@ public class AuthService {
         var membro = membroRepository.findFirstByUsuarioIdOrderById(u.getId());
         return new StatusResponse(u.getId(), u.getNome(), u.getUsername(), u.getEmail(), u.getTipoUsuario(),
                 membro.map(MembroBanda::getId).orElse(null), membro.map(m -> m.getBanda().getId()).orElse(null),
-                membro.map(MembroBanda::getGestor).orElse(false),
+                membro.map(MembroBanda::ehGestor).orElse(false),
                 conviteRepository.contarPendentes(u.getId()), u.getIdioma(),
                 membro.isPresent() || perfilRepository.existsByUsuarioIdAndInstrumentosPrincipaisIsNotNullAndCidadeIsNotNull(u.getId()),
                 u.isDemonstracao(), u.aceitouTermos(), u.isSenhaPropria(), u.getPalcoEscondido(), u.getFoto());

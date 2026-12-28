@@ -56,7 +56,7 @@ test.describe('sem conta', () => {
     await page.route('**/api/resumo', (rota) => rota.fulfill({ json: resumo }))
     await page.route('**/api/usuarios?*', (rota) => rota.fulfill({ json: { itens: rota.request().url().includes('busca=zz') ? [] : [conta], temMais: false } }))
     await page.route('**/api/bandas?*', (rota) => rota.fulfill({ json: { itens: [banda], temMais: false } }))
-    const denuncias = [{ id: 7, tipo: 'BANDA', alvoId: 5, nome: 'Banda Denunciada', caminho: '/b/x', motivo: 'GOLPE', detalhe: 'Pede dinheiro', quem: null, criadaEm: '2026-12-27T21:00:00Z' }]
+    const denuncias = [{ id: 7, tipo: 'BANDA', alvoId: 5, nome: 'Banda Denunciada', caminho: '/b/x', motivo: 'GOLPE', detalhe: 'Pede dinheiro', quem: null, mensagem: null, autorId: null, criadaEm: '2026-12-27T21:00:00Z' }, { id: 6, tipo: 'CANDIDATURA', alvoId: 8, nome: 'Autor Teste', caminho: null, motivo: 'OFENSA', detalhe: null, quem: 'autora@exemplo.invalid', mensagem: 'Texto ofensivo', autorId: 12, criadaEm: '2026-12-27T20:00:00Z' }]
     const saude = { emailsHoje: 85, emailsMes: 300, falhasMes: 2, bancoTamanho: 60e6, arquivosTamanho: 9e6, arquivos: 4, ligadoDesde: '2026-12-27T14:00:00Z' }
     await page.route('**/api/denuncias', (rota) => rota.fulfill({ json: denuncias }))
     await page.route('**/api/saude', (rota) => rota.fulfill({ json: saude }))
@@ -90,7 +90,7 @@ test.describe('sem conta', () => {
     await page.getByRole('searchbox').fill('')
 
     const confirma = async (botao: string) => {
-      await page.getByRole('main').getByRole('button', { name: botao, exact: true }).click()
+      await page.getByRole('main').getByRole('button', { name: botao, exact: true }).first().click()
       const janela = page.getByRole('dialog')
       await semFalhasDeAcessibilidade(page)
       await janela.getByRole('button').last().click()
@@ -98,7 +98,8 @@ test.describe('sem conta', () => {
     }
     for (const botao of ['Suspender', 'Encerrar sessões', 'Reenviar confirmação']) await confirma(botao)
     await page.getByRole('link', { name: 'Denúncias' }).click()
-    for (const botao of ['Tirar do ar', 'Arquivar']) await confirma(botao)
+    await expect(page.getByText('Texto ofensivo')).toBeVisible()
+    for (const botao of ['Tirar do ar', 'Arquivar', 'Suspender conta']) await confirma(botao)
     await page.getByRole('link', { name: 'Público' }).click()
     for (const botao of ['Tirar do ar', 'Liberar']) await confirma(botao)
     await page.getByRole('link', { name: 'Avisar' }).click()
@@ -107,7 +108,7 @@ test.describe('sem conta', () => {
     await expect(page.getByText('Aviso enviado.')).toBeVisible()
     expect(pedidos).toEqual([
       'PUT /usuarios/1/suspensao', 'DELETE /usuarios/1/sessoes', 'POST /usuarios/1/confirmacao',
-      'PUT /publicos/BANDA/5/bloqueio', 'DELETE /denuncias/7',
+      'PUT /publicos/BANDA/5/bloqueio', 'DELETE /denuncias/7', 'PUT /usuarios/12/suspensao',
       'PUT /publicos/BANDA/1/bloqueio', 'DELETE /publicos/VAGA/1/bloqueio', '{"texto":"Novidade no app"}',
     ])
     await page.getByRole('button', { name: 'Sair' }).click()
@@ -297,7 +298,8 @@ test.describe('sem conta', () => {
       })
       await page.goto('/configuracoes')
       await page.getByRole('button', { name: /^Avisos/ }).first().click()
-      await page.getByRole('dialog').getByRole('button', { name: /Banda Teste/ }).click()
+      await semFalhasDeAcessibilidade(page)
+      await page.getByRole('dialog').getByRole('button', { name: /^Alguém convidou você para entrar na banda Banda Teste/ }).click()
       const janela = page.getByRole('dialog', { name: 'Convite para a banda' })
       await expect(janela.getByText('Marina Costa convidou você para a banda')).toBeVisible()
       await expect(page).toHaveURL(/configuracoes/)
@@ -520,7 +522,7 @@ test('histórico mostra quem mexeu e filtra por tela e pessoa', async ({ page })
   await page.getByRole('link', { name: 'Histórico' }).click()
   const linhas = page.locator('main li:has(time)')
   await expect(linhas.filter({ hasText: 'Rafael Lima excluiu a música Live and Let Die' })).toBeVisible()
-  await expect(page.getByText(/85,90 → R\$\s95,90/)).toBeVisible()
+  await expect(page.locator('main li li').filter({ hasText: /85,90.*95,90/ }).locator('del')).toContainText('85,90')
   await expect(page.getByText('Entrou: Paradise City')).toBeVisible()
   await semFalhasDeAcessibilidade(page)
   await escolhe(page, 'Tela', 'Repertório')
@@ -528,7 +530,7 @@ test('histórico mostra quem mexeu e filtra por tela e pessoa', async ({ page })
   await escolhe(page, 'Pessoa', 'Téo Martins')
   await expect(linhas).toHaveCount(1)
   await expect(linhas).toContainText('November Rain')
-  await escolhe(page, 'Tela', 'Caixa')
+  await escolhe(page, 'Tela', 'Financeiro')
   await expect(page.getByText('Nada com esse filtro.')).toBeVisible()
 })
 
@@ -590,6 +592,9 @@ test('cidade sugere pela lista e já preenche o estado', async ({ page }) => {
 
 test('lista abre pelo teclado e fecha sem mudar nada', async ({ page }) => {
   await page.goto('/caixa')
+  await expect(page.getByRole('heading', { name: 'Lançamentos' })).toBeVisible()
+  const filtros = page.getByRole('button', { name: 'Filtros' })
+  if (await filtros.isVisible()) await filtros.click()
   const periodo = page.getByRole('button', { name: /^Período: / })
   await periodo.press('Enter')
   await expect(page.getByRole('listbox', { name: 'Período' })).toBeFocused()
@@ -730,7 +735,74 @@ test('agenda mostra os feriados e vagas oferecem aviso', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Terça-feira, 9 de fevereiro · Carnaval' })).toBeVisible()
   await semFalhasDeAcessibilidade(page)
   await page.goto('/vagas?aba=procurar')
-  await page.getByRole('button', { name: 'Me avise' }).click()
+  await page.getByRole('button', { name: 'Avisar de vagas novas' }).click()
   await expect(page.getByText('Na demonstração dá só para olhar')).toBeVisible()
   await semFalhasDeAcessibilidade(page)
+})
+
+test.describe('sininho', () => {
+  test.use({ serviceWorkers: 'block' })
+  test('avisos somem um a um, respondem ali mesmo e levam ao assunto', async ({ page }) => {
+    const pedidos: string[] = []
+    const base = { bandaId: null, banda: null, pessoaId: null, pessoa: null, foto: null, alvoId: null, assunto: null, quando: null, resposta: null, lido: false, criadoEm: new Date().toISOString() }
+    let avisos = [
+      { ...base, id: 4, tipo: 'EVENTO_NOVO', bandaId: 99, banda: 'Trio', pessoa: 'Ana', alvoId: 50, assunto: 'SHOW', quando: '2027-01-10T20:00:00' },
+      { ...base, id: 3, tipo: 'EVENTO_CANCELADO', bandaId: 99, banda: 'Trio', pessoa: 'Ana', alvoId: 51, assunto: 'Baile', quando: '2027-01-11T20:00:00' },
+      { ...base, id: 2, tipo: 'COMUNICADO', assunto: 'Recado para todos' },
+      { ...base, id: 1, tipo: 'CONVITE_ACEITO', bandaId: 99, banda: 'Trio', pessoaId: 5, pessoa: 'Caio' },
+    ]
+    await page.route('**/api/avisos**', (rota) => rota.request().method() === 'GET' ? rota.fulfill({ json: { naoLidos: avisos.length, avisos } }) : rota.fulfill({ status: 200 }))
+    await page.route(/\/api\/(avisos\/\d+|avisos|eventos\/50\/presenca)$/, (rota) => {
+      if (rota.request().method() === 'GET') return rota.fallback()
+      const caminho = rota.request().url().split('/api')[1]
+      pedidos.push(`${rota.request().method()} ${caminho}`)
+      if (rota.request().method() === 'DELETE') avisos = avisos.filter((a) => caminho !== '/avisos' && !caminho.endsWith(`/${a.id}`))
+      return rota.fulfill({ status: 200 })
+    })
+    await page.goto('/configuracoes')
+    await page.getByRole('button', { name: /^Avisos/ }).locator('visible=true').click()
+    const painel = page.getByRole('dialog', { name: 'Avisos', exact: true })
+    await expect(painel.getByRole('listitem')).toHaveCount(4)
+    await semFalhasDeAcessibilidade(page)
+    await painel.getByRole('button', { name: 'Vou', exact: true }).click()
+    await expect(painel.getByRole('listitem')).toHaveCount(3)
+    await painel.getByRole('button', { name: /^Apagar aviso: Ana cancelou/ }).click()
+    await expect(painel.getByRole('listitem')).toHaveCount(2)
+    await painel.getByRole('button', { name: /^Recado para todos/ }).click()
+    await page.getByRole('dialog', { name: 'Music Makers' }).getByRole('button', { name: 'Fechar' }).click()
+    await expect(painel.getByRole('listitem')).toHaveCount(1)
+    await painel.getByRole('button', { name: /^Caio entrou na banda Trio/ }).click()
+    await expect(page).toHaveURL(/banda\?pessoa=5/)
+    expect(pedidos).toEqual(['PUT /eventos/50/presenca', 'DELETE /avisos/4', 'DELETE /avisos/3', 'DELETE /avisos/2', 'DELETE /avisos/1'])
+  })
+})
+
+test('salvar do perfil só aparece quando algo muda', async ({ page }) => {
+  await page.goto('/perfil')
+  const salvar = page.getByRole('button', { name: 'Salvar', exact: true })
+  const mostra = page.getByRole('switch', { name: 'Página pública' })
+  await expect(mostra).toBeVisible()
+  await expect(salvar).toHaveCount(0)
+  await mostra.click()
+  await expect(salvar).toBeVisible()
+  await semFalhasDeAcessibilidade(page)
+  await mostra.click()
+  await expect(salvar).toHaveCount(0)
+})
+
+test('dono escolhe quem fica antes de sair e dá o cargo com prazo', async ({ page }) => {
+  await page.goto('/banda')
+  await page.getByRole('button', { name: 'Sair da banda' }).click()
+  const janela = page.getByRole('dialog', { name: 'Sair da banda' })
+  await expect(janela.getByText('Quem vai ficar no seu lugar?')).toBeVisible()
+  await semFalhasDeAcessibilidade(page)
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: /^Editar.*Rafael Lima/ }).click()
+  const editar = page.getByRole('dialog', { name: 'Rafael Lima' })
+  await editar.getByRole('switch', { name: 'É gestor' }).click()
+  await editar.getByRole('button', { name: 'Até uma data' }).click()
+  await semFalhasDeAcessibilidade(page)
+  await editar.getByRole('button', { name: 'Salvar' }).click()
+  await expect(editar.getByText('Escolha até que dia vai o cargo.')).toBeVisible()
+  await expect(editar.getByRole('button', { name: 'Passar a banda' })).toBeVisible()
 })

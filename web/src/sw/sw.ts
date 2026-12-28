@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 import type { Aviso } from '../api/cliente'
-import { destino, texto } from '../avisos/texto'
+import { data, destino, texto } from '../avisos/texto'
 import { en } from '../preferencias/en'
 import { pt } from '../preferencias/pt'
 
@@ -62,9 +62,10 @@ async function limpaVersaoAntiga(nova: Response) {
 
 self.addEventListener('push', (e) => {
   const { aviso, idioma } = e.data!.json() as { aviso: Aviso; idioma: 'pt-BR' | 'en' }
+  const t = idioma === 'en' ? en : pt
   e.waitUntil(
     self.registration.showNotification('Music Makers', {
-      body: texto(aviso, idioma === 'en' ? en : pt, idioma),
+      body: [texto(aviso, t), data(aviso, t, idioma)].filter(Boolean).join('\n'),
       icon: '/icone-192.png',
       badge: '/insignia.png',
       tag: `aviso-${aviso.id}`,

@@ -6,16 +6,20 @@ import com.musicMakers.Projeto.domain.dto.BandaResumo;
 import com.musicMakers.Projeto.domain.dto.IntegranteRequest;
 import com.musicMakers.Projeto.domain.dto.IntegranteResponse;
 import com.musicMakers.Projeto.domain.dto.MinhaBandaResponse;
+import com.musicMakers.Projeto.domain.entity.Banda;
 import com.musicMakers.Projeto.domain.entity.MembroBanda;
 import com.musicMakers.Projeto.exception.ApiException;
 import com.musicMakers.Projeto.repository.BandaRepository;
 import com.musicMakers.Projeto.repository.MembroBandaRepository;
 import com.musicMakers.Projeto.security.AutorizacaoService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -26,11 +30,12 @@ public class MembroService {
     private final PermissaoService permissoes;
     private final AutorizacaoService autorizacao;
     private final HistoricoService historico;
+    private final AvisoService avisos;
 
     @Transactional(readOnly = true)
     public List<MinhaBandaResponse> minhasBandas() {
         return membroRepository.findByUsuarioIdOrderById(autorizacao.usuarioAtual().getId()).stream()
-                .map(m -> new MinhaBandaResponse(BandaResumo.de(m.getBanda()), autorizacao.ehGestor(m), m.getFuncao(), permissoes.liberados(m))).toList();
+                .map(m -> new MinhaBandaResponse(BandaResumo.de(m.getBanda()), autorizacao.ehGestor(m), m.isDono(), m.getFuncao(), permissoes.liberados(m))).toList();
     }
 
     // Sem o módulo membros, a pessoa vê só a si mesma.
@@ -40,19 +45,54 @@ public class MembroService {
         boolean gestor = autorizacao.ehGestor(eu);
         var visiveis = autorizacao.podeVer(eu, "membros") ? membroRepository.findByBandaIdOrderById(bandaId) : List.of(eu);
         var porMembro = permissoes.daBanda(bandaId);
-        return visiveis.stream().map(m -> new IntegranteResponse(m.getId(), m.getUsuario().getNome(), m.getUsuario().getFoto(), m.getFuncao(), autorizacao.ehGestor(m),
-                m.getId().equals(eu.getId()), gestor ? permissoes.montar(porMembro.getOrDefault(m.getId(), List.of())) : null)).toList();
+        return visiveis.stream().map(m -> new IntegranteResponse(m.getId(), m.getUsuario().getId(), m.getUsuario().getNome(), m.getUsuario().getFoto(), m.getFuncao(), autorizacao.ehGestor(m),
+                m.isDono(), m.getGestorAte(), m.getId().equals(eu.getId()), gestor ? permissoes.montar(porMembro.getOrDefault(m.getId(), List.of())) : null)).toList();
     }
 
     @Transactional
     public void atualizar(Long id, IntegranteRequest dados) {
         MembroBanda membro = carregar(id);
         var antes = campos(membro, permissoes.doMembro(id));
+        // Salvar já exige que quem mexe seja gestor
         var acessos = permissoes.salvar(id, dados.permissoes());
-        if (autorizacao.ehGestor(membro) && !dados.gestor()) exigirOutroGestor(membro);
-        membro.setGestor(dados.gestor());
+        mudarCargo(membro, dados.gestor(), dados.gestor() ? dados.gestorAte() : null);
         membro.setFuncao(dados.funcao() == null || dados.funcao().isBlank() ? null : dados.funcao().trim());
         historico.daPessoa(Tipo.INTEGRANTE_MUDADO, membro.getBanda(), membro.getUsuario(), null, antes, campos(membro, acessos));
+    }
+
+    private void mudarCargo(MembroBanda membro, boolean gestor, LocalDate ate) {
+        boolean era = autorizacao.ehGestor(membro);
+        if (gestor == era && (!gestor || Objects.equals(ate, membro.getGestorAte()))) return;
+        MembroBanda eu = autorizacao.exigirMembro(membro.getBanda().getId());
+        if (membro.isDono()) throw ApiException.conflito("O dono é sempre gestor. Para deixar o cargo, passe a banda para outra pessoa.");
+        if (era && !eu.isDono() && (gestor || !eu.getId().equals(membro.getId()))) throw ApiException.acessoNegado("Só o dono da banda muda o cargo de outro gestor.");
+        if (gestor && eu.getGestorAte() != null) throw ApiException.acessoNegado("Gestor temporário não dá o cargo a outra pessoa.");
+        if (ate != null && ate.isBefore(LocalDate.now())) throw ApiException.invalido("Escolha um dia de hoje em diante.");
+        membro.setGestor(gestor);
+        membro.setGestorAte(ate);
+    }
+
+    // Com um dono só, a troca acontece com a banda travada: o antigo sai antes de o novo entrar.
+    @Transactional
+    public void passarBanda(Long bandaId, Long membroId) {
+        passar(autorizacao.exigirDono(bandaId), membroId);
+    }
+
+    private void passar(MembroBanda dono, Long membroId) {
+        Banda banda = bandaRepository.travar(dono.getBanda().getId());
+        // Outra troca pode ter terminado enquanto esta esperava a vez
+        if (!dono.getId().equals(membroRepository.idDoDono(banda.getId()))) throw ApiException.conflito("A banda acabou de mudar de dono.");
+        MembroBanda novo = carregar(membroId);
+        if (!novo.getBanda().getId().equals(banda.getId())) throw ApiException.naoEncontrado("Membro não encontrado.");
+        if (novo.isDono()) throw ApiException.conflito("Esta pessoa já é dona da banda.");
+        dono.setDono(false);
+        membroRepository.saveAndFlush(dono);
+        novo.setDono(true);
+        novo.setGestor(true);
+        novo.setGestorAte(null);
+        membroRepository.saveAndFlush(novo);
+        historico.daPessoa(Tipo.BANDA_PASSADA, banda, novo.getUsuario(), null, Map.of(), Map.of());
+        avisos.bandaPassada(banda, novo.getUsuario());
     }
 
     @Transactional
@@ -66,26 +106,32 @@ public class MembroService {
         membroRepository.excluir(id);
     }
 
+    // O dono só sai deixando outra pessoa no lugar.
     @Transactional
-    public void sair(Long bandaId) {
+    public void sair(Long bandaId, Long novoDono) {
         MembroBanda membro = autorizacao.exigirMembro(bandaId);
-        if (autorizacao.ehGestor(membro)) exigirOutroGestor(membro);
+        if (membro.isDono()) {
+            if (novoDono == null) throw ApiException.conflito("Escolha quem vai ficar no seu lugar. Se você é a única pessoa, exclua a banda.");
+            passar(membro, novoDono);
+        }
         historico.registrar(Tipo.INTEGRANTE_SAIU, membro.getBanda(), null, Map.of(), Map.of());
         membroRepository.excluir(membro.getId());
     }
 
-    private static Map<String, String> campos(MembroBanda membro, Map<String, Boolean> acessos) {
-        return HistoricoService.campos("funcao", membro.getFuncao(), "gestor", membro.getGestor(), "acessoAgenda", acessos.get("agenda"),
-                "acessoRepertorio", acessos.get("repertorio"), "acessoCaixa", acessos.get("financeiro"), "acessoMembros", acessos.get("membros"));
+    // O acesso já cai na virada do dia. Aqui o cargo sai da tela e a mudança entra no histórico.
+    @Scheduled(fixedDelayString = "PT1H", initialDelayString = "PT1M")
+    @Transactional
+    public void encerrarTemporarios() {
+        for (MembroBanda membro : membroRepository.findByGestorTrueAndGestorAteBefore(LocalDate.now())) {
+            membro.setGestor(false);
+            membro.setGestorAte(null);
+            historico.sozinho(Tipo.GESTOR_VENCEU, membro.getBanda(), membro.getUsuario());
+        }
     }
 
-    // A trava impede que dois gestores saiam ao mesmo tempo e deixem a banda sem nenhum.
-    private void exigirOutroGestor(MembroBanda membro) {
-        Long bandaId = membro.getBanda().getId();
-        bandaRepository.travar(bandaId);
-        if (membroRepository.countByBandaIdAndGestorTrue(bandaId) < 2) {
-            throw ApiException.conflito("A banda precisa de um gestor. Escolha outro antes.");
-        }
+    private static Map<String, String> campos(MembroBanda membro, Map<String, Boolean> acessos) {
+        return HistoricoService.campos("funcao", membro.getFuncao(), "gestor", membro.getGestor(), "gestorAte", membro.getGestorAte(), "acessoAgenda", acessos.get("agenda"),
+                "acessoRepertorio", acessos.get("repertorio"), "acessoCaixa", acessos.get("financeiro"), "acessoMembros", acessos.get("membros"));
     }
 
     private MembroBanda carregar(Long id) {

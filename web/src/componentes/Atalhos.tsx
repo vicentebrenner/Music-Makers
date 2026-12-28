@@ -1,15 +1,15 @@
-import { ChevronDown, Globe, Monitor, Moon, Smartphone, Sun } from 'lucide-react'
+import { ChevronDown, Globe } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { usePreferencias } from '../preferencias/contexto'
 import { Brasil, EstadosUnidos } from './Bandeiras'
 import { Escolha } from './Escolha'
+import { EscolhaTema } from './EscolhaTema'
 import { Suspenso } from './Suspenso'
 
 export function Atalhos() {
-  const { idioma, temaEscolhido, t, escolheTema, escolheIdioma } = usePreferencias()
+  const { idioma, t, escolheIdioma } = usePreferencias()
   const botao = useRef<HTMLButtonElement>(null)
   const [aberto, setAberto] = useState(false)
-  const Aparelho = matchMedia('(pointer: coarse)').matches ? Smartphone : Monitor
 
   return (
     <>
@@ -25,12 +25,7 @@ export function Atalhos() {
               </div>
               <div>
                 <p className="mb-2 font-semibold">{t.config.tema}</p>
-                <Escolha
-                  rotulo={t.config.tema}
-                  atual={temaEscolhido}
-                  opcoes={[['sistema', t.config.sistema, Aparelho], ['claro', t.config.claro, Sun], ['escuro', t.config.escuro, Moon]]}
-                  aoEscolher={escolheTema}
-                />
+                <EscolhaTema />
               </div>
             </div>
         </Suspenso>

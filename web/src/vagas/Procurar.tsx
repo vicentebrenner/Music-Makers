@@ -6,14 +6,15 @@ import { Carregando } from '../componentes/Carregando'
 import { estiloBotao } from '../componentes/estilos'
 import { Falha } from '../componentes/Falha'
 import { Campo } from '../componentes/Formulario'
-import { Opcoes } from '../componentes/Opcoes'
-import { emItens, instrumentos, niveis } from '../perfil/listas'
+import { Janela } from '../componentes/Janela'
+import { Opcoes, type Item } from '../componentes/Opcoes'
+import { emItens, estados, instrumentos, niveis } from '../perfil/listas'
 import { Vazio } from '../componentes/Vazio'
 import { usePreferencias } from '../preferencias/contexto'
 import { AvisaVagas } from './AvisaVagas'
 import { CartaoVaga } from './CartaoVaga'
 
-const vazio = { instrumento: '', nivel: '', cidade: '', estilo: '' }
+const vazio = { instrumento: '', estado: '', cidade: '', nivel: '', estilo: '' }
 const TODOS = 'TODOS'
 
 export function Procurar() {
@@ -35,32 +36,41 @@ export function Procurar() {
   // Vaga publicada entre uma página e outra empurra a lista e pode repetir
   const vagas = data && [...new Map(data.pages.flatMap((p) => p.vagas).map((v) => [v.id, v])).values()]
   const [aberto, setAberto] = useState(false)
-  const outros = [campos.nivel, campos.cidade, campos.estilo].filter(Boolean).length
+  const quantos = Object.values(campos).filter(Boolean).length
   const filtrado = Object.values(filtros).some(Boolean)
 
-  const lista = (nome: 'instrumento' | 'nivel', rotulo: string, todos: string, opcoes: Record<string, string>) => (
-    <Opcoes rotulo={rotulo} valor={campos[nome] || TODOS} aoMudar={(novo) => setCampos({ ...campos, [nome]: novo === TODOS ? '' : novo })} itens={[{ valor: TODOS, nome: todos }, ...emItens(opcoes, idioma)]} />
+  const lista = (nome: 'instrumento' | 'nivel' | 'estado', rotulo: string, todos: string, itens: Item[]) => (
+    <Opcoes rotulo={rotulo} valor={campos[nome] || TODOS} aoMudar={(novo) => setCampos({ ...campos, [nome]: novo === TODOS ? '' : novo })} itens={[{ valor: TODOS, nome: todos }, ...itens]} />
+  )
+  const texto = (nome: 'cidade' | 'estilo', rotulo: string) => <Campo rotulo={rotulo} type="search" required={false} value={campos[nome]} onChange={(e) => setCampos({ ...campos, [nome]: e.target.value })} />
+  const todosOsCampos = (
+    <>
+      {lista('instrumento', t.vagas.instrumento, t.vagas.todos, emItens(instrumentos, idioma))}
+      {lista('estado', t.perfil.estado, t.vagas.todos, estados)}
+      {texto('cidade', t.perfil.cidade)}
+      {lista('nivel', t.perfil.nivel, t.vagas.todos, emItens(niveis, idioma))}
+      {texto('estilo', t.vagas.estilo)}
+    </>
   )
 
   return (
     <>
-      <AvisaVagas />
-      {(filtrado || isPlaceholderData || Boolean(vagas?.length)) && (
-        <div role="search" className="mb-6 grid gap-3">
-          <div className="grid max-w-xl grid-cols-[1fr_auto] items-end gap-3">
-            {lista('instrumento', t.vagas.instrumento, t.vagas.todos, instrumentos)}
-            <button aria-expanded={aberto} className="flex min-h-13 items-center gap-2 rounded-2xl bg-aba px-5 font-bold" onClick={() => setAberto(!aberto)}>
-              <SlidersHorizontal size={18} /> {t.vagas.filtros}{outros > 0 && ` (${outros})`}
-            </button>
+      <div className="mb-6 flex flex-wrap items-end gap-3">
+        {(filtrado || isPlaceholderData || Boolean(vagas?.length)) && (
+          <div role="search" className="contents">
+            <div className="grid min-w-0 flex-1 basis-xl grid-cols-5 gap-3 max-lg:hidden">{todosOsCampos}</div>
+            <button className="flex min-h-13 items-center gap-2 rounded-2xl bg-aba px-4 font-bold whitespace-nowrap lg:hidden" onClick={() => setAberto(true)}><SlidersHorizontal size={18} /> {t.vagas.filtros}{quantos > 0 && ` (${quantos})`}</button>
           </div>
-          {aberto && (
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-              {lista('nivel', t.perfil.nivel, t.vagas.todos, niveis)}
-              <Campo rotulo={t.perfil.cidade} type="search" required={false} value={campos.cidade} onChange={(e) => setCampos({ ...campos, cidade: e.target.value })} />
-              <Campo rotulo={t.perfil.estilo} type="search" required={false} value={campos.estilo} onChange={(e) => setCampos({ ...campos, estilo: e.target.value })} />
-            </div>
-          )}
-        </div>
+        )}
+        <AvisaVagas />
+      </div>
+      {aberto && (
+        <Janela titulo={t.vagas.filtros} aoFechar={() => setAberto(false)}>
+          <div className="grid gap-4">
+            {todosOsCampos}
+            <button className={`${estiloBotao} justify-center`} onClick={() => setAberto(false)}>{t.show.pronto}</button>
+          </div>
+        </Janela>
       )}
       {isError && <Falha tentar={() => void refetch()} />}
       {!vagas && !isError && <Carregando />}

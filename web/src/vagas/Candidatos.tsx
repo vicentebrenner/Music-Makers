@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { api, ErroApi, type Candidatura, type Combina as DadosCombina, type PerfilPublico, type Vaga } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
 import { Erro } from '../componentes/Aviso'
@@ -10,7 +10,7 @@ import { instrumentos, lugar, niveis, noIdioma } from '../perfil/listas'
 import { usePreferencias } from '../preferencias/contexto'
 import { Bloquear } from '../publico/Bloquear'
 import { Contato } from '../publico/Contato'
-import { estiloDiscreto } from '../publico/Denunciar'
+import { Denunciar, estiloDiscreto } from '../publico/Denunciar'
 import { Videos } from '../publico/Videos'
 import { Combina } from './Combina'
 
@@ -22,7 +22,8 @@ export function Candidatos({ vaga }: { vaga: Vaga }) {
   const { dados: compativeis } = useBusca<Compativel[]>(vaga.aberta ? `/vagas/${vaga.id}/compativeis` : null)
   const [erro, setErro] = useState('')
   const [ocupado, setOcupado] = useState(false)
-
+  // Quem o aviso apontou
+  const apontado = Number(useSearchParams()[0].get('pessoa'))
   const [avaliando, setAvaliando] = useState<{ candidato: Candidatura; aprova: boolean }>()
 
   const convida = async (usuarioConvidadoId: number) => {
@@ -39,14 +40,14 @@ export function Candidatos({ vaga }: { vaga: Vaga }) {
 
   return (
     <>
-      <h2 className="mt-12 mb-5 text-3xl">{t.vagas.candidatos}{Boolean(candidatos?.length) && <span className="text-suave"> {candidatos!.length}</span>}</h2>
+      <h2 className="mt-10 mb-5 text-3xl">{t.vagas.candidatos}{Boolean(candidatos?.length) && <span className="text-suave"> {candidatos!.length}</span>}</h2>
       <Erro texto={erro} />
       {candidatos?.length === 0 && <p className="rounded-[28px] bg-aba p-6 text-suave">{t.vagas.semCandidatos}</p>}
       <ul className="grid grid-cols-1 gap-3">
         {candidatos?.map((c) => (
-          <Musico key={c.id} perfil={c.perfil!} combina={c.combina!}>
-            {c.mensagem && <blockquote className="mt-4 rounded-3xl bg-fundo p-4 break-words whitespace-pre-line">{c.mensagem}</blockquote>}
-            {c.perfil!.biografia && <p className="mt-4 max-w-[65ch] text-wrap break-words whitespace-pre-line">{c.perfil!.biografia}</p>}
+          <Musico key={c.id} perfil={c.perfil!} combina={c.combina!} destaque={c.usuarioId === apontado}>
+            {c.mensagem && <Trecho titulo={t.vagas.mensagemDele} texto={c.mensagem} />}
+            {c.perfil!.biografia && <Trecho titulo={t.sobre} texto={c.perfil!.biografia} />}
             {c.perfil!.videos.length > 0 && <div className="mt-4"><Videos links={c.perfil!.videos} /></div>}
             <Contato {...c.perfil!} />
             <div className="mt-5 flex flex-wrap items-center gap-2">
@@ -58,7 +59,9 @@ export function Candidatos({ vaga }: { vaga: Vaga }) {
               ) : (
                 <b>{t.vagas.avaliacoes[c.status]}</b>
               )}
-              <Bloquear origem="CANDIDATURA" alvo={c.id} nome={c.perfil!.nome} className={estiloDiscreto} />
+              <Denunciar tipo="CANDIDATURA" alvo={String(c.id)} className="ml-auto flex flex-wrap">
+                <Bloquear origem="CANDIDATURA" alvo={c.id} nome={c.perfil!.nome} className={estiloDiscreto} />
+              </Denunciar>
             </div>
           </Musico>
         ))}
@@ -76,13 +79,11 @@ export function Candidatos({ vaga }: { vaga: Vaga }) {
           }}
         />
       )}
-      {compativeis && (
+      {Boolean(compativeis?.length) && (
         <>
-          <h2 className="mt-12 mb-2 text-3xl">{t.vagas.quemCombina}</h2>
-          <p className="mb-5 text-suave">{t.vagas.quemCombinaTexto}</p>
-          {compativeis.length === 0 && <p className="rounded-[28px] bg-aba p-6 text-suave">{t.vagas.ninguem}</p>}
+          <h2 className="mt-12 mb-5 text-3xl">{t.vagas.quemCombina}</h2>
           <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-            {compativeis.map(({ usuarioId, perfil, combina, convidado }) => (
+            {compativeis!.map(({ usuarioId, perfil, combina, convidado }) => (
               <Musico key={usuarioId} perfil={perfil} combina={combina}>
                 <div className="mt-auto pt-4">
                   {convidado ? (
@@ -102,10 +103,21 @@ export function Candidatos({ vaga }: { vaga: Vaga }) {
   )
 }
 
-function Musico({ perfil, combina, children }: { perfil: PerfilPublico; combina: DadosCombina; children: ReactNode }) {
+function Trecho({ titulo, texto }: { titulo: string; texto: string }) {
+  return (
+    <div className="mt-5">
+      <h4 className="mb-1 text-[15px] font-semibold text-suave">{titulo}</h4>
+      <p className="max-w-[65ch] text-wrap break-words whitespace-pre-line">{texto}</p>
+    </div>
+  )
+}
+
+const mostra = (li: HTMLLIElement | null) => li?.scrollIntoView({ block: 'center' })
+
+function Musico({ perfil, combina, destaque, children }: { perfil: PerfilPublico; combina: DadosCombina; destaque?: boolean; children: ReactNode }) {
   const { idioma } = usePreferencias()
   return (
-    <li className="surge flex flex-col rounded-[28px] bg-aba p-5 sm:p-6">
+    <li ref={destaque ? mostra : undefined} className={`surge flex flex-col rounded-[28px] bg-aba p-5 sm:p-6 ${destaque ? 'ring-3 ring-destaque' : ''}`}>
       <div className="flex items-center gap-4">
         <Foto foto={perfil.foto} />
         <div className="min-w-0 flex-1">

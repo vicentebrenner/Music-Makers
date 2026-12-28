@@ -1,5 +1,5 @@
 import { Eye, EyeOff, LoaderCircle } from 'lucide-react'
-import { useId, useState, type ComponentProps, type ReactNode, type SubmitEvent } from 'react'
+import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode, type SubmitEvent } from 'react'
 import { ErroApi } from '../api/cliente'
 import { usePreferencias } from '../preferencias/contexto'
 import { Erro } from './Aviso'
@@ -13,12 +13,24 @@ type FormularioProps = {
   desligado?: boolean
   // Esvazia os campos depois de enviar
   limpa?: boolean
+  // O botão fica preso embaixo da tela e só aparece quando algo muda
+  fixo?: boolean
 }
 
-export function Formulario({ botao, perigo, enviar, children, limpa, desligado }: FormularioProps) {
+const retrato = (form: HTMLFormElement) => new URLSearchParams([...new FormData(form)] as [string, string][]).toString()
+
+export function Formulario({ botao, perigo, enviar, children, limpa, desligado, fixo }: FormularioProps) {
   const { t } = usePreferencias()
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
+  const formulario = useRef<HTMLFormElement>(null)
+  const salvo = useRef('')
+  const [mudou, setMudou] = useState(false)
+  useEffect(() => {
+    salvo.current = retrato(formulario.current!)
+  }, [])
+  // Espera a tela se atualizar: nem todo campo daqui é um input comum
+  const confere = () => fixo && setTimeout(() => formulario.current && setMudou(retrato(formulario.current) !== salvo.current))
 
   // A validação do navegador fala o idioma dele, não o escolhido no site
   const problema = (form: HTMLFormElement) => {
@@ -44,6 +56,8 @@ export function Formulario({ botao, perigo, enviar, children, limpa, desligado }
       await enviar(Object.fromEntries(new FormData(form)) as Record<string, string>)
       delete form.dataset.tentou
       if (limpa) form.reset()
+      salvo.current = retrato(form)
+      setMudou(false)
     } catch (e) {
       setErro((e instanceof ErroApi && e.message) || t.formulario.semConexao)
     } finally {
@@ -51,14 +65,22 @@ export function Formulario({ botao, perigo, enviar, children, limpa, desligado }
     }
   }
 
+  const mexeu = () => {
+    setErro('')
+    confere()
+  }
+  const enviarBotao = (
+    <button className={`${estiloBotao} justify-center disabled:opacity-60 ${perigo ? '!bg-perigo !text-white' : ''}`} disabled={enviando || desligado}>
+      {enviando && <LoaderCircle size={20} className="animate-spin" />}
+      {botao}
+    </button>
+  )
+
   return (
-    <form noValidate className="group/form grid gap-4" onSubmit={aoEnviar} onInput={() => setErro('')} onClick={() => setErro('')}>
+    <form ref={formulario} noValidate className="group/form grid gap-4" onSubmit={aoEnviar} onInput={mexeu} onClick={mexeu} onBlur={confere}>
       {children}
-      <Erro texto={erro} />
-      <button className={`${estiloBotao} justify-center disabled:opacity-60 ${perigo ? '!bg-perigo !text-white' : ''}`} disabled={enviando || desligado}>
-        {enviando && <LoaderCircle size={20} className="animate-spin" />}
-        {botao}
-      </button>
+      {!fixo && <><Erro texto={erro} />{enviarBotao}</>}
+      {fixo && mudou && <div className="surge sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-10 grid gap-2 rounded-[32px] bg-fundo/90 p-2 shadow-2xl backdrop-blur md:bottom-6"><Erro texto={erro} />{enviarBotao}</div>}
     </form>
   )
 }
@@ -117,11 +139,21 @@ export function Campo({ rotulo, dica, type = 'text', className = '', mascara, ao
   )
 }
 
-export function Texto({ rotulo, ...props }: ComponentProps<'textarea'> & { rotulo: string }) {
+// Cresce com o texto. Com "conta", mostra quantas letras já foram
+export function Texto({ rotulo, conta, onChange, ...props }: ComponentProps<'textarea'> & { rotulo: string; conta?: boolean }) {
+  const [letras, setLetras] = useState(String(props.defaultValue ?? '').length)
   return (
-    <label className="block font-semibold">
-      <span className="mb-1.5 block">{rotulo}</span>
-      <textarea rows={3} className={`${estiloCampo} min-h-24 py-3 font-medium`} {...props} />
+    <label className="block min-w-0 font-semibold">
+      <span className="mb-1.5 flex justify-between gap-3">{rotulo} {conta && <span className="font-medium text-suave" aria-hidden="true">{letras}/{props.maxLength}</span>}</span>
+      <textarea
+        rows={3}
+        className={`${estiloCampo} !h-auto min-h-28 resize-none py-3 font-medium [field-sizing:content]`}
+        onChange={(e) => {
+          setLetras(e.target.value.length)
+          onChange?.(e)
+        }}
+        {...props}
+      />
     </label>
   )
 }

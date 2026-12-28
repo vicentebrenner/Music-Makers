@@ -122,6 +122,45 @@ class MusicosEVagasTest extends ApiTest {
     }
 
     @Test
+    void contatoSoApareceDepoisDeAprovarEParaQuemFoiAvisado() {
+        long vaga = vaga(gestor, banda, "");
+        long candidatura = chamar("POST", "/candidaturas", musico, "{\"vagaId\": %d, \"mostraContato\": true}".formatted(vaga)).exige(200).status() == 200
+                ? chamar("GET", "/candidaturas/minhas", musico, null).id("$[0].id") : 0;
+        assertThat(chamar("GET", "/candidaturas/vaga/" + vaga, gestor, null).exige(200).corpo()).doesNotContain("00000-0000", musico.email());
+        assertThat(chamar("GET", "/vagas/banda/" + banda, gestor, null).exige(200).<List<?>>get("$[0].candidatos")).hasSize(1);
+        chamar("PUT", "/candidaturas/" + candidatura + "/aprovar", gestor, null).exige(200);
+        assertThat(chamar("GET", "/candidaturas/vaga/" + vaga, gestor, null).exige(200).corpo()).contains("00000-0000", musico.email());
+
+        // Quem se candidatou antes do aviso não tem o contato mostrado
+        banco.update("UPDATE candidatura SET mostra_contato = false WHERE id = ?", candidatura);
+        assertThat(chamar("GET", "/candidaturas/vaga/" + vaga, gestor, null).exige(200).corpo()).doesNotContain("00000-0000", musico.email());
+    }
+
+    @Test
+    void buscaPoeNaFrenteAVagaQueMaisCombina() {
+        String estilo = "estilo" + banda;
+        chamar("PUT", "/bandas/" + banda, gestor, "{\"generoMusical\": \"" + estilo + "\"}").exige(200);
+        long combina = vaga(gestor, banda, "");
+        long nova = chamar("POST", "/vagas/banda/" + banda, gestor, "{\"titulo\": \"Baterista\", \"instrumento\": \"Bateria\", \"cidade\": \"Natal\", \"estado\": \"RN\"}").exige(200).id("$.id");
+        assertThat(achadas("/vagas?estilo=" + estilo)).containsExactly((int) combina, (int) nova);
+        assertThat(achadas("/vagas?estado=RN&estilo=" + estilo)).containsExactly((int) nova);
+    }
+
+    @Test
+    void cadaUmApagaSoOsPropriosAvisos() {
+        long vaga = vaga(gestor, banda, "");
+        candidatar(vaga, "Oi");
+        long aviso = chamar("GET", "/avisos", gestor, null).id("$.avisos[0].id");
+        assertThat(chamar("GET", "/avisos", gestor, null).id("$.avisos[0].pessoaId")).isEqualTo(musico.id());
+        chamar("DELETE", "/avisos/" + aviso, musico, null).exige(200);
+        chamar("DELETE", "/avisos", musico, null).exige(200);
+        assertThat(avisos(gestor)).hasSize(1);
+        chamar("DELETE", "/avisos/" + aviso, gestor, null).exige(200);
+        assertThat(avisos(gestor)).isEmpty();
+        chamar("DELETE", "/avisos", null, null).exige(401);
+    }
+
+    @Test
     void quemNaoPodeSeCandidatar() {
         long vaga = vaga(gestor, banda, "");
         String json = "{\"vagaId\": %d}".formatted(vaga);

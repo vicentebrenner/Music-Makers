@@ -41,10 +41,12 @@ public class HistoricoService {
     private final AutorizacaoService autorizacao;
 
     @Transactional(readOnly = true)
-    public HistoricoResponse listar(Long bandaId, Tela tela, Long pessoaId, LocalDate dia, Long antesDe) {
+    public HistoricoResponse listar(Long bandaId, Tela tela, Long pessoaId, LocalDate dia, Integer dias, Long antesDe) {
         autorizacao.exigirGestor(bandaId);
         var tipos = Stream.of(Tipo.values()).filter(t -> tela == null || t.getTela() == tela).toList();
-        Instant de = dia == null ? Instant.EPOCH : dia.atStartOfDay(EventoService.FUSO).toInstant();
+        // Um dia só ou os últimos tantos, contando hoje
+        LocalDate comeco = dia != null || dias == null ? dia : LocalDate.now(EventoService.FUSO).minusDays(Math.clamp(dias, 1, 366) - 1);
+        Instant de = comeco == null ? Instant.EPOCH : comeco.atStartOfDay(EventoService.FUSO).toInstant();
         Instant ate = dia == null ? Instant.now().plus(Duration.ofDays(1)) : dia.plusDays(1).atStartOfDay(EventoService.FUSO).toInstant();
         var achados = historicoRepository.listar(bandaId, tipos, pessoaId, de, ate, antesDe == null ? Long.MAX_VALUE : antesDe, Limit.of(POR_PAGINA + 1));
         return new HistoricoResponse(achados.stream().limit(POR_PAGINA).map(HistoricoResponse.Registro::de).toList(), achados.size() > POR_PAGINA,
@@ -57,6 +59,11 @@ public class HistoricoService {
 
     void daPessoa(Tipo tipo, Banda banda, Usuario alvo, String item, Map<String, String> antes, Map<String, String> depois) {
         guardar(novo(tipo, banda, alvo, item), antes, depois);
+    }
+
+    // Sem ninguém mexendo: quem aparece é a própria pessoa
+    void sozinho(Tipo tipo, Banda banda, Usuario pessoa) {
+        guardar(novo(tipo, banda, null, null, pessoa), Map.of(), Map.of());
     }
 
     void doEvento(Tipo tipo, Evento evento, Usuario alvo, Map<String, String> antes, Map<String, String> depois) {
@@ -101,10 +108,14 @@ public class HistoricoService {
     }
 
     private Historico novo(Tipo tipo, Banda banda, Usuario alvo, String item) {
+        return novo(tipo, banda, alvo, item, autorizacao.usuarioAtual());
+    }
+
+    private static Historico novo(Tipo tipo, Banda banda, Usuario alvo, String item, Usuario pessoa) {
         Historico historico = new Historico();
         historico.setTipo(tipo);
         historico.setBanda(banda);
-        historico.setPessoa(autorizacao.usuarioAtual());
+        historico.setPessoa(pessoa);
         historico.setAlvo(alvo);
         historico.setItem(item);
         return historico;

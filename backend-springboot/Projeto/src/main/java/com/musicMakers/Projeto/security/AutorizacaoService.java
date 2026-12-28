@@ -55,6 +55,12 @@ public class AutorizacaoService {
         if (!ehGestor(exigirMembro(bandaId))) throw ApiException.acessoNegado("Apenas o gestor da banda pode realizar esta ação.");
     }
 
+    public MembroBanda exigirDono(Long bandaId) {
+        MembroBanda membro = exigirMembro(bandaId);
+        if (!membro.isDono()) throw ApiException.acessoNegado("Apenas o dono da banda pode realizar esta ação.");
+        return membro;
+    }
+
     public void exigirModulo(Long bandaId, String modulo) {
         if (!podeVer(exigirMembro(bandaId), modulo)) throw ApiException.acessoNegado("Peça ao gestor acesso a este módulo.");
     }
@@ -64,6 +70,6 @@ public class AutorizacaoService {
     }
 
     public boolean ehGestor(MembroBanda membro) {
-        return Boolean.TRUE.equals(membro.getGestor());
+        return membro.ehGestor();
     }
 }

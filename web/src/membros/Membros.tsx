@@ -1,5 +1,6 @@
 import { Pencil, Search, Trash2, UserPlus } from 'lucide-react'
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { api, ErroApi, type Banda, type Convite, type Integrante, type Modulo } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
 import { useBanda } from '../banda/contexto'
@@ -9,12 +10,15 @@ import { Carregando } from '../componentes/Carregando'
 import { estiloBotao, estiloCampo, estiloLeve } from '../componentes/estilos'
 import { Excluir } from '../componentes/Excluir'
 import { Falha } from '../componentes/Falha'
-import { Campo, Formulario, Marca } from '../componentes/Formulario'
+import { Etiqueta } from '../componentes/Etiqueta'
 import { Foto } from '../componentes/Foto'
 import { Janela } from '../componentes/Janela'
-import { useSessao } from '../conta/contexto'
 import { usePreferencias } from '../preferencias/contexto'
+import { Cargo } from './Cargo'
+import { Editar } from './Editar'
 import { LinkConvite } from './LinkConvite'
+
+const mostra = (li: HTMLLIElement | null) => li?.scrollIntoView({ block: 'center' })
 
 export function Membros() {
   const { t } = usePreferencias()
@@ -26,6 +30,8 @@ export function Membros() {
   const [removendo, setRemovendo] = useState<Integrante>()
   const [convidando, setConvidando] = useState(false)
   const [cancelando, setCancelando] = useState<Convite>()
+  // Quem o aviso apontou
+  const destaque = Number(useSearchParams()[0].get('pessoa')) || undefined
 
   return (
     <section className="min-w-0">
@@ -35,18 +41,17 @@ export function Membros() {
       </div>
       {falhou && <Falha tentar={recarrega} />}
       {!dados && !falhou && <Carregando className="" />}
-      <ul className="grid grid-cols-1 gap-3">
+      <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {dados?.map((m) => (
-          <li key={m.id} className="surge flex items-center gap-4 rounded-[28px] bg-aba p-5">
+          <li key={m.id} ref={m.usuarioId === destaque ? mostra : undefined} className={`surge flex items-center gap-4 rounded-[28px] bg-aba p-5 ${m.usuarioId === destaque ? 'ring-3 ring-destaque' : ''}`}>
             <Foto foto={m.foto} className="size-12 max-[359px]:hidden" />
             <div className="min-w-0 flex-1">
               <h2 className="text-xl !leading-tight break-words">{m.nome}{m.eu && <span className="text-suave"> ({t.membros.voce})</span>}</h2>
               <p className="truncate text-suave">{m.funcao || t.membros.semFuncao}</p>
-              {m.gestor ? (
-                <span className="mt-1.5 inline-block rounded-full bg-botao px-3 py-0.5 text-[15px] font-bold text-botao-tinta">{t.membros.gestor}</span>
-              ) : (
-                m.permissoes && <p className="mt-1 text-[15px] text-wrap">{t.membros.acesso}: {liberados(m, t.membros.modulos).join(', ') || t.membros.soAgenda}</p>
-              )}
+              <div className="mt-2 flex flex-wrap gap-1.5 empty:hidden">
+                <Cargo membro={m} />
+                {!m.gestor && liberados(m, t.membros.modulos).map((nome) => <Etiqueta key={nome}>{nome}</Etiqueta>)}
+              </div>
             </div>
             {banda?.gestor && (
               <div className="flex">
@@ -85,39 +90,6 @@ export function Membros() {
 }
 
 const liberados = (m: Integrante, nomes: Record<Modulo, string>) => (Object.keys(nomes) as Modulo[]).filter((modulo) => m.permissoes?.[modulo]).map((modulo) => nomes[modulo])
-
-function Editar({ membro, aoFechar }: { membro: Integrante; aoFechar: () => void }) {
-  const { t } = usePreferencias()
-  const { atualiza } = useSessao()
-  const [gestor, setGestor] = useState(membro.gestor)
-  const modulos = Object.entries(t.membros.modulos) as [Modulo, string][]
-  return (
-    <Janela titulo={membro.nome} aoFechar={aoFechar}>
-      <Formulario
-        botao={t.agenda.salvar}
-        enviar={async (dados) => {
-          const permissoes = Object.fromEntries(modulos.map(([modulo]) => [modulo, gestor ? membro.permissoes![modulo] : modulo in dados]))
-          await api('PUT', `/bandas/membros/${membro.id}`, { funcao: dados.funcao, gestor, permissoes })
-          void memoria.invalidateQueries()
-          if (membro.eu) void atualiza()
-          aoFechar()
-        }}
-      >
-        <Campo rotulo={t.membros.funcao} dica={t.membros.dicaFuncao} name="funcao" required={false} maxLength={100} defaultValue={membro.funcao ?? ''} />
-        <div>
-          <Marca rotulo={t.membros.ehGestor} checked={gestor} onChange={(e) => setGestor(e.target.checked)} />
-          <p className="ml-8 text-[15px] text-wrap text-suave">{t.membros.gestorTexto}</p>
-        </div>
-        {!gestor && (
-          <fieldset>
-            <legend className="mb-1 font-semibold">{t.membros.podeMexer}</legend>
-            {modulos.map(([modulo, nome]) => <Marca key={modulo} rotulo={nome} name={modulo} defaultChecked={membro.permissoes?.[modulo]} />)}
-          </fieldset>
-        )}
-      </Formulario>
-    </Janela>
-  )
-}
 
 function Convidar({ banda, aoFechar }: { banda: Banda; aoFechar: () => void }) {
   const { t } = usePreferencias()

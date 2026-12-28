@@ -5,7 +5,7 @@ import { api, type PerfilMusico } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
 import { BotaoIcone } from '../componentes/BotaoIcone'
 import { Carregando } from '../componentes/Carregando'
-import { Compartilhar } from '../componentes/Compartilhar'
+import { Compartilhar, estiloPequeno } from '../componentes/Compartilhar'
 import { Falha } from '../componentes/Falha'
 import { Campo, Formulario } from '../componentes/Formulario'
 import { Janela } from '../componentes/Janela'
@@ -29,32 +29,26 @@ export function MeuPerfil() {
   }
   return (
     <>
-      <Titulo texto={t.perfil.titulo}>
-        {dados?.username && (
-          <div className="flex flex-wrap gap-2">
-            <Link className="inline-flex min-h-12 items-center gap-2 rounded-full bg-aba px-5 font-bold" to={`/m/${dados.username}`}><ExternalLink size={18} /> {t.perfil.verPagina}</Link>
-            {dados.publico && <Compartilhar titulo={usuario!.nome} caminho={`/m/${dados.username}`} />}
-          </div>
-        )}
-      </Titulo>
+      <Titulo texto={t.perfil.titulo} />
       {falhou && <Falha tentar={recarrega} />}
       {!dados && !falhou && <Carregando />}
       {dados && (
-        <div className="lg:[&>form>button]:w-72">
-          <section className="mb-3 flex flex-wrap items-center justify-between gap-4 rounded-[28px] bg-aba p-5">
-            <div className="flex min-w-0 items-center gap-1">
+        <>
+          <section className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-4 rounded-[28px] bg-aba p-5 sm:p-6">
+            <TrocarFoto foto={usuario!.foto} caminho="/fotos/minha" aoMudar={salvou} />
+            <div className="flex min-w-0 flex-1 basis-40 items-center gap-1">
               <h2 className="min-w-0 text-3xl break-words">{usuario!.nome}</h2>
               <BotaoIcone nome={t.perfil.mudarNome} Icone={Pencil} aoClicar={() => setNome(true)} />
             </div>
-            <TrocarFoto foto={usuario!.foto} caminho="/fotos/minha" aoMudar={salvou} />
+            {dados.username && (
+              <div className="flex flex-wrap gap-2">
+                <Link className={`${estiloPequeno} bg-fundo`} to={`/m/${dados.username}`}><ExternalLink size={17} /> {t.perfil.verPagina}</Link>
+                {dados.publico && <Compartilhar className={`${estiloPequeno} bg-fundo`} titulo={usuario!.nome} caminho={`/m/${dados.username}`} />}
+              </div>
+            )}
           </section>
-          <FormularioMusico
-            completo
-            perfil={dados}
-            botao={t.config.salvar}
-            aoSalvar={salvou}
-          />
-        </div>
+          <FormularioMusico completo perfil={dados} botao={t.config.salvar} aoSalvar={salvou} />
+        </>
       )}
       {nome && (
         <Janela titulo={t.perfil.mudarNome} aoFechar={() => setNome(false)}>
