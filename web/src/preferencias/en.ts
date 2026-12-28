@@ -1,7 +1,6 @@
 import type { Textos } from './pt'
 
 export const en: Textos = {
-  descricao: 'Schedule, finances, songs and new musicians for your band in one app.',
   criarConta: 'Sign up',
   entrar: 'Log in',
   sobre: 'About',

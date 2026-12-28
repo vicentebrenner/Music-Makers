@@ -42,8 +42,7 @@ export function Preferencias({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     raiz.lang = idioma
-    document.querySelector('meta[name=description]')?.setAttribute('content', t.descricao)
-  }, [idioma, t])
+  }, [idioma])
 
   useEffect(() => {
     const segue = () => setSistema({ tema: temaDoSistema(), idioma: idiomaDoSistema() })

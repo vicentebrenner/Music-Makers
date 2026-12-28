@@ -1,5 +1,4 @@
 export const pt = {
-  descricao: 'Agenda, finanças, repertório e novos músicos da sua banda em um só app.',
   criarConta: 'Criar conta',
   entrar: 'Entrar',
   sobre: 'Sobre',
