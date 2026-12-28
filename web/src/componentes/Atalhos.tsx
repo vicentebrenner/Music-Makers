@@ -1,32 +1,40 @@
-import { Moon, Sun } from 'lucide-react'
+import { ChevronDown, Globe, Monitor, Moon, Smartphone, Sun } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { usePreferencias } from '../preferencias/contexto'
-
-const estilo = 'grid size-11 place-items-center rounded-full font-bold transition-colors hover:bg-aba'
+import { Brasil, EstadosUnidos } from './Bandeiras'
+import { Escolha } from './Escolha'
+import { Suspenso } from './Suspenso'
 
 export function Atalhos() {
-  const { tema, idioma, t, escolheTema, escolheIdioma } = usePreferencias()
-  const claro = tema === 'claro'
-  const rotuloTema = claro ? t.usarTemaEscuro : t.usarTemaClaro
-  const outro = idioma === 'en' ? 'PT' : 'EN'
+  const { idioma, temaEscolhido, t, escolheTema, escolheIdioma } = usePreferencias()
+  const botao = useRef<HTMLButtonElement>(null)
+  const [aberto, setAberto] = useState(false)
+  const Aparelho = matchMedia('(pointer: coarse)').matches ? Smartphone : Monitor
 
   return (
-    <div className="flex">
-      <button
-        className={estilo}
-        aria-label={`${outro}: ${t.trocarIdioma}`}
-        title={t.trocarIdioma}
-        onClick={() => escolheIdioma(idioma === 'en' ? 'pt-BR' : 'en')}
-      >
-        {outro}
+    <>
+      <button ref={botao} className="flex min-h-11 shrink-0 items-center gap-0.5 rounded-full px-2.5 transition-colors hover:bg-aba" aria-haspopup="dialog" aria-expanded={aberto} aria-label={t.idiomaETema} title={t.idiomaETema} onClick={() => setAberto(true)}>
+        <Globe size={21} /> <ChevronDown size={15} className="text-suave" />
       </button>
-      <button
-        className={estilo}
-        aria-label={rotuloTema}
-        title={rotuloTema}
-        onClick={() => escolheTema(claro ? 'escuro' : 'claro')}
-      >
-        {claro ? <Moon size={20} /> : <Sun size={20} />}
-      </button>
-    </div>
+      {aberto && (
+        <Suspenso ancora={botao} rotulo={t.idiomaETema} aoFechar={() => setAberto(false)}>
+            <div className="grid gap-4 p-2 md:w-[23rem]">
+              <div>
+                <p className="mb-2 font-semibold">{t.config.idioma}</p>
+                <Escolha rotulo={t.config.idioma} atual={idioma} opcoes={[['pt-BR', 'Português', Brasil], ['en', 'English', EstadosUnidos]]} aoEscolher={escolheIdioma} />
+              </div>
+              <div>
+                <p className="mb-2 font-semibold">{t.config.tema}</p>
+                <Escolha
+                  rotulo={t.config.tema}
+                  atual={temaEscolhido}
+                  opcoes={[['sistema', t.config.sistema, Aparelho], ['claro', t.config.claro, Sun], ['escuro', t.config.escuro, Moon]]}
+                  aoEscolher={escolheTema}
+                />
+              </div>
+            </div>
+        </Suspenso>
+      )}
+    </>
   )
 }

@@ -5,7 +5,8 @@ import { memoria, useBusca } from '../api/useBusca'
 import { CampoData, CampoHora } from '../componentes/DataHora'
 import { Escolha } from '../componentes/Escolha'
 import { estiloLeve } from '../componentes/estilos'
-import { Campo, Formulario, Marca, Opcoes, Texto } from '../componentes/Formulario'
+import { Campo, Formulario, Marca, Texto } from '../componentes/Formulario'
+import { Opcoes } from '../componentes/Opcoes'
 import { Janela } from '../componentes/Janela'
 import { usePreferencias } from '../preferencias/contexto'
 import { chave, somaDias } from './datas'
@@ -62,11 +63,7 @@ export function FormularioEvento({ bandaId, evento, diaInicial, ultimo, aoFechar
         <div className="grid gap-4" hidden={!mais}>
           <Texto rotulo={t.agenda.observacao} name="descricao" maxLength={2000} defaultValue={evento?.descricao ?? ''} />
           {!evento && (
-            <Opcoes rotulo={t.agenda.repete} value={repete} onChange={(e) => setRepete(e.target.value)}>
-              {t.agenda.repeteOpcoes.map((nome, i) => (
-                <option key={nome} value={i}>{nome}</option>
-              ))}
-            </Opcoes>
+            <Opcoes rotulo={t.agenda.repete} valor={repete} aoMudar={setRepete} itens={t.agenda.repeteOpcoes.map((nome, i) => ({ valor: String(i), nome }))} />
           )}
           {repete !== '0' && <CampoData rotulo={t.agenda.ate} name="repeteAte" min={dia} inicial={chave(somaDias(new Date(`${dia}T12:00`), 90))} />}
         </div>
@@ -104,10 +101,5 @@ export function ExcluirEvento({ evento, aoFechar, depois }: { evento: Evento; ao
 
 function Alcance() {
   const { t } = usePreferencias()
-  return (
-    <Opcoes rotulo={t.agenda.alcance} name="alcance" defaultValue="UM">
-      <option value="UM">{t.agenda.soEste}</option>
-      <option value="SEGUINTES">{t.agenda.seguintes}</option>
-    </Opcoes>
-  )
+  return <Opcoes rotulo={t.agenda.alcance} name="alcance" inicial="UM" itens={[{ valor: 'UM', nome: t.agenda.soEste }, { valor: 'SEGUINTES', nome: t.agenda.seguintes }]} />
 }

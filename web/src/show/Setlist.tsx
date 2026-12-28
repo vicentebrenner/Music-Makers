@@ -6,7 +6,7 @@ import { memoria, useBusca } from '../api/useBusca'
 import { Arquivos } from '../componentes/Arquivos'
 import { Erro } from '../componentes/Aviso'
 import { BotaoIcone } from '../componentes/BotaoIcone'
-import { estiloBotao, estiloCampo, estiloLeve } from '../componentes/estilos'
+import { estiloBotao, estiloCaixinha, estiloCampo, estiloLeve } from '../componentes/estilos'
 import { Janela } from '../componentes/Janela'
 import { Ordenavel } from '../componentes/Ordenavel'
 import { usePreferencias } from '../preferencias/contexto'
@@ -130,7 +130,7 @@ function EscolheMusicas({ bandaId, musicas, aoMudar, aoFechar }: EscolheProps) {
               <label className="flex min-h-14 cursor-pointer items-center gap-3">
                 <input
                   type="checkbox"
-                  className="size-5 shrink-0 accent-destaque"
+                  className={estiloCaixinha}
                   checked={dentro}
                   onChange={() => aoMudar(dentro ? musicas.filter((outra) => outra.id !== m.id) : [...musicas, m])}
                 />

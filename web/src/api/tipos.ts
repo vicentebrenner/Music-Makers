@@ -1440,6 +1440,7 @@ export interface components {
             idioma: string;
             pronto: boolean;
             aceitouTermos: boolean;
+            senhaPropria: boolean;
             demonstracao: boolean;
             foto: string;
         };

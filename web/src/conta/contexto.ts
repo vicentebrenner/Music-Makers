@@ -25,8 +25,17 @@ export const pareceLogado = () => {
     return false
   }
 }
-export const lembraConta = (entrou: boolean) => {
+// Continua valendo depois de sair: quem já teve conta aqui vê "Entrar" em vez de "Criar conta"
+export const jaTeveConta = () => {
   try {
+    return localStorage.getItem('ja-entrou') !== null
+  } catch {
+    return false
+  }
+}
+export const lembraConta = (entrou: boolean, demonstracao?: boolean) => {
+  try {
+    if (entrou && !demonstracao) localStorage.setItem('ja-entrou', '1')
     if (entrou) localStorage.setItem('conta', '1')
     else localStorage.removeItem('conta')
   } catch {

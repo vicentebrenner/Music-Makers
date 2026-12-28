@@ -5,7 +5,7 @@ type Props = { Icone: LucideIcon; nome: string; texto?: string; perigo?: boolean
 
 // Cartão curto que leva a outra tela ou abre um pop-up
 export function Opcao({ Icone, nome, texto, perigo, ...acao }: Props) {
-  const className = `flex min-h-20 w-full min-w-0 items-center gap-4 rounded-[28px] p-4 text-left transition-transform duration-300 hover:-translate-y-0.5 ${perigo ? 'bg-erro text-erro-tinta' : 'bg-aba'}`
+  const className = `flex min-h-20 w-full min-w-0 items-center gap-4 rounded-[28px] p-4 text-left transition-[filter] ${perigo ? 'bg-erro text-erro-tinta' : 'bg-aba'} hover:brightness-95 dark:hover:brightness-125`
   const dentro = (
     <>
       <span className={`grid size-12 shrink-0 place-items-center rounded-full ${perigo ? '' : 'bg-fundo'}`}><Icone size={20} /></span>

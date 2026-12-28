@@ -2,16 +2,18 @@ import { useState } from 'react'
 import { api, type PerfilMusico } from '../api/cliente'
 import { CampoVideos } from '../componentes/CampoVideos'
 import { estiloLeve } from '../componentes/estilos'
+import { telefone, TELEFONE } from '../componentes/mascaras'
 import { CidadeEstado } from '../componentes/CidadeEstado'
-import { Campo, Formulario, Marca, Opcoes, Texto } from '../componentes/Formulario'
+import { Campo, Formulario, Marca, Texto } from '../componentes/Formulario'
+import { Opcoes } from '../componentes/Opcoes'
 import { useSessao } from '../conta/contexto'
 import { usePreferencias } from '../preferencias/contexto'
-import { instrumentos, niveis, noIdioma } from './listas'
+import { emItens, instrumentos, niveis, noIdioma } from './listas'
 
 const COMUNS = 9
 // Dentro do cartão cinza, os campos ficam com a cor do fundo da página
 const estiloCartao =
-  'grid min-w-0 content-start gap-4 rounded-[28px] bg-aba p-5 [&_[aria-pressed=false]]:bg-fundo [&_input]:bg-fundo [&_select]:bg-fundo [&_textarea]:bg-fundo'
+  'grid min-w-0 content-start gap-4 rounded-[28px] bg-aba p-5 [&_[aria-pressed=false]]:bg-fundo [&_input]:bg-fundo [&_[aria-haspopup]]:bg-fundo [&_textarea]:bg-fundo'
 
 type Props = { perfil?: PerfilMusico; completo?: boolean; botao: string; aoSalvar: () => Promise<void> | void }
 
@@ -50,11 +52,7 @@ export function FormularioMusico({ perfil, completo, botao, aoSalvar }: Props) {
         <input className="sr-only" tabIndex={-1} aria-hidden="true" required value={escolhidos.join()} onChange={() => {}} />
       </fieldset>
       <CidadeEstado cidade={perfil?.cidade} estado={perfil?.estado} />
-      <Opcoes rotulo={t.perfil.nivel} name="nivelHabilidade" defaultValue={perfil?.nivelHabilidade ?? ''}>
-        {Object.keys(niveis).map((nivel) => (
-          <option key={nivel} value={nivel}>{noIdioma(nivel, niveis, idioma)}</option>
-        ))}
-      </Opcoes>
+      <Opcoes rotulo={t.perfil.nivel} name="nivelHabilidade" inicial={perfil?.nivelHabilidade ?? ''} itens={emItens(niveis, idioma)} />
     </>
   )
 
@@ -87,7 +85,7 @@ export function FormularioMusico({ perfil, completo, botao, aoSalvar }: Props) {
             <Campo rotulo={t.perfil.usuario} dica={`${location.host}/m/...`} name="username" autoCapitalize="none" minLength={3} maxLength={30} required={publica} defaultValue={perfil?.username ?? ''} />
             <Texto rotulo={t.perfil.sobre} placeholder={t.perfil.dicaSobre} name="biografia" rows={4} maxLength={3000} defaultValue={perfil?.biografia ?? ''} />
             <CampoVideos name="linkVideos" inicial={perfil?.linkVideos} />
-            <Campo rotulo={t.perfil.whatsapp} name="whatsapp" type="tel" required={false} maxLength={30} defaultValue={perfil?.whatsapp ?? ''} />
+            <Campo rotulo={t.perfil.whatsapp} name="whatsapp" type="tel" autoComplete="tel-national" placeholder="(51) 99999-0000" mascara={telefone} pattern={TELEFONE} required={false} defaultValue={telefone(perfil?.whatsapp ?? '')} />
             <div>
               <Marca rotulo={t.perfil.mostraWhatsapp} name="mostraWhatsapp" defaultChecked={perfil?.mostraWhatsapp} />
               <Marca rotulo={t.perfil.mostraEmail} name="mostraEmail" defaultChecked={perfil?.mostraEmail} />

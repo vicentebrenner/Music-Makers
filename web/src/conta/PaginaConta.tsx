@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import { Logo } from '../componentes/Logo'
 import { Voltar } from '../componentes/Voltar'
 import { usePreferencias } from '../preferencias/contexto'
 
@@ -12,7 +13,7 @@ export function PaginaConta({ titulo, texto, Icone, passo, voltar, children }: P
     <div className="grid min-h-svh lg:grid-cols-2">
       <title>{`${titulo} | Music Makers`}</title>
       <div className="flex flex-col px-[max(5vw,20px)] py-4">
-        <Link className="self-start py-2 text-xl font-[850] tracking-tight" to="/">Music Makers</Link>
+        <Logo className="self-start" />
         {/* 400 px é o máximo do botão do Google: assim tudo fica com a mesma largura */}
         <main className="surge mx-auto my-auto w-full max-w-[400px] py-10">
           {voltar && <Voltar para="/entrar" nome={t.entrar} />}

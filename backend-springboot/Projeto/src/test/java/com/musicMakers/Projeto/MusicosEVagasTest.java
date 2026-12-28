@@ -143,6 +143,8 @@ class MusicosEVagasTest extends ApiTest {
         assertThat(achadas(filtro + "&nivel=Iniciante")).isEmpty();
         assertThat(achadas(filtro + "&estilo=samba")).isEmpty();
         assertThat(achadas(filtro + "&pagina=1")).isEmpty();
+        // A da própria banda não aparece na busca
+        assertThat(chamar("GET", filtro, gestor, null).exige(200).<List<Integer>>get("$.vagas[*].id")).isEmpty();
     }
 
     private List<Integer> achadas(String caminho) {

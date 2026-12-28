@@ -64,6 +64,7 @@ public class ContaService {
     public void redefinirSenha(NovaSenhaRequest dados) {
         Usuario usuario = links.usar(dados.token(), Tipo.REDEFINIR);
         usuario.setSenha(usuarios.cifrar(dados.novaSenha()));
+        usuario.setSenhaPropria(true);
         usuario.setEmailVerificado(true);
         sessoes.encerrarTodas(usuario.getId());
     }

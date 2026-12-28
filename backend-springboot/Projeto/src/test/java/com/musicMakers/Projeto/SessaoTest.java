@@ -1,5 +1,6 @@
 package com.musicMakers.Projeto;
 
+import com.musicMakers.Projeto.exception.ApiException;
 import com.musicMakers.Projeto.repository.UsuarioRepository;
 import com.musicMakers.Projeto.security.GoogleLogin;
 import org.junit.jupiter.api.Test;
@@ -153,6 +154,30 @@ class SessaoTest extends ApiTest {
         assertThat(entrada.corpo()).contains("GESTOR");
         assertThat(pedir("GET", "/vagas", entrada.token(), null).status()).isEqualTo(200);
         assertThat(pedir("POST", "/sessao/google", null, "{\"credential\": \"novo\"}").status()).isEqualTo(200);
+    }
+
+    @Test
+    void contaDoGoogleCriaSenhaEExcluiSemSaberSenha() {
+        String email = novoEmail();
+        when(googleLogin.verificar("eu")).thenReturn(new GoogleLogin.Pessoa(email.toUpperCase(), "Eu"));
+        when(googleLogin.verificar("outra")).thenReturn(new GoogleLogin.Pessoa(novoEmail(), "Outra"));
+        when(googleLogin.verificar("falsa")).thenThrow(ApiException.naoAutenticado("x"));
+        String entrar = "{\"credential\": \"eu\"}";
+        String token = pedir("POST", "/sessao/google", null, entrar).token();
+        assertThat(pedir("GET", "/sessao", token, null).corpo()).contains("\"senhaPropria\":false");
+
+        String troca = "{\"credential\": %s, \"novaSenha\": \"senha-criada\"}";
+        for (String errada : new String[]{"\"outra\"", "\"falsa\"", "null"}) {
+            assertThat(pedir("PUT", "/conta/senha", token, troca.formatted(errada)).status()).isEqualTo(400);
+        }
+        var criada = pedir("PUT", "/conta/senha", token, troca.formatted("\"eu\""));
+        assertThat(criada.status()).isEqualTo(200);
+        assertThat(pedir("GET", "/sessao", criada.token(), null).corpo()).contains("\"senhaPropria\":true");
+
+        Long id = usuarios.findFirstByEmailIgnoreCase(email).orElseThrow().getId();
+        assertThat(pedir("DELETE", "/usuarios/" + id, criada.token(), "{\"credential\": \"outra\"}").status()).isEqualTo(400);
+        assertThat(pedir("DELETE", "/usuarios/" + id, criada.token(), entrar).status()).isEqualTo(200);
+        assertThat(usuarios.findById(id)).isEmpty();
     }
 
     @Test

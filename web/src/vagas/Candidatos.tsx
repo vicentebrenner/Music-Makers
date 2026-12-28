@@ -5,7 +5,7 @@ import { memoria, useBusca } from '../api/useBusca'
 import { Erro } from '../componentes/Aviso'
 import { Confirma } from '../componentes/Confirma'
 import { estiloBotao, estiloLeve } from '../componentes/estilos'
-import { Inicial } from '../componentes/Inicial'
+import { Foto } from '../componentes/Foto'
 import { instrumentos, lugar, niveis, noIdioma } from '../perfil/listas'
 import { usePreferencias } from '../preferencias/contexto'
 import { Bloquear } from '../publico/Bloquear'
@@ -107,7 +107,7 @@ function Musico({ perfil, combina, children }: { perfil: PerfilPublico; combina:
   return (
     <li className="surge flex flex-col rounded-[28px] bg-aba p-5 sm:p-6">
       <div className="flex items-center gap-4">
-        <Inicial nome={perfil.nome} foto={perfil.foto} />
+        <Foto foto={perfil.foto} />
         <div className="min-w-0 flex-1">
           <h3 className="text-2xl leading-tight font-[850] tracking-tight break-words">
             {perfil.username ? <Link className="underline" to={`/m/${perfil.username}`}>{perfil.nome}</Link> : perfil.nome}

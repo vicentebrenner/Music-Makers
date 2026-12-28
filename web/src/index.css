@@ -51,6 +51,7 @@
   --t-selo: #ffdcdc; --t-selo-tinta: #7a1620;
   --casco: #2b2d33;
   --sombra: 0 30px 50px #0003;
+  --vulto-fundo: #dcdfe6; --vulto: #8d93a1;
 }
 
 [data-tema='escuro'] {
@@ -75,6 +76,7 @@
   --t-selo: #36207a; --t-selo-tinta: #ddd3ff;
   --casco: #3b3b42;
   --sombra: 0 30px 60px #0008;
+  --vulto-fundo: #3a3a41; --vulto: #8f8f9b;
 }
 
 @layer base {
@@ -101,13 +103,42 @@
   button {
     cursor: pointer;
   }
-  html:has(dialog[open]) {
+  #root {
+    min-height: 100svh;
+  }
+  html:has(.janela[open]) {
     overflow: hidden;
   }
   :focus-visible {
     outline: 3px solid #3f8cff;
     outline-offset: 3px;
   }
+}
+
+/* No celular fica a barra do aparelho, que já some sozinha */
+@media (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--tinta) 28%, transparent) content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in srgb, var(--tinta) 48%, transparent);
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--tinta) 35%, transparent) transparent;
+    }
+  }
+}
+
+.caixinha:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
 }
 
 .surge {
@@ -131,6 +162,17 @@
 }
 @keyframes sobe {
   from { opacity: 0; transform: translateY(40px); }
+}
+.suspenso[open] {
+  animation: desce 0.16s ease-out;
+}
+@keyframes desce {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+@media (width < 48rem) {
+  .suspenso[open] {
+    animation: sobe 0.3s cubic-bezier(0.2, 1, 0.3, 1);
+  }
 }
 .toca {
   transform-origin: top;

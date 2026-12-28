@@ -3,6 +3,10 @@ import type { Idioma } from '../preferencias/contexto'
 
 export const reais = (valor: number, idioma: Idioma) => new Intl.NumberFormat(idioma, { style: 'currency', currency: 'BRL' }).format(valor)
 
+// A partir de um milhão não cabe no cartão: R$ 1,25 mi
+export const reaisCurto = (valor: number, idioma: Idioma) =>
+  Math.abs(valor) < 1e6 ? reais(valor, idioma) : new Intl.NumberFormat(idioma, { style: 'currency', currency: 'BRL', notation: 'compact', maximumFractionDigits: 2 }).format(valor)
+
 export const paraCampo = (valor: number, idioma: Idioma) => valor.toFixed(2).replace('.', idioma === 'en' ? '.' : ',')
 
 // Quem digita só números vê o valor se formar a partir dos centavos: 15, 150, 1500 viram 0,15, 1,50, 15,00

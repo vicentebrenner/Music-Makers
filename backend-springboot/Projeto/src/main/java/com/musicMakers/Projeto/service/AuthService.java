@@ -61,8 +61,10 @@ public class AuthService {
             }
             return existente.get();
         }
-        return usuarios.criar(pessoa.nome() == null ? pessoa.email() : pessoa.nome(), pessoa.email(),
+        Usuario novo = usuarios.criar(pessoa.nome() == null ? pessoa.email() : pessoa.nome(), pessoa.email(),
                 passwordEncoder.encode(UUID.randomUUID().toString()), dados.tipoUsuario(), dados.idioma(), true);
+        novo.setSenhaPropria(false);
+        return usuarioRepository.save(novo);
     }
 
     public StatusResponse status(Usuario u) {
@@ -72,6 +74,6 @@ public class AuthService {
                 membro.map(MembroBanda::getGestor).orElse(false),
                 conviteRepository.contarPendentes(u.getId()), u.getIdioma(),
                 membro.isPresent() || perfilRepository.existsByUsuarioIdAndInstrumentosPrincipaisIsNotNullAndCidadeIsNotNull(u.getId()),
-                u.isDemonstracao(), u.aceitouTermos(), u.getFoto());
+                u.isDemonstracao(), u.aceitouTermos(), u.isSenhaPropria(), u.getFoto());
     }
 }

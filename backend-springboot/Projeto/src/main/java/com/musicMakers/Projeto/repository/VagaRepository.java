@@ -28,6 +28,7 @@ public interface VagaRepository extends JpaRepository<Vaga, Long> {
               AND CAST(FUNCTION('sem_acento', COALESCE(v.cidade, '')) AS String) LIKE :cidade
               AND CAST(FUNCTION('sem_acento', COALESCE(b.generoMusical, '')) AS String) LIKE :estilo
               AND NOT EXISTS (SELECT 1 FROM Bloqueio x WHERE x.usuario.id = :eu AND x.banda = b)
+              AND NOT EXISTS (SELECT 1 FROM MembroBanda m WHERE m.usuario.id = :eu AND m.banda = b)
             ORDER BY v.id DESC""")
     Slice<Vaga> procurar(LocalDate hoje, String instrumento, String nivel, String cidade, String estilo, Long eu, Pageable pagina);
 

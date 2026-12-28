@@ -4,7 +4,7 @@ import { memoria, useBusca } from '../api/useBusca'
 import { Carregando } from '../componentes/Carregando'
 import { estiloLeve } from '../componentes/estilos'
 import { Falha } from '../componentes/Falha'
-import { Inicial } from '../componentes/Inicial'
+import { Foto } from '../componentes/Foto'
 import { usePreferencias } from '../preferencias/contexto'
 
 type Bloqueado = { id: number; nome: string; foto: string | null; banda: boolean }
@@ -27,7 +27,7 @@ export function Bloqueados() {
       <ul className="grid grid-cols-1 gap-1">
         {dados?.map(({ id, nome, foto, banda }) => (
           <li key={id} className="flex min-h-14 items-center gap-3">
-            <Inicial nome={nome} foto={foto} className="size-11" />
+            <Foto banda={banda} foto={foto} className="size-11" />
             <span className="min-w-0 flex-1"><b className="block truncate">{nome}</b><span className="text-[15px] text-suave">{banda ? t.config.banda : t.conta.tipos.MUSICO[0]}</span></span>
             <button className={`${estiloLeve} bg-aba`} disabled={ocupado} aria-label={`${t.bloqueio.desbloquear} ${nome}`} onClick={() => void desbloqueia(id)}>{t.bloqueio.desbloquear}</button>
           </li>

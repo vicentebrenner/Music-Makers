@@ -1,10 +1,10 @@
 import { Flag } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { api } from '../api/cliente'
-import { Formulario, Opcoes, Texto } from '../componentes/Formulario'
+import { Formulario, Texto } from '../componentes/Formulario'
+import { Opcoes } from '../componentes/Opcoes'
 import { Janela } from '../componentes/Janela'
 import { usePreferencias } from '../preferencias/contexto'
-import type { Textos } from '../preferencias/pt'
 
 export const estiloDiscreto = 'inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[15px] font-semibold text-suave hover:underline'
 
@@ -32,9 +32,7 @@ export function Denunciar({ tipo, alvo, children }: { tipo: 'MUSICO' | 'BANDA' |
                 }}
               >
                 <p className="text-wrap text-suave">{t.denuncia.texto}</p>
-                <Opcoes rotulo={t.denuncia.motivo} name="motivo" defaultValue="">
-                  {(Object.keys(t.denuncia.motivos) as (keyof Textos['denuncia']['motivos'])[]).map((m) => <option key={m} value={m}>{t.denuncia.motivos[m]}</option>)}
-                </Opcoes>
+                <Opcoes rotulo={t.denuncia.motivo} name="motivo" itens={Object.entries(t.denuncia.motivos).map(([valor, nome]) => ({ valor, nome }))} />
                 <Texto rotulo={t.denuncia.detalhe} name="detalhe" maxLength={500} />
               </Formulario>
             )}

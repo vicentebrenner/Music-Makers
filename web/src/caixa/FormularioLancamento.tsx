@@ -6,7 +6,8 @@ import { memoria, useBusca } from '../api/useBusca'
 import { CampoArquivo } from '../componentes/Arquivos'
 import { CampoData } from '../componentes/DataHora'
 import { Escolha } from '../componentes/Escolha'
-import { Campo, Formulario, Opcoes } from '../componentes/Formulario'
+import { Campo, Formulario } from '../componentes/Formulario'
+import { Opcoes } from '../componentes/Opcoes'
 import { Janela } from '../componentes/Janela'
 import { usePreferencias } from '../preferencias/contexto'
 import { corDaCategoria } from './cores'
@@ -68,11 +69,12 @@ export function FormularioLancamento({ bandaId, lancamento, evento = lancamento?
         />
         <div className="grid grid-cols-2 gap-3">
           <CampoData rotulo={t.agenda.dia} name="dataTransacao" inicial={lancamento?.dataTransacao ?? (evento ? diaDe(evento.inicio) : hoje)} />
-          <Opcoes rotulo={t.caixa.show} name="eventoId" defaultValue={evento?.id ?? 0}>
-            <option value={0}>{t.caixa.nenhum}</option>
-            {evento && <option value={evento.id}>{nome(evento)}</option>}
-            {shows.map((e) => <option key={e.id} value={e.id}>{nome(e)}</option>)}
-          </Opcoes>
+          <Opcoes
+            rotulo={t.caixa.show}
+            name="eventoId"
+            inicial={String(evento?.id ?? 0)}
+            itens={[{ valor: '0', nome: t.caixa.nenhum }, ...[...(evento ? [evento] : []), ...shows].map((e) => ({ valor: String(e.id), nome: nome(e) }))]}
+          />
         </div>
         <Campo rotulo={t.caixa.descricao} name="descricao" required={false} maxLength={255} defaultValue={lancamento?.descricao ?? ''} />
         <fieldset className="min-w-0">

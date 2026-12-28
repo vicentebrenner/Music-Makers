@@ -41,14 +41,16 @@ export function Sobre() {
           <ul className="grid gap-x-3 gap-y-8 sm:grid-cols-2">
             {equipe.map(({ nome, foto, papel, instagram }) => (
               <li key={nome} className="rola">
-                <img
-                  className="aspect-[7/8] w-full rounded-[36px] object-cover transition-[border-radius] duration-500 hover:rounded-[36px_120px]"
-                  src={foto}
-                  alt={nome}
-                  width={560}
-                  height={640}
-                  loading="lazy"
-                />
+                <div className="group">
+                  <img
+                    className="aspect-[7/8] w-full rounded-[36px] object-cover transition-[border-radius] duration-500 group-hover:rounded-[36px_120px]"
+                    src={foto}
+                    alt={nome}
+                    width={560}
+                    height={640}
+                    loading="lazy"
+                  />
+                </div>
                 <b className="mt-4 block text-2xl tracking-tight">{nome}</b>
                 <p className="mt-1 text-wrap">{t.paginaSobre.papeis[papel]}</p>
                 <a className="inline-block py-1 text-suave underline" href={`https://www.instagram.com/${instagram}/`} target="_blank" rel="noreferrer">

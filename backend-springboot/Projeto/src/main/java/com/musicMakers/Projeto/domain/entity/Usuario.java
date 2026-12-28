@@ -23,6 +23,11 @@ public class Usuario {
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String senha;
 
+    // Falso para quem criou a conta pelo Google e nunca escolheu uma senha
+    @JsonIgnore
+    @Column(name = "senha_propria", nullable = false)
+    private boolean senhaPropria = true;
+
     @Column(unique = true)
     private String username;
 

@@ -12,12 +12,12 @@ import { CampoData } from '../componentes/DataHora'
 import { estiloBotao } from '../componentes/estilos'
 import { Excluir } from '../componentes/Excluir'
 import { Falha } from '../componentes/Falha'
-import { Opcoes } from '../componentes/Formulario'
+import { Opcoes } from '../componentes/Opcoes'
 import { Titulo } from '../componentes/Titulo'
 import { Vazio } from '../componentes/Vazio'
 import { usePreferencias } from '../preferencias/contexto'
 import { Categorias } from './Categorias'
-import { baixaCsv, paraCampo, reais } from './dinheiro'
+import { baixaCsv, paraCampo, reais, reaisCurto } from './dinheiro'
 import { Meses } from './Meses'
 import { FormularioLancamento } from './FormularioLancamento'
 
@@ -60,7 +60,7 @@ export function Caixa() {
   const lancar = <button className={estiloBotao} onClick={() => setEditando('novo')}><Plus size={20} /> {t.caixa.lancar}</button>
 
   const quadros: [string, number, string][] = [
-    [t.caixa.saldo, entrou - saiu, 'col-span-2 bg-(--s2) text-(--i2)'],
+    [t.caixa.saldo, entrou - saiu, 'col-span-full bg-(--s2) text-(--i2)'],
     [t.painel.entrou, entrou, 'bg-aba *:last:text-entrada'],
     [t.caixa.saiu, saiu, 'bg-aba *:last:text-erro-tinta'],
     [t.caixa.aReceber, soma('RECEITA', true), 'bg-aba'],
@@ -73,12 +73,12 @@ export function Caixa() {
         {lancar}
       </Titulo>
       {falhou && <Falha tentar={recarrega} />}
-      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-6">
+      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {quadros.map(([nome, valor, estilo]) => (
           <section key={nome} className={`min-w-0 rounded-[28px] p-5 max-sm:px-4 ${estilo}`}>
             <h2 className="text-base !leading-snug !font-semibold !tracking-normal">{nome}</h2>
-            <strong className={`mt-2 block font-[850] tracking-tight ${estilo.startsWith('col') ? 'text-[clamp(1.75rem,4vw,2.5rem)] leading-none' : 'text-[clamp(0.8rem,4.2vw,1.25rem)] whitespace-nowrap lg:text-[clamp(0.95rem,1.45vw,1.25rem)]'}`}>
-              {reais(valor, idioma)}
+            <strong title={reais(valor, idioma)} className={`mt-2 block font-[850] tracking-tight ${estilo.startsWith('col') ? 'text-[clamp(1.75rem,4vw,2.5rem)] leading-none' : 'text-[clamp(0.8rem,4.2vw,1.25rem)] whitespace-nowrap lg:text-[clamp(1rem,1.6vw,1.375rem)]'}`}>
+              {reaisCurto(valor, idioma)}
             </strong>
           </section>
         ))}
@@ -86,19 +86,14 @@ export function Caixa() {
       <div className="mb-6 grid grid-cols-2 items-end gap-3 lg:grid-cols-[1fr_1fr_auto_auto]">
         <Opcoes
           rotulo={t.caixa.periodo}
-          value={periodo}
-          onChange={(e) => {
-            const novo = e.target.value as Periodo
-            setPeriodo(novo)
-            if (novo !== 'datas') setDatas(limites(novo, hoje))
+          valor={periodo}
+          aoMudar={(novo) => {
+            setPeriodo(novo as Periodo)
+            if (novo !== 'datas') setDatas(limites(novo as Periodo, hoje))
           }}
-        >
-          {Object.entries(t.caixa.periodos).map(([valor, nome]) => <option key={valor} value={valor}>{nome}</option>)}
-        </Opcoes>
-        <Opcoes rotulo={t.caixa.categoria} value={escolhida} onChange={(e) => setCategoria(e.target.value)}>
-          <option value="todas">{t.repertorio.todas}</option>
-          {categorias.map((c) => <option key={c}>{c}</option>)}
-        </Opcoes>
+          itens={Object.entries(t.caixa.periodos).map(([valor, nome]) => ({ valor, nome }))}
+        />
+        <Opcoes rotulo={t.caixa.categoria} valor={escolhida} aoMudar={setCategoria} itens={[{ valor: 'todas', nome: t.repertorio.todas }, ...categorias.map((c) => ({ valor: c, nome: c }))]} />
         <button
           aria-pressed={soPendentes}
           className="min-h-13 rounded-2xl bg-aba px-5 font-bold transition-colors aria-pressed:bg-botao aria-pressed:text-botao-tinta"

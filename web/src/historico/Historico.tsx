@@ -3,14 +3,14 @@ import { History } from 'lucide-react'
 import { useState } from 'react'
 import { Navigate } from 'react-router'
 import { agora, diaDe, diaPorExtenso, hora } from '../agenda/datas'
-import { api, type PaginaDoHistorico, type Registro, type TelaDoHistorico } from '../api/cliente'
+import { api, type PaginaDoHistorico, type Registro } from '../api/cliente'
 import { useBanda } from '../banda/contexto'
 import { Carregando } from '../componentes/Carregando'
 import { CampoData } from '../componentes/DataHora'
 import { estiloBotao } from '../componentes/estilos'
 import { Falha } from '../componentes/Falha'
-import { Opcoes } from '../componentes/Formulario'
-import { Inicial } from '../componentes/Inicial'
+import { Opcoes } from '../componentes/Opcoes'
+import { Foto } from '../componentes/Foto'
 import { Titulo } from '../componentes/Titulo'
 import { Vazio } from '../componentes/Vazio'
 import { Voltar } from '../componentes/Voltar'
@@ -50,14 +50,13 @@ export function Historico() {
       <Voltar para="/banda" nome={t.config.banda} />
       <Titulo texto={t.historico.titulo} descricao={t.historico.sobre} />
       <div role="search" className="mb-6 grid grid-cols-2 items-end gap-3 lg:grid-cols-3">
-        <Opcoes rotulo={t.historico.tela} value={filtros.tela || TODOS} onChange={(e) => filtra('tela', e.target.value)}>
-          <option value={TODOS}>{t.repertorio.todas}</option>
-          {(Object.keys(t.historico.telas) as TelaDoHistorico[]).map((tela) => <option key={tela} value={tela}>{t.historico.telas[tela]}</option>)}
-        </Opcoes>
-        <Opcoes rotulo={t.historico.pessoa} value={filtros.pessoa || TODOS} onChange={(e) => filtra('pessoa', e.target.value)}>
-          <option value={TODOS}>{t.vagas.todos}</option>
-          {pessoas.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}
-        </Opcoes>
+        <Opcoes rotulo={t.historico.tela} valor={filtros.tela || TODOS} aoMudar={(tela) => filtra('tela', tela)} itens={[{ valor: TODOS, nome: t.repertorio.todas }, ...Object.entries(t.historico.telas).map(([valor, nome]) => ({ valor, nome }))]} />
+        <Opcoes
+          rotulo={t.historico.pessoa}
+          valor={filtros.pessoa || TODOS}
+          aoMudar={(pessoa) => filtra('pessoa', pessoa)}
+          itens={[{ valor: TODOS, nome: t.vagas.todos }, ...pessoas.map((p) => ({ valor: String(p.id), nome: p.nome, icone: <Foto foto={p.foto} className="size-7" /> }))]}
+        />
         <div className="max-lg:col-span-full">
           <CampoData opcional rotulo={t.agenda.dia} aoMudar={(dia) => setFiltros({ ...filtros, dia })} />
         </div>
@@ -86,7 +85,7 @@ function Linha({ registro: r }: { registro: Registro }) {
   const { t, idioma } = usePreferencias()
   return (
     <li className="flex items-start gap-3 border-t-2 border-fundo py-4 first:border-0 sm:gap-4">
-      <Inicial nome={r.pessoa?.nome ?? '?'} foto={r.pessoa?.foto} className="size-10" />
+      <Foto foto={r.pessoa?.foto} className="size-10" />
       <div className="min-w-0 flex-1">
         <p className="break-words">
           <b>{r.pessoa?.nome ?? t.historico.contaExcluida}</b>{' '}

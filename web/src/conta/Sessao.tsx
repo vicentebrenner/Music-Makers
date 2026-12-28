@@ -15,7 +15,7 @@ export function Sessao({ children }: { children: ReactNode }) {
 
   const entra = (novo: Usuario) => {
     entrou.current = true
-    lembraConta(true)
+    lembraConta(true, novo.demonstracao)
     setUsuario(novo)
   }
 

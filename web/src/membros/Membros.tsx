@@ -10,7 +10,7 @@ import { estiloBotao, estiloCampo, estiloLeve } from '../componentes/estilos'
 import { Excluir } from '../componentes/Excluir'
 import { Falha } from '../componentes/Falha'
 import { Campo, Formulario, Marca } from '../componentes/Formulario'
-import { Inicial } from '../componentes/Inicial'
+import { Foto } from '../componentes/Foto'
 import { Janela } from '../componentes/Janela'
 import { useSessao } from '../conta/contexto'
 import { usePreferencias } from '../preferencias/contexto'
@@ -38,7 +38,7 @@ export function Membros() {
       <ul className="grid grid-cols-1 gap-3">
         {dados?.map((m) => (
           <li key={m.id} className="surge flex items-center gap-4 rounded-[28px] bg-aba p-5">
-            <Inicial nome={m.nome} foto={m.foto} className="size-12 text-lg max-[359px]:hidden" />
+            <Foto foto={m.foto} className="size-12 max-[359px]:hidden" />
             <div className="min-w-0 flex-1">
               <h2 className="text-xl !leading-tight break-words">{m.nome}{m.eu && <span className="text-suave"> ({t.membros.voce})</span>}</h2>
               <p className="truncate text-suave">{m.funcao || t.membros.semFuncao}</p>
@@ -157,7 +157,7 @@ function Convidar({ banda, aoFechar }: { banda: Banda; aoFechar: () => void }) {
       <ul className="grid grid-cols-1 gap-1">
         {dados?.map(({ id, nome, username }) => (
           <li key={id} className="flex min-h-14 items-center gap-3">
-            <Inicial nome={nome} />
+            <Foto />
             <span className="min-w-0 flex-1 truncate"><b>{nome}</b>{username && <span className="text-suave"> @{username}</span>}</span>
             {enviados.includes(id) ? (
               <span className="font-semibold text-suave">{t.membros.convidado}</span>

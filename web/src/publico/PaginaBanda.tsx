@@ -4,7 +4,7 @@ import { diaPorExtenso, hora } from '../agenda/datas'
 import type { BandaPublica } from '../api/cliente'
 import { useBusca } from '../api/useBusca'
 import { Compartilhar } from '../componentes/Compartilhar'
-import { Inicial } from '../componentes/Inicial'
+import { Foto } from '../componentes/Foto'
 import { lugar } from '../perfil/listas'
 import { usePreferencias } from '../preferencias/contexto'
 import { Bloquear } from './Bloquear'
@@ -25,7 +25,7 @@ export function PaginaBanda() {
       {b && (
         <>
           <title>{`${b.nome} | Music Makers`}</title>
-          <Capa nome={b.nome} foto={b.foto} linhas={[[b.generoMusical, lugar(b)].filter(Boolean).join(' · ')]}>
+          <Capa banda nome={b.nome} foto={b.foto} linhas={[[b.generoMusical, lugar(b)].filter(Boolean).join(' · ')]}>
             {chamar && <a className={estiloChamar} href={chamar} target="_blank" rel="noreferrer"><Send size={20} /> {t.publico.chamar}</a>}
             {b.publica && <Compartilhar className="bg-black/10 dark:bg-white/15" titulo={b.nome} caminho={`/b/${endereco}`} />}
           </Capa>
@@ -47,7 +47,7 @@ export function PaginaBanda() {
               <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {b.integrantes.map((i, n) => (
                   <li key={n} className="flex min-w-0 items-center gap-3">
-                    <Inicial nome={i.nome} foto={i.foto} />
+                    <Foto foto={i.foto} />
                     <div className="min-w-0">
                     <b className="block truncate text-xl tracking-tight">{i.username ? <Link className="underline" to={`/m/${i.username}`}>{i.nome}</Link> : i.nome}</b>
                     {i.funcao && <span className="block truncate opacity-80">{i.funcao}</span>}

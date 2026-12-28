@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react'
 import { useState } from 'react'
-import { Inicial } from '../componentes/Inicial'
+import { Foto } from '../componentes/Foto'
 import { instrumentos as nomesInstrumentos, noIdioma } from '../perfil/listas'
 import { usePreferencias } from '../preferencias/contexto'
 
@@ -85,7 +85,7 @@ export function Mapa() {
                 aria-label={`${m.nome}, ${m.cidade}, ${nota(m)}%`}
                 onClick={() => setEscolhido(i)}
               >
-                <Inicial nome={m.nome} className="size-9 border-3 border-white text-sm shadow-lg transition-transform group-hover:scale-110 group-aria-pressed:scale-130" />
+                <Foto className="size-9 border-3 border-white shadow-lg transition-transform group-hover:scale-110 group-aria-pressed:scale-130" />
               </button>
             )
           })}

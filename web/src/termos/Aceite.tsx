@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { api } from '../api/cliente'
+import { estiloCaixinha } from '../componentes/estilos'
 import { Formulario } from '../componentes/Formulario'
 import { useSessao } from '../conta/contexto'
 import { PaginaConta } from '../conta/PaginaConta'
@@ -10,7 +11,7 @@ export function MarcaTermos() {
   const { t } = usePreferencias()
   return (
     <label className="flex min-h-11 items-center gap-3">
-      <input type="checkbox" required className="size-5 shrink-0 accent-destaque" />
+      <input type="checkbox" required className={estiloCaixinha} />
       <span className="text-wrap">{t.termos.li} <Link className="font-bold underline" to="/termos" target="_blank">{t.termos.osTermos}</Link></span>
     </label>
   )

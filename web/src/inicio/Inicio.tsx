@@ -1,6 +1,5 @@
 import './inicio.css'
 import { useState, type CSSProperties, type ReactNode } from 'react'
-import { Atalhos } from '../componentes/Atalhos'
 import { BotaoLink } from '../componentes/Botao'
 import { BotaoDemo } from '../conta/BotaoDemo'
 import { Chamada, Rodape, Topo } from '../componentes/Moldura'
@@ -107,12 +106,15 @@ function ParaQuem() {
         {t.inicio.passos[perfil].map(([titulo, texto], i) => (
           <li
             key={perfil + i}
-            className="surge flex min-h-48 flex-col rounded-[28px] p-5 transition-[border-radius] duration-400 hover:rounded-tl-[80px] hover:rounded-br-[80px] md:min-h-56 md:rounded-[36px] md:p-6"
-            style={{ ...cores(i + 1), '--n': i } as CSSProperties}
+            className="surge group grid"
+            style={{ '--n': i } as CSSProperties}
           >
-            <span className="mb-auto text-5xl leading-none font-[850] tracking-tighter opacity-40 md:text-6xl">{i + 1}</span>
-            <b className="mt-6 mb-2 text-xl leading-tight tracking-tight md:text-2xl">{titulo}</b>
-            {texto}
+            {/* Só o desenho muda de forma: a área do mouse fica fixa, senão ele "sairia" pela borda */}
+            <div className="flex min-h-48 flex-col rounded-[28px] p-5 transition-[border-radius] duration-400 group-hover:rounded-tl-[80px] group-hover:rounded-br-[80px] md:min-h-56 md:rounded-[36px] md:p-6" style={cores(i + 1)}>
+              <span className="mb-auto text-5xl leading-none font-[850] tracking-tighter opacity-40 md:text-6xl">{i + 1}</span>
+              <b className="mt-6 mb-2 text-xl leading-tight tracking-tight md:text-2xl">{titulo}</b>
+              {texto}
+            </div>
           </li>
         ))}
       </ol>
@@ -125,11 +127,7 @@ export function Inicio() {
   return (
     <>
       <title>{`Music Makers | ${t.inicio.titulo}`}</title>
-      <Topo>
-        <a className="hidden py-2.5 font-semibold md:block" href="#app">{t.inicio.menuApp}</a>
-        <a className="hidden py-2.5 font-semibold md:block" href="#quem">{t.inicio.menuQuem}</a>
-        <Atalhos />
-      </Topo>
+      <Topo />
       <Abertura />
       <Recursos />
       <ParaQuem />

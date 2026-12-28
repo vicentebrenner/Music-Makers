@@ -5,8 +5,9 @@ import { api, type Vaga } from '../api/cliente'
 import { Carregando } from '../componentes/Carregando'
 import { estiloBotao } from '../componentes/estilos'
 import { Falha } from '../componentes/Falha'
-import { Campo, Opcoes } from '../componentes/Formulario'
-import { instrumentos, niveis, noIdioma } from '../perfil/listas'
+import { Campo } from '../componentes/Formulario'
+import { Opcoes } from '../componentes/Opcoes'
+import { emItens, instrumentos, niveis } from '../perfil/listas'
 import { Vazio } from '../componentes/Vazio'
 import { usePreferencias } from '../preferencias/contexto'
 import { AvisaVagas } from './AvisaVagas'
@@ -38,10 +39,7 @@ export function Procurar() {
   const filtrado = Object.values(filtros).some(Boolean)
 
   const lista = (nome: 'instrumento' | 'nivel', rotulo: string, todos: string, opcoes: Record<string, string>) => (
-    <Opcoes rotulo={rotulo} value={campos[nome] || TODOS} onChange={(e) => setCampos({ ...campos, [nome]: e.target.value === TODOS ? '' : e.target.value })}>
-      <option value={TODOS}>{todos}</option>
-      {Object.keys(opcoes).map((o) => <option key={o} value={o}>{noIdioma(o, opcoes, idioma)}</option>)}
-    </Opcoes>
+    <Opcoes rotulo={rotulo} valor={campos[nome] || TODOS} aoMudar={(novo) => setCampos({ ...campos, [nome]: novo === TODOS ? '' : novo })} itens={[{ valor: TODOS, nome: todos }, ...emItens(opcoes, idioma)]} />
   )
 
   return (

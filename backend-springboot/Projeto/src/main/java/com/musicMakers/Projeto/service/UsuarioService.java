@@ -1,12 +1,14 @@
 package com.musicMakers.Projeto.service;
 
 import com.musicMakers.Projeto.domain.dto.AlterarSenhaRequest;
+import com.musicMakers.Projeto.domain.dto.ExcluirContaRequest;
 import com.musicMakers.Projeto.domain.dto.UsuarioResumo;
 import com.musicMakers.Projeto.domain.entity.Usuario;
 import com.musicMakers.Projeto.exception.ApiException;
 import com.musicMakers.Projeto.repository.MembroBandaRepository;
 import com.musicMakers.Projeto.repository.UsuarioRepository;
 import com.musicMakers.Projeto.security.AutorizacaoService;
+import com.musicMakers.Projeto.security.GoogleLogin;
 import com.musicMakers.Projeto.security.LimiteTentativas;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -27,6 +29,7 @@ public class UsuarioService {
     private final AutorizacaoService autorizacao;
     private final SessaoService sessoes;
     private final LimiteTentativas limite;
+    private final GoogleLogin google;
     private final JdbcTemplate banco;
 
     public List<UsuarioResumo> buscarMusicos(String termo) {
@@ -55,8 +58,9 @@ public class UsuarioService {
 
     @Transactional
     public void alterarSenha(Long id, AlterarSenhaRequest dados) {
-        Usuario usuario = confirmarSenha(id, dados.senhaAtual(), "Senha atual incorreta.");
+        Usuario usuario = confirmarDono(id, dados.senhaAtual(), dados.credential(), "Senha atual incorreta.");
         usuario.setSenha(cifrar(dados.novaSenha()));
+        usuario.setSenhaPropria(true);
         sessoes.encerrarTodas(id);
     }
 
@@ -67,12 +71,12 @@ public class UsuarioService {
     }
 
     @Transactional
-    public void excluir(Long id, String senha) {
+    public void excluir(Long id, ExcluirContaRequest dados) {
         autorizacao.exigirProprioUsuario(id);
         String email = buscar(id).getEmail();
         limite.verificar(email, "excluir" + id);
         try {
-            confirmarSenha(id, senha, "Senha incorreta.");
+            confirmarDono(id, dados.senha(), dados.credential(), "Senha incorreta.");
         } catch (ApiException e) {
             limite.registrar(email, "excluir" + id);
             throw e;
@@ -85,11 +89,25 @@ public class UsuarioService {
         usuarioRepository.excluir(id);
     }
 
-    private Usuario confirmarSenha(Long id, String senha, String erro) {
+    // Quem entra pelo Google pode não ter senha: vale entrar de novo por lá, com o mesmo e-mail
+    private Usuario confirmarDono(Long id, String senha, String credential, String erro) {
         autorizacao.exigirProprioUsuario(id);
         Usuario usuario = buscar(id);
-        if (!passwordEncoder.matches(senha, usuario.getSenha())) throw ApiException.invalido(erro);
+        if (credential != null) {
+            if (!ehDoGoogle(usuario, credential)) throw ApiException.invalido("Use a conta do Google com o mesmo e-mail desta conta.");
+        } else if (senha == null || !passwordEncoder.matches(senha, usuario.getSenha())) {
+            throw ApiException.invalido(erro);
+        }
         return usuario;
+    }
+
+    // Aqui um 401 encerraria a sessão no site
+    private boolean ehDoGoogle(Usuario usuario, String credential) {
+        try {
+            return usuario.getEmail().equalsIgnoreCase(google.verificar(credential).email());
+        } catch (ApiException e) {
+            return false;
+        }
     }
 
     private Usuario buscar(Long id) {

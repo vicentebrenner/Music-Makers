@@ -36,6 +36,6 @@ public class UsuarioController {
 
     @DeleteMapping("/{id}")
     public void excluir(@PathVariable Long id, @Valid @RequestBody ExcluirContaRequest dados) {
-        usuarioService.excluir(id, dados.senha());
+        usuarioService.excluir(id, dados);
     }
 }

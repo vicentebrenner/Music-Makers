@@ -1,5 +1,5 @@
 export const estiloBotao =
-  'inline-flex min-h-12 items-center gap-2 rounded-full bg-botao px-6 font-bold whitespace-nowrap text-botao-tinta transition-[border-radius,translate,background-color] duration-300 hover:-translate-y-0.5 hover:rounded-2xl'
+  'inline-flex min-h-12 items-center gap-2 rounded-full bg-botao px-6 font-bold whitespace-nowrap text-botao-tinta transition-colors hover:bg-[color-mix(in_srgb,var(--botao),#fff_12%)]'
 
 // Botão secundário. A cor do fundo depende de onde ele está
 export const estiloLeve =
@@ -9,3 +9,5 @@ export const estiloIcone = 'grid size-11 shrink-0 place-items-center rounded-ful
 
 export const estiloCampo =
   'h-13 w-full rounded-2xl border-2 border-transparent bg-aba px-4 text-base transition-colors outline-none focus:border-tinta group-data-tentou/form:invalid:border-erro-tinta'
+
+export const estiloCaixinha = 'caixinha size-6 shrink-0 cursor-pointer appearance-none rounded-lg border-2 border-suave bg-fundo transition-colors checked:border-destaque checked:bg-destaque'

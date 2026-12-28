@@ -5,7 +5,7 @@ import { api, ErroApi } from '../api/cliente'
 import { memoria } from '../api/useBusca'
 import { Excluir } from '../componentes/Excluir'
 import { Campo, Formulario } from '../componentes/Formulario'
-import { Inicial } from '../componentes/Inicial'
+import { Foto } from '../componentes/Foto'
 import { Janela } from '../componentes/Janela'
 import { Opcao } from '../componentes/Opcao'
 import { Salvo } from '../componentes/Salvo'
@@ -51,9 +51,9 @@ export function Banda() {
         <div className="grid grid-cols-1 gap-3">
           <section className="rounded-[28px] bg-(--s2) p-6 text-(--i2)">
             {gestor ? (
-              <TrocarFoto nome={banda.nome} foto={banda.foto} caminho={`/fotos/banda/${banda.id}`} aoMudar={salvou} className="bg-white/15" />
+              <TrocarFoto banda foto={banda.foto} caminho={`/fotos/banda/${banda.id}`} aoMudar={salvou} className="bg-white/15" />
             ) : (
-              <Inicial nome={banda.nome} foto={banda.foto} className="size-20 text-4xl" />
+              <Foto banda foto={banda.foto} className="size-20" />
             )}
             <h2 className="mt-5 text-3xl break-words">{banda.nome}</h2>
             <p className="mt-3 break-words opacity-80">{[banda.generoMusical, lugar(banda)].filter(Boolean).join(' · ')}</p>

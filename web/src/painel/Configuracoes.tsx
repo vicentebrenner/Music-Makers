@@ -1,7 +1,8 @@
-import { Ban, Bell, CalendarDays, Download, KeyRound, LogOut, ScrollText, UserX } from 'lucide-react'
+import { Ban, Bell, CalendarDays, Check, Download, KeyRound, LogOut, ScrollText, UserX } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { api, ErroApi } from '../api/cliente'
+import { Erro } from '../componentes/Aviso'
 import { Confirma } from '../componentes/Confirma'
 import { Escolha } from '../componentes/Escolha'
 import { estiloBotao, estiloLeve } from '../componentes/estilos'
@@ -10,6 +11,7 @@ import { Janela } from '../componentes/Janela'
 import { Opcao } from '../componentes/Opcao'
 import { Salvo } from '../componentes/Salvo'
 import { Titulo } from '../componentes/Titulo'
+import { EntrarComGoogle } from '../conta/BotaoGoogle'
 import { useSessao } from '../conta/contexto'
 import { usePreferencias } from '../preferencias/contexto'
 import { Bloqueados } from './Bloqueados'
@@ -25,13 +27,34 @@ const Cartao = ({ titulo, texto, children }: { titulo: string; texto: string; ch
   </section>
 )
 
+type ProvaProps = { rotulo: string; temSenha: boolean; credential?: string; aoConfirmar: (credential: string) => void }
+
+// A senha ou, para quem não tem ou não lembra, entrar de novo pelo Google
+function ProvaDono({ rotulo, temSenha, credential, aoConfirmar }: ProvaProps) {
+  const { t } = usePreferencias()
+  if (credential) return <p role="status" className="flex items-center gap-2 font-semibold text-entrada"><Check size={20} /> {t.config.confirmado}</p>
+  return (
+    <>
+      {temSenha && <Campo rotulo={rotulo} name="senha" type="password" autoComplete="current-password" />}
+      <EntrarComGoogle envia={async (nova) => aoConfirmar(nova)} semGoogle={!temSenha && <Erro texto={t.formulario.semConexao} />}>
+        <p className="text-[15px] text-wrap text-suave">{temSenha && `${t.config.semSenha} `}{t.config.confirmeGoogle}</p>
+      </EntrarComGoogle>
+    </>
+  )
+}
+
 export function Configuracoes() {
   const { t, temaEscolhido, idiomaEscolhido, escolheTema, escolheIdioma } = usePreferencias()
   const { usuario, atualiza, sai } = useSessao()
   const [salvos, setSalvos] = useState(0)
   const [janela, setJanela] = useState<'notificacoes' | 'calendario' | 'senha' | 'dados' | 'bloqueados' | 'sair' | 'excluir'>()
-  const fecha = () => setJanela(undefined)
+  const [credential, setCredential] = useState<string>()
+  const fecha = () => {
+    setJanela(undefined)
+    setCredential(undefined)
+  }
   if (!usuario) return null
+  const nomeSenha = usuario.senhaPropria ? t.config.trocarSenha : t.config.criarSenha
 
   return (
     <>
@@ -45,7 +68,7 @@ export function Configuracoes() {
         </Cartao>
         <Opcao Icone={Bell} nome={t.config.notificacoes} texto={t.config.notificacoesResumo} aoClicar={() => setJanela('notificacoes')} />
         <Opcao Icone={CalendarDays} nome={t.config.calendario} texto={t.config.calendarioResumo} aoClicar={() => setJanela('calendario')} />
-        <Opcao Icone={KeyRound} nome={t.config.trocarSenha} texto={t.config.senhaResumo} aoClicar={() => setJanela('senha')} />
+        <Opcao Icone={KeyRound} nome={nomeSenha} texto={usuario.senhaPropria ? t.config.senhaResumo : t.config.criarSenhaResumo} aoClicar={() => setJanela('senha')} />
         <Opcao Icone={Download} nome={t.config.dados} texto={t.config.dadosResumo} aoClicar={() => setJanela('dados')} />
         <Opcao Icone={Ban} nome={t.bloqueio.lista} texto={t.bloqueio.listaResumo} aoClicar={() => setJanela('bloqueados')} />
         <Opcao Icone={ScrollText} nome={t.termos.titulo} texto={t.termos.regras} para="/termos" />
@@ -71,19 +94,20 @@ export function Configuracoes() {
         </Janela>
       )}
       {janela === 'senha' && (
-        <Janela titulo={t.config.trocarSenha} aoFechar={fecha}>
+        <Janela titulo={nomeSenha} aoFechar={fecha}>
           <p className="mb-5 text-wrap text-suave">{t.config.senhaTexto}</p>
           <Formulario
-            botao={t.config.trocarSenha}
-            enviar={async ({ senhaAtual, novaSenha, confirma }) => {
+            botao={nomeSenha}
+            enviar={async ({ senha, novaSenha, confirma }) => {
               if (novaSenha !== confirma) throw new ErroApi(0, t.conta.senhasDiferentes)
-              await api('PUT', '/conta/senha', { senhaAtual, novaSenha })
+              await api('PUT', '/conta/senha', { senhaAtual: senha, credential, novaSenha })
+              await atualiza()
               void religaNotificacoes()
               setSalvos((n) => n + 1)
               fecha()
             }}
           >
-            <Campo rotulo={t.config.senhaAtual} name="senhaAtual" type="password" autoComplete="current-password" />
+            <ProvaDono rotulo={t.config.senhaAtual} temSenha={usuario.senhaPropria} credential={credential} aoConfirmar={setCredential} />
             <Campo rotulo={t.conta.novaSenha} dica={t.conta.dicaSenha} name="novaSenha" type="password" autoComplete="new-password" minLength={8} maxLength={72} />
             <Campo rotulo={t.conta.confirmaSenha} name="confirma" type="password" autoComplete="new-password" maxLength={72} />
           </Formulario>
@@ -111,11 +135,11 @@ export function Configuracoes() {
             perigo
             botao={t.config.excluirDeVez}
             enviar={async ({ senha }) => {
-              await api('DELETE', `/usuarios/${usuario.id}`, { senha })
+              await api('DELETE', `/usuarios/${usuario.id}`, { senha, credential })
               await atualiza()
             }}
           >
-            <Campo rotulo={t.conta.senha} name="senha" type="password" autoComplete="current-password" />
+            <ProvaDono rotulo={t.conta.senha} temSenha={usuario.senhaPropria} credential={credential} aoConfirmar={setCredential} />
           </Formulario>
         </Janela>
       )}

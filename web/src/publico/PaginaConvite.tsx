@@ -5,7 +5,7 @@ import { memoria, useBusca } from '../api/useBusca'
 import { BotaoLink } from '../componentes/Botao'
 import { estiloBotao, estiloLeve } from '../componentes/estilos'
 import { Formulario } from '../componentes/Formulario'
-import { Inicial } from '../componentes/Inicial'
+import { Foto } from '../componentes/Foto'
 import { useSessao } from '../conta/contexto'
 import { esqueceVolta, guardaVolta } from '../conta/volta'
 import { lugar } from '../perfil/listas'
@@ -36,7 +36,7 @@ export function PaginaConvite() {
       {c && usuario !== undefined && (
         <section className="surge mx-auto mt-[4svh] grid max-w-xl justify-items-center gap-5 rounded-secao bg-aba px-6 py-12 text-center">
           <title>{`${c.banda} | Music Makers`}</title>
-          <Inicial nome={c.banda} foto={c.foto} className="size-28 text-5xl" />
+          <Foto banda foto={c.foto} className="size-28" />
           <div>
             <h1 className="text-[clamp(2.25rem,6vw,3.5rem)] break-words">{c.banda}</h1>
             <p className="mt-2 text-suave">{[c.generoMusical, lugar(c)].filter(Boolean).join(' · ')}</p>

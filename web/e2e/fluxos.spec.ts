@@ -7,6 +7,11 @@ const semFalhasDeAcessibilidade = async (page: Page) => {
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([])
 }
 
+const escolhe = async (page: Page, campo: string, opcao: string) => {
+  await page.getByRole('button', { name: new RegExp(`^${campo}: `) }).click()
+  await page.getByRole('option', { name: opcao, exact: true }).click()
+}
+
 // O show da demonstração é daqui a 6 dias. No fim do mês, ele cai no mês seguinte
 const mostraFestival = async (page: Page) => {
   const mes = (dias: number) => new Date(Date.now() + dias * 86_400_000).toLocaleDateString('sv', { timeZone: 'America/Sao_Paulo' }).slice(0, 7)
@@ -126,7 +131,7 @@ test.describe('sem conta', () => {
     const janela = page.getByRole('dialog')
     await janela.getByRole('button', { name: 'Enviar denúncia' }).click()
     expect(corpo).toBe('')
-    await janela.getByLabel('Motivo').selectOption('Golpe ou propaganda')
+    await escolhe(page, 'Motivo', 'Golpe ou propaganda')
     await semFalhasDeAcessibilidade(page)
     await janela.getByRole('button', { name: 'Enviar denúncia' }).click()
     await expect(janela.getByText('Recebemos a sua denúncia')).toBeVisible()
@@ -165,7 +170,7 @@ test.describe('sem conta', () => {
       let aceitou = false
       await page.route('**/api/**', (rota) => rota.fulfill({ json: [] }))
       await page.route('**/api/avisos', (rota) => rota.fulfill({ json: { naoLidos: 0, avisos: [] } }))
-      await page.route('**/api/sessao', (rota) => rota.fulfill({ json: { ...conta, aceitouTermos: aceitou } }))
+      await page.route('**/api/sessao', (rota) => rota.fulfill({ json: { ...conta, aceitouTermos: aceitou, senhaPropria: true } }))
       await page.route('**/api/conta/termos', (rota) => {
         aceitou = true
         return rota.fulfill({ status: 200 })
@@ -176,6 +181,38 @@ test.describe('sem conta', () => {
       await page.getByRole('checkbox').check()
       await page.getByRole('button', { name: 'Continuar' }).click()
       await expect(page.getByRole('heading', { name: 'Configurações' })).toBeVisible()
+    })
+
+    test('conta do Google cria senha e se exclui sem ter uma', async ({ page }) => {
+      const corpos: string[] = []
+      await page.route('**/api/**', (rota) => rota.fulfill({ json: [] }))
+      await page.route('**/api/avisos', (rota) => rota.fulfill({ json: { naoLidos: 0, avisos: [] } }))
+      await page.route('**/api/sessao', (rota) => rota.fulfill({ json: { ...conta, aceitouTermos: true, senhaPropria: false } }))
+      await page.route(/\/api\/(conta\/senha|usuarios\/1)$/, (rota) => {
+        corpos.push(rota.request().postData()!)
+        return rota.fulfill({ status: 200 })
+      })
+      // No lugar do botão do Google, um que responde na hora
+      await page.route('https://accounts.google.com/gsi/client', (rota) => rota.fulfill({
+        contentType: 'text/javascript',
+        body: `let volta; window.google = { accounts: { id: { initialize: (o) => { volta = o.callback }, renderButton: (lugar) => {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Google de teste'; b.onclick = () => volta({ credential: 'prova' }); lugar.append(b) } } } }`,
+      }))
+      await page.goto('/configuracoes')
+      await page.getByRole('button', { name: /^Criar senha/ }).click()
+      const janela = page.getByRole('dialog')
+      await expect(janela.getByLabel('Senha atual')).toHaveCount(0)
+      await janela.getByRole('button', { name: 'Google de teste' }).click()
+      await janela.getByLabel('Nova senha', { exact: true }).fill('senha-de-teste')
+      await janela.getByLabel('Repita a senha nova').fill('senha-de-teste')
+      await semFalhasDeAcessibilidade(page)
+      await janela.getByRole('button', { name: 'Criar senha' }).click()
+      await expect(janela).toBeHidden()
+      await page.getByRole('button', { name: 'Excluir minha conta' }).click()
+      await janela.getByRole('button', { name: 'Google de teste' }).click()
+      await janela.getByRole('button', { name: 'Excluir de vez' }).click()
+      await expect.poll(() => corpos.length).toBe(2)
+      expect(corpos.map((c) => JSON.parse(c))).toEqual([{ credential: 'prova', novaSenha: 'senha-de-teste' }, { credential: 'prova' }])
     })
 
     test('bloqueia uma página e desfaz nas configurações', async ({ page }) => {
@@ -338,12 +375,12 @@ test('histórico mostra quem mexeu e filtra por tela e pessoa', async ({ page })
   await expect(page.getByText(/85,90 → R\$\s95,90/)).toBeVisible()
   await expect(page.getByText('Entrou: Paradise City')).toBeVisible()
   await semFalhasDeAcessibilidade(page)
-  await page.getByLabel('Tela').selectOption('Repertório')
+  await escolhe(page, 'Tela', 'Repertório')
   await expect(linhas).toHaveCount(2)
-  await page.getByLabel('Pessoa').selectOption('Téo Martins')
+  await escolhe(page, 'Pessoa', 'Téo Martins')
   await expect(linhas).toHaveCount(1)
   await expect(linhas).toContainText('November Rain')
-  await page.getByLabel('Tela').selectOption('Caixa')
+  await escolhe(page, 'Tela', 'Caixa')
   await expect(page.getByText('Nada com esse filtro.')).toBeVisible()
 })
 
@@ -366,15 +403,48 @@ test('modo palco passa as músicas e volta com o botão do navegador', async ({ 
 test('cidade sugere pela lista e já preenche o estado', async ({ page }) => {
   await page.goto('/perfil')
   const cidade = page.getByLabel('Cidade', { exact: true })
+  const estado = page.getByRole('button', { name: /^Estado: / })
+  await estado.click()
+  await page.getByRole('combobox', { name: 'Buscar' }).fill('parana')
+  await expect(page.getByRole('option')).toHaveCount(1)
+  await semFalhasDeAcessibilidade(page)
+  await page.keyboard.press('Enter')
+  await expect(estado).toHaveText('PR')
+  await expect(cidade).toHaveValue('')
+  await cidade.fill('sao leop')
+  await expect(page.getByRole('option')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Salvar' }).last().click()
+  await expect(page.getByText('Escolha uma cidade da lista')).toBeVisible()
+  await escolhe(page, 'Estado', 'Rio Grande do Sul RS')
   await cidade.fill('sao leop')
   await page.getByRole('option', { name: 'São Leopoldo RS' }).click()
   await expect(cidade).toHaveValue('São Leopoldo')
-  await expect(page.getByLabel('Estado')).toHaveValue('RS')
+  await expect(estado).toHaveText('RS')
   await cidade.fill('santa mari')
   await semFalhasDeAcessibilidade(page)
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('Enter')
   await expect(cidade).toHaveValue(/^Santa Mari/)
+  const whatsapp = page.getByLabel('WhatsApp (opcional)')
+  await whatsapp.fill('tel 5199')
+  await expect(whatsapp).toHaveValue('(51) 99')
+  await page.getByRole('button', { name: 'Salvar' }).last().click()
+  await expect(page.getByText('O número está incompleto')).toBeVisible()
+})
+
+test('lista abre pelo teclado e fecha sem mudar nada', async ({ page }) => {
+  await page.goto('/caixa')
+  const periodo = page.getByRole('button', { name: /^Período: / })
+  await periodo.press('Enter')
+  await expect(page.getByRole('listbox', { name: 'Período' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('listbox')).toBeHidden()
+  await expect(periodo).toBeFocused()
+  await expect(periodo).toHaveText('Este mês')
+  await periodo.press('Enter')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  await expect(periodo).toHaveText('Mês passado')
 })
 
 test('janela abre o calendário e fecha ao clicar fora', async ({ page }) => {
@@ -385,6 +455,10 @@ test('janela abre o calendário e fecha ao clicar fora', async ({ page }) => {
   await semFalhasDeAcessibilidade(page)
   await page.getByRole('dialog', { name: 'Dia' }).getByRole('button', { name: /, 15 de/ }).click()
   await expect(lancar.getByRole('button', { name: /^Dia: 15\// })).toBeVisible()
+  await lancar.getByRole('button', { name: /^Dia/ }).click()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog', { name: 'Dia' })).toBeHidden()
+  await expect(lancar).toBeVisible()
   await page.mouse.click(5, 5)
   await expect(lancar).toBeHidden()
 })

@@ -6,7 +6,7 @@ import { Presenca } from '../agenda/Presenca'
 import type { Painel } from '../api/cliente'
 import { useBusca } from '../api/useBusca'
 import { useBanda } from '../banda/contexto'
-import { reais } from '../caixa/dinheiro'
+import { reais, reaisCurto } from '../caixa/dinheiro'
 import { BotaoLink } from '../componentes/Botao'
 import { Carregando } from '../componentes/Carregando'
 import { Falha } from '../componentes/Falha'
@@ -20,7 +20,7 @@ type BlocoProps = { cor: number; titulo: string; valor: ReactNode; children?: Re
 
 function Bloco({ cor, titulo, valor, children, largo, para }: BlocoProps) {
   const props = {
-    className: `surge flex min-h-36 flex-col justify-between gap-5 rounded-[28px] p-5 flex-1 sm:min-h-44 sm:rounded-[32px] sm:p-6 transition-[background-color,color,translate] duration-300 ${largo ? 'basis-72' : 'basis-36'}`,
+    className: `surge flex min-h-36 flex-col justify-between gap-5 rounded-[28px] p-5 flex-1 sm:min-h-44 sm:rounded-[32px] sm:p-6 transition-[background-color,color,filter] duration-300 ${largo ? 'basis-72' : 'basis-36'}`,
     style: { background: `var(--s${cor})`, color: `var(--i${cor})`, '--n': cor } as CSSProperties,
   }
   const dentro = (
@@ -32,7 +32,7 @@ function Bloco({ cor, titulo, valor, children, largo, para }: BlocoProps) {
       </div>
     </>
   )
-  return para ? <Link to={para} {...props} className={`${props.className} hover:-translate-y-1`}>{dentro}</Link> : <section {...props}>{dentro}</section>
+  return para ? <Link to={para} {...props} className={`${props.className} hover:brightness-95 dark:hover:brightness-125`}>{dentro}</Link> : <section {...props}>{dentro}</section>
 }
 
 export function Resumo() {
@@ -89,7 +89,7 @@ export function Resumo() {
           )}
           <div className="flex flex-wrap gap-3 empty:hidden">
             {caixa && (
-              <Bloco cor={2} largo para="/caixa" titulo={`${t.painel.saldo} ${mes}`} valor={reais(caixa.entradas - caixa.saidas, idioma)}>
+              <Bloco cor={2} largo para="/caixa" titulo={`${t.painel.saldo} ${mes}`} valor={reaisCurto(caixa.entradas - caixa.saidas, idioma)}>
                 {t.painel.entrou} {reais(caixa.entradas, idioma)}, {t.painel.saiu} {reais(caixa.saidas, idioma)}
                 {caixa.pendentes > 0 && `. ${t.painel.pendentes}: ${caixa.pendentes}`}
               </Bloco>

@@ -1,4 +1,4 @@
-import { Check, ChevronDown, ExternalLink, Music, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ChevronDown, ExternalLink, Music, Pencil, Plus, Trash2 } from 'lucide-react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { enviaDaMusica } from '../api/arquivos'
@@ -13,8 +13,11 @@ import { Escolha } from '../componentes/Escolha'
 import { estiloBotao, estiloCampo, estiloIcone } from '../componentes/estilos'
 import { Excluir } from '../componentes/Excluir'
 import { Falha } from '../componentes/Falha'
-import { Campo, Formulario, Opcoes } from '../componentes/Formulario'
+import { Campo, Formulario } from '../componentes/Formulario'
 import { Janela } from '../componentes/Janela'
+import { Lista } from '../componentes/Lista'
+import { duracao, inteiro } from '../componentes/mascaras'
+import { Opcoes } from '../componentes/Opcoes'
 import { Titulo } from '../componentes/Titulo'
 import { Vazio } from '../componentes/Vazio'
 import { usePreferencias } from '../preferencias/contexto'
@@ -70,6 +73,7 @@ export function Repertorio() {
 }
 
 const cores: Record<StatusMusica, string> = { NOVA: 'bg-fundo', EM_ESTUDO: 'bg-(--t-selo) text-(--t-selo-tinta)', PRONTA: 'bg-entrada text-fundo' }
+const bolinhas: Record<StatusMusica, string> = { NOVA: 'bg-suave', EM_ESTUDO: 'bg-destaque', PRONTA: 'bg-entrada' }
 
 function Cartao({ musica, aoEditar, aoExcluir }: { musica: Musica; aoEditar: () => void; aoExcluir: () => void }) {
   const { t } = usePreferencias()
@@ -99,28 +103,27 @@ function Cartao({ musica, aoEditar, aoExcluir }: { musica: Musica; aoEditar: () 
 
 function Situacao({ musica }: { musica: Musica }) {
   const { t } = usePreferencias()
+  const botao = useRef<HTMLButtonElement>(null)
   const [aberta, setAberta] = useState(false)
   const muda = async (status: StatusMusica) => {
-    setAberta(false)
     if (status === musica.status) return
     await tenta(api('PUT', `/musicas/${musica.id}`, { status }))
     void memoria.invalidateQueries()
   }
   return (
     <>
-      <button className={`flex min-h-11 items-center gap-1.5 rounded-full pr-3 pl-4 font-bold ${cores[musica.status]}`} aria-label={`${t.repertorio.situacao}: ${musica.nome}, ${t.repertorio.situacoes[musica.status]}`} onClick={() => setAberta(true)}>
+      <button ref={botao} aria-haspopup="listbox" aria-expanded={aberta} className={`flex min-h-11 items-center gap-1.5 rounded-full pr-3 pl-4 font-bold ${cores[musica.status]}`} aria-label={`${t.repertorio.situacao}: ${musica.nome}, ${t.repertorio.situacoes[musica.status]}`} onClick={() => setAberta(true)}>
         {t.repertorio.situacoes[musica.status]} <ChevronDown size={16} />
       </button>
       {aberta && (
-        <Janela titulo={musica.nome} aoFechar={() => setAberta(false)}>
-          <div className="grid gap-2 rounded-[28px] bg-aba p-2">
-            {situacoes.map((s) => (
-              <button key={s} aria-pressed={s === musica.status} className={`flex min-h-14 items-center justify-between rounded-3xl px-5 text-left text-lg font-bold ${cores[s]}`} onClick={() => muda(s)}>
-                {t.repertorio.situacoes[s]} {s === musica.status && <Check size={20} />}
-              </button>
-            ))}
-          </div>
-        </Janela>
+        <Lista
+          ancora={botao}
+          rotulo={t.repertorio.situacao}
+          atual={musica.status}
+          itens={situacoes.map((s) => ({ valor: s, nome: t.repertorio.situacoes[s], icone: <i className={`size-3.5 rounded-full ${bolinhas[s]}`} /> }))}
+          aoEscolher={(s) => void muda(s as StatusMusica)}
+          aoFechar={() => setAberta(false)}
+        />
       )}
     </>
   )
@@ -185,9 +188,9 @@ function FormularioMusica({ bandaId, musica, aoFechar }: { bandaId: number; musi
       <Formulario
         botao={t.agenda.salvar}
         enviar={async ({ tipo, instrumento, arquivo, ...dados }) => {
-          const duracao = leTempo(dados.duracao)
-          if (duracao === undefined) throw new ErroApi(0, t.repertorio.duracaoErrada)
-          const corpo = { ...dados, duracao, bpm: Number(dados.bpm) }
+          const segundos = leTempo(dados.duracao)
+          if (segundos === undefined) throw new ErroApi(0, t.repertorio.duracaoErrada)
+          const corpo = { ...dados, duracao: segundos, bpm: Number(dados.bpm) }
           const nova = await (salva ? api<Musica>('PUT', `/musicas/${salva.id}`, corpo) : api<Musica>('POST', `/musicas/banda/${bandaId}`, corpo))
           setSalva(nova)
           try {
@@ -213,13 +216,11 @@ function FormularioMusica({ bandaId, musica, aoFechar }: { bandaId: number; musi
           aoEscolher={preenche}
         />
         <Campo rotulo={t.repertorio.artista} {...liga('origem')} required={false} maxLength={100} />
-        <Opcoes rotulo={t.repertorio.situacao} name="status" defaultValue={musica?.status ?? 'NOVA'}>
-          {situacoes.map((s) => <option key={s} value={s}>{t.repertorio.situacoes[s]}</option>)}
-        </Opcoes>
+        <Opcoes rotulo={t.repertorio.situacao} name="status" inicial={musica?.status ?? 'NOVA'} itens={situacoes.map((s) => ({ valor: s, nome: t.repertorio.situacoes[s] }))} />
         <div className="grid grid-cols-3 gap-3">
           <Campo rotulo={t.repertorio.tom} name="tom" required={false} maxLength={10} placeholder="Am" defaultValue={musica?.tom ?? ''} />
-          <Campo rotulo="BPM" {...liga('bpm')} required={false} type="number" inputMode="numeric" min={0} max={400} placeholder="120" />
-          <Campo rotulo={t.repertorio.duracao} {...liga('duracao')} required={false} maxLength={8} placeholder="3:35" />
+          <Campo rotulo="BPM" {...liga('bpm')} required={false} inputMode="numeric" mascara={inteiro(400)} placeholder="120" />
+          <Campo rotulo={t.repertorio.duracao} {...liga('duracao')} required={false} inputMode="numeric" mascara={duracao} placeholder="3:35" />
         </div>
         <Campo rotulo={t.repertorio.link} dica={t.repertorio.dicaLink} {...liga('link')} required={false} maxLength={500} inputMode="url" placeholder="https://" />
         {!musica && <CampoArquivo rotulo={t.repertorio.anexo} required={false} onChange={(e) => setTemArquivo(!!e.target.files?.length)} />}

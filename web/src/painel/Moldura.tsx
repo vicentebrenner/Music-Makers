@@ -1,18 +1,18 @@
-import { CalendarDays, CircleUserRound, Ellipsis, Home, LogOut, Megaphone, Music, Settings, Users, Wallet } from 'lucide-react'
+import { CalendarDays, Ellipsis, Home, Megaphone, Music, Settings, Users, Wallet } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
+import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import type { MinhaBanda, Modulo } from '../api/cliente'
 import { useBusca } from '../api/useBusca'
 import { Avisos, Sino } from '../avisos/Avisos'
 import { useAvisos } from '../avisos/useAvisos'
 import type { ValorBanda } from '../banda/contexto'
 import { SeletorBanda } from '../banda/SeletorBanda'
-import { BotaoIcone } from '../componentes/BotaoIcone'
 import { Carregando } from '../componentes/Carregando'
-import { Confirma } from '../componentes/Confirma'
 import { Falha } from '../componentes/Falha'
-import { Inicial } from '../componentes/Inicial'
+import { Foto } from '../componentes/Foto'
+import { estiloIcone as estiloRedondo } from '../componentes/estilos'
 import { Janela } from '../componentes/Janela'
+import { Logo } from '../componentes/Logo'
 import { AvisoDemo } from '../conta/BotaoDemo'
 import { SemInternet } from '../componentes/SemInternet'
 import { useSessao } from '../conta/contexto'
@@ -22,7 +22,7 @@ const modulos: Record<string, Modulo | undefined> = { '/repertorio': 'repertorio
 
 export function MolduraPainel() {
   const { t } = usePreferencias()
-  const { usuario, sai } = useSessao()
+  const { usuario } = useSessao()
   const { pathname } = useLocation()
   const vai = useNavigate()
   const { dados: bandas, falhou, recarrega } = useBusca<MinhaBanda[]>(usuario ? '/bandas' : null)
@@ -34,7 +34,7 @@ export function MolduraPainel() {
     if (banda) localStorage.setItem('banda', String(banda.banda.id))
   }, [banda])
   const avisos = useAvisos(usuario?.pronto ?? false)
-  const [janela, setJanela] = useState<'avisos' | 'mais' | 'sair'>()
+  const [janela, setJanela] = useState<'avisos' | 'mais'>()
   if (!usuario) return null
   // Sem banda nem perfil ainda dá para sair ou excluir a conta
   if (!usuario.pronto && pathname !== '/configuracoes') return <Navigate to="/comeco" replace />
@@ -57,15 +57,15 @@ export function MolduraPainel() {
     ...(valor.pode('financeiro') ? [{ para: '/caixa', nome: t.caixa.titulo, Icone: Wallet }] : []),
     { para: '/vagas', nome: t.vagas.titulo, Icone: Megaphone },
     ...(banda ? [{ para: '/banda', nome: t.config.banda, Icone: Users }] : []),
-    { para: '/perfil', nome: t.perfil.titulo, Icone: CircleUserRound },
-    { para: '/configuracoes', nome: t.painel.configuracoes, Icone: Settings },
   ]
   const modulo = modulos[pathname]
   // O menu depende da banda: antes dela, os itens entrariam aos poucos
   const pronto = bandas !== undefined || falhou
   // No celular cabem quatro na barra; o resto fica em "Mais"
   const resto = itens.slice(4)
+  const doMais = [...resto.map((i) => i.para), '/perfil', '/configuracoes']
   const sino = <Sino naoLidos={avisos?.naoLidos ?? 0} aoAbrir={() => setJanela('avisos')} />
+  const estiloMais = 'flex min-h-14 items-center gap-4 rounded-full px-5 text-lg font-bold aria-[current=page]:bg-aba'
   const estiloAba = 'group grid min-h-16 min-w-0 flex-1 place-content-center justify-items-center gap-0.5 text-[12px] font-semibold text-suave aria-[current=page]:text-tinta'
   const estiloIcone = 'rounded-full px-4 py-1 transition-colors group-aria-[current=page]:bg-aba'
 
@@ -73,7 +73,7 @@ export function MolduraPainel() {
     <div className="min-h-svh md:grid md:grid-cols-[260px_1fr]">
       <aside className="sticky top-0 flex h-svh flex-col p-5 max-md:hidden">
         <div className="flex items-center justify-between gap-2">
-          <Link className="px-4 py-2 text-xl font-[850] tracking-tight" to="/">Music Makers</Link>
+          <Logo />
           {sino}
         </div>
         <div className="mt-5 grid"><SeletorBanda {...valor} /></div>
@@ -89,16 +89,18 @@ export function MolduraPainel() {
             </NavLink>
           ))}
         </nav>
-        <div className="mt-auto flex items-center gap-2 rounded-3xl bg-aba p-2">
-          <Inicial nome={usuario.nome} foto={usuario.foto} className="size-9 text-base" />
-          <b className="min-w-0 flex-1 truncate text-[15px]" title={usuario.nome}>{usuario.nome}</b>
-          <BotaoIcone nome={t.painel.sair} Icone={LogOut} aoClicar={() => setJanela('sair')} />
+        <div className="mt-auto flex items-center gap-1 rounded-full bg-aba p-1.5">
+          <NavLink to="/perfil" className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full pr-3 pl-1 transition-colors hover:bg-fundo aria-[current=page]:bg-fundo" title={t.perfil.titulo}>
+            <Foto foto={usuario.foto} className="size-9" />
+            <b className="min-w-0 truncate text-[15px]">{usuario.nome}</b>
+          </NavLink>
+          <NavLink to="/configuracoes" className={`${estiloRedondo} aria-[current=page]:bg-fundo`} title={t.painel.configuracoes} aria-label={t.painel.configuracoes}><Settings size={20} /></NavLink>
         </div>
       </aside>
 
       <main className="mx-auto w-full max-w-[1100px] px-4 pt-4 pb-32 md:px-10 md:py-10">
         <div className="mb-5 flex items-center gap-2 md:hidden">
-          <div className="grid min-w-0 flex-1">{banda ? <SeletorBanda {...valor} /> : <b className="px-2 text-lg font-[850] tracking-tight">Music Makers</b>}</div>
+          <div className="grid min-w-0 flex-1">{banda ? <SeletorBanda {...valor} /> : <Logo />}</div>
           {sino}
         </div>
         <AvisoDemo />
@@ -119,22 +121,23 @@ export function MolduraPainel() {
             {nome}
           </NavLink>
         ))}
-        <button className={`${estiloAba} ${pronto ? '' : 'invisible'}`} aria-current={resto.some((i) => pathname.startsWith(i.para)) ? 'page' : undefined} onClick={() => setJanela('mais')}>
+        <button className={`${estiloAba} ${pronto ? '' : 'invisible'}`} aria-current={doMais.some((para) => pathname.startsWith(para)) ? 'page' : undefined} onClick={() => setJanela('mais')}>
           <span className={estiloIcone}><Ellipsis size={22} /></span>
           {t.painel.mais}
         </button>
       </nav>
 
       {janela === 'avisos' && <Avisos avisos={avisos?.avisos ?? []} escolheBanda={(id) => bandas?.some((b) => b.banda.id === id) && valor.escolhe(id)} aoFechar={() => setJanela(undefined)} />}
-      {janela === 'sair' && <Confirma titulo={t.painel.sairTitulo} texto={t.painel.sairTexto} botao={t.painel.sair} enviar={sai} aoFechar={() => setJanela(undefined)} />}
       {janela === 'mais' && (
         <Janela titulo={t.painel.mais} aoFechar={() => setJanela(undefined)}>
           <nav className="grid gap-1">
             {resto.map(({ para, nome, Icone }) => (
-              <NavLink key={para} to={para} className="flex min-h-14 items-center gap-4 rounded-full px-5 text-lg font-bold aria-[current=page]:bg-aba" onClick={() => setJanela(undefined)}>
+              <NavLink key={para} to={para} className={estiloMais} onClick={() => setJanela(undefined)}>
                 <Icone size={22} /> {nome}
               </NavLink>
             ))}
+            <NavLink to="/perfil" className={estiloMais} onClick={() => setJanela(undefined)}><Foto foto={usuario.foto} className="-mx-1.5 size-9" /> {t.perfil.titulo}</NavLink>
+            <NavLink to="/configuracoes" className={estiloMais} onClick={() => setJanela(undefined)}><Settings size={22} /> {t.painel.configuracoes}</NavLink>
           </nav>
         </Janela>
       )}

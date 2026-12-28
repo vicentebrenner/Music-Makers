@@ -3,12 +3,13 @@ import { useState, type ComponentProps } from 'react'
 import { abreArquivo, enviaArquivo, enviaDaMusica, TODOS } from '../api/arquivos'
 import { ErroApi, type Arquivo } from '../api/cliente'
 import { memoria } from '../api/useBusca'
-import { instrumentos, noIdioma } from '../perfil/listas'
+import { emItens, instrumentos, noIdioma } from '../perfil/listas'
 import { usePreferencias } from '../preferencias/contexto'
 import { Erro } from './Aviso'
 import { BotaoIcone } from './BotaoIcone'
 import { Excluir } from './Excluir'
-import { Campo, Formulario, Opcoes } from './Formulario'
+import { Campo, Formulario } from './Formulario'
+import { Opcoes } from './Opcoes'
 import { Janela } from './Janela'
 
 const estilo = 'flex min-h-11 max-w-full items-center gap-2 rounded-full px-4 text-[15px] font-semibold'
@@ -18,15 +19,8 @@ export function TipoArquivo() {
   const { t, idioma } = usePreferencias()
   return (
     <div className="grid grid-cols-2 gap-3">
-      <Opcoes rotulo={t.agenda.tipo} name="tipo" defaultValue="PARTITURA">
-        {(['PARTITURA', 'CIFRA', 'TABLATURA', 'LETRA'] as const).map((tipo) => (
-          <option key={tipo} value={tipo}>{t.arquivos.tipos[tipo]}</option>
-        ))}
-      </Opcoes>
-      <Opcoes rotulo={t.arquivos.paraQuem} name="instrumento" defaultValue={TODOS}>
-        <option value={TODOS}>{t.arquivos.todos}</option>
-        {Object.keys(instrumentos).map((nome) => <option key={nome} value={nome}>{noIdioma(nome, instrumentos, idioma)}</option>)}
-      </Opcoes>
+      <Opcoes rotulo={t.agenda.tipo} name="tipo" inicial="PARTITURA" itens={(['PARTITURA', 'CIFRA', 'TABLATURA', 'LETRA'] as const).map((tipo) => ({ valor: tipo, nome: t.arquivos.tipos[tipo] }))} />
+      <Opcoes rotulo={t.arquivos.paraQuem} name="instrumento" inicial={TODOS} itens={[{ valor: TODOS, nome: t.arquivos.todos }, ...emItens(instrumentos, idioma)]} />
     </div>
   )
 }

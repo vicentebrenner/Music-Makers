@@ -1,9 +1,9 @@
-import { ChevronDown, Eye, EyeOff, LoaderCircle } from 'lucide-react'
+import { Eye, EyeOff, LoaderCircle } from 'lucide-react'
 import { useId, useState, type ComponentProps, type ReactNode, type SubmitEvent } from 'react'
 import { ErroApi } from '../api/cliente'
 import { usePreferencias } from '../preferencias/contexto'
 import { Erro } from './Aviso'
-import { estiloBotao, estiloCampo } from './estilos'
+import { estiloBotao, estiloCaixinha, estiloCampo } from './estilos'
 
 type FormularioProps = {
   botao: string
@@ -21,11 +21,13 @@ export function Formulario({ botao, perigo, enviar, children, limpa }: Formulari
 
   // A validação do navegador fala o idioma dele, não o escolhido no site
   const problema = (form: HTMLFormElement) => {
-    const campo = form.querySelector<HTMLInputElement | HTMLSelectElement>('input:invalid, select:invalid')
+    const campo = form.querySelector<HTMLInputElement>('input:invalid')
     if (!campo) return ''
     campo.focus()
     if (campo.validity.valueMissing) return t.formulario.vazio
+    if (campo.validity.customError) return campo.validationMessage
     if (campo.type === 'email') return t.formulario.email
+    if (campo.type === 'tel') return t.formulario.telefone
     return campo.type === 'password' ? t.formulario.senhaCurta : t.formulario.invalido
   }
 
@@ -60,26 +62,9 @@ export function Formulario({ botao, perigo, enviar, children, limpa }: Formulari
   )
 }
 
-type OpcoesProps = ComponentProps<'select'> & { rotulo: string }
+type CampoProps = ComponentProps<'input'> & { rotulo: string; dica?: string; mascara?: (texto: string) => string }
 
-export function Opcoes({ rotulo, children, ...props }: OpcoesProps) {
-  return (
-    <label className="block font-semibold">
-      <span className="mb-1.5 block">{rotulo}</span>
-      <span className="relative block">
-        <select required className={`${estiloCampo} appearance-none pr-10 font-medium`} {...props}>
-          <option value="" disabled />
-          {children}
-        </select>
-        <ChevronDown size={18} className="pointer-events-none absolute inset-y-0 right-4 my-auto text-suave" />
-      </span>
-    </label>
-  )
-}
-
-type CampoProps = ComponentProps<'input'> & { rotulo: string; dica?: string }
-
-export function Campo({ rotulo, dica, type = 'text', className = '', ...props }: CampoProps) {
+export function Campo({ rotulo, dica, type = 'text', className = '', mascara, onChange, ...props }: CampoProps) {
   const { t } = usePreferencias()
   const id = useId()
   const [visivel, setVisivel] = useState(false)
@@ -98,6 +83,11 @@ export function Campo({ rotulo, dica, type = 'text', className = '', ...props }:
           required
           aria-describedby={dica && `${id}-dica`}
           className={`${estiloCampo} ${senha ? 'pr-13' : ''} ${className}`}
+          onChange={(e) => {
+            const pronto = mascara?.(e.target.value) ?? e.target.value
+            if (pronto !== e.target.value) e.target.value = pronto
+            onChange?.(e)
+          }}
           {...props}
         />
         {senha && (
@@ -133,7 +123,7 @@ export function Texto({ rotulo, ...props }: ComponentProps<'textarea'> & { rotul
 export function Marca({ rotulo, ...props }: ComponentProps<'input'> & { rotulo: string }) {
   return (
     <label className="flex min-h-11 items-center gap-3 font-semibold">
-      <input type="checkbox" className="size-5 accent-destaque" {...props} />
+      <input type="checkbox" className={estiloCaixinha} {...props} />
       {rotulo}
     </label>
   )

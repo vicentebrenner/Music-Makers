@@ -6,7 +6,7 @@ import { Erro } from './Aviso'
 import { BotaoIcone } from './BotaoIcone'
 import { Excluir } from './Excluir'
 import { estiloLeve } from './estilos'
-import { Inicial } from './Inicial'
+import { Foto } from './Foto'
 
 const LADO = 512
 
@@ -23,9 +23,9 @@ async function corta(arquivo: File) {
   return new Promise<Blob>((pronto, falhou) => tela.toBlob((foto) => (foto ? pronto(foto) : falhou(new Error('Sem imagem'))), 'image/jpeg', 0.85))
 }
 
-type Props = { nome: string; foto?: string | null; caminho: string; aoMudar: () => Promise<void> | void; className?: string }
+type Props = { banda?: boolean; foto?: string | null; caminho: string; aoMudar: () => Promise<void> | void; className?: string }
 
-export function TrocarFoto({ nome, foto, caminho, aoMudar, className = 'bg-fundo' }: Props) {
+export function TrocarFoto({ banda, foto, caminho, aoMudar, className = 'bg-fundo' }: Props) {
   const { t } = usePreferencias()
   const [enviando, setEnviando] = useState(false)
   const [tirando, setTirando] = useState(false)
@@ -50,7 +50,7 @@ export function TrocarFoto({ nome, foto, caminho, aoMudar, className = 'bg-fundo
   return (
     <div>
       <div className="flex flex-wrap items-center gap-4">
-        <Inicial nome={nome} foto={foto} className="size-20 text-4xl" />
+        <Foto banda={banda} foto={foto} className="size-20" />
         <div className="flex items-center gap-1">
           <label className={`${estiloLeve} cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-[#3f8cff] ${className}`}>
             {enviando ? <LoaderCircle size={18} className="animate-spin" /> : <Camera size={18} />} {foto ? t.foto.trocar : t.foto.colocar}

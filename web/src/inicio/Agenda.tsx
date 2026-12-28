@@ -5,7 +5,7 @@ import { cores } from '../agenda/estilos'
 import { Mes } from '../agenda/Mes'
 import type { Evento, Resposta } from '../api/cliente'
 import { estiloLeve } from '../componentes/estilos'
-import { Inicial } from '../componentes/Inicial'
+import { Foto } from '../componentes/Foto'
 import { usePreferencias } from '../preferencias/contexto'
 
 const banda = ['Lia', 'Teo', 'Nina', 'Caio', 'Bia']
@@ -78,7 +78,7 @@ export function Agenda() {
               ))}
             </div>
             <div className="mt-4 flex items-center gap-3" aria-live="polite">
-              <span className="flex -space-x-2">{banda.slice(0, vao).map((nome) => <Inicial key={nome} nome={nome} className="size-9 border-2 border-fundo text-sm" />)}</span>
+              <span className="flex -space-x-2">{banda.slice(0, vao).map((nome) => <Foto key={nome} className="size-9 border-2 border-fundo" />)}</span>
               {vao} {t.agenda.de} {banda.length} {t.agenda.confirmados}
             </div>
           </div>

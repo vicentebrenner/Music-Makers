@@ -2,10 +2,10 @@ import { Check } from 'lucide-react'
 import { useState } from 'react'
 import { api, ErroApi, type DadosCache, type Evento } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
-import { leValor, paraCampo, reais, reparte } from '../caixa/dinheiro'
+import { leValor, mascara, paraCampo, reais, reparte } from '../caixa/dinheiro'
 import { FormularioLancamento } from '../caixa/FormularioLancamento'
 import { Erro } from '../componentes/Aviso'
-import { estiloBotao, estiloCampo, estiloLeve } from '../componentes/estilos'
+import { estiloBotao, estiloCaixinha, estiloCampo, estiloLeve } from '../componentes/estilos'
 import { Campo, Formulario } from '../componentes/Formulario'
 import { Janela } from '../componentes/Janela'
 import { usePreferencias } from '../preferencias/contexto'
@@ -106,8 +106,8 @@ function Dividir({ caminho, dados, aoFechar }: { caminho: string; dados: DadosCa
       >
         <Campo
           rotulo={t.show.quanto}
-          inputMode="decimal"
-          maxLength={16}
+          inputMode="numeric"
+          mascara={(texto) => mascara(texto, idioma)}
           value={total}
           onChange={(e) => {
             setTotal(e.target.value)
@@ -123,7 +123,7 @@ function Dividir({ caminho, dados, aoFechar }: { caminho: string; dados: DadosCa
                 <label className="flex min-w-0 flex-1 items-center gap-3 font-semibold">
                   <input
                     type="checkbox"
-                    className="size-5 shrink-0 accent-destaque"
+                    className={estiloCaixinha}
                     checked={participa}
                     onChange={() => setValores(divide(leValor(total), participa ? dentro.filter((id) => id !== usuarioId) : [...dentro, usuarioId]))}
                   />
@@ -132,11 +132,10 @@ function Dividir({ caminho, dados, aoFechar }: { caminho: string; dados: DadosCa
                 {participa && (
                   <input
                     aria-label={`${t.caixa.valor}: ${nome}`}
-                    inputMode="decimal"
-                    maxLength={16}
+                    inputMode="numeric"
                     className={`${estiloCampo} !w-32 text-right tabular-nums`}
                     value={valores[usuarioId]}
-                    onChange={(e) => setValores({ ...valores, [usuarioId]: e.target.value })}
+                    onChange={(e) => setValores({ ...valores, [usuarioId]: mascara(e.target.value, idioma) })}
                   />
                 )}
               </li>

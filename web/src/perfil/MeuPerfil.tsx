@@ -46,7 +46,7 @@ export function MeuPerfil() {
               <h2 className="min-w-0 text-3xl break-words">{usuario!.nome}</h2>
               <BotaoIcone nome={t.perfil.mudarNome} Icone={Pencil} aoClicar={() => setNome(true)} />
             </div>
-            <TrocarFoto nome={usuario!.nome} foto={usuario!.foto} caminho="/fotos/minha" aoMudar={salvou} />
+            <TrocarFoto foto={usuario!.foto} caminho="/fotos/minha" aoMudar={salvou} />
           </section>
           <FormularioMusico
             completo
