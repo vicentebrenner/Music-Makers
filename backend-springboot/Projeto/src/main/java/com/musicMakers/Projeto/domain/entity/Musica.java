@@ -29,5 +29,6 @@ public class Musica {
     private Integer duracao; // em segundos
     private String link;
     private String capa; // código do Deezer
+    private String letra; // com os acordes na linha de cima
     private String status; // NOVA, EM_ESTUDO, PRONTA
 }

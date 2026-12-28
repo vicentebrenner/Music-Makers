@@ -10,8 +10,9 @@ import { Player } from '../componentes/Player'
 import { useSessao } from '../conta/contexto'
 import { usePreferencias } from '../preferencias/contexto'
 import { tempo } from '../repertorio/tempo'
+import { Letra } from './Letra'
 
-const PARTES = ['TOM', 'BATIDA', 'DURACAO', 'CIFRA', 'PLAYER', 'RELOGIO', 'SEGUIR'] as const
+const PARTES = ['TOM', 'BATIDA', 'DURACAO', 'LETRA', 'CIFRA', 'PLAYER', 'RELOGIO', 'SEGUIR'] as const
 type Parte = (typeof PARTES)[number]
 
 // Sem isto a tela do celular apaga no meio da música
@@ -61,7 +62,7 @@ function Relogio({ inicio }: { inicio: string }) {
 export function Palco({ musicas, inicio, aoFechar }: { musicas: Musica[]; inicio: string; aoFechar: () => void }) {
   const { t } = usePreferencias()
   const janela = useRef<HTMLDialogElement>(null)
-  const toque = useRef(0)
+  const toque = useRef([0, 0])
   const [posicao, setPosicao] = useState(0)
   const [editando, setEditando] = useState(false)
   const [mostra, muda] = useEscondidos()
@@ -79,7 +80,26 @@ export function Palco({ musicas, inicio, aoFechar }: { musicas: Musica[]; inicio
   const naBarra = (e: SyntheticEvent) => editando || (e.target as HTMLElement).matches('input')
 
   const dados: [Parte, string, string | number | null | 0][] = [['TOM', t.repertorio.tom, atual.tom], ['BATIDA', t.repertorio.batida, atual.bpm], ['DURACAO', t.repertorio.duracao, atual.duracao && tempo(atual.duracao)]]
+  const letra = mostra('LETRA') && atual.letra
   const estiloSeta = 'flex h-[clamp(52px,10vh,64px)] flex-1 items-center justify-center gap-2 rounded-[24px] bg-aba text-xl font-bold transition-opacity disabled:opacity-25'
+
+  const musica = (
+    <>
+      <h2 className={`max-w-full ${letra ? 'text-[clamp(1.75rem,6vw,3rem)]' : 'text-[clamp(2.25rem,min(11vw,20vh),7.5rem)]'} break-words hyphens-auto`} aria-live="polite">{atual.nome}</h2>
+      <dl className="flex flex-wrap items-end gap-x-10 gap-y-3 empty:hidden">
+        {dados.filter(([parte, , valor]) => valor && mostra(parte)).map(([parte, nome, valor]) => (
+          <div key={parte}>
+            <dt className="text-lg text-suave">{nome}</dt>
+            <dd className="flex items-center gap-3 text-[clamp(1.5rem,min(5vw,9vh),3rem)] leading-tight font-[850] tabular-nums">
+              {parte === 'BATIDA' && <i className="batida size-4 rounded-full bg-entrada" style={{ animationDuration: `${60 / Number(valor)}s` }} />} {valor}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {audio && mostra('PLAYER') && <Player key={audio.id} completo arquivo={audio} nome={atual.nome} className="size-16 bg-destaque text-destaque-tinta" />}
+    </>
+  )
+  const arquivos = papeis.length > 0 && mostra('CIFRA') && <div className="[&_li]:rounded-full [&_li]:!bg-aba [&_li]:!text-lg"><Arquivos arquivos={papeis} /></div>
 
   return (
     <dialog
@@ -92,14 +112,16 @@ export function Palco({ musicas, inicio, aoFechar }: { musicas: Musica[]; inicio
         if (e.key === 'ArrowRight') anda(1)
         if (e.key === 'ArrowLeft') anda(-1)
       }}
-      onTouchStart={(e) => { toque.current = naBarra(e) ? NaN : e.touches[0].clientX }}
+      onTouchStart={(e) => { toque.current = naBarra(e) ? [NaN, NaN] : [e.touches[0].clientX, e.touches[0].clientY] }}
       onTouchEnd={(e) => {
-        const andou = e.changedTouches[0].clientX - toque.current
-        if (Math.abs(andou) > 70) anda(andou < 0 ? 1 : -1)
+        const andou = e.changedTouches[0].clientX - toque.current[0]
+        const desceu = e.changedTouches[0].clientY - toque.current[1]
+        // Rolar a letra não troca de música
+        if (Math.abs(andou) > Math.max(70, Math.abs(desceu) * 2)) anda(andou < 0 ? 1 : -1)
       }}
       className="m-0 h-dvh max-h-none w-full max-w-none bg-black text-tinta"
     >
-      <div className="flex min-h-full flex-col gap-[min(1.5rem,3vh)] p-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8">
+      <div className={`flex flex-col ${letra ? 'h-full' : 'min-h-full'} gap-[min(1.5rem,3vh)] p-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8`}>
         <div className="flex items-center gap-3">
           <Simbolo className="size-8" />
           <span className="text-[15px] font-bold text-suave max-sm:hidden">Music Makers</span>
@@ -108,21 +130,9 @@ export function Palco({ musicas, inicio, aoFechar }: { musicas: Musica[]; inicio
           <button className="inline-flex min-h-12 items-center gap-2 rounded-full px-3 font-bold text-suave" aria-label={t.palco.editar} onClick={() => setEditando(true)}><SlidersHorizontal size={20} /> <span className="max-sm:hidden">{t.palco.editar}</span></button>
           <button className="-mr-2 grid size-14 shrink-0 place-items-center" aria-label={t.show.sairDoPalco} title={t.show.sairDoPalco} onClick={() => janela.current?.close()}><X size={34} /></button>
         </div>
-        <div key={atual.id} className="surge my-auto grid grid-cols-1 justify-items-start gap-[min(1.75rem,3vh)]">
-          <h2 className="max-w-full text-[clamp(2.25rem,min(11vw,20vh),7.5rem)] break-words hyphens-auto" aria-live="polite">{atual.nome}</h2>
-          <dl className="flex flex-wrap items-end gap-x-10 gap-y-3 empty:hidden">
-            {dados.filter(([parte, , valor]) => valor && mostra(parte)).map(([parte, nome, valor]) => (
-              <div key={parte}>
-                <dt className="text-lg text-suave">{nome}</dt>
-                <dd className="flex items-center gap-3 text-[clamp(1.5rem,min(5vw,9vh),3rem)] leading-tight font-[850] tabular-nums">
-                  {parte === 'BATIDA' && <i className="batida size-4 rounded-full bg-entrada" style={{ animationDuration: `${60 / Number(valor)}s` }} />} {valor}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          {audio && mostra('PLAYER') && <Player key={audio.id} completo arquivo={audio} nome={atual.nome} className="size-16 bg-destaque text-destaque-tinta" />}
-          {papeis.length > 0 && mostra('CIFRA') && <div className="[&_li]:rounded-full [&_li]:!bg-aba [&_li]:!text-lg"><Arquivos arquivos={papeis} /></div>}
-        </div>
+        {letra
+          ? <Letra key={atual.id} texto={letra} duracao={atual.duracao} topo={<div className="grid grid-cols-1 justify-items-start gap-4">{musica}</div>}>{arquivos}</Letra>
+          : <div key={atual.id} className="surge my-auto grid grid-cols-1 justify-items-start gap-[min(1.75rem,3vh)]">{musica}{arquivos}</div>}
         <div>
           {mostra('SEGUIR') && <p className="mb-[min(1rem,2vh)] truncate text-xl text-suave">{seguinte ? <>{t.show.aSeguir} <b className="text-tinta">{seguinte.nome}</b></> : t.show.ultima}</p>}
           <div className="flex gap-3">

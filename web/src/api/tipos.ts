@@ -1268,6 +1268,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["inicio"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/usuarios/{id}": {
         parameters: {
             query?: never;
@@ -1395,6 +1411,7 @@ export interface components {
             duracao: number;
             link: string;
             capa: string;
+            letra: string;
         };
         ArquivoResponse: {
             /** Format: int64 */
@@ -1420,6 +1437,7 @@ export interface components {
             duracao: number;
             link: string;
             capa: string;
+            letra: string;
             arquivos: components["schemas"]["ArquivoResponse"][];
         };
         FinanceiroUpdateDTO: {
@@ -1658,6 +1676,7 @@ export interface components {
             duracao?: number;
             link?: string;
             capa?: string;
+            letra?: string;
         };
         FinanceiroRequest: {
             tipo: string;
@@ -4408,6 +4427,26 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    inicio: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
             };
         };
     };

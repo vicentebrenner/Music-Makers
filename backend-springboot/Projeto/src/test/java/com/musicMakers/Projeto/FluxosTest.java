@@ -101,6 +101,13 @@ class FluxosTest extends ApiTest {
         chamar("PUT", "/musicas/" + id, gestor, """
                 {"status": "PRONTA"}""").exige(200);
         assertThat(chamar("GET", "/musicas/banda/" + banda, gestor, null).exige(200).<String>get("$[0].status")).isEqualTo("PRONTA");
+
+        chamar("PUT", "/musicas/" + id, gestor, "{\"letra\": \"G   D\\nOi, mar\"}").exige(200);
+        chamar("PUT", "/musicas/" + id, gestor, "{\"tom\": \"G\"}").exige(200);
+        assertThat(chamar("GET", "/musicas/banda/" + banda, gestor, null).<String>get("$[0].letra")).isEqualTo("G   D\nOi, mar");
+        chamar("PUT", "/musicas/" + id, gestor, "{\"letra\": \"" + "a".repeat(20001) + "\"}").exige(400);
+        chamar("PUT", "/musicas/" + id, gestor, "{\"letra\": \"\"}").exige(200);
+        assertThat(chamar("GET", "/musicas/banda/" + banda, gestor, null).<Object>get("$[0].letra")).isNull();
         chamar("DELETE", "/musicas/" + id, gestor, null).exige(204);
     }
 
@@ -113,8 +120,8 @@ class FluxosTest extends ApiTest {
         chamar("PUT", "/conta/preferencias", musico, "{\"nome\": \" Ana Souza \"}").exige(200);
         assertThat(chamar("GET", "/sessao", musico, null).exige(200).<String>get("$.nome")).isEqualTo("Ana Souza");
         chamar("PUT", "/conta/preferencias", musico, "{\"nome\": \"  \"}").exige(400);
-        chamar("PUT", "/conta/preferencias", musico, "{\"palcoEscondido\": \"TOM,RELOGIO\"}").exige(200);
-        assertThat(chamar("GET", "/sessao", musico, null).<String>get("$.palcoEscondido")).isEqualTo("TOM,RELOGIO");
+        chamar("PUT", "/conta/preferencias", musico, "{\"palcoEscondido\": \"TOM,LETRA,RELOGIO\"}").exige(200);
+        assertThat(chamar("GET", "/sessao", musico, null).<String>get("$.palcoEscondido")).isEqualTo("TOM,LETRA,RELOGIO");
         chamar("PUT", "/conta/preferencias", musico, "{\"palcoEscondido\": \"\"}").exige(200);
         chamar("PUT", "/conta/preferencias", musico, "{\"emailsDesligados\": \"NOVO,LEMBRETE\"}").exige(200);
         assertThat(chamar("GET", "/sessao", musico, null).<String>get("$.emailsDesligados")).isEqualTo("NOVO,LEMBRETE");

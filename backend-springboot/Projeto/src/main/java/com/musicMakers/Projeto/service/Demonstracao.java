@@ -26,6 +26,51 @@ public class Demonstracao {
 
     static final String EMAIL = "demo@musicmakers.invalid";
     private static final String GUNS = "Guns N' Roses";
+    private static final String LETRA = """
+            [Intro] G  D  Em  C
+
+            [Verso]
+            G                D
+            A noite desce no cais
+            Em               C
+            E o som começa a chamar
+            G                 D
+            Quem vem de longe demais
+            Em              C
+            Tem uma luz pra voltar
+
+            [Refrão]
+            C             G
+            Luz do porto, acende
+            D               Em
+            Que a banda vai tocar
+            C         G
+            Quem ouve entende
+            D             G
+            Que é hora de cantar
+
+            [Verso]
+            G                  D
+            Um amplificador no chão
+            Em                C
+            Quatro amigos e o mar
+            G               D
+            Bate na caixa o trovão
+            Em              C
+            Que ninguém vai calar
+
+            [Refrão]
+            C             G
+            Luz do porto, acende
+            D               Em
+            Que a banda vai tocar
+            C         G
+            Quem ouve entende
+            D             G
+            Que é hora de cantar
+
+            [Final] C  G  D  G
+            """;
 
     private final JdbcTemplate banco;
     private final UsuarioRepository usuarioRepository;
@@ -91,7 +136,7 @@ public class Demonstracao {
         foto("banda", banda, "banda");
 
         String[][] musicas = {{"Welcome to the Jungle", GUNS, "PRONTA", "E", "123", "274"}, {"Sweet Child O' Mine", GUNS, "PRONTA", "D", "125", "356"},
-                {"Patience", GUNS, "PRONTA", "G", "120", "356"}, {"Knockin' on Heaven's Door", "Bob Dylan", "PRONTA", "G", "68", "336"},
+                {"Patience", GUNS, "PRONTA", "G", "120", "356"}, {"Luz do Porto", "Autoral", "PRONTA", "G", "92", "186"},
                 {"Paradise City", GUNS, "PRONTA", "G", "100", "406"}, {"November Rain", GUNS, "EM_ESTUDO", "C", "79", "537"},
                 {"Don't Cry", GUNS, "EM_ESTUDO", "Am", "62", "284"}, {"Civil War", GUNS, "NOVA", "Em", "80", "462"}};
         long[] ids = new long[musicas.length];
@@ -106,6 +151,8 @@ public class Demonstracao {
             arquivo(banda, ids[i], "PARTITURA", null, "mapa");
             if (m[0].equals("Patience")) arquivo(banda, ids[i], "CIFRA", "Violão", "violao");
         }
+
+        banco.update("UPDATE musica SET letra = ? WHERE id = ?", LETRA, ids[3]);
 
         LocalDateTime hoje = EventoService.agora().toLocalDate().atStartOfDay();
         long showPassado = evento(banda, marina, "SHOW", "Aniversário do Clube", hoje.minusDays(5).withHour(21), 3, "Clube Náutico", false);
@@ -137,8 +184,8 @@ public class Demonstracao {
         historico(banda, teo, null, "MUSICA_MUDADA", "November Rain", null, 49, "situacaoMusica", "NOVA", "EM_ESTUDO");
         historico(banda, marina, null, "LANCAMENTO_MUDADO", "Cordas e baquetas", null, 27, "valor", "85.90", "95.90");
         historico(banda, bia, null, "SETLIST_MUDADO", "Festival de Verão", hoje.plusDays(6).withHour(21), 5, "musicas",
-                "Welcome to the Jungle\nSweet Child O' Mine\nPatience\nKnockin' on Heaven's Door",
-                "Welcome to the Jungle\nSweet Child O' Mine\nPatience\nKnockin' on Heaven's Door\nParadise City");
+                "Welcome to the Jungle\nSweet Child O' Mine\nPatience\nLuz do Porto",
+                "Welcome to the Jungle\nSweet Child O' Mine\nPatience\nLuz do Porto\nParadise City");
         historico(banda, rafael, null, "MUSICA_EXCLUIDA", "Live and Let Die", null, 2, "artista", "Paul McCartney", null);
         return banda;
     }

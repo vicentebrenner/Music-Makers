@@ -14,7 +14,7 @@ import { Escolha } from '../componentes/Escolha'
 import { estiloBotao, estiloCampo, estiloIcone } from '../componentes/estilos'
 import { Excluir } from '../componentes/Excluir'
 import { Falha } from '../componentes/Falha'
-import { Campo, Formulario } from '../componentes/Formulario'
+import { Campo, Formulario, Texto } from '../componentes/Formulario'
 import { Janela } from '../componentes/Janela'
 import { Etiqueta } from '../componentes/Etiqueta'
 import { Lista } from '../componentes/Lista'
@@ -223,7 +223,7 @@ function FormularioMusica({ bandaId, musica, aoFechar }: { bandaId: number; musi
         enviar={async ({ tipo, instrumento, arquivo, ...dados }) => {
           const segundos = leTempo(dados.duracao)
           if (segundos === undefined) throw new ErroApi(0, t.repertorio.duracaoErrada)
-          const corpo = { ...dados, capa: campos.capa, duracao: segundos, bpm: Number(dados.bpm) }
+          const corpo = { ...dados, capa: campos.capa, duracao: segundos, bpm: Number(dados.bpm), letra: dados.letra.replaceAll('\r\n', '\n') }
           const nova = await (salva ? api<Musica>('PUT', `/musicas/${salva.id}`, corpo) : api<Musica>('POST', `/musicas/banda/${bandaId}`, corpo))
           setSalva(nova)
           try {
@@ -257,6 +257,10 @@ function FormularioMusica({ bandaId, musica, aoFechar }: { bandaId: number; musi
           <Campo rotulo={t.repertorio.duracao} {...liga('duracao')} required={false} inputMode="numeric" mascara={duracao} placeholder="3:35" />
         </div>
         <Campo rotulo={t.repertorio.link} dica={t.repertorio.dicaLink} {...liga('link')} required={false} maxLength={500} inputMode="url" placeholder="https://" />
+        <div>
+          <Texto rotulo={t.repertorio.letra} name="letra" maxLength={20000} defaultValue={musica?.letra ?? ''} wrap="off" spellCheck={false} className={`${estiloCampo} !h-auto max-h-80 min-h-28 resize-none py-3 font-mono font-medium [field-sizing:content]`} />
+          <p className="mt-1.5 text-[15px] text-suave">{t.repertorio.dicaLetra}</p>
+        </div>
         {!musica && <CampoArquivo rotulo={t.repertorio.anexo} required={false} aoEscolher={setTemArquivo} />}
       </Formulario>
     </Janela>

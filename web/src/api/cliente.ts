@@ -45,6 +45,7 @@ export type Musica = Pick<Esquemas['MusicaResponse'], 'id' | 'nome'> & {
   link: string | null
   // Código da capa no Deezer
   capa: string | null
+  letra: string | null
   arquivos: Arquivo[] | null
 }
 export type DadosSetlist = { podeEditar: boolean; musicas: Musica[] }
