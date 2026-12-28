@@ -3,7 +3,7 @@ import { useState, type CSSProperties, type ReactNode } from 'react'
 import { BotaoLink } from '../componentes/Botao'
 import { BotaoDemo } from '../conta/BotaoDemo'
 import { Chamada, Rodape, Topo } from '../componentes/Moldura'
-import { pareceLogado, useSessao } from '../conta/contexto'
+import { jaTeveConta, pareceLogado, useSessao } from '../conta/contexto'
 import { usePreferencias } from '../preferencias/contexto'
 import type { Textos } from '../preferencias/pt'
 import { Agenda } from './Agenda'
@@ -18,6 +18,7 @@ function Abertura() {
   const { t, idioma } = usePreferencias()
   const { usuario } = useSessao()
   const temConta = usuario ? !usuario.demonstracao : usuario === undefined && pareceLogado()
+  const volta = jaTeveConta()
   return (
     <header className="pt-[clamp(14px,2vw,28px)] text-center">
       <h1 key={idioma} className="mx-auto max-w-[min(26ch,94vw)] text-capa">
@@ -33,7 +34,7 @@ function Abertura() {
           <BotaoLink to="/painel">{t.inicio.abrirApp}</BotaoLink>
         ) : (
           <>
-            <BotaoLink to="/cadastro">{t.criarContaGratis}</BotaoLink>
+            <BotaoLink to={volta ? '/entrar' : '/cadastro'}>{volta ? t.entrar : t.criarConta}</BotaoLink>
             <BotaoDemo />
           </>
         )}
@@ -49,11 +50,11 @@ function Secao({ nome, cor, larga, children }: SecaoProps) {
   const [titulo, texto] = usePreferencias().t.inicio.recursos[nome]
   return (
     <section
-      className={`grid min-w-0 content-start gap-8 overflow-clip rounded-secao px-[max(3.5vw,16px)] py-[clamp(44px,5vw,84px)] transition-colors duration-500 ${larga ? 'lg:col-span-2 lg:grid-cols-2 lg:items-center lg:gap-14' : ''}`}
+      className={`grid min-w-0 grid-cols-1 content-start gap-8 overflow-clip rounded-secao px-[max(3.5vw,16px)] py-[clamp(44px,5vw,84px)] transition-colors duration-500 ${larga ? 'lg:col-span-2 lg:grid-cols-2 lg:items-center lg:gap-14' : ''}`}
       style={cores(cor)}
     >
       <div className={`rola max-lg:text-center ${nome === 'agenda' ? 'lg:self-end' : ''}`}>
-        <h2 className={larga ? 'text-titulo' : 'text-[clamp(2.25rem,4.2vw,4rem)]'}>{titulo}</h2>
+        <h2 className={larga ? 'text-titulo' : 'text-[clamp(1.875rem,2.2vw+1.4rem,3.5rem)]'}>{titulo}</h2>
         <p className="mt-4 max-w-[34ch] text-apoio max-lg:mx-auto">{texto}</p>
       </div>
       {children}
@@ -72,7 +73,7 @@ function Recursos() {
       <Secao nome="vagas" cor={4} larga><Mapa /></Secao>
       <Secao nome="celular" cor={3} larga>
         <div className="palco -mb-[clamp(44px,5vw,84px)] h-[clamp(290px,44vw,520px)] grid-cols-[auto_auto] justify-center gap-[4%]" style={{ '--forma': 'var(--f1)', '--raio': '32%' } as CSSProperties}>
-          {[`painel-${lingua}-${tema}`, `palco-${lingua}`].map((foto, i) => (
+          {[`painel-${lingua}-${tema}`, `agenda-${lingua}-${tema}`].map((foto, i) => (
             <div key={i} className={`fone ${i ? 'mt-[14%]' : ''}`}>
               <div className="casco" />
               <img src={`/telas/${foto}.webp`} alt={t.inicio.fotos[i]} width={600} height={1200} loading="lazy" />
@@ -89,7 +90,7 @@ function ParaQuem() {
   const [perfil, setPerfil] = useState<'gestor' | 'musico'>('gestor')
   return (
     <section id="quem" className="mx-auto max-w-[1340px] px-[max(5vw,16px)] py-[clamp(60px,9vw,130px)]">
-      <h2 className="rola max-w-[12ch] text-titulo">{t.inicio.quem}</h2>
+      <h2 className="rola max-w-[16ch] text-titulo">{t.inicio.quem}</h2>
       <div className="my-8 inline-flex rounded-full bg-aba p-1.5">
         {(['gestor', 'musico'] as const).map((opcao) => (
           <button

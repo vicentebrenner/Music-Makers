@@ -1,16 +1,18 @@
-import { useState } from 'react'
+import { ChevronDown } from 'lucide-react'
+import { useState, type CSSProperties } from 'react'
 import { api, type PerfilMusico } from '../api/cliente'
 import { CampoVideos } from '../componentes/CampoVideos'
-import { estiloLeve } from '../componentes/estilos'
+import { estiloEscolha, estiloLeve } from '../componentes/estilos'
 import { telefone, TELEFONE } from '../componentes/mascaras'
 import { CidadeEstado } from '../componentes/CidadeEstado'
 import { Campo, Formulario, Marca, Texto } from '../componentes/Formulario'
 import { Opcoes } from '../componentes/Opcoes'
 import { useSessao } from '../conta/contexto'
 import { usePreferencias } from '../preferencias/contexto'
+import { Estilos } from './Estilos'
 import { emItens, instrumentos, niveis, noIdioma } from './listas'
 
-const COMUNS = 9
+const COMUNS = 8
 // Dentro do cartão cinza, os campos ficam com a cor do fundo da página
 const estiloCartao =
   'grid min-w-0 content-start gap-4 rounded-[28px] bg-aba p-5 [&_[aria-pressed=false]]:bg-fundo [&_input]:bg-fundo [&_[aria-haspopup]]:bg-fundo [&_textarea]:bg-fundo'
@@ -35,18 +37,21 @@ export function FormularioMusico({ perfil, completo, botao, aoSalvar }: Props) {
       <fieldset>
         <legend className="mb-2 font-semibold">{t.perfil.oQueToca}</legend>
         <div className="flex flex-wrap gap-2">
-          {lista.map((item) => (
+          {lista.map((item, i) => (
             <button
               key={item}
               type="button"
               aria-pressed={escolhidos.includes(item)}
-              className="min-h-11 rounded-full bg-aba px-4 font-semibold transition-colors aria-pressed:bg-botao aria-pressed:text-botao-tinta"
+              className={`${estiloEscolha} ${todos ? 'surge' : ''}`}
+              style={{ '--n': Math.max(0, i - COMUNS) / 2 } as CSSProperties}
               onClick={() => alterna(item)}
             >
               {noIdioma(item, instrumentos, idioma)}
             </button>
           ))}
-          {!todos && <button type="button" className={`${estiloLeve} underline`} onClick={() => setTodos(true)}>{t.perfil.verTodos}</button>}
+          <button type="button" aria-expanded={todos} className={`${estiloLeve} !px-3`} onClick={() => setTodos(!todos)}>
+            {todos ? t.perfil.verMenos : t.perfil.verTodos} <ChevronDown size={18} className={`transition-transform ${todos ? 'rotate-180' : ''}`} />
+          </button>
         </div>
         {/* Deixa o formulário inválido enquanto nada foi escolhido */}
         <input className="sr-only" tabIndex={-1} aria-hidden="true" required value={escolhidos.join()} onChange={() => {}} />
@@ -74,7 +79,7 @@ export function FormularioMusico({ perfil, completo, botao, aoSalvar }: Props) {
           <section className={estiloCartao}>
             <h2 className="text-2xl">{t.perfil.comecoMusico.titulo}</h2>
             {toca}
-            <Campo rotulo={t.perfil.estilo} dica={t.perfil.dicaEstilo} name="generosMusicais" required={false} maxLength={255} defaultValue={perfil?.generosMusicais ?? ''} />
+            <Estilos name="generosMusicais" inicial={perfil?.generosMusicais} maximo={255} />
           </section>
           <section className={estiloCartao}>
             <div>

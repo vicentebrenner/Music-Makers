@@ -10,11 +10,12 @@ type FormularioProps = {
   perigo?: boolean
   enviar: (dados: Record<string, string>) => Promise<void>
   children?: ReactNode
+  desligado?: boolean
   // Esvazia os campos depois de enviar
   limpa?: boolean
 }
 
-export function Formulario({ botao, perigo, enviar, children, limpa }: FormularioProps) {
+export function Formulario({ botao, perigo, enviar, children, limpa, desligado }: FormularioProps) {
   const { t } = usePreferencias()
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
@@ -54,7 +55,7 @@ export function Formulario({ botao, perigo, enviar, children, limpa }: Formulari
     <form noValidate className="group/form grid gap-4" onSubmit={aoEnviar} onInput={() => setErro('')} onClick={() => setErro('')}>
       {children}
       <Erro texto={erro} />
-      <button className={`${estiloBotao} justify-center disabled:opacity-60 ${perigo ? '!bg-perigo !text-white' : ''}`} disabled={enviando}>
+      <button className={`${estiloBotao} justify-center disabled:opacity-60 ${perigo ? '!bg-perigo !text-white' : ''}`} disabled={enviando || desligado}>
         {enviando && <LoaderCircle size={20} className="animate-spin" />}
         {botao}
       </button>
@@ -62,17 +63,20 @@ export function Formulario({ botao, perigo, enviar, children, limpa }: Formulari
   )
 }
 
-type CampoProps = ComponentProps<'input'> & { rotulo: string; dica?: string; mascara?: (texto: string) => string }
+type CampoProps = ComponentProps<'input'> & { rotulo: string; dica?: string; mascara?: (texto: string) => string; aoLado?: ReactNode }
 
-export function Campo({ rotulo, dica, type = 'text', className = '', mascara, onChange, ...props }: CampoProps) {
+export function Campo({ rotulo, dica, type = 'text', className = '', mascara, aoLado, onChange, ...props }: CampoProps) {
   const { t } = usePreferencias()
   const id = useId()
   const [visivel, setVisivel] = useState(false)
   const senha = type === 'password'
+  // A regra da senha aparece enquanto ela está curta
+  const [curta, setCurta] = useState(false)
+  const ajuda = senha ? curta && dica : dica
   const rotuloOlho = visivel ? t.formulario.esconderSenha : t.formulario.mostrarSenha
 
   return (
-    <div>
+    <div className="relative">
       <label htmlFor={id} className="mb-1.5 block font-semibold">
         {rotulo}
       </label>
@@ -81,11 +85,12 @@ export function Campo({ rotulo, dica, type = 'text', className = '', mascara, on
           id={id}
           type={senha && visivel ? 'text' : type}
           required
-          aria-describedby={dica && `${id}-dica`}
+          aria-describedby={ajuda ? `${id}-dica` : undefined}
           className={`${estiloCampo} ${senha ? 'pr-13' : ''} ${className}`}
           onChange={(e) => {
             const pronto = mascara?.(e.target.value) ?? e.target.value
             if (pronto !== e.target.value) e.target.value = pronto
+            setCurta(pronto.length > 0 && pronto.length < (props.minLength ?? 0))
             onChange?.(e)
           }}
           {...props}
@@ -102,7 +107,8 @@ export function Campo({ rotulo, dica, type = 'text', className = '', mascara, on
           </button>
         )}
       </div>
-      {dica && (
+      {aoLado && <div className="absolute top-0 right-0">{aoLado}</div>}
+      {ajuda && (
         <p id={`${id}-dica`} className="mt-1.5 text-[15px] text-suave">
           {dica}
         </p>

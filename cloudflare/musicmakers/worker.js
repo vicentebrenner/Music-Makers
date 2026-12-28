@@ -59,6 +59,8 @@ export default {
   async fetch(pedido, env, contexto) {
     const url = new URL(pedido.url)
     if (url.pathname === '/checagem-uptime') return checagem(contexto)
+    // O estado aproximado de quem visita escolhe o mapa da página inicial. Nada fica guardado
+    if (url.pathname === '/regiao') return Response.json({ uf: pedido.cf?.country === 'BR' ? (pedido.cf.regionCode ?? null) : null }, { headers: { 'Cache-Control': 'no-store' } })
     if (!agora().aberto && !ehPessoa(pedido, url)) return espera()
 
     const resposta = await fetch(pedido)

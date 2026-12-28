@@ -1,20 +1,47 @@
 import { MailCheck } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api } from '../api/cliente'
 import { Formulario } from '../componentes/Formulario'
 import { usePreferencias } from '../preferencias/contexto'
-import { PaginaConta } from './PaginaConta'
+import { PaginaConta, VoltarParaEntrar } from './PaginaConta'
 
-export function ConfiraEmail({ email, titulo, texto }: { email: string; titulo: string; texto: string }) {
+// O servidor manda no máximo um por minuto para cada pessoa
+const ESPERA = 60
+
+type Props = { email: string; titulo: string; texto: string; caminho: string; acabouDeIr?: boolean }
+
+export function ConfiraEmail({ email, titulo, texto, caminho, acabouDeIr }: Props) {
   const { t } = usePreferencias()
+  const [falta, setFalta] = useState(acabouDeIr ? ESPERA : 0)
   const [reenviado, setReenviado] = useState(false)
+  const esperando = falta > 0
+  useEffect(() => {
+    if (!esperando) return
+    const fim = Date.now() + ESPERA * 1000
+    const relogio = setInterval(() => setFalta(Math.max(0, Math.round((fim - Date.now()) / 1000))), 1000)
+    return () => clearInterval(relogio)
+  }, [esperando])
+
   return (
-    <PaginaConta voltar Icone={MailCheck} titulo={titulo} texto={<>{texto} <b className="break-words text-tinta">{email}</b>. {t.conta.vejaSpam}</>}>
+    <PaginaConta
+      canto={<VoltarParaEntrar />}
+      Icone={MailCheck}
+      titulo={titulo}
+      texto={
+        <>
+          <b className="block text-lg break-words text-tinta">{email}</b>
+          <p className="mt-2">{texto}</p>
+          <p className="mt-2 text-[15px]">{t.conta.vejaSpam}</p>
+        </>
+      }
+    >
       <Formulario
-        botao={t.conta.reenviar}
+        botao={esperando ? `${t.conta.reenviarEm} ${falta} s` : t.conta.reenviar}
+        desligado={esperando}
         enviar={async () => {
-          await api('POST', '/conta/verificacao/reenviar', { email })
+          await api('POST', caminho, { email })
           setReenviado(true)
+          setFalta(ESPERA)
         }}
       />
       {reenviado && <p role="status">{t.conta.reenviado}</p>}

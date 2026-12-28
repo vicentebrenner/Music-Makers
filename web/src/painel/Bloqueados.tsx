@@ -28,7 +28,7 @@ export function Bloqueados() {
         {dados?.map(({ id, nome, foto, banda }) => (
           <li key={id} className="flex min-h-14 items-center gap-3">
             <Foto banda={banda} foto={foto} className="size-11" />
-            <span className="min-w-0 flex-1"><b className="block truncate">{nome}</b><span className="text-[15px] text-suave">{banda ? t.config.banda : t.conta.tipos.MUSICO[0]}</span></span>
+            <span className="min-w-0 flex-1"><b className="block truncate">{nome}</b><span className="text-[15px] text-suave">{banda ? t.config.banda : t.conta.tipos.MUSICO}</span></span>
             <button className={`${estiloLeve} bg-aba`} disabled={ocupado} aria-label={`${t.bloqueio.desbloquear} ${nome}`} onClick={() => void desbloqueia(id)}>{t.bloqueio.desbloquear}</button>
           </li>
         ))}

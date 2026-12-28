@@ -27,7 +27,7 @@ export function Cache() {
         </p>
         <div className="flex h-20 items-end gap-1.5" aria-hidden="true">
           {[...ANTES, parte].map((valor, i) => (
-            <i key={i} className={`w-3.5 rounded-t-md transition-[height] duration-500 sm:w-5 ${i === ANTES.length ? 'bg-(--f2)' : 'bg-white/25'}`} style={{ height: `${(valor / maior) * 100}%` }} />
+            <i key={i} className={`w-3.5 rounded-t-md transition-[height] duration-500 max-[359px]:w-2 sm:w-5 ${i === ANTES.length ? 'bg-(--f2)' : 'bg-white/25'}`} style={{ height: `${(valor / maior) * 100}%` }} />
           ))}
         </div>
       </div>

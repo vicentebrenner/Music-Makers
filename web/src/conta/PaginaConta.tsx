@@ -1,23 +1,26 @@
-import type { LucideIcon } from 'lucide-react'
+import { ArrowLeft, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Logo } from '../componentes/Logo'
-import { Voltar } from '../componentes/Voltar'
 import { usePreferencias } from '../preferencias/contexto'
+import { Vitrine } from './Vitrine'
 
-type Props = { titulo: string; texto?: ReactNode; Icone?: LucideIcon; passo?: 1 | 2; voltar?: boolean; children?: ReactNode }
+// Com ícone, a página é um recado: tudo no meio. O canto é o que fica na linha do logo
+type Props = { titulo: string; texto?: ReactNode; Icone?: LucideIcon; passo?: 1 | 2; canto?: ReactNode; children?: ReactNode }
 
-export function PaginaConta({ titulo, texto, Icone, passo, voltar, children }: Props) {
-  const { tema, t } = usePreferencias()
+export function PaginaConta({ titulo, texto, Icone, passo, canto, children }: Props) {
+  const { t } = usePreferencias()
   return (
-    <div className="grid min-h-svh lg:grid-cols-2">
+    <div className="grid min-h-svh items-start lg:grid-cols-2">
       <title>{`${titulo} | Music Makers`}</title>
-      <div className="flex flex-col px-[max(5vw,20px)] py-4">
-        <Logo className="self-start" />
+      <div className="flex min-h-svh min-w-0 flex-col px-[max(5vw,20px)] py-4">
+        <header className="flex items-center justify-between gap-3">
+          <Logo soSimbolo={canto ? 'max-[389px]:hidden' : ''} />
+          {canto}
+        </header>
         {/* 400 px é o máximo do botão do Google: assim tudo fica com a mesma largura */}
-        <main className="surge mx-auto my-auto w-full max-w-[400px] py-10">
-          {voltar && <Voltar para="/entrar" nome={t.entrar} />}
-          {Icone && <span className="mb-6 grid size-16 place-items-center rounded-full bg-destaque text-destaque-tinta"><Icone size={28} /></span>}
+        <main className={`surge mx-auto my-auto w-full max-w-[400px] py-8 ${Icone ? 'text-center' : ''}`}>
+          {Icone && <span className="mx-auto mb-8 grid size-24 place-items-center rounded-full bg-destaque text-destaque-tinta ring-[14px] ring-destaque/15"><Icone size={42} /></span>}
           {passo && (
             <div className="mb-5">
               <div className="mb-2 flex gap-2" aria-hidden="true">
@@ -26,18 +29,26 @@ export function PaginaConta({ titulo, texto, Icone, passo, voltar, children }: P
               <p className="text-[15px] font-semibold text-suave">{t.conta.passos[passo - 1]}</p>
             </div>
           )}
-          <h1 className="text-[clamp(2.5rem,5vw,3.75rem)]">{titulo}</h1>
-          {texto && <p className="mt-3 text-wrap text-suave">{texto}</p>}
-          <div className="mt-8 grid gap-5">{children}</div>
+          <h1 className={Icone ? 'text-[clamp(1.75rem,3vw,2.25rem)]' : 'text-[clamp(2.25rem,4vw,3.25rem)]'}>{titulo}</h1>
+          {texto && <div className="mt-3 text-wrap text-suave">{texto}</div>}
+          <div className="mt-7 grid gap-5">{children}</div>
         </main>
       </div>
-      <div className="m-3 grid place-items-center overflow-clip rounded-secao bg-destaque transition-colors duration-500 max-lg:hidden" aria-hidden="true">
-        <img className="balanca w-[78%]" src={`/gaita-${tema}.webp`} alt="" width={852} height={571} />
-      </div>
+      <Vitrine />
     </div>
   )
 }
 
 export function OutraPagina({ pergunta, para, nome }: { pergunta: string; para: string; nome: string }) {
-  return <p className="text-center text-suave">{pergunta} <Link className="inline-block py-1 font-bold text-tinta underline" to={para}>{nome}</Link></p>
+  return (
+    <p className="flex items-center gap-3 text-[15px] text-suave">
+      <span className="max-sm:hidden">{pergunta}</span>
+      <Link className="inline-flex min-h-11 items-center rounded-full border-2 border-tinta/25 px-5 font-bold whitespace-nowrap text-tinta transition-colors hover:border-tinta" to={para}>{nome}</Link>
+    </p>
+  )
+}
+
+export function VoltarParaEntrar() {
+  const { t } = usePreferencias()
+  return <Link className="inline-flex min-h-11 items-center gap-2 font-semibold whitespace-nowrap" to="/entrar"><ArrowLeft size={18} /> <span className="sm:hidden">{t.conta.voltar}</span><span className="max-sm:hidden">{t.conta.voltarEntrar}</span></Link>
 }

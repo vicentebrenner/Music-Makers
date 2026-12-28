@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Music Makers",
   "short_name": "Music Makers",
-  "description": "Agenda, caixa, repertório e vagas da sua banda em um só app.",
+  "description": "Agenda, finanças, repertório e novos músicos da sua banda em um só app.",
   "lang": "pt-BR",
   "start_url": "/painel",
   "scope": "/",

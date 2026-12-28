@@ -1,8 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { usePreferencias } from '../../preferencias/contexto'
 import type { NomeInstrumento, Palco } from './palco'
 
-const nomes: NomeInstrumento[] = ['gaita', 'bateria', 'violao', 'guitarra']
+const nomes: NomeInstrumento[] = ['gaita', 'violao', 'bateria', 'guitarra']
+const ARRASTO = 50
+const estiloSeta = 'grid size-13 shrink-0 place-items-center rounded-full bg-aba transition-colors hover:bg-[color-mix(in_srgb,var(--aba),var(--tinta)_12%)] md:absolute md:top-[42%]'
 
 // Sem placa de vídeo o 3D travaria a página: melhor nem baixar e mostrar a foto. O three.js reaproveita este contexto
 function temPlaca(canvas: HTMLCanvasElement) {
@@ -49,33 +52,75 @@ export function Instrumentos() {
     palco.current?.pinta(tema)
   }, [tema])
 
-  const tamanho = 'mx-auto block h-[clamp(330px,46vw,min(640px,64svh))] w-[min(1200px,100%)]'
-  if (estado === 'falhou') return <img className={`${tamanho} object-contain`} src={`/gaita-${tema}.webp`} alt="Music Makers" />
+  const vizinho = (passo: number) => nomes[(nomes.indexOf(escolhido) + passo + nomes.length) % nomes.length]
+  const escolhe = (nome: NomeInstrumento) => {
+    setEscolhido(nome)
+    void palco.current?.troca(nome)
+  }
+  // Arrastar para o lado troca de instrumento, sem tocar a nota de onde o dedo parou
+  const inicio = useRef<number>(undefined)
+  const arrastou = useRef(false)
+  const solta = (e: PointerEvent) => {
+    if (inicio.current === undefined) return
+    const andou = e.clientX - inicio.current
+    inicio.current = undefined
+    if (Math.abs(andou) < ARRASTO) return
+    arrastou.current = true
+    escolhe(vizinho(andou < 0 ? 1 : -1))
+  }
+
   const [nome, dica] = t.inicio.instrumentos[escolhido]
+  const foto = (qual: NomeInstrumento) => `/instrumentos/${qual}-${tema}.webp`
   return (
-    <>
-      <canvas
-        ref={canvas}
-        role="img"
-        aria-label={`${nome} 3D. ${dica}`}
-        className={`${tamanho} cursor-pointer touch-manipulation transition-[opacity,scale] duration-700 ${estado === 'pronto' ? '' : 'scale-90 opacity-0'}`}
-      />
-      <div role="group" aria-label={t.inicio.escolhaInstrumento} className="mx-auto flex max-w-[94vw] flex-wrap justify-center gap-2 px-3">
-        {nomes.map((n) => (
-          <button
-            key={n}
-            className="min-h-11 rounded-full bg-aba px-4 font-bold transition-colors aria-pressed:bg-destaque aria-pressed:text-destaque-tinta sm:px-5"
-            aria-pressed={n === escolhido}
-            onClick={() => {
-              setEscolhido(n)
-              void palco.current?.troca(n)
-            }}
-          >
-            {t.inicio.instrumentos[n][0]}
-          </button>
+    <section
+      aria-roledescription="carousel"
+      aria-label={t.inicio.escolhaInstrumento}
+      className="relative overflow-x-clip"
+      onKeyDown={(e) => {
+        const passo = { ArrowLeft: -1, ArrowRight: 1 }[e.key]
+        if (passo) escolhe(vizinho(passo))
+      }}
+    >
+      <div
+        className="relative mx-auto h-[clamp(300px,46vw,min(640px,54svh))] w-[min(1200px,100%)] touch-pan-y"
+        onPointerDown={(e) => {
+          inicio.current = e.clientX
+          arrastou.current = false
+        }}
+        onPointerUp={solta}
+        onPointerCancel={() => (inicio.current = undefined)}
+        onClickCapture={(e) => arrastou.current && e.nativeEvent.stopImmediatePropagation()}
+      >
+        {[-1, 1].map((passo) => (
+          <img
+            key={vizinho(passo)}
+            src={foto(vizinho(passo))}
+            alt=""
+            draggable={false}
+            width={852}
+            height={571}
+            className={`surge pointer-events-none absolute top-[27%] w-[clamp(190px,30vw,420px)] opacity-30 ${passo < 0 ? 'left-[-22%] md:left-[-7%]' : 'right-[-22%] md:right-[-7%]'}`}
+          />
         ))}
+        {/* A foto segura o lugar até o 3D ficar pronto, e fica no lugar dele em aparelho sem placa de vídeo */}
+        {estado !== 'pronto' && <img key={escolhido} className="surge absolute inset-0 size-full object-contain" src={foto(escolhido)} alt={estado === 'falhou' ? nome : ''} draggable={false} width={852} height={571} />}
+        {estado !== 'falhou' && (
+          <canvas
+            ref={canvas}
+            role="img"
+            aria-label={`${nome} 3D. ${dica}`}
+            className={`relative block size-full cursor-pointer transition-[opacity,scale] duration-700 ${estado === 'pronto' ? '' : 'scale-90 opacity-0'}`}
+          />
+        )}
       </div>
-      <p className="mt-4 px-4 pb-9 text-[15px] text-suave" aria-live="polite">{dica}</p>
-    </>
+      <div className="flex items-center justify-center gap-3 px-3 pb-9">
+        <button type="button" className={`${estiloSeta} md:left-[calc(50%-min(25vw,360px))]`} aria-label={t.inicio.anterior} title={t.inicio.anterior} onClick={() => escolhe(vizinho(-1))}><ChevronLeft size={26} /></button>
+        <div className="w-[min(300px,60vw)]" aria-live="polite">
+          <b className="block text-2xl font-[850] tracking-tight">{nome}</b>
+          {estado !== 'falhou' && <p className="mt-0.5 min-h-11 text-[15px] leading-snug text-suave">{dica}</p>}
+        </div>
+        <button type="button" className={`${estiloSeta} md:right-[calc(50%-min(25vw,360px))]`} aria-label={t.inicio.proximo} title={t.inicio.proximo} onClick={() => escolhe(vizinho(1))}><ChevronRight size={26} /></button>
+      </div>
+    </section>
   )
 }

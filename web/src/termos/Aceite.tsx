@@ -7,12 +7,17 @@ import { useSessao } from '../conta/contexto'
 import { PaginaConta } from '../conta/PaginaConta'
 import { usePreferencias } from '../preferencias/contexto'
 
+const estiloLink = 'font-bold underline'
+
 export function MarcaTermos() {
   const { t } = usePreferencias()
   return (
-    <label className="flex min-h-11 items-center gap-3">
+    <label className="flex min-h-11 items-center gap-2.5 text-[14.5px]">
       <input type="checkbox" required className={estiloCaixinha} />
-      <span className="text-wrap">{t.termos.li} <Link className="font-bold underline" to="/termos" target="_blank">{t.termos.osTermos}</Link></span>
+      <span className="text-wrap">
+        {t.termos.li} <Link className={estiloLink} to="/termos" target="_blank"><span className="sm:hidden">{t.termos.curto}</span><span className="max-sm:hidden">{t.termos.osTermos}</span></Link>{' '}
+        {t.termos.eA} <Link className={estiloLink} to="/privacidade" target="_blank"><span className="sm:hidden">{t.termos.politicaCurta}</span><span className="max-sm:hidden">{t.termos.politica}</span></Link>
+      </span>
     </label>
   )
 }

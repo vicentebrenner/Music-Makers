@@ -1,16 +1,18 @@
 import type { Idioma } from '../preferencias/contexto'
 
 // O banco guarda o nome em português (é o que as vagas comparam); a tela mostra no idioma escolhido
+// Os oito primeiros são os mais usados
 export const instrumentos: Record<string, string> = {
   Vocal: 'Vocals',
-  'Backing Vocal': 'Backing vocals',
   Violão: 'Acoustic guitar',
   Guitarra: 'Electric guitar',
   Baixo: 'Bass',
   Bateria: 'Drums',
   Teclado: 'Keyboard',
+  'Gaita (acordeon)': 'Accordion',
+  Cavaquinho: 'Cavaquinho',
+  'Backing Vocal': 'Backing vocals',
   Piano: 'Piano',
-  'Sanfona (Acordeon)': 'Accordion',
   'Gaita de Boca': 'Harmonica',
   Saxofone: 'Saxophone',
   Trompete: 'Trumpet',
@@ -19,7 +21,6 @@ export const instrumentos: Record<string, string> = {
   Clarinete: 'Clarinet',
   Violino: 'Violin',
   Violoncelo: 'Cello',
-  Cavaquinho: 'Cavaquinho',
   Ukulele: 'Ukulele',
   Banjo: 'Banjo',
   Percussão: 'Percussion',

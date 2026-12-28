@@ -3,7 +3,6 @@ import { Link } from 'react-router'
 import { api, ErroApi, type Usuario } from '../api/cliente'
 import { Campo, Formulario } from '../componentes/Formulario'
 import { usePreferencias } from '../preferencias/contexto'
-import { BotaoDemo } from './BotaoDemo'
 import { BotaoGoogle } from './BotaoGoogle'
 import { ConfiraEmail } from './ConfiraEmail'
 import { useSessao } from './contexto'
@@ -14,13 +13,10 @@ export function Entrar() {
   const { entra } = useSessao()
   const [semConfirmar, setSemConfirmar] = useState('')
 
-  if (semConfirmar) return <ConfiraEmail email={semConfirmar} titulo={t.conta.faltaConfirmar} texto={t.conta.linkNoCadastro} />
+  if (semConfirmar) return <ConfiraEmail email={semConfirmar} titulo={t.conta.faltaConfirmar} texto={t.conta.linkNoCadastro} caminho="/conta/verificacao/reenviar" />
 
   return (
-    <PaginaConta
-      titulo={t.conta.entrarTitulo}
-      texto={t.conta.entrarTexto}
-    >
+    <PaginaConta titulo={t.conta.entrarTitulo} canto={<OutraPagina pergunta={t.conta.semConta} para="/cadastro" nome={t.criarConta} />}>
       <Formulario
         botao={t.entrar}
         enviar={async ({ email, senha }) => {
@@ -33,12 +29,15 @@ export function Entrar() {
         }}
       >
         <Campo rotulo={t.conta.email} name="email" type="email" autoComplete="email" />
-        <Campo rotulo={t.conta.senha} name="senha" type="password" autoComplete="current-password" />
-        <Link className="justify-self-start py-1 font-semibold underline" to="/esqueci">{t.conta.esqueci}</Link>
+        <Campo
+          rotulo={t.conta.senha}
+          name="senha"
+          type="password"
+          autoComplete="current-password"
+          aoLado={<Link className="text-[15px] font-semibold text-suave hover:underline" to="/esqueci">{t.conta.esqueci}</Link>}
+        />
       </Formulario>
       <BotaoGoogle />
-      <BotaoDemo />
-      <OutraPagina pergunta={t.conta.semConta} para="/cadastro" nome={t.criarConta} />
     </PaginaConta>
   )
 }

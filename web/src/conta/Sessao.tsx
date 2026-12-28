@@ -78,7 +78,7 @@ function Abrindo() {
   const { t, tema } = usePreferencias()
   return (
     <div role="status" className="aparece-depois grid min-h-svh place-content-center justify-items-center gap-6 px-6 text-center">
-      <img className="balanca w-56" src={`/gaita-${tema}.webp`} alt="" width={852} height={571} />
+      <img className="balanca w-56" src={`/instrumentos/gaita-${tema}.webp`} alt="" width={852} height={571} />
       <p className="max-w-md text-xl font-bold">{t.abrindo}</p>
     </div>
   )

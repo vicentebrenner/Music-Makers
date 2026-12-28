@@ -10,4 +10,7 @@ export const estiloIcone = 'grid size-11 shrink-0 place-items-center rounded-ful
 export const estiloCampo =
   'h-13 w-full rounded-2xl border-2 border-transparent bg-aba px-4 text-base transition-colors outline-none focus:border-tinta group-data-tentou/form:invalid:border-erro-tinta'
 
+// Um de vários para marcar: instrumentos, estilos
+export const estiloEscolha = 'min-h-11 rounded-full bg-aba px-4 font-semibold transition-colors aria-pressed:bg-botao aria-pressed:text-botao-tinta'
+
 export const estiloCaixinha = 'caixinha size-6 shrink-0 cursor-pointer appearance-none rounded-lg border-2 border-suave bg-fundo transition-colors checked:border-destaque checked:bg-destaque'

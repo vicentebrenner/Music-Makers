@@ -4,8 +4,9 @@ import sneakySnitch from '../inicio/gravacoes/sneaky-snitch.mp3'
 import { tocaGravacao } from '../inicio/instrumentos/som'
 import { usePreferencias } from '../preferencias/contexto'
 import { BotaoLink } from './Botao'
-import { Desmontada } from './Desmontada'
 import { estiloLeve } from './estilos'
+import { Topo } from './Moldura'
+import { Quebrado } from './Quebrado'
 
 function Trilha() {
   const { t } = usePreferencias()
@@ -32,30 +33,37 @@ function Trilha() {
 
   const Icone = tocando ? Pause : Play
   return (
-    <div className="grid justify-items-center gap-3 text-[15px] text-suave">
-      <button className={`${estiloLeve} bg-aba text-tinta`} onClick={() => setTocando(!tocando)}>
-        <Icone size={18} fill="currentColor" aria-hidden="true" />
+    <>
+      <button className={`${estiloLeve} border-2 border-tinta/25`} onClick={() => setTocando(!tocando)}>
+        <Icone size={16} fill="currentColor" aria-hidden="true" />
         {tocando ? t.naoEncontrada.parar : t.naoEncontrada.ouvir}
       </button>
-      <p>
+      {/* A licença da música exige o crédito com os links */}
+      <p className="absolute right-4 bottom-3 text-[12px] text-suave">
         Sneaky Snitch ({t.naoEncontrada.trecho}), <a className="underline" href="https://incompetech.com" target="_blank" rel="noreferrer">Kevin MacLeod</a>,{' '}
         <a className="underline" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
       </p>
-    </div>
+    </>
   )
 }
 
 export function NaoEncontrada({ texto }: { texto?: string }) {
   const { t } = usePreferencias()
   return (
-    <main className="grid min-h-svh place-content-center justify-items-center gap-6 overflow-x-clip p-6 text-center">
+    <div className="relative flex min-h-svh flex-col">
       <title>{`${t.naoEncontrada.titulo} | Music Makers`}</title>
       <meta name="robots" content="noindex" />
-      <Desmontada />
-      <h1 className="max-w-[12ch] text-titulo">{t.naoEncontrada.titulo}</h1>
-      <p className="text-apoio text-suave">{texto ?? t.naoEncontrada.texto}</p>
-      <BotaoLink to="/">{t.naoEncontrada.voltar}</BotaoLink>
-      <Trilha />
-    </main>
+      <Topo />
+      <main className="grid flex-1 place-content-center justify-items-center gap-4 overflow-x-clip p-6 pb-16 text-center">
+        <Quebrado />
+        <div>
+          <p className="font-bold text-suave">{t.naoEncontrada.erro}</p>
+          <h1 className="mt-2 text-[clamp(2.25rem,5vw,4rem)]">{t.naoEncontrada.titulo}</h1>
+        </div>
+        <p className="mb-3 text-apoio text-suave">{texto ?? t.naoEncontrada.texto}</p>
+        <BotaoLink className="min-h-15 px-9 text-xl" to="/">{t.naoEncontrada.voltar}</BotaoLink>
+        <Trilha />
+      </main>
+    </div>
   )
 }

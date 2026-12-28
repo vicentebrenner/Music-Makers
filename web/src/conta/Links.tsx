@@ -1,11 +1,12 @@
-import { Check, Mail, MailCheck } from 'lucide-react'
+import { Check, Mail } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { api, ErroApi } from '../api/cliente'
 import { BotaoLink } from '../componentes/Botao'
 import { Campo, Formulario } from '../componentes/Formulario'
 import { usePreferencias } from '../preferencias/contexto'
-import { PaginaConta } from './PaginaConta'
+import { ConfiraEmail } from './ConfiraEmail'
+import { PaginaConta, VoltarParaEntrar } from './PaginaConta'
 
 // Lê o token do link do e-mail e o tira do endereço, para não ficar no histórico
 function useToken() {
@@ -24,15 +25,9 @@ export function Esqueci() {
   const { t } = usePreferencias()
   const [enviadoPara, setEnviadoPara] = useState('')
 
-  if (enviadoPara) {
-    return (
-      <PaginaConta Icone={MailCheck} titulo={t.conta.confiraEmail} texto={<>{t.conta.seTiverConta} <b className="break-words text-tinta">{enviadoPara}</b>. {t.conta.vejaSpam}</>}>
-        <BotaoLink className="justify-center" to="/entrar">{t.conta.voltarEntrar}</BotaoLink>
-      </PaginaConta>
-    )
-  }
+  if (enviadoPara) return <ConfiraEmail acabouDeIr email={enviadoPara} titulo={t.conta.confiraEmail} texto={t.conta.seTiverConta} caminho="/conta/senha/esqueci" />
   return (
-    <PaginaConta voltar titulo={t.conta.esqueci} texto={t.conta.esqueciTexto}>
+    <PaginaConta canto={<VoltarParaEntrar />} titulo={t.conta.recuperar} texto={t.conta.esqueciTexto}>
       <Formulario
         botao={t.conta.enviarLink}
         enviar={async ({ email }) => {
@@ -59,7 +54,7 @@ export function Redefinir() {
     )
   }
   return (
-    <PaginaConta voltar titulo={t.conta.novaSenhaTitulo} texto={t.conta.novaSenhaTexto}>
+    <PaginaConta canto={<VoltarParaEntrar />} titulo={t.conta.novaSenhaTitulo} texto={t.conta.novaSenhaTexto}>
       <Formulario
         botao={t.conta.salvarSenha}
         enviar={async ({ senha, confirma }) => {

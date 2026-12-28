@@ -42,7 +42,7 @@ export function Opcoes({ rotulo, itens, name, inicial = '', valor, aoMudar, curt
         onClick={() => setAberta(true)}
       >
         {item?.icone}
-        <span className={`min-w-0 flex-1 truncate ${texto ? '' : 'text-suave'}`}>{texto ?? t.dataHora.escolher}</span>
+        <span className={`min-w-0 flex-1 truncate ${texto ? '' : 'text-suave'}`}>{texto ?? (curto ? 'UF' : t.dataHora.escolher)}</span>
         <ChevronDown size={18} className={`shrink-0 text-suave transition-transform ${aberta ? 'rotate-180' : ''}`} />
       </button>
       {aberta && (

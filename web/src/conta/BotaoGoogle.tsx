@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { api, ErroApi, type TipoConta, type Usuario } from '../api/cliente'
+import { api, ErroApi, type Usuario } from '../api/cliente'
 import { Erro } from '../componentes/Aviso'
 import { usePreferencias } from '../preferencias/contexto'
 import { useSessao } from './contexto'
@@ -34,11 +34,11 @@ const carrega = () =>
     document.head.append(script)
   }))
 
-export function BotaoGoogle({ tipoUsuario }: { tipoUsuario?: TipoConta }) {
+export function BotaoGoogle({ antes }: { antes?: boolean }) {
   const { idioma, t } = usePreferencias()
   const { entra } = useSessao()
   return (
-    <EntrarComGoogle envia={async (credential) => entra(await api<Usuario>('POST', '/sessao/google', { credential, tipoUsuario, idioma }))}>
+    <EntrarComGoogle embaixo={antes} envia={async (credential) => entra(await api<Usuario>('POST', '/sessao/google', { credential, idioma }))}>
       <div className="flex items-center gap-4 text-[15px] text-suave before:h-px before:flex-1 before:bg-current before:opacity-30 after:h-px after:flex-1 after:bg-current after:opacity-30">
         {t.conta.ou}
       </div>
@@ -46,10 +46,10 @@ export function BotaoGoogle({ tipoUsuario }: { tipoUsuario?: TipoConta }) {
   )
 }
 
-type Props = { envia: (credential: string) => Promise<void>; semGoogle?: ReactNode; children?: ReactNode }
+type Props = { envia: (credential: string) => Promise<void>; semGoogle?: ReactNode; embaixo?: boolean; children?: ReactNode }
 
-export function EntrarComGoogle({ envia, semGoogle, children }: Props) {
-  const { tema, idioma, t } = usePreferencias()
+export function EntrarComGoogle({ envia, semGoogle, embaixo, children }: Props) {
+  const { idioma, t } = usePreferencias()
   const lugar = useRef<HTMLDivElement>(null)
   const [disponivel, setDisponivel] = useState(true)
   const [erro, setErro] = useState('')
@@ -73,7 +73,7 @@ export function EntrarComGoogle({ envia, semGoogle, children }: Props) {
         if (saiu || !lugar.current) return
         lugar.current.replaceChildren()
         google.accounts.id.renderButton(lugar.current, {
-          theme: tema === 'claro' ? 'outline' : 'filled_black',
+          theme: 'outline',
           size: 'large',
           shape: 'pill',
           text: 'continue_with',
@@ -85,14 +85,15 @@ export function EntrarComGoogle({ envia, semGoogle, children }: Props) {
     return () => {
       saiu = true
     }
-  }, [tema, idioma])
+  }, [idioma])
 
   if (!disponivel) return semGoogle
   return (
     <>
-      {children}
+      {!embaixo && children}
       <div ref={lugar} className="flex h-11 justify-center" style={{ colorScheme: 'light' }} />
       <Erro texto={erro} />
+      {embaixo && children}
     </>
   )
 }

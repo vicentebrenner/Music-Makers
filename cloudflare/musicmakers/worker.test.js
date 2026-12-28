@@ -68,3 +68,11 @@ test('de madrugada, sem cookies no navegador, ?acordado passa', async () => asse
 test('de madrugada, cookie de nome parecido não passa', async () =>
   assert.equal((await abre(responde(200), { headers: { Cookie: 'naoacordado=1' } }, '03:00:00')).toques, 0))
 test('de madrugada, envio de robô não chega no Render', async () => assert.equal((await abre(responde(200), { method: 'POST', body: 'x' }, '03:00:00')).toques, 0))
+
+for (const [cf, uf] of [[{ country: 'BR', regionCode: 'SC' }, 'SC'], [{ country: 'PT', regionCode: '11' }, null], [{ country: 'BR' }, null], [undefined, null]])
+  test(`região ${JSON.stringify(cf)} responde sem acordar o servidor`, async () => {
+    const pedidos = mock.method(globalThis, 'fetch', dormindo)
+    const pedido = Object.assign(new Request('https://exemplo.test/regiao'), { cf })
+    assert.deepEqual(await (await worker.fetch(pedido, {}, {})).json(), { uf })
+    assert.equal(pedidos.mock.callCount(), 0)
+  })

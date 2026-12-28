@@ -43,7 +43,7 @@ export function Membros() {
               <h2 className="text-xl !leading-tight break-words">{m.nome}{m.eu && <span className="text-suave"> ({t.membros.voce})</span>}</h2>
               <p className="truncate text-suave">{m.funcao || t.membros.semFuncao}</p>
               {m.gestor ? (
-                <span className="mt-1.5 inline-block rounded-full bg-botao px-3 py-0.5 text-[15px] font-bold text-botao-tinta">{t.conta.tipos.GESTOR[0]}</span>
+                <span className="mt-1.5 inline-block rounded-full bg-botao px-3 py-0.5 text-[15px] font-bold text-botao-tinta">{t.membros.gestor}</span>
               ) : (
                 m.permissoes && <p className="mt-1 text-[15px] text-wrap">{t.membros.acesso}: {liberados(m, t.membros.modulos).join(', ') || t.membros.soAgenda}</p>
               )}

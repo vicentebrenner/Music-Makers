@@ -18,7 +18,7 @@ export function Sobre() {
       <main>
         <header className="mx-auto max-w-[1340px] px-[max(5vw,16px)] py-[clamp(48px,8vw,120px)]">
           <h1 className="surge max-w-[13ch] text-chamada">{t.paginaSobre.titulo}</h1>
-          <p className="mt-7 max-w-[52ch] text-apoio text-suave">{t.paginaSobre.texto}</p>
+          <p className="mt-7 max-w-[62ch] text-apoio text-wrap text-suave">{t.paginaSobre.texto}</p>
         </header>
         <div className="m-3 grid gap-3 md:grid-cols-2">
           {t.paginaSobre.blocos.map(([titulo, texto], i) => {

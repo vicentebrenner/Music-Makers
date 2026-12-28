@@ -1,5 +1,5 @@
+import { Guitar, UsersRound } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
 import { api, ErroApi, type TipoConta } from '../api/cliente'
 import { Campo, Formulario } from '../componentes/Formulario'
 import { usePreferencias } from '../preferencias/contexto'
@@ -13,13 +13,11 @@ export function Cadastro() {
   const [tipo, setTipo] = useState<TipoConta>()
   const [enviadoPara, setEnviadoPara] = useState('')
 
-  if (enviadoPara) return <ConfiraEmail email={enviadoPara} titulo={t.conta.confiraEmail} texto={t.conta.enviamosPara} />
+  if (enviadoPara) return <ConfiraEmail acabouDeIr email={enviadoPara} titulo={t.conta.confiraEmail} texto={t.conta.enviamosPara} caminho="/conta/verificacao/reenviar" />
 
   return (
-    <PaginaConta
-      titulo={t.conta.cadastroTitulo}
-      passo={1}
-    >
+    <PaginaConta titulo={t.conta.cadastroTitulo} passo={1} canto={<OutraPagina pergunta={t.conta.jaTemConta} para="/entrar" nome={t.entrar} />}>
+      <BotaoGoogle antes />
       <Formulario
         botao={t.criarConta}
         enviar={async ({ nome, email, senha, confirma }) => {
@@ -30,14 +28,14 @@ export function Cadastro() {
       >
         <fieldset className="grid grid-cols-2 gap-3">
           <legend className="mb-1.5 font-semibold">{t.conta.voceE}</legend>
-          {(['GESTOR', 'MUSICO'] as const).map((opcao) => (
+          {([['GESTOR', UsersRound], ['MUSICO', Guitar]] as const).map(([opcao, Icone]) => (
             <label
               key={opcao}
-              className="cursor-pointer rounded-2xl bg-aba p-4 transition-colors has-checked:bg-botao has-checked:text-botao-tinta has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-[#3f8cff]"
+              className="grid cursor-pointer justify-items-center gap-2 rounded-2xl bg-aba p-4 text-center font-bold transition-colors has-checked:bg-botao has-checked:text-botao-tinta has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-[#3f8cff]"
             >
               <input className="sr-only" required type="radio" name="tipo" checked={tipo === opcao} onChange={() => setTipo(opcao)} />
-              <b className="block">{t.conta.tipos[opcao][0]}</b>
-              <span className="text-[15px] leading-snug">{t.conta.tipos[opcao][1]}</span>
+              <Icone size={26} />
+              {t.conta.tipos[opcao]}
             </label>
           ))}
         </fieldset>
@@ -47,9 +45,6 @@ export function Cadastro() {
         <Campo rotulo={t.conta.repitaSenha} name="confirma" type="password" autoComplete="new-password" maxLength={72} />
         <MarcaTermos />
       </Formulario>
-      <BotaoGoogle tipoUsuario={tipo} />
-      <OutraPagina pergunta={t.conta.jaTemConta} para="/entrar" nome={t.entrar} />
-      <Link className="justify-self-center py-1 text-[15px] text-suave underline" to="/privacidade">{t.conta.privacidade}</Link>
     </PaginaConta>
   )
 }
