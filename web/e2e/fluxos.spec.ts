@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
@@ -596,6 +597,30 @@ test('modo palco mostra a letra com os acordes e rola sozinho', async ({ page })
   await palco.getByRole('button', { name: 'Parar' }).click()
   expect(await palco.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0)
   expect(await letra.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0)
+})
+
+test('show vira proposta e recibo em PDF', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'canShare', { value: undefined }))
+  await page.goto('/agenda')
+  await mostraFestival(page)
+  await page.getByRole('link', { name: /^Setlist, 5 músicas/ }).first().click()
+  await page.getByRole('button', { name: 'Proposta ou recibo' }).click()
+  const janela = page.getByRole('dialog', { name: 'Proposta ou recibo' })
+  await semFalhasDeAcessibilidade(page)
+  await janela.getByLabel('Valor').fill('')
+  await janela.getByRole('button', { name: 'Gerar PDF' }).click()
+  await expect(janela.getByRole('alert')).toBeVisible()
+  await janela.getByRole('button', { name: 'Recibo' }).click()
+  await janela.getByLabel('Quem pagou').fill('Bar do Porto 🎸 Ltda.')
+  await janela.getByLabel('Valor').fill('150000')
+  await janela.getByLabel('Observação').fill(`Pago em duas vezes.\n${'x'.repeat(200)}\n${'linha\n'.repeat(60)}`)
+  await semFalhasDeAcessibilidade(page)
+  const [baixado] = await Promise.all([page.waitForEvent('download'), janela.getByRole('button', { name: 'Gerar PDF' }).click()])
+  expect(baixado.suggestedFilename()).toMatch(/^Recibo - Paradise Cover - \d{4}-\d\d-\d\d\.pdf$/)
+  const pdf = await readFile(await baixado.path())
+  expect(pdf.subarray(0, 5).toString()).toBe('%PDF-')
+  expect(pdf.length).toBeGreaterThan(5000)
+  await expect(janela).toBeHidden()
 })
 
 test('cidade sugere pela lista e já preenche o estado', async ({ page }) => {
