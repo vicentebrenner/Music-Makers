@@ -16,7 +16,7 @@ import java.util.Optional;
 @Service
 public class AdminService {
 
-    public static final Duration VALIDADE = Duration.ofHours(8);
+    public static final Duration VALIDADE = Duration.ofHours(24);
 
     public enum Acao { ENTROU, SAIU, RECUSADO, SUSPENDEU, REATIVOU, ENCERROU_SESSOES, REENVIOU_CONFIRMACAO, TIROU_DO_AR, LIBEROU, AVISOU, ARQUIVOU_DENUNCIA, EXPORTOU }
 

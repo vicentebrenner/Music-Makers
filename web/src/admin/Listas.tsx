@@ -73,7 +73,9 @@ export function Usuarios() {
   }
   return (
     <>
-      <Lista<Conta> titulo="Usuários" descricao="Todas as contas do app. Quem abriu por último aparece primeiro. Serve para ajudar alguém que não consegue entrar ou parar quem está atrapalhando." caminho="/usuarios" buscar="Buscar por nome ou e-mail"
+      <Lista<Conta> titulo="Usuários" descricao="Todas as contas do app. Serve para ajudar alguém que não consegue entrar ou parar quem está atrapalhando." caminho="/usuarios" buscar="Buscar por nome ou e-mail"
+        mostrar={[['TODAS', 'Todas'], ['NOVAS7', 'Novas, 7 dias'], ['NOVAS30', 'Novas, 30 dias'], ['PARADAS', 'Paradas', 'há 30 dias'], ['SEM_CONFIRMAR', 'Sem confirmar', 'o e-mail'], ['SEM_BANDA', 'Sem banda'], ['SUSPENSAS', 'Suspensas'], ['GESTORES', 'Gestores'], ['MUSICOS', 'Músicos']]}
+        ordens={[['ACESSO', 'Último acesso'], ['CADASTRO', 'Mais novas'], ['NOME', 'Nome']]}
         acoes={<button className={`${estiloContorno} disabled:opacity-60`} disabled={baixando} onClick={() => void baixa()}><Download size={18} /> Baixar planilha</button>}
         ajuda={<OQueFaz itens={[['Reenviar confirmação', 'manda outro e-mail com o link, para quem nunca confirmou a conta.'], ['Encerrar sessões', 'a pessoa sai em todos os aparelhos e precisa entrar de novo. Use se alguém perdeu o celular.'], ['Suspender', 'a pessoa sai do app na hora e não entra até você reativar. Nada é apagado.'], ['Baixar planilha', 'nome, e-mail e datas de todas as contas. São dados pessoais: guarde com cuidado. Fica no Registro quem baixou.']]} />}>
         {(c) => (
@@ -117,6 +119,7 @@ export function Publicos() {
   return (
     <>
       <Lista<Publico> titulo="Público" descricao="Páginas e vagas que qualquer pessoa vê na internet, e o que você tirou do ar. Serve para conferir se há algo impróprio." caminho="/publicos" buscar="Buscar por nome ou cidade"
+        mostrar={[['TODOS', 'Tudo'], ['MUSICOS', 'Músicos'], ['BANDAS', 'Bandas'], ['VAGAS', 'Vagas'], ['BLOQUEADOS', 'Fora do ar']]}
         ajuda={<OQueFaz itens={[['Tirar do ar', 'some para todo mundo, e quem cuida recebe um aviso. Ele não consegue ligar de novo.'], ['Liberar', 'devolve a escolha para quem cuida. Não volta sozinho: ele precisa ligar.']]} />}>
         {(p) => (
           <>
@@ -138,7 +141,9 @@ export function Publicos() {
 
 export function Bandas() {
   return (
-    <Lista<Banda> titulo="Bandas" descricao="Quem está usando e quanto cada banda já cadastrou. Só aparecem quantidades, porque o conteúdo é da banda. A que mudou algo por último vem primeiro." caminho="/bandas" buscar="Buscar por nome ou cidade">
+    <Lista<Banda> titulo="Bandas" descricao="Quem está usando e quanto cada banda já cadastrou. Só aparecem quantidades, porque o conteúdo é da banda." caminho="/bandas" buscar="Buscar por nome ou cidade"
+      mostrar={[['TODAS', 'Todas'], ['NOVAS30', 'Novas, 30 dias'], ['PARADAS', 'Paradas', 'há 30 dias'], ['SO_UMA_PESSOA', 'Uma pessoa']]}
+      ordens={[['MUDANCA', 'Mais ativas'], ['CRIACAO', 'Mais novas'], ['INTEGRANTES', 'Maiores'], ['NOME', 'Nome']]}>
       {(b) => (
         <>
           <div className="min-w-0">

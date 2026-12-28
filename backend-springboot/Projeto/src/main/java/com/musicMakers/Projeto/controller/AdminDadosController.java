@@ -46,8 +46,10 @@ public class AdminDadosController {
     }
 
     @GetMapping("/usuarios")
-    public AdminDadosService.Pagina<AdminDadosService.Conta> usuarios(@RequestParam(defaultValue = "") String busca, @RequestParam(defaultValue = "0") int pagina) {
-        return dados.usuarios(busca, pagina);
+    public AdminDadosService.Pagina<AdminDadosService.Conta> usuarios(@RequestParam(defaultValue = "") String busca, @RequestParam(defaultValue = "0") int pagina,
+                                                                       @RequestParam(defaultValue = "TODAS") AdminDadosService.FiltroConta mostrar,
+                                                                       @RequestParam(defaultValue = "ACESSO") AdminDadosService.OrdemConta ordem) {
+        return dados.usuarios(busca, mostrar, ordem, pagina);
     }
 
     @PostMapping("/usuarios/planilha")
@@ -56,8 +58,10 @@ public class AdminDadosController {
     }
 
     @GetMapping("/bandas")
-    public AdminDadosService.Pagina<AdminDadosService.Banda> bandas(@RequestParam(defaultValue = "") String busca, @RequestParam(defaultValue = "0") int pagina) {
-        return dados.bandas(busca, pagina);
+    public AdminDadosService.Pagina<AdminDadosService.Banda> bandas(@RequestParam(defaultValue = "") String busca, @RequestParam(defaultValue = "0") int pagina,
+                                                                     @RequestParam(defaultValue = "TODAS") AdminDadosService.FiltroBanda mostrar,
+                                                                     @RequestParam(defaultValue = "MUDANCA") AdminDadosService.OrdemBanda ordem) {
+        return dados.bandas(busca, mostrar, ordem, pagina);
     }
 
     @GetMapping("/uso")
@@ -66,8 +70,9 @@ public class AdminDadosController {
     }
 
     @GetMapping("/publicos")
-    public AdminDadosService.Pagina<AdminDadosService.PaginaPublica> publicos(@RequestParam(defaultValue = "") String busca, @RequestParam(defaultValue = "0") int pagina) {
-        return dados.publicos(busca, pagina);
+    public AdminDadosService.Pagina<AdminDadosService.PaginaPublica> publicos(@RequestParam(defaultValue = "") String busca, @RequestParam(defaultValue = "0") int pagina,
+                                                                               @RequestParam(defaultValue = "TODOS") AdminDadosService.FiltroPublico mostrar) {
+        return dados.publicos(busca, mostrar, pagina);
     }
 
     @PutMapping("/usuarios/{id}/suspensao")

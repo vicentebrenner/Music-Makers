@@ -28,6 +28,53 @@ public class AdminDadosService {
     private static final String BANDA_DE_VERDADE = """
             b.teste_de IS NULL AND NOT EXISTS (SELECT 1 FROM membro_banda m JOIN usuario u ON u.id = m.usuario_id WHERE m.banda_id = b.id AND u.demonstracao)""";
 
+    // Os acessos e o histórico começaram em 27/12/2026: antes disso não dá para dizer que alguém parou
+    @RequiredArgsConstructor
+    public enum FiltroConta {
+        TODAS("true"),
+        NOVAS7("u.data_cadastro::date > h.dia - 7"),
+        NOVAS30("u.data_cadastro::date > h.dia - 30"),
+        PARADAS("coalesce(a.ultimo, greatest(u.data_cadastro::date, date '2026-12-27')) <= h.dia - 30"),
+        SEM_CONFIRMAR("NOT u.email_verificado"),
+        SEM_BANDA("NOT EXISTS (SELECT 1 FROM membro_banda m JOIN banda b ON b.id = m.banda_id WHERE m.usuario_id = u.id AND b.teste_de IS NULL)"),
+        SUSPENSAS("u.suspensa"),
+        GESTORES("u.tipo_usuario = 'GESTOR'"),
+        MUSICOS("u.tipo_usuario = 'MUSICO'");
+
+        private final String sql;
+    }
+
+    @RequiredArgsConstructor
+    public enum OrdemConta {
+        ACESSO("a.ultimo DESC NULLS LAST"), CADASTRO("u.data_cadastro DESC NULLS LAST"), NOME("lower(u.nome)");
+
+        private final String sql;
+    }
+
+    @RequiredArgsConstructor
+    public enum FiltroBanda {
+        TODAS("true"),
+        NOVAS30("b.criada_em > h.dia - 30"),
+        PARADAS("greatest(m.ultima, b.criada_em, date '2026-12-27') <= h.dia - 30"),
+        SO_UMA_PESSOA("(SELECT count(*) FROM membro_banda WHERE banda_id = b.id) < 2");
+
+        private final String sql;
+    }
+
+    @RequiredArgsConstructor
+    public enum OrdemBanda {
+        MUDANCA("m.ultima DESC NULLS LAST"), CRIACAO("b.criada_em DESC NULLS LAST"), INTEGRANTES("integrantes DESC"), NOME("lower(b.nome)");
+
+        private final String sql;
+    }
+
+    @RequiredArgsConstructor
+    public enum FiltroPublico {
+        TODOS("true"), MUSICOS("tipo = 'MUSICO'"), BANDAS("tipo = 'BANDA'"), VAGAS("tipo = 'VAGA'"), BLOQUEADOS("bloqueada");
+
+        private final String sql;
+    }
+
     public record Dia(LocalDate dia, int ativos, int novas) {
     }
 
@@ -92,43 +139,44 @@ public class AdminDadosService {
                         r.getInt("demonstracao30"), r.getInt("ativos30_antes"), r.getInt("novas30_antes"), r.getInt("bandas30"), r.getInt("demonstracao30_antes"), dias), hoje);
     }
 
-    public Pagina<Conta> usuarios(String busca, int pagina) {
-        return pagina(contas(busca.trim(), POR_PAGINA + 1, inicio(pagina)));
+    public Pagina<Conta> usuarios(String busca, FiltroConta filtro, OrdemConta ordem, int pagina) {
+        return pagina(contas(busca.trim(), filtro, ordem, POR_PAGINA + 1, inicio(pagina)));
     }
 
     public List<Conta> todasAsContas() {
-        return contas("", Integer.MAX_VALUE, 0);
+        return contas("", FiltroConta.TODAS, OrdemConta.ACESSO, Integer.MAX_VALUE, 0);
     }
 
-    private List<Conta> contas(String busca, int limite, long pula) {
+    private List<Conta> contas(String busca, FiltroConta filtro, OrdemConta ordem, int limite, long pula) {
         return banco.query("""
                 SELECT u.id, u.nome, u.email, u.tipo_usuario, u.email_verificado, u.suspensa, u.data_cadastro, a.*,
                        ARRAY(SELECT b.nome FROM membro_banda m JOIN banda b ON b.id = m.banda_id WHERE m.usuario_id = u.id AND b.teste_de IS NULL ORDER BY m.id) AS bandas
-                FROM usuario u CROSS JOIN LATERAL (SELECT max(dia) AS ultimo, bool_or(celular) AS celular, bool_or(NOT celular) AS computador,
+                FROM usuario u CROSS JOIN (SELECT ?::date AS dia) h CROSS JOIN LATERAL (SELECT max(dia) AS ultimo, bool_or(celular) AS celular, bool_or(NOT celular) AS computador,
                        bool_or(instalado) AS instalado FROM acesso WHERE usuario_id = u.id) a
-                WHERE NOT u.demonstracao AND strpos(lower(concat_ws(' ', u.nome, u.email, u.username)), lower(?)) > 0
-                ORDER BY a.ultimo DESC NULLS LAST, u.id DESC LIMIT ? OFFSET ?""",
+                WHERE NOT u.demonstracao AND strpos(lower(concat_ws(' ', u.nome, u.email, u.username)), lower(?)) > 0 AND %s
+                ORDER BY %s, u.id DESC LIMIT ? OFFSET ?""".formatted(filtro.sql, ordem.sql),
                 (r, i) -> new Conta(r.getLong("id"), r.getString("nome"), r.getString("email"), r.getString("tipo_usuario"), r.getBoolean("email_verificado"),
                         r.getBoolean("suspensa"), admin.ehAdmin(r.getString("email")),
                         r.getObject("data_cadastro", LocalDateTime.class), r.getObject("ultimo", LocalDate.class),
                         r.getBoolean("celular"), r.getBoolean("computador"), r.getBoolean("instalado"), textos(r.getArray("bandas"))),
-                busca, limite, pula);
+                AcessoService.hoje(), busca, limite, pula);
     }
 
-    public Pagina<Banda> bandas(String busca, int pagina) {
+    public Pagina<Banda> bandas(String busca, FiltroBanda filtro, OrdemBanda ordem, int pagina) {
         return pagina(banco.query("""
-                SELECT b.id, b.nome, b.cidade, b.estado, b.criada_em, (SELECT max(criado_em) FROM historico WHERE banda_id = b.id) AS ultima,
+                SELECT b.id, b.nome, b.cidade, b.estado, b.criada_em, m.ultima,
                        (SELECT count(*) FROM membro_banda WHERE banda_id = b.id) AS integrantes, (SELECT count(*) FROM evento WHERE banda_id = b.id) AS eventos,
                        (SELECT count(*) FROM musica WHERE banda_id = b.id) AS musicas, (SELECT count(*) FROM financeiro WHERE banda_id = b.id) AS lancamentos,
                        (SELECT count(*) FROM vaga WHERE banda_id = b.id) AS vagas
-                FROM banda b WHERE %s AND strpos(lower(concat_ws(' ', b.nome, b.cidade)), lower(?)) > 0
-                ORDER BY ultima DESC NULLS LAST, b.id DESC LIMIT ? OFFSET ?""".formatted(BANDA_DE_VERDADE),
+                FROM banda b CROSS JOIN (SELECT ?::date AS dia) h CROSS JOIN LATERAL (SELECT max(criado_em) AS ultima FROM historico WHERE banda_id = b.id) m
+                WHERE %s AND strpos(lower(concat_ws(' ', b.nome, b.cidade)), lower(?)) > 0 AND %s
+                ORDER BY %s, b.id DESC LIMIT ? OFFSET ?""".formatted(BANDA_DE_VERDADE, filtro.sql, ordem.sql),
                 (r, i) -> new Banda(r.getLong("id"), r.getString("nome"), r.getString("cidade"), r.getString("estado"), instante(r, "criada_em"), instante(r, "ultima"),
                         r.getInt("integrantes"), r.getInt("eventos"), r.getInt("musicas"), r.getInt("lancamentos"), r.getInt("vagas")),
-                busca.trim(), POR_PAGINA + 1, inicio(pagina)));
+                AcessoService.hoje(), busca.trim(), POR_PAGINA + 1, inicio(pagina)));
     }
 
-    public Pagina<PaginaPublica> publicos(String busca, int pagina) {
+    public Pagina<PaginaPublica> publicos(String busca, FiltroPublico filtro, int pagina) {
         return pagina(banco.query("""
                 SELECT * FROM (
                     SELECT 'VAGA' AS tipo, v.id, v.titulo AS nome, b.nome AS detalhe, '/v/' || v.id AS caminho, v.bloqueada
@@ -139,8 +187,8 @@ public class AdminDadosService {
                     UNION ALL
                     SELECT 'MUSICO', p.id, u.nome, p.cidade, '/m/' || u.username, p.bloqueado FROM perfil_musico p JOIN usuario u ON u.id = p.usuario_id
                     WHERE (p.publico AND NOT u.suspensa OR p.bloqueado) AND NOT u.demonstracao) x
-                WHERE strpos(lower(concat_ws(' ', nome, detalhe)), lower(?)) > 0
-                ORDER BY bloqueada DESC, tipo DESC, id DESC LIMIT ? OFFSET ?""".formatted(BANDA_DE_VERDADE),
+                WHERE strpos(lower(concat_ws(' ', nome, detalhe)), lower(?)) > 0 AND %2$s
+                ORDER BY bloqueada DESC, tipo DESC, id DESC LIMIT ? OFFSET ?""".formatted(BANDA_DE_VERDADE, filtro.sql),
                 (r, i) -> new PaginaPublica(Publico.valueOf(r.getString("tipo")), r.getLong("id"), r.getString("nome"), r.getString("detalhe"), r.getString("caminho"), r.getBoolean("bloqueada")),
                 AcessoService.hoje(), busca.trim(), POR_PAGINA + 1, inicio(pagina)));
     }

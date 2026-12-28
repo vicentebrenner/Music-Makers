@@ -62,7 +62,7 @@ class AdminTest extends ApiTest {
         for (String conta : new String[]{"dona", "dono"}) {
             var entrada = entrarComo(conta);
             assertThat(entrada.body()).isEqualTo("{\"email\":\"" + conta + "@teste.com\"}");
-            assertThat(entrada.headers().firstValue("Set-Cookie").orElseThrow()).contains("HttpOnly", "SameSite=Strict", "Max-Age=28800");
+            assertThat(entrada.headers().firstValue("Set-Cookie").orElseThrow()).contains("HttpOnly", "SameSite=Strict", "Max-Age=86400");
             String cookie = cookie(entrada);
 
             assertThat(pedir("GET", CAMINHO + "/api/sessao", cookie, null).statusCode()).isEqualTo(200);
@@ -136,6 +136,34 @@ class AdminTest extends ApiTest {
         assertThat(bandas).doesNotContain("Música Secreta");
         assertThat(pedir("GET", CAMINHO + "/api/uso", cookie, null).body()).contains("REPERTORIO").doesNotContain("Música Secreta");
         assertThat(chamar("GET", "/conta/dados", gestora, null).corpo()).contains("\"acessos\"");
+    }
+
+    @Test
+    void filtraEOrdenaAsListas() {
+        String cookie = cookie(entrarComo("dona"));
+        Conta velha = conta("GESTOR"), nova = conta("MUSICO");
+        String marca = "filtro" + velha.id();
+        banco.update("UPDATE usuario SET nome = ?, data_cadastro = '2025-01-10', suspensa = true, email_verificado = false WHERE id = ?", "B " + marca, velha.id());
+        banco.update("UPDATE usuario SET nome = ? WHERE id = ?", "A " + marca, nova.id());
+        long banda = banda(nova);
+        banco.update("UPDATE banda SET nome = ? WHERE id = ?", marca, banda);
+        banco.update("INSERT INTO acesso VALUES (?, '2026-01-10', true, false)", velha.id());
+
+        for (String filtro : new String[]{"NOVAS7", "NOVAS30", "MUSICOS"}) assertThat(achados(cookie, "usuarios", marca, filtro)).as(filtro).containsExactly((int) nova.id());
+        for (String filtro : new String[]{"PARADAS", "SEM_CONFIRMAR", "SEM_BANDA", "SUSPENSAS", "GESTORES"}) assertThat(achados(cookie, "usuarios", marca, filtro)).as(filtro).containsExactly((int) velha.id());
+        assertThat(achados(cookie, "usuarios", marca, "TODAS&ordem=ACESSO")).containsExactly((int) velha.id(), (int) nova.id());
+        for (String ordem : new String[]{"CADASTRO", "NOME"}) assertThat(achados(cookie, "usuarios", marca, "TODAS&ordem=" + ordem)).as(ordem).containsExactly((int) nova.id(), (int) velha.id());
+
+        for (String ordem : new String[]{"MUDANCA", "CRIACAO", "INTEGRANTES", "NOME"}) assertThat(achados(cookie, "bandas", marca, "TODAS&ordem=" + ordem)).as(ordem).containsExactly((int) banda);
+        for (String filtro : new String[]{"NOVAS30", "SO_UMA_PESSOA"}) assertThat(achados(cookie, "bandas", marca, filtro)).as(filtro).containsExactly((int) banda);
+        assertThat(achados(cookie, "bandas", marca, "PARADAS")).isEmpty();
+
+        banco.update("UPDATE banda SET bloqueada = true WHERE id = ?", banda);
+        for (String filtro : new String[]{"TODOS", "BANDAS", "BLOQUEADOS"}) assertThat(achados(cookie, "publicos", marca, filtro)).as(filtro).containsExactly((int) banda);
+        for (String filtro : new String[]{"MUSICOS", "VAGAS"}) assertThat(achados(cookie, "publicos", marca, filtro)).as(filtro).isEmpty();
+
+        agir(cookie, "GET", "/usuarios?mostrar=outro", null, 400);
+        agir(cookie, "GET", "/usuarios?ordem=u.senha", null, 400);
     }
 
     @Test
@@ -324,6 +352,10 @@ class AdminTest extends ApiTest {
         String saude = agir(cookie(entrarComo("dona")), "GET", "/saude", null, 200);
         assertThat(saude).contains("\"emailsHoje\":7", "\"falhasMes\":2");
         assertThat(JsonPath.<Integer>read(saude, "$.bancoTamanho")).isPositive();
+    }
+
+    private List<Integer> achados(String cookie, String lista, String busca, String mostrar) {
+        return JsonPath.read(agir(cookie, "GET", "/" + lista + "?busca=" + busca + "&mostrar=" + mostrar, null, 200), "$.itens[*].id");
     }
 
     private String agir(String cookie, String metodo, String caminho, String json, int esperado) {

@@ -103,6 +103,11 @@ test.describe('sem conta', () => {
     await page.getByRole('searchbox').fill('zz')
     await expect(page.getByText('Nada encontrado.')).toBeVisible()
     await page.getByRole('searchbox').fill('')
+    for (const [campo, opcao, parametro] of [['Mostrar', 'Novas, 7 dias', 'mostrar=NOVAS7'], ['Ordem', 'Mais novas', 'ordem=CADASTRO']]) {
+      await page.getByRole('button', { name: `${campo}: ` }).click()
+      await Promise.all([page.waitForRequest((pedido) => pedido.url().includes(parametro)), page.getByRole('option', { name: opcao }).click()])
+    }
+    await semFalhasDeAcessibilidade(page)
 
     const confirma = async (botao: string, noMenu = false) => {
       if (noMenu) {
