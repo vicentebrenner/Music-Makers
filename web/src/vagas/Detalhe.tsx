@@ -31,7 +31,7 @@ export function DetalheVaga({ vaga, onde = 'pagina' }: { vaga: Vaga; onde?: 'pag
     <article className={naJanela ? '[&_.bg-fundo:not(article_dialog,article_dialog_*)]:bg-aba' : `surge rounded-[32px] bg-aba p-6 ${onde === 'pagina' ? 'sm:p-10' : ''}`}>
       <div className="mb-6 flex items-center justify-between gap-3">
         {banda.endereco ? <Link className="flex min-w-0 items-center gap-3 hover:underline" to={`/b/${banda.endereco}`}>{daBanda}</Link> : <div className="flex min-w-0 items-center gap-3">{daBanda}</div>}
-        {vaga.aberta && onde !== 'painel' && <Compartilhar className={`${estiloPequeno} ${naJanela ? 'bg-aba' : 'bg-fundo'}`} titulo={`${vaga.titulo} · ${banda.nome}`} caminho={`/v/${vaga.id}`} />}
+        {vaga.aberta && onde !== 'painel' && <Compartilhar className={`${estiloPequeno} max-sm:px-3.5 max-sm:[&>span]:sr-only ${naJanela ? 'bg-aba' : 'bg-fundo'}`} titulo={`${vaga.titulo} · ${banda.nome}`} caminho={`/v/${vaga.id}`} />}
       </div>
       {onde === 'pagina' && (
         <>

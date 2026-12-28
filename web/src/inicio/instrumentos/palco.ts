@@ -23,6 +23,9 @@ const CRIA = { gaita: criaGaita, bateria: criaBateria, violao: criaViolao, guita
 export type NomeInstrumento = keyof typeof CRIA
 export type Palco = ReturnType<typeof montaPalco>
 
+// Divide a montagem em partes, para o celular lento responder ao dedo entre uma e outra
+const folga = () => new Promise((segue) => setTimeout(segue, 30))
+
 export function montaPalco(canvas: HTMLCanvasElement) {
   const semMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches
   const celular = innerWidth < 800
@@ -70,9 +73,12 @@ export function montaPalco(canvas: HTMLCanvasElement) {
 
   const prepara = (nome: NomeInstrumento) =>
     (preparos[nome] ??= (async () => {
+      await folga()
       const novo = (prontos[nome] = CRIA[nome](redesenha))
       novo.pinta(tema)
+      await folga()
       await renderizador.compileAsync(novo.objeto, camera, cena)
+      await folga()
       return novo
     })())
 

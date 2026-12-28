@@ -31,7 +31,7 @@ public class BandaService {
 
     @Transactional
     public Banda criar(BandaRequest dados) {
-        Usuario gestor = autorizacao.exigirContaGestor();
+        Usuario gestor = autorizacao.usuarioAtual();
         Banda banda = new Banda();
         banda.setNome(dados.nome().trim());
         banda.setGeneroMusical(dados.generoMusical());

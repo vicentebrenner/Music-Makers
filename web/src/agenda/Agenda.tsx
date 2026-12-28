@@ -4,6 +4,7 @@ import type { Agenda as DadosAgenda, Evento } from '../api/cliente'
 import { useBusca } from '../api/useBusca'
 import { useNovo } from '../api/useNovo'
 import { useBanda } from '../banda/contexto'
+import { SemBanda } from '../banda/SemBanda'
 import { Carregando } from '../componentes/Carregando'
 import { estiloBotao, estiloLeve } from '../componentes/estilos'
 import { Falha } from '../componentes/Falha'
@@ -25,8 +26,8 @@ export function Agenda() {
   if (banda) return <AgendaDaBanda key={banda.banda.id} bandaId={banda.banda.id} />
   return (
     <>
-      <Titulo texto={t.agenda.titulo}  />
-      <Vazio Icone={CalendarDays} texto={t.painel.semBanda} />
+      <Titulo texto={t.agenda.titulo} />
+      <SemBanda Icone={CalendarDays} />
     </>
   )
 }

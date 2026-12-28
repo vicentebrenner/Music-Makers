@@ -31,7 +31,7 @@ export function Opcoes({ rotulo, itens, name, inicial = '', valor, aoMudar, curt
     <div className="relative min-w-0">
       <span id={id} className="mb-1.5 block font-semibold">{rotulo}</span>
       {/* Leva o valor no envio e deixa o formulário inválido enquanto nada foi escolhido */}
-      {name && <input className="peer pointer-events-none absolute bottom-0 opacity-0" tabIndex={-1} aria-hidden="true" required name={name} value={item ? atual : ''} onChange={() => {}} onFocus={() => botao.current?.focus()} />}
+      {name && <input className="peer pointer-events-none absolute bottom-0 w-full opacity-0" tabIndex={-1} aria-hidden="true" required name={name} value={item ? atual : ''} onChange={() => {}} onFocus={() => botao.current?.focus()} />}
       <button
         ref={botao}
         type="button"

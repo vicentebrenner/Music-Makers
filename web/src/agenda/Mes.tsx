@@ -32,11 +32,13 @@ export function Mes({ mes, dias, hoje, escolhido, eventos, aoEscolher, aoMudar, 
 
   return (
     <section className={`rounded-[32px] bg-aba p-4 sm:p-5 ${grande ? '' : 'lg:sticky lg:top-10'}`}>
-      <div className="mb-3 flex items-center">
-        <h2 className="min-w-0 flex-1 pl-2 text-xl first-letter:uppercase max-[359px]:pl-0 max-[359px]:text-base">{nome}</h2>
-        <button className={`${estiloLeve} mr-1 bg-fundo !px-4`} onClick={() => aoMudar(0)}>{t.agenda.hoje}</button>
-        <BotaoIcone nome={t.agenda.mesAnterior} Icone={ChevronLeft} aoClicar={() => aoMudar(-1)} />
-        <BotaoIcone nome={t.agenda.mesSeguinte} Icone={ChevronRight} aoClicar={() => aoMudar(1)} />
+      <div className="mb-3 flex flex-wrap items-center">
+        <h2 className="min-w-min flex-1 pl-2 text-xl first-letter:uppercase max-[359px]:pl-0 max-[359px]:text-base">{nome}</h2>
+        <div className="ml-auto flex">
+          <button className={`${estiloLeve} mr-1 bg-fundo !px-4`} onClick={() => aoMudar(0)}>{t.agenda.hoje}</button>
+          <BotaoIcone nome={t.agenda.mesAnterior} Icone={ChevronLeft} aoClicar={() => aoMudar(-1)} />
+          <BotaoIcone nome={t.agenda.mesSeguinte} Icone={ChevronRight} aoClicar={() => aoMudar(1)} />
+        </div>
       </div>
       <div className="grid grid-cols-7 text-center">
         {dias.slice(0, 7).map((d) => (

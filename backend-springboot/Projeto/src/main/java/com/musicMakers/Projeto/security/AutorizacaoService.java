@@ -40,12 +40,6 @@ public class AutorizacaoService {
         }
     }
 
-    public Usuario exigirContaGestor() {
-        Usuario usuario = usuarioAtual();
-        if (!"GESTOR".equals(usuario.getTipoUsuario())) throw ApiException.acessoNegado("Disponível apenas para contas de gestor.");
-        return usuario;
-    }
-
     public MembroBanda exigirMembro(Long bandaId) {
         return membroRepository.findByBandaIdAndUsuarioId(bandaId, usuarioAtual().getId())
                 .orElseThrow(() -> ApiException.acessoNegado("Você não é membro desta banda."));

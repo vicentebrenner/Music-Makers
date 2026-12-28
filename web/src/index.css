@@ -2,8 +2,27 @@
 
 @custom-variant dark (&:where([data-tema='escuro'] *));
 
+/* Arial com a largura da Figtree: a página não pula quando a fonte chega */
+@font-face {
+  font-family: 'Reserva';
+  src: local('Arial');
+  size-adjust: 98.9%;
+  ascent-override: 96.1%;
+  descent-override: 25.3%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Reserva';
+  font-weight: 700 900;
+  src: local('Arial Bold');
+  size-adjust: 96%;
+  ascent-override: 98.9%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+
 @theme {
-  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --font-sans: 'Figtree Variable', 'Reserva', system-ui, sans-serif;
   --text-capa: clamp(2.875rem, 5.7vw, 5.5rem);
   --text-titulo: clamp(2.5rem, 6vw, 5.5rem);
   --text-chamada: clamp(2.875rem, 8vw, 7rem);

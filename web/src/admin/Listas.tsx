@@ -149,7 +149,7 @@ export function Bandas() {
             </p>
           </div>
           <Datas>
-            <p>{b.ultimaMudanca ? <>Última mudança em <b className="text-tinta">{dataDe(b.ultimaMudanca)}</b></> : 'Nenhuma mudança em 6 meses'}</p>
+            <p>{b.ultimaMudanca ? <>Última mudança em <b className="text-tinta">{dataDe(b.ultimaMudanca)}</b></> : 'Sem mudança recente'}</p>
             {b.criadaEm && <p>Criada em {dataDe(b.criadaEm)}</p>}
           </Datas>
         </>

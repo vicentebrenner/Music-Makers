@@ -7,6 +7,7 @@ import { Presenca } from '../agenda/Presenca'
 import type { Painel } from '../api/cliente'
 import { useBusca } from '../api/useBusca'
 import { useBanda } from '../banda/contexto'
+import { SemBanda } from '../banda/SemBanda'
 import { reais, reaisCurto } from '../caixa/dinheiro'
 import { BotaoLink } from '../componentes/Botao'
 import { Carregando } from '../componentes/Carregando'
@@ -53,7 +54,6 @@ export function Resumo() {
       <h1 className="text-[clamp(2.25rem,5vw,3.75rem)]">{saudacao}, {usuario?.nome.split(' ')[0]}</h1>
       <div className="mt-3 mb-7 flex min-h-8 flex-wrap items-center gap-2 text-suave">
         {banda && atual && <>{banda.nome} <Etiqueta className="bg-(--t-selo) text-(--t-selo-tinta)">{atual.gestor ? t.painel.gestao : atual.funcao || t.conta.tipos.MUSICO}</Etiqueta></>}
-        {dados && !banda && t.painel.semBanda}
       </div>
       {falhou && <Falha tentar={recarrega} />}
       <Convites />
@@ -77,6 +77,7 @@ export function Resumo() {
               </div>
             </section>
           )}
+          {!banda && <SemBanda />}
           {banda && !proximo && (
             <Vazio Icone={CalendarDays} texto={t.painel.semCompromisso}><BotaoLink to="/agenda">{t.painel.abrirAgenda}</BotaoLink></Vazio>
           )}
@@ -118,7 +119,7 @@ export function Resumo() {
             {integrantes && (
               <Bloco para="/banda" titulo={t.painel.membros}>
                 <div className="flex items-center gap-3">
-                  <span className="flex -space-x-2.5">{integrantes.map((p, i) => <Foto key={i} foto={p.foto} className="size-11 ring-3 ring-aba" />)}</span>
+                  <span className="flex -space-x-2.5">{integrantes.slice(0, 4).map((p, i) => <Foto key={i} foto={p.foto} className="size-11 ring-3 ring-aba" />)}</span>
                   <b className="text-xl">{membros}</b>
                 </div>
               </Bloco>

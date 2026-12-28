@@ -1,6 +1,5 @@
 import { Link2 } from 'lucide-react'
 import { useState } from 'react'
-import { diaPorExtenso } from '../agenda/datas'
 import { api } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
 import { Compartilhar, estiloPequeno } from '../componentes/Compartilhar'
@@ -29,7 +28,7 @@ export function LinkConvite({ bandaId, nome }: { bandaId: number; nome: string }
             <Compartilhar className={`${estiloPequeno} bg-botao text-botao-tinta`} titulo={`${nome} ${t.convite.chamou}`} caminho={`/c/${token}`} />
             <button className={`${estiloLeve} min-h-12 bg-fundo`} onClick={() => setDesligando(true)}>{t.config.desligar}</button>
           </div>
-          <p className="mt-3 text-[15px] text-suave">{t.convite.valeAte} {diaPorExtenso(dados.expiraEm, idioma)}</p>
+          <p className="mt-3 text-[15px] text-suave">{t.convite.valeAte} {new Intl.DateTimeFormat(idioma, { day: 'numeric', month: 'long' }).format(new Date(dados.expiraEm))}</p>
         </>
       ) : (
         dados && (

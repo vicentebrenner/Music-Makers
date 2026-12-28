@@ -33,9 +33,13 @@ export function Show() {
 
   return (
     <>
-      {evento ? <Titulo texto={nomeDoEvento(evento, t)} voltar={{ para: '/agenda', nome: t.agenda.titulo }} /> : <Voltar para="/agenda" nome={t.agenda.titulo} />}
-      {sumiu ? <div className="mt-4"><Vazio Icone={CalendarDays} texto={t.show.sumiu} /></div> : falhou && <Falha tentar={recarrega} />}
-      {!dados && !falhou && <Carregando quantos={2} />}
+      {evento ? <Titulo texto={nomeDoEvento(evento, t)} voltar={{ para: '/agenda', nome: t.agenda.titulo }} /> : <><title>{`${t.agenda.titulo} | Music Makers`}</title><Voltar para="/agenda" nome={t.agenda.titulo} /></>}
+      {!evento && (
+        <div className="mt-4">
+          {sumiu ? <Vazio Icone={CalendarDays} texto={t.show.sumiu} /> : falhou && <Falha tentar={recarrega} />}
+          {!dados && !falhou && <Carregando quantos={2} />}
+        </div>
+      )}
       {evento && (
         <>
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[380px_1fr]">

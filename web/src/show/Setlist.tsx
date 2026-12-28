@@ -120,7 +120,7 @@ function EscolheMusicas({ bandaId, musicas, aoMudar, aoFechar }: EscolheProps) {
   return (
     <Janela titulo={t.show.escolher} aoFechar={aoFechar}>
       <input type="search" aria-label={t.repertorio.buscar} placeholder={t.repertorio.buscar} className={estiloCampo} value={busca} onChange={(e) => setBusca(e.target.value)} />
-      <ul className="mt-3 grid">
+      <ul className="mt-3 grid grid-cols-1">
         {lista?.map((m) => {
           const dentro = musicas.some((outra) => outra.id === m.id)
           return (
@@ -132,7 +132,7 @@ function EscolheMusicas({ bandaId, musicas, aoMudar, aoFechar }: EscolheProps) {
                   checked={dentro}
                   onChange={() => aoMudar(dentro ? musicas.filter((outra) => outra.id !== m.id) : [...musicas, m])}
                 />
-                <span className="min-w-0 flex-1 truncate"><b>{m.nome}</b> <span className="text-suave">{m.origem}</span></span>
+                <span className="min-w-0 flex-1 py-1.5 leading-snug"><b className="block break-words">{m.nome}</b><span className="block truncate text-[15px] text-suave">{m.origem}</span></span>
                 <span className="shrink-0 text-[15px] text-suave">{t.repertorio.situacoes[m.status]}</span>
               </label>
             </li>

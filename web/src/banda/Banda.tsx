@@ -12,7 +12,6 @@ import { Opcao } from '../componentes/Opcao'
 import { Salvo } from '../componentes/Salvo'
 import { Titulo } from '../componentes/Titulo'
 import { TrocarFoto } from '../componentes/TrocarFoto'
-import { Vazio } from '../componentes/Vazio'
 import { useSessao } from '../conta/contexto'
 import { Membros } from '../membros/Membros'
 import { Sair } from '../membros/Sair'
@@ -21,6 +20,7 @@ import { FormularioPagina } from '../perfil/FormularioPagina'
 import { lugar } from '../perfil/listas'
 import { usePreferencias } from '../preferencias/contexto'
 import { useBanda } from './contexto'
+import { SemBanda } from './SemBanda'
 
 export function Banda() {
   const { t } = usePreferencias()
@@ -34,7 +34,7 @@ export function Banda() {
     return (
       <>
         <Titulo texto={t.config.banda} />
-        <Vazio Icone={Users} texto={t.painel.semBanda} />
+        <SemBanda Icone={Users} />
       </>
     )
   }
@@ -52,11 +52,11 @@ export function Banda() {
         {gestor ? <TrocarFoto banda foto={banda.foto} caminho={`/fotos/banda/${banda.id}`} aoMudar={salvou} className="size-24 sm:size-32" /> : <Foto banda foto={banda.foto} className="size-24 sm:size-32" />}
         <h2 className="min-w-0 flex-1 basis-40 text-[clamp(1.75rem,4vw,3rem)] break-words">{banda.nome}</h2>
         <div className="basis-full">
-          <Informacoes className="max-sm:grid-cols-1 sm:grid-cols-3" itens={[[Music2, t.perfil.estilo, banda.generoMusical], [MapPin, t.perfil.cidade, lugar(banda)], [Phone, t.historico.campos.contato, banda.contato]]} />
+          <Informacoes className="lg:grid-cols-3" itens={[[Music2, t.perfil.estilo, banda.generoMusical], [MapPin, t.perfil.cidade, lugar(banda)], [Phone, t.historico.campos.contato, banda.contato]]} />
         </div>
       </section>
       {gestor && (
-        <div className="mb-10 grid grid-cols-1 gap-3 md:grid-cols-3">
+        <div className="mb-10 grid grid-cols-1 gap-3 lg:grid-cols-3">
           <Opcao Icone={Pencil} nome={t.membros.dados} aoClicar={() => setJanela('dados')} />
           <Opcao Icone={Globe} nome={t.pagina.titulo} aoClicar={() => setJanela('pagina')} />
           <Opcao Icone={History} nome={t.historico.titulo} para="/historico" />

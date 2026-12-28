@@ -15,7 +15,7 @@ export function Topo() {
   const doisBotoes = !dentro && !jaTeveConta()
   return (
     <nav className="mx-auto flex w-full max-w-[1340px] items-center gap-1 px-[max(5vw,16px)] py-4 md:gap-2">
-      <Logo className="mr-auto lg:mr-8" soSimbolo={doisBotoes ? 'max-sm:hidden' : ''} />
+      <Logo className="mr-auto lg:mr-8" soSimbolo="max-sm:hidden" />
       <div className="mr-auto flex gap-1 max-lg:hidden">
         <Link className={estiloTopo} to="/#app">{t.recursos}</Link>
         <Link className={estiloTopo} to="/#quem">{t.comoFunciona}</Link>

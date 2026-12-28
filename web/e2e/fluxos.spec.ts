@@ -916,3 +916,56 @@ test.describe('botões dos e-mails', () => {
     expect(await page.evaluate(() => localStorage.getItem('volta'))).toBeNull()
   })
 })
+
+test('nenhuma tela ou janela anda para o lado no celular e no iPad', async ({ page }, info) => {
+  test.setTimeout(120_000)
+  // Compara com a largura pedida: no celular simulado, a medida da janela cresce junto com o que vaza
+  const cabe = async (largura: number, onde: string) => {
+    const larguras = await page.evaluate(() => [document.documentElement, ...document.querySelectorAll('dialog[open]')].map((e) => e.scrollWidth))
+    expect(Math.max(...larguras), `${onde} em ${largura}`).toBeLessThanOrEqual(largura)
+  }
+  for (const largura of info.project.name === 'celular' ? [320, 390] : [820]) {
+    await page.setViewportSize({ width: largura, height: 800 })
+    for (const caminho of ['/', '/sobre', '/termos', '/painel', '/agenda', '/repertorio', '/caixa', '/banda', '/historico', '/vagas', '/perfil', '/configuracoes', '/caixa?novo=1', '/repertorio?novo=1', '/agenda?novo=1']) {
+      await page.goto(caminho)
+      await expect(page.locator('h1').first()).toBeVisible()
+      await page.waitForLoadState('networkidle')
+      await cabe(largura, caminho)
+    }
+    await page.goto('/agenda')
+    await mostraFestival(page)
+    await page.getByRole('link', { name: /^Setlist, 5 músicas/ }).first().click()
+    await page.getByRole('button', { name: 'Escolher músicas' }).click()
+    await expect(page.getByRole('dialog').getByRole('checkbox').first()).toBeVisible()
+    await cabe(largura, 'Escolher músicas')
+    await page.goto('/vagas')
+    await page.getByRole('button', { name: 'Publicar vaga' }).first().click()
+    await cabe(largura, 'Publicar vaga')
+  }
+})
+
+test.describe('sem banda', () => {
+  test.use({ serviceWorkers: 'block' })
+  test('músico sem banda acha por onde começar', async ({ page }) => {
+    const conta = await (await page.request.get('/api/sessao')).json()
+    await page.route('**/api/**', (rota) => rota.fulfill({ json: [] }))
+    await page.route('**/api/avisos', (rota) => rota.fulfill({ json: { naoLidos: 0, avisos: [] } }))
+    await page.route('**/api/painel', (rota) => rota.fulfill({ json: { banda: null, candidaturas: 0 } }))
+    await page.route('**/api/sessao', (rota) => rota.fulfill({ json: { ...conta, tipoUsuario: 'MUSICO', demonstracao: false } }))
+    await page.goto('/painel')
+    await expect(page.getByRole('link', { name: /^Procurar uma banda/ })).toHaveAttribute('href', '/vagas')
+    await semFalhasDeAcessibilidade(page)
+    await page.getByRole('button', { name: /^Criar minha banda/ }).click()
+    await expect(page.getByRole('dialog', { name: 'Criar minha banda' }).getByLabel('Nome da banda')).toBeVisible()
+  })
+
+  test('compromisso de outra banda e link vencido dizem o que houve', async ({ page, context }) => {
+    await page.goto('/agenda/abc')
+    await expect(page.getByText('Este compromisso não existe mais ou é de outra banda.')).toBeVisible()
+    await context.clearCookies()
+    await page.goto('/verificar#token=vencido')
+    await page.getByRole('button', { name: 'Confirmar e-mail' }).click()
+    await expect(page.getByRole('heading', { name: 'Este link não vale mais' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/entrar')
+  })
+})

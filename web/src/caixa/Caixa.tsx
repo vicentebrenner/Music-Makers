@@ -19,6 +19,7 @@ import { Opcoes } from '../componentes/Opcoes'
 import { Titulo } from '../componentes/Titulo'
 import { Vazio } from '../componentes/Vazio'
 import { usePreferencias } from '../preferencias/contexto'
+import type { Textos } from '../preferencias/pt'
 import { Categorias } from './Categorias'
 import { baixaCsv, paraCampo, reais, reaisCurto } from './dinheiro'
 import { FormularioLancamento } from './FormularioLancamento'
@@ -106,7 +107,7 @@ export function Caixa() {
             disabled={!lista?.length}
             onClick={() =>
               baixaCsv(`${t.caixa.menu.toLowerCase()}${de && `-${de}`}.csv`, t.caixa.colunas, lista!.map((l) => [
-                l.dataTransacao, t.caixa.tipos[l.tipo], l.descricao ?? '', l.categoria, paraCampo(l.valor, idioma), t.caixa.situacoes[l.status], l.evento ? (l.evento.titulo ?? t.agenda.tipos[l.evento.tipo]) : '',
+                l.dataTransacao, t.caixa.tipos[l.tipo], l.descricao ?? '', l.categoria, paraCampo(l.valor, idioma), situacaoDe(l, t), l.evento ? (l.evento.titulo ?? t.agenda.tipos[l.evento.tipo]) : '',
               ]), idioma)
             }
           >
@@ -247,6 +248,8 @@ export function Caixa() {
   )
 }
 
+const situacaoDe = ({ tipo, status }: Lancamento, t: Textos) => (tipo === 'RECEITA' && status === 'PAGO' ? t.caixa.recebido : t.caixa.situacoes[status])
+
 function Situacao({ lancamento }: { lancamento: Lancamento }) {
   const { t } = usePreferencias()
   const pendente = lancamento.status === 'PENDENTE'
@@ -256,7 +259,7 @@ function Situacao({ lancamento }: { lancamento: Lancamento }) {
       title={pendente ? t.caixa.marcarPago : t.caixa.marcarPendente}
       onClick={() => void paga(lancamento)}
     >
-      {pendente ? (lancamento.tipo === 'RECEITA' ? t.caixa.aReceber : t.caixa.aPagar) : t.caixa.situacoes.PAGO}
+      {pendente ? (lancamento.tipo === 'RECEITA' ? t.caixa.aReceber : t.caixa.aPagar) : situacaoDe(lancamento, t)}
     </button>
   )
 }

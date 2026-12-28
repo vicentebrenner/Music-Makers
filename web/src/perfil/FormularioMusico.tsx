@@ -81,7 +81,7 @@ export function FormularioMusico({ perfil, completo, botao, aoSalvar }: Props) {
         <>
           <section className={estiloCartao}>
             {instrumentosQueToca}
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">{nivel}{cidade}</div>
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">{nivel}{cidade}</div>
             <Estilos name="generosMusicais" inicial={perfil?.generosMusicais} maximo={255} />
           </section>
           <section className={estiloCartao}>

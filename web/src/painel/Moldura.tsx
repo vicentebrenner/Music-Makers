@@ -1,4 +1,4 @@
-import { CalendarDays, Ellipsis, Home, Megaphone, Music, Settings, ShieldCheck, Users, Wallet } from 'lucide-react'
+import { CalendarDays, Ellipsis, Home, Lock, Megaphone, Music, Settings, ShieldCheck, Users, Wallet } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Navigate, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { tenta, type MinhaBanda, type Modulo } from '../api/cliente'
@@ -7,12 +7,15 @@ import { Sino } from '../avisos/Sino'
 import { useAvisos } from '../avisos/useAvisos'
 import type { ValorBanda } from '../banda/contexto'
 import { SeletorBanda } from '../banda/SeletorBanda'
+import { SemBanda } from '../banda/SemBanda'
 import { Carregando } from '../componentes/Carregando'
 import { Falha } from '../componentes/Falha'
 import { Foto } from '../componentes/Foto'
 import { estiloIcone as estiloRedondo } from '../componentes/estilos'
 import { Janela } from '../componentes/Janela'
 import { Logo } from '../componentes/Logo'
+import { Titulo } from '../componentes/Titulo'
+import { Vazio } from '../componentes/Vazio'
 import { JanelaConvite, JanelaLink } from '../convite/Janelas'
 import { abreAdmin } from '../conta/abreAdmin'
 import { AvisoDemo } from '../conta/BotaoDemo'
@@ -80,7 +83,7 @@ export function MolduraPainel() {
     <div className="min-h-svh md:grid md:grid-cols-[260px_1fr]">
       <aside className="sticky top-0 flex h-svh flex-col p-5 max-md:hidden">
         <div className="flex items-center justify-between gap-2">
-          <Logo />
+          <Logo className="!gap-2 !text-[1.2rem]" />
           {sino}
         </div>
         <div className="mt-5 grid"><SeletorBanda {...valor} /></div>
@@ -116,7 +119,10 @@ export function MolduraPainel() {
         {falhou && <Falha tentar={recarrega} />}
         {!pronto && <Carregando />}
         {bandas && (modulo && !valor.pode(modulo) ? (
-          <p className="rounded-[28px] bg-aba p-6 text-suave">{banda ? t.painel.pecaAcesso : t.painel.semBanda}</p>
+          <>
+            <Titulo texto={t[modulo === 'financeiro' ? 'caixa' : 'repertorio'].titulo} />
+            {banda ? <Vazio Icone={Lock} texto={t.painel.pecaAcesso} /> : <SemBanda Icone={Lock} />}
+          </>
         ) : (
           <Outlet key={banda?.banda.id} context={valor} />
         ))}

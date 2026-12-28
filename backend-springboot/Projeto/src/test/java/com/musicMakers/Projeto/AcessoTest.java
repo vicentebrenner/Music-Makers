@@ -50,8 +50,6 @@ class AcessoTest extends ApiTest {
         negado(intruso, "PUT", "/bandas/" + banda, """
                 {"nome": "Tomada"}""");
         negado(intruso, "DELETE", "/bandas/" + banda, null);
-        negado(musico, "POST", "/bandas", """
-                {"nome": "Músico não cria"}""");
 
         long membro = entrarNaBanda(dono, banda, musico);
         negado(intruso, "DELETE", "/bandas/membros/" + membro, null);

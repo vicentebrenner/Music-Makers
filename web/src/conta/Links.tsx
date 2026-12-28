@@ -75,7 +75,15 @@ export function Verificar() {
   const { t } = usePreferencias()
   const token = useToken()
   const [pronto, setPronto] = useState(false)
+  const [vencido, setVencido] = useState(false)
 
+  if (vencido) {
+    return (
+      <PaginaConta Icone={Mail} titulo={t.conta.linkVencido} texto={t.conta.linkVencidoTexto}>
+        <BotaoLink className="justify-center" to="/entrar">{t.entrar}</BotaoLink>
+      </PaginaConta>
+    )
+  }
   if (pronto) {
     return (
       <PaginaConta Icone={Check} titulo={t.conta.emailConfirmado} texto={t.conta.emailConfirmadoTexto}>
@@ -88,8 +96,13 @@ export function Verificar() {
       <Formulario
         botao={t.conta.confirmarEmail}
         enviar={async () => {
-          await api('POST', '/conta/verificacao', { token })
-          setPronto(true)
+          try {
+            await api('POST', '/conta/verificacao', { token })
+            setPronto(true)
+          } catch (erro) {
+            if (!(erro instanceof ErroApi && erro.status === 400)) throw erro
+            setVencido(true)
+          }
         }}
       />
     </PaginaConta>

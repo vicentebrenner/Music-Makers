@@ -18,6 +18,16 @@ class BandaCompletaTest extends ApiTest {
     private MembroService membroService;
 
     @Test
+    void musicoCriaBandaEViraDono() {
+        var musico = conta("MUSICO");
+        long banda = banda(musico);
+        var minhas = chamar("GET", "/bandas", musico, null).exige(200);
+        assertThat(minhas.id("$[0].banda.id")).isEqualTo(banda);
+        assertThat(minhas.<Boolean>get("$[0].dono")).isTrue();
+        assertThat(vaga(musico, banda, "")).isPositive();
+    }
+
+    @Test
     void setlistGuardaAOrdemETodoMembroVe() {
         var gestor = conta("GESTOR");
         long banda = banda(gestor), show = show(gestor, banda);
