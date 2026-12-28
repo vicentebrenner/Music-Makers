@@ -44,7 +44,7 @@ const dormindo = async () => new Response('tela do Render', { status: 503, heade
 test('servidor dormindo mostra a tela de espera', async () => {
   const resposta = await abre(dormindo)
   assert.equal(resposta.status, 503)
-  assert.match(await resposta.text(), /está iniciando/)
+  assert.match(await resposta.text(), /preparando o palco/)
 })
 test('envio de dados nunca recebe a tela de espera', async () => {
   assert.equal(await (await abre(dormindo, { method: 'POST', body: '{}' })).text(), 'tela do Render')

@@ -1,6 +1,6 @@
-import { Ban, Bell, CalendarDays, Check, Download, Globe, KeyRound, LogOut, ScrollText } from 'lucide-react'
+import { Ban, Bell, CalendarDays, Check, Download, Globe, KeyRound, LogOut, Mail, ScrollText } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { api, ErroApi } from '../api/cliente'
 import { Erro } from '../componentes/Aviso'
 import { Brasil, EstadosUnidos } from '../componentes/Bandeiras'
@@ -19,6 +19,7 @@ import { EntrarComGoogle } from '../conta/BotaoGoogle'
 import { useSessao } from '../conta/contexto'
 import { usePreferencias } from '../preferencias/contexto'
 import { Bloqueados } from './Bloqueados'
+import { EscolheEmails } from './EscolheEmails'
 import { LinkCalendario } from './LinkCalendario'
 import { ModoTeste } from './ModoTeste'
 import { Notificacoes } from './Notificacoes'
@@ -58,10 +59,13 @@ export function Configuracoes() {
   const { t, idiomaEscolhido, escolheIdioma } = usePreferencias()
   const { usuario, atualiza, sai } = useSessao()
   const [salvos, setSalvos] = useState(0)
-  const [janela, setJanela] = useState<'notificacoes' | 'calendario' | 'senha' | 'dados' | 'bloqueados' | 'sair' | 'excluir'>()
+  // O rodapé dos e-mails da agenda abre direto na escolha
+  const [busca, setBusca] = useSearchParams()
+  const [janela, setJanela] = useState<'emails' | 'notificacoes' | 'calendario' | 'senha' | 'dados' | 'bloqueados' | 'sair' | 'excluir' | undefined>(busca.has('emails') ? 'emails' : undefined)
   const [credential, setCredential] = useState<string>()
   const fecha = () => {
     setJanela(undefined)
+    if (busca.has('emails')) setBusca({}, { replace: true })
     setCredential(undefined)
   }
   if (!usuario) return null
@@ -88,6 +92,7 @@ export function Configuracoes() {
       </Secao>
       <Secao titulo={t.config.avisosECalendario}>
         <Opcao Icone={Bell} nome={t.config.notificacoes} aoClicar={() => setJanela('notificacoes')} />
+        <Opcao Icone={Mail} nome={t.config.emails} aoClicar={() => setJanela('emails')} />
         <Opcao Icone={CalendarDays} nome={t.config.calendario} aoClicar={() => setJanela('calendario')} />
       </Secao>
       <Secao titulo={t.config.privacidade}>
@@ -105,6 +110,7 @@ export function Configuracoes() {
           <Notificacoes />
         </Janela>
       )}
+      {janela === 'emails' && <Janela titulo={t.config.emails} aoFechar={fecha}><EscolheEmails /></Janela>}
       {janela === 'calendario' && (
         <Janela titulo={t.config.calendario} aoFechar={fecha}>
           <p className="mb-5 text-wrap text-suave">{t.config.calendarioTexto}</p>

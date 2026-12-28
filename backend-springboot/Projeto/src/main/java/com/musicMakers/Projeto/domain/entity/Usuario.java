@@ -53,6 +53,10 @@ public class Usuario {
     @Column(name = "palco_escondido", nullable = false)
     private String palcoEscondido = "";
 
+    @JsonIgnore
+    @Column(name = "emails_desligados", nullable = false)
+    private String emailsDesligados = "";
+
     private String foto;
 
     @JsonIgnore

@@ -242,6 +242,8 @@ export const en: Textos = {
     salvar: 'Save',
     excluirTitulo: 'Delete from schedule?',
     excluirTexto: "It leaves everyone's schedule. This can't be undone.",
+    confirmar: 'Confirm',
+    confirmarResposta: { VOU: 'Are you going?', NAO_VOU: 'Not going?', TALVEZ: 'Maybe going?' },
   },
   banda: { escolher: 'Switch band', criar: 'Create another band' },
   player: {
@@ -743,6 +745,9 @@ export const en: Textos = {
     aparencia: 'Appearance',
     avisosECalendario: 'Notifications and calendar',
     privacidade: 'Privacy and security',
+    emails: 'Emails',
+    emailsTexto: 'Pick which schedule emails you want. Account emails, like confirmation and password, are always sent.',
+    emailsNomes: { NOVO: 'New event', MUDOU: 'Change or cancellation', LEMBRETE: 'Reminder the day before' },
   },
   privacidade: {
     data: '2026-12-28',

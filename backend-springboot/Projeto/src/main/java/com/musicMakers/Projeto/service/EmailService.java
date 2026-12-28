@@ -17,9 +17,12 @@ import tools.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.Year;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
 
 @Slf4j
 @Service
@@ -31,17 +34,30 @@ public class EmailService {
     public record Mensagem(Usuario usuario, String modelo, String link, Map<String, String> dados) {
     }
 
-    private record Texto(String assunto, String titulo, String texto, String botao, String rodape) {
+    private record Texto(String assunto, String titulo, String texto, LinkedHashMap<String, String> botoes) {
     }
+
+    // As classes trocam as cores no tema escuro (modelo.html)
+    private static final String QUADRO = """
+            <tr><td style="padding:0 28px 24px;"><table role="presentation" width="100%%" cellpadding="0" cellspacing="0"><tr>
+              <td class="quadro suave" align="center" style="padding:18px 20px;background-color:#eef0f4;border-radius:20px;font-size:16px;line-height:1.6;color:#5b5e68;">%s</td>
+            </tr></table></td></tr>""";
+    private static final String BOTAO = """
+            <td width="%d%%" style="%s"><a class="%s" href="%s" style="display:block;background-color:%s;color:%s;font-size:16px;font-weight:700;line-height:20px;text-align:center;text-decoration:none;padding:15px 12px;border-radius:99px;">%s</a></td>""";
+    private static final String RESERVA = """
+            <tr><td class="suave" align="center" style="padding:0 28px 32px;color:#5b5e68;font-size:13px;line-height:1.55;">%s<br><span style="word-break:break-all;">%s</span><br><br>%s</td></tr>""";
+    private static final String ESCOLHER = """
+             &nbsp;·&nbsp; <a class="suave" href="%s/configuracoes?emails" style="color:#5b5e68;white-space:nowrap;">%s</a>""";
 
     private final RestClient resend;
     private final JdbcTemplate banco;
     private final String remetente;
+    private final String site;
     private final String modelo;
     private final Map<String, Map<String, Texto>> textos;
 
     public EmailService(@Value("${resend.url}") String url, @Value("${resend.api-key}") String apiKey,
-                        @Value("${resend.from-email}") String remetente, ObjectMapper json, JdbcTemplate banco) throws IOException {
+                        @Value("${resend.from-email}") String remetente, @Value("${app.frontend-url}") String site, ObjectMapper json, JdbcTemplate banco) throws IOException {
         var http = new SimpleClientHttpRequestFactory();
         http.setConnectTimeout(Duration.ofSeconds(5));
         http.setReadTimeout(Duration.ofSeconds(10));
@@ -52,6 +68,7 @@ public class EmailService {
                 .build();
         this.banco = banco;
         this.remetente = remetente;
+        this.site = site;
         this.modelo = ler("emails/modelo.html");
         this.textos = json.readValue(ler("emails/textos.json"), new TypeReference<>() {
         });
@@ -84,27 +101,47 @@ public class EmailService {
                 ON CONFLICT (dia) DO UPDATE SET enviados = e.enviados + EXCLUDED.enviados, falhas = e.falhas + EXCLUDED.falhas""", AcessoService.hoje(), enviados, falhas);
     }
 
-    private Map<String, Object> montar(Mensagem mensagem) {
+    Map<String, Object> montar(Mensagem mensagem) {
         Usuario usuario = mensagem.usuario();
-        String idioma = "en".equals(usuario.getIdioma()) ? "en" : "pt-BR";
+        boolean ingles = "en".equals(usuario.getIdioma());
+        String idioma = ingles ? "en" : "pt-BR";
         Texto texto = textos.get(idioma).get(mensagem.modelo());
+        boolean daAgenda = !mensagem.dados().isEmpty();
         String assunto = texto.assunto();
-        // Só letras: o nome é livre e não pode levar endereço de site para a caixa de outra pessoa.
-        String nome = usuario.getNome().trim().split("\\s+")[0].replaceAll("[^\\p{L}'-]", "").replace("'", "&#39;");
         String html = modelo
                 .replace("{{idioma}}", idioma)
                 .replace("{{titulo}}", texto.titulo())
                 .replace("{{texto}}", texto.texto())
-                .replace("{{botao}}", texto.botao())
-                .replace("{{rodape}}", texto.rodape())
-                .replace("{{nome}}", nome)
-                .replace("{{link}}", mensagem.link());
+                .replace("{{quadro}}", daAgenda ? quadro(mensagem.dados()) : "")
+                .replace("{{botoes}}", botoes(texto.botoes(), mensagem.link()))
+                .replace("{{reserva}}", daAgenda ? "" : RESERVA.formatted(
+                        ingles ? "Button not working? Copy this link:" : "O botão não abriu? Copie este link:", mensagem.link(),
+                        ingles ? "Wasn't you? Ignore this email." : "Não foi você? Ignore este e-mail."))
+                .replace("{{ano}}", String.valueOf(Year.now().getValue()))
+                .replace("{{privacidade}}", ingles ? "Privacy" : "Privacidade")
+                .replace("{{escolher}}", daAgenda ? ESCOLHER.formatted(site, ingles ? "Choose emails" : "Escolher e-mails") : "")
+                .replace("{{site}}", site);
         for (var dado : mensagem.dados().entrySet()) {
             String marca = "{{" + dado.getKey() + "}}";
             assunto = assunto.replace(marca, dado.getValue());
             html = html.replace(marca, HtmlUtils.htmlEscape(dado.getValue()));
         }
         return Map.of("from", remetente, "to", List.of(usuario.getEmail()), "subject", assunto, "html", html);
+    }
+
+    // Data, horário e local, um por linha. Sem local, são duas
+    private static String quadro(Map<String, String> dados) {
+        var linhas = Stream.of("data", "horario", "local").filter(d -> !dados.get(d).isBlank()).toList();
+        return QUADRO.formatted("<b class=\"forte\" style=\"color:#17181c;\">{{" + linhas.getFirst() + "}}</b><br>{{" + String.join("}}<br>{{", linhas.subList(1, linhas.size())) + "}}");
+    }
+
+    // Os textos dizem o fim do endereço de cada botão. O primeiro leva a cor do tema
+    private static String botoes(Map<String, String> botoes, String link) {
+        var html = new StringBuilder();
+        botoes.forEach((fim, nome) -> html.append(html.isEmpty()
+                ? BOTAO.formatted(100 / botoes.size(), "", "botao", link + fim, "#d02832", "#ffffff", nome)
+                : BOTAO.formatted(100 / botoes.size(), "padding-left:8px;", "botao2", link + fim, "#eef0f4", "#17181c", nome)));
+        return html.toString();
     }
 
     private static String ler(String arquivo) throws IOException {

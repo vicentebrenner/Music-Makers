@@ -2,89 +2,103 @@
   "pt-BR": {
     "VERIFICAR": {
       "assunto": "Confirme seu e-mail no Music Makers",
-      "titulo": "Falta só confirmar",
-      "texto": "Oi, {{nome}}! Confirme este e-mail para entrar na sua conta do Music Makers. O link vale por 1 hora.",
-      "botao": "Confirmar e-mail",
-      "rodape": "Se não foi você que criou a conta, não clique: sem a confirmação, ninguém entra com este e-mail."
+      "titulo": "Confirme seu e-mail",
+      "texto": "Clique para confirmar. O link vale por 1 hora.",
+      "botoes": {
+        "": "Confirmar e-mail"
+      }
     },
     "REDEFINIR": {
       "assunto": "Crie uma nova senha no Music Makers",
       "titulo": "Crie uma nova senha",
-      "texto": "Oi, {{nome}}! Recebemos um pedido para entrar na conta que já existe com este e-mail. Para continuar, crie uma nova senha. O link vale por 30 minutos.",
-      "botao": "Criar nova senha",
-      "rodape": "Se não foi você, ignore este e-mail: sua senha continua a mesma."
+      "texto": "Já existe uma conta com este e-mail. Clique para criar uma nova senha. O link vale por 30 minutos.",
+      "botoes": {
+        "": "Criar nova senha"
+      }
     },
     "EVENTO_NOVO": {
       "assunto": "{{banda}}: {{evento}} marcado",
-      "titulo": "Tem compromisso novo",
-      "texto": "Oi, {{nome}}! {{banda}} marcou:<br><br><b>{{evento}}</b><br>{{quando}}<br>{{local}}<br><br>{{extra}}",
-      "botao": "Responder se vou",
-      "rodape": "Você recebe este aviso porque faz parte da banda."
+      "titulo": "Compromisso novo",
+      "texto": "{{banda}} marcou <b>{{evento}}</b>. {{extra}}",
+      "botoes": {
+        "?resposta=VOU": "Vou",
+        "?resposta=NAO_VOU": "Não vou"
+      }
     },
     "EVENTO_MUDOU": {
       "assunto": "{{banda}}: {{evento}} mudou",
       "titulo": "Mudou na agenda",
-      "texto": "Oi, {{nome}}! {{banda}} mudou um compromisso. Agora ficou assim:<br><br><b>{{evento}}</b><br>{{quando}}<br>{{local}}<br><br>{{extra}}",
-      "botao": "Ver na agenda",
-      "rodape": "Você recebe este aviso porque faz parte da banda."
+      "texto": "{{banda}} mudou <b>{{evento}}</b>. {{extra}}",
+      "botoes": {
+        "": "Ver na agenda"
+      }
     },
     "EVENTO_CANCELADO": {
       "assunto": "{{banda}}: {{evento}} cancelado",
-      "titulo": "Foi cancelado",
-      "texto": "Oi, {{nome}}! {{banda}} cancelou:<br><br><b>{{evento}}</b><br>{{quando}}<br>{{local}}<br><br>{{extra}}",
-      "botao": "Ver a agenda",
-      "rodape": "Você recebe este aviso porque faz parte da banda."
+      "titulo": "Compromisso cancelado",
+      "texto": "{{banda}} cancelou <b>{{evento}}</b>. {{extra}}",
+      "botoes": {
+        "": "Ver a agenda"
+      }
     },
     "EVENTO_LEMBRETE": {
-      "assunto": "{{banda}}: {{evento}} está chegando",
-      "titulo": "Não esqueça",
-      "texto": "Oi, {{nome}}! Está chegando o compromisso de {{banda}}:<br><br><b>{{evento}}</b><br>{{quando}}<br>{{local}}<br><br>{{extra}}",
-      "botao": "Ver na agenda",
-      "rodape": "Você recebe este aviso porque faz parte da banda."
+      "assunto": "{{evento}} é {{dia}}",
+      "titulo": "É {{dia}}",
+      "texto": "<b>{{evento}}</b>, com {{banda}}.",
+      "botoes": {
+        "": "Ver na agenda"
+      }
     }
   },
   "en": {
     "VERIFICAR": {
       "assunto": "Confirm your Music Makers email",
-      "titulo": "One last step",
-      "texto": "Hi, {{nome}}! Confirm this email to log in to your Music Makers account. The link is valid for 1 hour.",
-      "botao": "Confirm email",
-      "rodape": "If you didn't create this account, don't click: nobody can log in with this email until it is confirmed."
+      "titulo": "Confirm your email",
+      "texto": "Click to confirm. The link is valid for 1 hour.",
+      "botoes": {
+        "": "Confirm email"
+      }
     },
     "REDEFINIR": {
       "assunto": "Create a new Music Makers password",
       "titulo": "Create a new password",
-      "texto": "Hi, {{nome}}! We got a request to access the account that already exists with this email. To continue, create a new password. The link is valid for 30 minutes.",
-      "botao": "Create new password",
-      "rodape": "If this wasn't you, ignore this email: your password stays the same."
+      "texto": "There is already an account with this email. Click to create a new password. The link is valid for 30 minutes.",
+      "botoes": {
+        "": "Create new password"
+      }
     },
     "EVENTO_NOVO": {
       "assunto": "{{banda}}: {{evento}} scheduled",
-      "titulo": "Something new on the schedule",
-      "texto": "Hi, {{nome}}! {{banda}} scheduled:<br><br><b>{{evento}}</b><br>{{quando}}<br>{{local}}<br><br>{{extra}}",
-      "botao": "Answer if I'm going",
-      "rodape": "You get this because you are in the band."
+      "titulo": "New event",
+      "texto": "{{banda}} scheduled <b>{{evento}}</b>. {{extra}}",
+      "botoes": {
+        "?resposta=VOU": "Going",
+        "?resposta=NAO_VOU": "Not going"
+      }
     },
     "EVENTO_MUDOU": {
       "assunto": "{{banda}}: {{evento}} changed",
       "titulo": "The schedule changed",
-      "texto": "Hi, {{nome}}! {{banda}} changed an event. This is how it looks now:<br><br><b>{{evento}}</b><br>{{quando}}<br>{{local}}<br><br>{{extra}}",
-      "botao": "See the schedule",
-      "rodape": "You get this because you are in the band."
+      "texto": "{{banda}} changed <b>{{evento}}</b>. {{extra}}",
+      "botoes": {
+        "": "See the schedule"
+      }
     },
     "EVENTO_CANCELADO": {
       "assunto": "{{banda}}: {{evento}} cancelled",
-      "titulo": "It was cancelled",
-      "texto": "Hi, {{nome}}! {{banda}} cancelled:<br><br><b>{{evento}}</b><br>{{quando}}<br>{{local}}<br><br>{{extra}}",
-      "botao": "See the schedule",
-      "rodape": "You get this because you are in the band."
+      "titulo": "Event cancelled",
+      "texto": "{{banda}} cancelled <b>{{evento}}</b>. {{extra}}",
+      "botoes": {
+        "": "See the schedule"
+      }
     },
     "EVENTO_LEMBRETE": {
-      "assunto": "{{banda}}: {{evento}} is coming up",
-      "titulo": "Don't forget",
-      "texto": "Hi, {{nome}}! This {{banda}} event is coming up:<br><br><b>{{evento}}</b><br>{{quando}}<br>{{local}}<br><br>{{extra}}",
-      "botao": "See the schedule",
-      "rodape": "You get this because you are in the band."
+      "assunto": "{{evento}} is {{dia}}",
+      "titulo": "It's {{dia}}",
+      "texto": "<b>{{evento}}</b>, with {{banda}}.",
+      "botoes": {
+        "": "See the schedule"
+      }
     }
   }
 }

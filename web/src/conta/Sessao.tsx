@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Navigate, Outlet } from 'react-router'
+import { Navigate, Outlet, useLocation } from 'react-router'
 import { agora, diaDe } from '../agenda/datas'
 import { api, tenta, type Usuario } from '../api/cliente'
 import { memoria } from '../api/useBusca'
 import { usePreferencias } from '../preferencias/contexto'
 import { ContextoSessao, lembraConta, useSessao } from './contexto'
 import { desligaNotificacoes, religaNotificacoes } from '../painel/push'
-import { veioDeConvite, volta } from './volta'
+import { esqueceVolta, guardaSeDoEmail, veioDeConvite, volta } from './volta'
 
 export function Sessao({ children }: { children: ReactNode }) {
   const { idioma } = usePreferencias()
@@ -86,6 +86,11 @@ function Abrindo() {
 
 export function SoComConta() {
   const { usuario } = useSessao()
+  const { pathname, search } = useLocation()
+  useEffect(() => {
+    if (usuario === null) guardaSeDoEmail(pathname + search)
+    else if (usuario && volta() === pathname + search) esqueceVolta()
+  }, [usuario, pathname, search])
   if (usuario === undefined) return <Abrindo />
   return usuario ? <Outlet /> : <Navigate to="/entrar" replace />
 }

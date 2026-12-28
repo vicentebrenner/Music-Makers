@@ -85,7 +85,7 @@ public class AuthService {
                 membro.map(MembroBanda::ehGestor).orElse(false),
                 conviteRepository.contarPendentes(u.getId()), u.getIdioma(),
                 membro.isPresent() || perfilRepository.existsByUsuarioIdAndInstrumentosPrincipaisIsNotNullAndCidadeIsNotNull(u.getId()),
-                u.isDemonstracao(), u.aceitouTermos(), u.isSenhaPropria(), u.getPalcoEscondido(), u.getFoto(),
+                u.isDemonstracao(), u.aceitouTermos(), u.isSenhaPropria(), u.getPalcoEscondido(), u.getEmailsDesligados(), u.getFoto(),
                 admin.ligada() && admin.ehAdmin(u.getEmail()));
     }
 }

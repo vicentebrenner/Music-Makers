@@ -171,7 +171,16 @@ class AgendaTest extends ApiTest {
         assertThat(enviada.getFirst().usuario().getEmail()).isEqualTo(verificado.email());
         assertThat(enviada.getFirst().modelo()).isEqualTo("EVENTO_NOVO");
         assertThat(enviada.getFirst().dados()).containsEntry("evento", "Show").containsEntry("banda", "Banda Teste");
-        assertThat(enviada.getFirst().dados().get("quando")).endsWith("20:00 às 23:00");
+        assertThat(enviada.getFirst().dados()).containsEntry("horario", "20:00 às 23:00");
+        assertThat(enviada.getFirst().link()).matches(".*/agenda/\\d+");
+
+        // Quem desligou este e-mail continua com os outros
+        chamar("PUT", "/conta/preferencias", verificado, "{\"emailsDesligados\": \"NOVO\"}").exige(200);
+        criar(gestor, banda, "SHOW", DIA, "20:00", "23:00", ", \"avisar\": true").exige(201);
+        long show = listar(gestor, banda).id("$.eventos[0].id");
+        assertThat(enviadas()).hasSize(1);
+        chamar("DELETE", "/eventos/" + show + "?avisar=true", gestor, null).exige(204);
+        assertThat(enviadas()).hasSize(2);
     }
 
     @Test

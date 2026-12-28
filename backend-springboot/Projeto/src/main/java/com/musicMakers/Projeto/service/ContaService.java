@@ -83,6 +83,7 @@ public class ContaService {
         Campos.seInformado(dados.nome(), n -> usuario.setNome(n.trim()));
         Campos.seInformado(dados.idioma(), usuario::setIdioma);
         Campos.seInformado(dados.palcoEscondido(), usuario::setPalcoEscondido);
+        Campos.seInformado(dados.emailsDesligados(), usuario::setEmailsDesligados);
     }
 
     @Transactional

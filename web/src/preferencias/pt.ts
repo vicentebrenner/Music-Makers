@@ -240,6 +240,8 @@ export const pt = {
     salvar: 'Salvar',
     excluirTitulo: 'Excluir da agenda?',
     excluirTexto: 'Sai da agenda de todo mundo. Não dá para desfazer.',
+    confirmar: 'Confirmar',
+    confirmarResposta: { VOU: 'Você vai?', NAO_VOU: 'Você não vai?', TALVEZ: 'Talvez você vá?' },
   },
   banda: { escolher: 'Trocar de banda', criar: 'Criar outra banda' },
   player: {
@@ -741,6 +743,9 @@ export const pt = {
     aparencia: 'Aparência',
     avisosECalendario: 'Avisos e calendário',
     privacidade: 'Privacidade e segurança',
+    emails: 'E-mails',
+    emailsTexto: 'Escolha quais e-mails da agenda você quer. Os de conta, como confirmação e senha, saem sempre.',
+    emailsNomes: { NOVO: 'Compromisso novo', MUDOU: 'Mudança ou cancelamento', LEMBRETE: 'Lembrete da véspera' },
   },
   privacidade: {
     data: '2026-12-28',

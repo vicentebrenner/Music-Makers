@@ -1,4 +1,4 @@
-// Quem veio por uma vaga, uma página ou um convite passa por cadastro e login e volta para lá
+// Quem veio por uma vaga, uma página, um convite ou um botão de e-mail passa por cadastro e login e volta para lá
 const chave = 'volta'
 
 export const guardaVolta = (caminho: string) => localStorage.setItem(chave, caminho)
@@ -7,7 +7,14 @@ export const esqueceVolta = () => localStorage.removeItem(chave)
 // Convite aceito já dá uma banda: não faz sentido pedir para criar outra antes
 export const veioDeConvite = () => volta().startsWith('/c/')
 
+const vale = (caminho: string | null) => caminho?.match(/^\/(v\/\d+|[bcm]\/[\w.-]+|agenda\/\d+\?resposta=\w+|configuracoes\?emails)$/)
+
 export function volta() {
   const caminho = localStorage.getItem(chave)
-  return caminho?.match(/^\/(v\/\d+|[bcm]\/[\w.-]+)$/) ? caminho : '/painel'
+  return vale(caminho) ? caminho! : '/painel'
+}
+
+// Botão de e-mail aberto sem a conta: entra e volta para ele
+export const guardaSeDoEmail = (caminho: string) => {
+  if (caminho.includes('?') && vale(caminho)) guardaVolta(caminho)
 }

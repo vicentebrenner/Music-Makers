@@ -1480,6 +1480,7 @@ export interface components {
             nome: string;
             idioma: string;
             palcoEscondido: string;
+            emailsDesligados: string;
         };
         BandaUpdateDTO: {
             nome: string;
@@ -1583,6 +1584,7 @@ export interface components {
             aceitouTermos: boolean;
             senhaPropria: boolean;
             palcoEscondido: string;
+            emailsDesligados: string;
             foto: string;
             admin: boolean;
         };

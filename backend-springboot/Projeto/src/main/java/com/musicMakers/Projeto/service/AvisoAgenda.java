@@ -42,7 +42,7 @@ public class AvisoAgenda {
     private String frontendUrl;
 
     void novo(Evento evento, int semanas, LocalDate ultima) {
-        paraOsOutros(evento, "EVENTO_NOVO", ingles -> switch (semanas) {
+        paraOsOutros(evento, "EVENTO_NOVO", "NOVO", "/agenda/" + evento.getId(), ingles -> switch (semanas) {
             case 0 -> "";
             case 1 -> ingles ? "Every week until " + dia(ultima, true) + "." : "Toda semana até " + dia(ultima, false) + ".";
             default -> ingles ? "Every two weeks until " + dia(ultima, true) + "." : "A cada duas semanas até " + dia(ultima, false) + ".";
@@ -50,11 +50,11 @@ public class AvisoAgenda {
     }
 
     void mudou(Evento evento, boolean seguintes) {
-        paraOsOutros(evento, "EVENTO_MUDOU", ingles -> alcance(seguintes, ingles));
+        paraOsOutros(evento, "EVENTO_MUDOU", "MUDOU", "/agenda/" + evento.getId(), ingles -> alcance(seguintes, ingles));
     }
 
     void cancelado(Evento evento, boolean seguintes) {
-        paraOsOutros(evento, "EVENTO_CANCELADO", ingles -> alcance(seguintes, ingles));
+        paraOsOutros(evento, "EVENTO_CANCELADO", "MUDOU", "/agenda", ingles -> alcance(seguintes, ingles));
     }
 
     // Na véspera, a partir das 9h. Se o servidor estava dormindo, sai assim que ele acordar.
@@ -68,29 +68,32 @@ public class AvisoAgenda {
             if (eventoRepository.marcarLembrete(evento.getId()) == 0) continue;
             var naoVao = presencaRepository.findByEventoIdIn(List.of(evento.getId())).stream()
                     .filter(p -> p.getResposta() == Presenca.Resposta.NAO_VOU).map(p -> p.getMembro().getId()).collect(Collectors.toSet());
-            enviar(evento, "EVENTO_LEMBRETE", ingles -> "", membro -> !naoVao.contains(membro.getId()));
+            enviar(evento, "EVENTO_LEMBRETE", "LEMBRETE", "/agenda/" + evento.getId(), ingles -> "", membro -> !naoVao.contains(membro.getId()));
             avisos.lembrete(evento, membroRepository.findByBandaIdOrderById(evento.getBanda().getId()).stream()
                     .filter(membro -> !naoVao.contains(membro.getId())).map(MembroBanda::getUsuario).toList());
         }
     }
 
-    private void paraOsOutros(Evento evento, String modelo, Function<Boolean, String> extra) {
+    private void paraOsOutros(Evento evento, String modelo, String escolha, String pagina, Function<Boolean, String> extra) {
         if (evento.getFim().isBefore(EventoService.agora())) return;
         Long autor = autorizacao.usuarioAtual().getId();
-        enviar(evento, modelo, extra, membro -> !membro.getUsuario().getId().equals(autor));
+        enviar(evento, modelo, escolha, pagina, extra, membro -> !membro.getUsuario().getId().equals(autor));
     }
 
-    private void enviar(Evento evento, String modelo, Function<Boolean, String> extra, Predicate<MembroBanda> quem) {
+    // escolha: o que a pessoa pode desligar nas Configurações
+    private void enviar(Evento evento, String modelo, String escolha, String pagina, Function<Boolean, String> extra, Predicate<MembroBanda> quem) {
         var mensagens = membroRepository.findByBandaIdOrderById(evento.getBanda().getId()).stream()
                 .filter(quem)
                 .map(MembroBanda::getUsuario)
-                .filter(u -> u.isEmailVerificado() && !u.isSuspensa())
+                .filter(u -> u.isEmailVerificado() && !u.isSuspensa() && !u.getEmailsDesligados().contains(escolha))
                 .map(usuario -> {
                     boolean ingles = "en".equals(usuario.getIdioma());
-                    return new EmailService.Mensagem(usuario, modelo, frontendUrl + "/agenda", Map.of(
+                    return new EmailService.Mensagem(usuario, modelo, frontendUrl + pagina, Map.of(
                             "banda", evento.getBanda().getNome(),
                             "evento", nome(evento, ingles),
-                            "quando", quando(evento, ingles),
+                            "dia", daquiA(evento, ingles),
+                            "data", comeco(dia(evento.getInicio().toLocalDate(), ingles)),
+                            "horario", horario(evento, ingles),
                             "local", evento.getLocal() == null ? "" : evento.getLocal(),
                             "extra", extra.apply(ingles)));
                 }).toList();
@@ -111,9 +114,19 @@ public class AvisoAgenda {
         return ingles ? "This also applies to the following dates." : "Vale também para as datas seguintes.";
     }
 
-    private static String quando(Evento evento, boolean ingles) {
+    // Se o servidor passou a véspera dormindo, o lembrete sai no próprio dia
+    private static String daquiA(Evento evento, boolean ingles) {
+        boolean hoje = evento.getInicio().toLocalDate().equals(EventoService.agora().toLocalDate());
+        return hoje ? (ingles ? "today" : "hoje") : ingles ? "tomorrow" : "amanhã";
+    }
+
+    private static String horario(Evento evento, boolean ingles) {
         var hora = DateTimeFormatter.ofPattern(ingles ? "h:mm a" : "HH:mm", ingles ? Locale.ENGLISH : PT);
-        return dia(evento.getInicio().toLocalDate(), ingles) + ", " + hora.format(evento.getInicio()) + (ingles ? " to " : " às ") + hora.format(evento.getFim());
+        return hora.format(evento.getInicio()) + (ingles ? " to " : " às ") + hora.format(evento.getFim());
+    }
+
+    private static String comeco(String texto) {
+        return Character.toUpperCase(texto.charAt(0)) + texto.substring(1);
     }
 
     private static String dia(LocalDate dia, boolean ingles) {
