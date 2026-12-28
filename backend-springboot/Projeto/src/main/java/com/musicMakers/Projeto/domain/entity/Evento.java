@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -53,4 +54,7 @@ public class Evento {
 
     @Column(name = "lembrete_enviado", nullable = false)
     private boolean lembreteEnviado;
+
+    @Column(name = "cobrado_em")
+    private LocalDate cobradoEm;
 }

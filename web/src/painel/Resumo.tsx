@@ -11,6 +11,7 @@ import { SemBanda } from '../banda/SemBanda'
 import { reais, reaisCurto } from '../caixa/dinheiro'
 import { BotaoLink } from '../componentes/Botao'
 import { Carregando } from '../componentes/Carregando'
+import { DiaMes } from '../componentes/DiaMes'
 import { Etiqueta } from '../componentes/Etiqueta'
 import { Falha } from '../componentes/Falha'
 import { Foto } from '../componentes/Foto'
@@ -38,7 +39,7 @@ export function Resumo() {
   const { dados, falhou, recarrega } = useBusca<Painel>(atual ? `/painel?banda=${atual.banda.id}` : '/painel')
   const [agora] = useState(() => new Date())
   const saudacao = t.painel.saudacoes[agora.getHours() < 12 ? 0 : agora.getHours() < 18 ? 1 : 2]
-  const { banda, proximo, caixa, repertorio, membros, integrantes, vagas, candidaturas } = dados ?? {}
+  const { banda, proximo, caixa, repertorio, membros, integrantes, vagas, candidaturas, depois, meuCache } = dados ?? {}
   const musicas = repertorio ? repertorio.novas + repertorio.emEstudo + repertorio.prontas : -1
 
   const atalhos: [boolean, string, LucideIcon, string][] = [
@@ -46,13 +47,16 @@ export function Resumo() {
     [pode('financeiro'), '/caixa?novo=1', Wallet, t.painel.lancarCaixa],
     [pode('repertorio'), '/repertorio?novo=1', Music, t.painel.adicionarMusica],
   ]
+  // O gestor já tem o financeiro e a agenda inteira à mão
+  const musico = atual && !atual.gestor
+  const temCache = meuCache && meuCache.aReceber + meuCache.recebido > 0
   const liberados = atual ? atalhos.filter(([libera]) => libera) : []
 
   return (
     <>
       <title>{`${t.painel.inicio} | Music Makers`}</title>
       <h1 className="text-[clamp(2.25rem,5vw,3.75rem)]">{saudacao}, {usuario?.nome.split(' ')[0]}</h1>
-      <div className="mt-3 mb-7 flex min-h-8 flex-wrap items-center gap-2 text-suave">
+      <div className={`mt-3 mb-7 flex flex-wrap items-center gap-2 text-suave ${atual ? 'min-h-8' : ''}`}>
         {banda && atual && <>{banda.nome} <Etiqueta className="bg-(--t-selo) text-(--t-selo-tinta)">{atual.gestor ? t.painel.gestao : atual.funcao || t.conta.tipos.MUSICO}</Etiqueta></>}
       </div>
       {falhou && <Falha tentar={recarrega} />}
@@ -80,6 +84,35 @@ export function Resumo() {
           {!banda && <SemBanda />}
           {banda && !proximo && (
             <Vazio Icone={CalendarDays} texto={t.painel.semCompromisso}><BotaoLink to="/agenda">{t.painel.abrirAgenda}</BotaoLink></Vazio>
+          )}
+          {musico && depois && depois.length > 0 && (
+            <section>
+              <h2 className="mt-4 mb-3 text-2xl">{t.painel.depois}</h2>
+              <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+                {depois.map((e) => (
+                  <li key={e.id} className="surge min-w-0 rounded-[28px] bg-aba p-4 sm:p-5">
+                    <div className="mb-4 flex items-center gap-4">
+                      <DiaMes data={e.inicio} className="bg-fundo" />
+                      <div className="min-w-0">
+                        <h3 className="text-xl leading-tight font-bold break-words"><Link className="hover:underline" to={`/agenda/${e.id}`}>{nomeDoEvento(e, t)}</Link></h3>
+                        <p className="break-words text-suave">{hora(e.inicio, idioma)}{e.local && ` · ${e.local}`}</p>
+                      </div>
+                    </div>
+                    <Presenca evento={e} className="bg-fundo" />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {musico && temCache && (
+            <section className="surge rounded-[28px] bg-(--s2) p-5 text-(--i2) sm:p-6">
+              <h2 className="text-base !leading-snug !font-semibold !tracking-normal">{t.painel.meuCache}</h2>
+              <dl className="mt-4 flex flex-wrap gap-x-10 gap-y-4">
+                {([[t.caixa.aReceber, meuCache.aReceber], [`${t.painel.recebidoEm} ${agora.getFullYear()}`, meuCache.recebido]] as const).map(([nome, valor]) => (
+                  <div key={nome}><dt className="text-[15px] opacity-75">{nome}</dt><dd className={`mt-1 ${estiloNumero}`}>{reais(valor, idioma)}</dd></div>
+                ))}
+              </dl>
+            </section>
           )}
           {atual?.gestor && (musicas === 0 || membros === 1) && (
             <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
@@ -138,7 +171,7 @@ export function Resumo() {
             )}
             {!banda && Boolean(candidaturas) && <Bloco para="/vagas?aba=minhas" titulo={t.painel.minhasCandidaturas}><strong className={estiloNumero}>{candidaturas}</strong></Bloco>}
           </div>
-          {banda && !proximo && !caixa && !repertorio && membros == null && <p className="text-suave">{t.painel.nadaLiberado}</p>}
+          {banda && !proximo && !caixa && !repertorio && !temCache && <p className="text-suave">{t.painel.nadaLiberado}</p>}
         </div>
       )}
     </>

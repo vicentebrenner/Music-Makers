@@ -38,15 +38,14 @@ public class MembroService {
                 .map(m -> new MinhaBandaResponse(BandaResumo.de(m.getBanda()), autorizacao.ehGestor(m), m.isDono(), m.getFuncao(), permissoes.liberados(m))).toList();
     }
 
-    // Sem o módulo membros, a pessoa vê só a si mesma.
+    // Todos se veem. Acessos e prazo de gestor, só o gestor vê.
     @Transactional(readOnly = true)
     public List<IntegranteResponse> listar(Long bandaId) {
         MembroBanda eu = autorizacao.exigirMembro(bandaId);
         boolean gestor = autorizacao.ehGestor(eu);
-        var visiveis = autorizacao.podeVer(eu, "membros") ? membroRepository.findByBandaIdOrderById(bandaId) : List.of(eu);
         var porMembro = permissoes.daBanda(bandaId);
-        return visiveis.stream().map(m -> new IntegranteResponse(m.getId(), m.getUsuario().getId(), m.getUsuario().getNome(), m.getUsuario().getFoto(), m.getFuncao(), autorizacao.ehGestor(m),
-                m.isDono(), m.getGestorAte(), m.getId().equals(eu.getId()), gestor ? permissoes.montar(porMembro.getOrDefault(m.getId(), List.of())) : null)).toList();
+        return membroRepository.findByBandaIdOrderById(bandaId).stream().map(m -> new IntegranteResponse(m.getId(), m.getUsuario().getId(), m.getUsuario().getNome(), m.getUsuario().getFoto(), m.getFuncao(), autorizacao.ehGestor(m),
+                m.isDono(), gestor ? m.getGestorAte() : null, m.getId().equals(eu.getId()), gestor ? permissoes.montar(porMembro.getOrDefault(m.getId(), List.of())) : null)).toList();
     }
 
     @Transactional

@@ -9,6 +9,7 @@ import { usePreferencias } from '../preferencias/contexto'
 import { Confirmados } from './Confirmados'
 import { diaPorExtenso, hora, nomeDoEvento } from './datas'
 import { cores } from './estilos'
+import { Cobrar } from './Cobrar'
 import { Presenca } from './Presenca'
 
 type Props = { evento: Evento; passou: boolean; podeEditar: boolean; naPagina?: boolean; aoEditar: () => void; aoExcluir: () => void }
@@ -33,10 +34,16 @@ export function Cartao({ evento, passou, podeEditar, naPagina, aoEditar, aoExclu
           </p>
           <p className="mt-1 font-semibold">{hora(evento.inicio, idioma)} – {hora(evento.fim, idioma)}</p>
           {evento.local && (
-            <p className="mt-1 flex items-start gap-1.5">
+            <a
+              className="mt-1 flex items-start gap-1.5 hover:underline"
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(evento.local)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={t.agenda.verNoMapa}
+            >
               <MapPin size={18} className="mt-1 shrink-0" />
-              <span className="min-w-0 break-words">{evento.local}</span>
-            </p>
+              <span className="min-w-0 break-words">{evento.local}<span className="sr-only">, {t.agenda.verNoMapa}</span></span>
+            </a>
           )}
         </div>
         {podeEditar && (
@@ -67,6 +74,7 @@ export function Cartao({ evento, passou, podeEditar, naPagina, aoEditar, aoExclu
           ))}
         </ul>
       )}
+      {naPagina && podeEditar && !passou && <Cobrar evento={evento} />}
     </article>
   )
 }

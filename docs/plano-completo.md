@@ -61,7 +61,7 @@ Uma etapa por vez, na branch `fase-0-base-segura`. Cada uma termina com os teste
 - Quem está agindo vem sempre do token, nunca de id no corpo ou na URL. O id na URL só diz qual recurso, e toda operação confere se o usuário do token tem acesso a ele ou à banda.
 - O site antigo ainda manda o id do usuário em algumas rotas. Se for diferente do token, 403.
 - Alterar tipo, trocar senha e excluir conta: só o dono.
-- Lista de membros e convites enviados: gestor, ou membro com o módulo de membros liberado.
+- Lista de membros: todos da banda. Convites enviados: gestor, ou membro com o módulo de membros liberado.
 - Cancelar convite e mudar permissão: só o gestor. O membro sem o módulo vê apenas as próprias permissões.
 - Financeiro e repertório: gestor, ou membro com o módulo liberado, para ler e para escrever.
 - Busca de músicos: só gestores, sem devolver o e-mail na lista.

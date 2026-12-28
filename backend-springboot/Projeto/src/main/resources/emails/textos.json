@@ -33,6 +33,15 @@
         "": "Ver na agenda"
       }
     },
+    "EVENTO_REMARCADO": {
+      "assunto": "{{banda}}: {{evento}} foi remarcado",
+      "titulo": "Compromisso remarcado",
+      "texto": "{{banda}} remarcou <b>{{evento}}</b>. Você ainda vai? {{extra}}",
+      "botoes": {
+        "?resposta=VOU": "Vou",
+        "?resposta=NAO_VOU": "Não vou"
+      }
+    },
     "EVENTO_CANCELADO": {
       "assunto": "{{banda}}: {{evento}} cancelado",
       "titulo": "Compromisso cancelado",
@@ -82,6 +91,15 @@
       "texto": "{{banda}} changed <b>{{evento}}</b>. {{extra}}",
       "botoes": {
         "": "See the schedule"
+      }
+    },
+    "EVENTO_REMARCADO": {
+      "assunto": "{{banda}}: {{evento}} was rescheduled",
+      "titulo": "Event rescheduled",
+      "texto": "{{banda}} rescheduled <b>{{evento}}</b>. Are you still going? {{extra}}",
+      "botoes": {
+        "?resposta=VOU": "Going",
+        "?resposta=NAO_VOU": "Not going"
       }
     },
     "EVENTO_CANCELADO": {

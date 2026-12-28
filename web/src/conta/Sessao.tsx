@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { agora, diaDe } from '../agenda/datas'
 import { api, tenta, type Usuario } from '../api/cliente'
 import { memoria } from '../api/useBusca'
 import { usePreferencias } from '../preferencias/contexto'
-import { ContextoSessao, lembraConta, useSessao } from './contexto'
+import { ContextoSessao, lembraConta, pareceLogado, useSessao } from './contexto'
 import { desligaNotificacoes, religaNotificacoes } from '../painel/push'
-import { esqueceVolta, guardaSeDoEmail, veioDeConvite, volta } from './volta'
+import { esqueceVolta, guardaSeDoEmail, guardaVolta, marcaQueda, veioDeConvite, volta } from './volta'
 
 export function Sessao({ children }: { children: ReactNode }) {
   const { idioma } = usePreferencias()
@@ -15,6 +15,7 @@ export function Sessao({ children }: { children: ReactNode }) {
 
   const entra = (novo: Usuario) => {
     entrou.current = true
+    marcaQueda(false)
     lembraConta(true, novo.demonstracao)
     setUsuario(novo)
   }
@@ -27,7 +28,19 @@ export function Sessao({ children }: { children: ReactNode }) {
     setUsuario(null)
   }
 
-  const atualiza = () => api<Usuario | null>('GET', '/sessao').then((atual) => (atual ? entra(atual) : esquece()))
+  // Uma sessão que acabou só aparece no pedido seguinte ou na próxima vez que o site abre
+  const caiu = () => {
+    marcaQueda(true)
+    guardaVolta(location.pathname)
+    esquece()
+  }
+
+  const atualiza = () =>
+    api<Usuario | null>('GET', '/sessao').then((atual) => {
+      if (atual) entra(atual)
+      else if (!entrou.current && pareceLogado()) caiu()
+      else esquece()
+    })
 
   const sai = async () => {
     await desligaNotificacoes()
@@ -36,8 +49,9 @@ export function Sessao({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     atualiza().catch(esquece)
-    addEventListener('sessao-expirada', esquece)
-    return () => removeEventListener('sessao-expirada', esquece)
+    const expirou = () => entrou.current && caiu()
+    addEventListener('sessao-expirada', expirou)
+    return () => removeEventListener('sessao-expirada', expirou)
     // oxlint-disable-next-line react/exhaustive-deps -- só ao abrir o site
   }, [])
 
@@ -92,7 +106,7 @@ export function SoComConta() {
     else if (usuario && volta() === pathname + search) esqueceVolta()
   }, [usuario, pathname, search])
   if (usuario === undefined) return <Abrindo />
-  return usuario ? <Outlet /> : <Navigate to="/entrar" replace />
+  return usuario ? <Suspense fallback={<Abrindo />}><Outlet /></Suspense> : <Navigate to="/entrar" replace />
 }
 
 export function SoSemConta() {

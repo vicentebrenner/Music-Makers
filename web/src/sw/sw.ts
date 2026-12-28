@@ -53,11 +53,12 @@ async function primeiroRede(request: Request, cache: string, chave: string | Req
   }
 }
 
-// Quando sai versão nova, o código da anterior deixa de ocupar o aparelho
+// Quando sai versão nova, os arquivos da anterior deixam de ocupar o aparelho
 async function limpaVersaoAntiga(nova: Response) {
   const html = await nova.text()
   const site = await caches.open(SITE)
-  for (const { url } of await site.keys()) if (url.includes('/assets/index-') && !html.includes(new URL(url).pathname)) await site.delete(url)
+  const velhos = (await site.keys()).map(({ url }) => url).filter((url) => url.includes('/assets/') && !html.includes(new URL(url).pathname))
+  if (velhos.some((url) => url.includes('/assets/index-'))) for (const url of velhos) await site.delete(url)
 }
 
 self.addEventListener('push', (e) => {

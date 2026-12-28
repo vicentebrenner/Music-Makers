@@ -96,6 +96,7 @@ export function Instrumentos() {
             key={vizinho(passo)}
             src={foto(vizinho(passo))}
             alt=""
+            fetchPriority="low"
             draggable={false}
             width={852}
             height={571}
@@ -103,7 +104,7 @@ export function Instrumentos() {
           />
         ))}
         {/* A foto segura o lugar até o 3D ficar pronto, e fica no lugar dele em aparelho sem placa de vídeo */}
-        {estado !== 'pronto' && <img key={escolhido} className="surge absolute inset-0 size-full object-contain" src={foto(escolhido)} alt={estado === 'falhou' ? nome : ''} draggable={false} width={852} height={571} />}
+        {estado !== 'pronto' && <img key={escolhido} fetchPriority="high" className="absolute inset-0 size-full object-contain" src={foto(escolhido)} alt={estado === 'falhou' ? nome : ''} draggable={false} width={852} height={571} />}
         {estado !== 'falhou' && (
           <canvas
             ref={canvas}
@@ -117,7 +118,7 @@ export function Instrumentos() {
         <button type="button" className={`${estiloSeta} md:left-[calc(50%-min(25vw,360px))]`} aria-label={t.inicio.anterior} title={t.inicio.anterior} onClick={() => escolhe(vizinho(-1))}><ChevronLeft size={26} /></button>
         <div className="w-[min(300px,60vw)]" aria-live="polite">
           <b className="block text-2xl font-[850] tracking-tight">{nome}</b>
-          {estado !== 'falhou' && <p className="mt-0.5 min-h-11 text-[15px] leading-snug text-suave">{dica}</p>}
+          <p className="mt-0.5 min-h-11 text-[15px] leading-snug text-suave">{estado !== 'falhou' && dica}</p>
         </div>
         <button type="button" className={`${estiloSeta} md:right-[calc(50%-min(25vw,360px))]`} aria-label={t.inicio.proximo} title={t.inicio.proximo} onClick={() => escolhe(vizinho(1))}><ChevronRight size={26} /></button>
       </div>

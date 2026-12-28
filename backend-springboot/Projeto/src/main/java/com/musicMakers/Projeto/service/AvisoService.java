@@ -112,6 +112,10 @@ public class AvisoService {
         enviar(membros(evento.getBanda(), m -> true), doEvento(tipo, evento));
     }
 
+    void cobranca(Evento evento, Predicate<MembroBanda> quem) {
+        enviar(membros(evento.getBanda(), quem), doEvento(Tipo.EVENTO_COBRADO, evento));
+    }
+
     void presenca(Evento evento, Presenca.Resposta resposta) {
         if (evento.getCriadoPor() == null) return;
         Long autor = evento.getCriadoPor().getId();

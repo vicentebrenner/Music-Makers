@@ -969,3 +969,109 @@ test.describe('sem banda', () => {
     await expect(page.getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/entrar')
   })
 })
+
+test('janela pergunta antes de perder o que foi escrito, e o voltar só fecha a janela', async ({ page }) => {
+  await page.goto('/painel')
+  await page.getByRole('link', { name: 'Marcar ensaio' }).click()
+  const janela = page.getByRole('dialog', { name: 'Novo compromisso' })
+  const pergunta = page.getByRole('dialog', { name: 'Descartar o que você escreveu?' })
+  await janela.getByLabel('Local (opcional)').fill('Sala nova')
+  await page.keyboard.press('Escape')
+  await expect(pergunta).toBeVisible()
+  await semFalhasDeAcessibilidade(page)
+  await pergunta.getByRole('button', { name: 'Continuar escrevendo' }).click()
+  await expect(janela.getByLabel('Local (opcional)')).toHaveValue('Sala nova')
+  await page.goBack()
+  await expect(pergunta).toBeVisible()
+  await expect(page).toHaveURL(/agenda/)
+  await pergunta.getByRole('button', { name: 'Descartar' }).click()
+  await expect(janela).toBeHidden()
+
+  // Sem nada escrito, fecha direto, e o voltar seguinte sai da tela
+  await page.getByRole('button', { name: 'Novo compromisso' }).click()
+  await expect(janela).toBeVisible()
+  await page.goBack()
+  await expect(janela).toBeHidden()
+  await expect(page).toHaveURL(/agenda/)
+  await page.goBack()
+  await expect(page).toHaveURL(/painel/)
+})
+
+test.describe('com respostas de mentira', () => {
+  test.use({ serviceWorkers: 'block' })
+
+  test('sessão que acabou explica no login e volta para a mesma tela', async ({ page }) => {
+    await page.goto('/repertorio')
+    await expect(page.getByRole('heading', { name: 'Repertório da banda' })).toBeVisible()
+    await page.route('**/api/**', (rota) => rota.fulfill({ status: 401, json: { status: 401, message: 'Sua sessão expirou.' } }))
+    await page.getByRole('link', { name: 'Agenda' }).filter({ visible: true }).click()
+    await expect(page).toHaveURL(/entrar$/)
+    await expect(page.getByText('Sua sessão terminou. Entre de novo para continuar.')).toBeVisible()
+    expect(await page.evaluate(() => localStorage.getItem('volta'))).toBe('/agenda')
+  })
+
+  test('setlist copia de outro show e vai em texto', async ({ page, context }, info) => {
+    const enviados: string[] = []
+    await page.route('**/api/eventos/*/setlist', (rota) => {
+      if (rota.request().method() !== 'PUT') return rota.fallback()
+      enviados.push(rota.request().postData()!)
+      return rota.fulfill({ status: 200 })
+    })
+    await page.goto('/agenda')
+    await mostraFestival(page)
+    const show = await page.getByRole('link', { name: /^Setlist, 5 músicas/ }).first().getAttribute('href')
+    const outro = await page.getByRole('link', { name: /^Setlist$/ }).first().getAttribute('href')
+    await page.goto(show!)
+    if (info.project.name === 'computador') {
+      await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+      await page.getByRole('button', { name: 'Mandar setlist' }).click()
+      await expect(page.getByRole('button', { name: 'Copiado' })).toBeVisible()
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^Festival de Verão, .+\r?\n\r?\n1\. Welcome to the Jungle · /)
+    }
+    await page.goto(outro!)
+    await expect(page.getByText('Nenhuma música escolhida ainda.')).toBeVisible()
+    await page.getByRole('button', { name: 'Copiar de outro show' }).click()
+    const janela = page.getByRole('dialog', { name: 'Copiar de outro show' })
+    await janela.getByRole('button', { name: /Festival de Verão.*5 músicas/ }).click()
+    await expect(janela).toBeHidden()
+    await expect(page.getByRole('button', { name: /^Welcome to the Jungle/ })).toBeVisible()
+    await expect.poll(() => enviados.length).toBe(1)
+    expect(JSON.parse(enviados[0]).musicas).toHaveLength(5)
+    await semFalhasDeAcessibilidade(page)
+  })
+
+  test('músico vê os próximos compromissos e o próprio cachê no início', async ({ page }) => {
+    const [bandas, painel] = await Promise.all(['/api/bandas', '/api/painel'].map(async (c) => (await page.request.get(c)).json()))
+    await page.route('**/api/bandas', (rota) => rota.fulfill({ json: bandas.map((b: object) => ({ ...b, gestor: false, dono: false, funcao: 'Guitarra', modulos: [] })) }))
+    await page.route('**/api/painel**', (rota) => rota.fulfill({ json: { ...painel, caixa: null, repertorio: null, vagas: null, candidaturas: null, meuCache: { aReceber: 400, recebido: 1250.5 } } }))
+    await page.goto('/painel')
+    await expect(page.getByRole('heading', { name: 'Meus cachês' })).toBeVisible()
+    await expect(page.getByText('R$ 1.250,50')).toBeVisible()
+    await expect(page.getByRole('group', { name: 'Você vai?' })).toHaveCount(1 + painel.depois.length)
+    expect(painel.depois).toHaveLength(2)
+    await semFalhasDeAcessibilidade(page)
+  })
+})
+
+test.describe('com animação', () => {
+  test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'no-preference' })
+  test('texto que entra ao rolar nunca perde o contraste', async ({ page }) => {
+    for (const caminho of ['/', '/sobre']) {
+      await page.goto(caminho)
+      // As entradas do topo duram menos de dois segundos
+      await page.waitForTimeout(2000)
+      await semFalhasDeAcessibilidade(page)
+      await page.mouse.wheel(0, 500)
+      await page.waitForTimeout(500)
+      await semFalhasDeAcessibilidade(page)
+    }
+  })
+  test('visitante não baixa o código do app', async ({ page }) => {
+    const baixados: string[] = []
+    page.on('request', (r) => baixados.push(r.url()))
+    await page.goto('/', { waitUntil: 'networkidle' })
+    expect(baixados.filter((url) => url.includes('/assets/telas-'))).toEqual([])
+    await page.goto('/entrar')
+    await expect(page.locator('h1')).toBeVisible()
+  })
+})

@@ -484,6 +484,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/eventos/{id}/cobranca": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cobrar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/eventos/banda/{bandaId}": {
         parameters: {
             query?: never;
@@ -1880,10 +1896,17 @@ export interface components {
             /** Format: int64 */
             musicas: number;
             pessoas: components["schemas"]["Pessoa"][];
+            cobradoHoje: boolean;
+        };
+        MeuCache: {
+            aReceber: number;
+            recebido: number;
         };
         PainelResponse: {
             banda: components["schemas"]["BandaResumo"];
             proximo: components["schemas"]["EventoResponse"];
+            depois: components["schemas"]["EventoResponse"][];
+            meuCache: components["schemas"]["MeuCache"];
             caixa: components["schemas"]["Caixa"];
             repertorio: components["schemas"]["Repertorio"];
             /** Format: int64 */
@@ -2012,7 +2035,7 @@ export interface components {
             /** Format: int64 */
             id: number;
             /** @enum {string} */
-            tipo: "CONVITE" | "CONVITE_ACEITO" | "CONVITE_RECUSADO" | "CANDIDATURA" | "CANDIDATURA_APROVADA" | "CANDIDATURA_RECUSADA" | "EVENTO_NOVO" | "EVENTO_MUDOU" | "EVENTO_CANCELADO" | "PRESENCA" | "VAGA" | "EVENTO_LEMBRETE" | "BANDA_PASSADA" | "COMUNICADO" | "FORA_DO_AR" | "DENUNCIA";
+            tipo: "CONVITE" | "CONVITE_ACEITO" | "CONVITE_RECUSADO" | "CANDIDATURA" | "CANDIDATURA_APROVADA" | "CANDIDATURA_RECUSADA" | "EVENTO_NOVO" | "EVENTO_MUDOU" | "EVENTO_CANCELADO" | "PRESENCA" | "VAGA" | "EVENTO_LEMBRETE" | "EVENTO_COBRADO" | "BANDA_PASSADA" | "COMUNICADO" | "FORA_DO_AR" | "DENUNCIA";
             /** Format: int64 */
             bandaId: number;
             banda: string;
@@ -3111,6 +3134,26 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["FinanceiroResponse"];
                 };
+            };
+        };
+    };
+    cobrar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

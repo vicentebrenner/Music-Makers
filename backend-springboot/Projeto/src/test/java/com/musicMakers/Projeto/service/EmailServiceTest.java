@@ -20,6 +20,12 @@ class EmailServiceTest {
     private static final Map<String, String> SHOW = Map.of("banda", "Banda <Teste>", "evento", "Festival de Verão", "dia", "amanhã", "data", "Domingo, 3 de janeiro",
             "horario", "21:00 às 23:00", "local", "Bar do Porto", "extra", "Toda semana até domingo, 31 de janeiro.");
 
+    private static final Map<String, String> REMARCADO = new HashMap<>(SHOW);
+
+    static {
+        REMARCADO.putAll(Map.of("dataAntes", "Sábado, 2 de janeiro", "horarioAntes", "20:00 às 22:00", "extra", ""));
+    }
+
     private final EmailService emails = new EmailService("http://localhost", "chave", "Music Makers <a@b.c>", "https://site.teste", new JsonMapper(), null);
 
     EmailServiceTest() throws IOException {
@@ -27,12 +33,12 @@ class EmailServiceTest {
 
     // As prévias ficam em target/emails, para abrir no navegador
     @ParameterizedTest
-    @ValueSource(strings = {"VERIFICAR", "REDEFINIR", "EVENTO_NOVO", "EVENTO_MUDOU", "EVENTO_CANCELADO", "EVENTO_LEMBRETE"})
+    @ValueSource(strings = {"VERIFICAR", "REDEFINIR", "EVENTO_NOVO", "EVENTO_MUDOU", "EVENTO_REMARCADO", "EVENTO_CANCELADO", "EVENTO_LEMBRETE"})
     void nenhumaMarcaSobraNosDoisIdiomas(String modelo) throws IOException {
         Files.createDirectories(Path.of("target/emails"));
         for (String idioma : new String[]{"pt-BR", "en"}) {
             boolean daAgenda = modelo.startsWith("EVENTO");
-            var pronto = montar(modelo, idioma, daAgenda ? SHOW : Map.of());
+            var pronto = montar(modelo, idioma, !daAgenda ? Map.of() : modelo.equals("EVENTO_REMARCADO") ? REMARCADO : SHOW);
             String html = (String) pronto.get("html");
             assertThat(html + pronto.get("subject")).doesNotContain("{{", "}}", "null");
             // O link inteiro e o "ignore" só nos de conta; a escolha, só nos da agenda
@@ -46,6 +52,12 @@ class EmailServiceTest {
     void compromissoNovoTemOsDoisBotoesENadaVemComoHtml() {
         String html = (String) montar("EVENTO_NOVO", "pt-BR", SHOW).get("html");
         assertThat(html).contains("https://site.teste/link?resposta=VOU", "https://site.teste/link?resposta=NAO_VOU", "Banda &lt;Teste&gt;").doesNotContain("<Teste>");
+    }
+
+    @Test
+    void remarcadoRiscaSoOQueMudou() {
+        String html = (String) montar("EVENTO_REMARCADO", "pt-BR", REMARCADO).get("html");
+        assertThat(html).contains("2 de janeiro</s><br>", "22:00</s><br>", "?resposta=VOU").containsOnlyOnce("Bar do Porto");
     }
 
     @Test

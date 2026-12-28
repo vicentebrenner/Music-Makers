@@ -25,6 +25,13 @@ public interface FinanceiroRepository extends JpaRepository<Financeiro, Long> {
             FROM Financeiro f WHERE f.banda.id = :bandaId AND f.dataTransacao >= :inicio AND f.dataTransacao < :fim""")
     PainelResponse.Caixa resumir(Long bandaId, LocalDate inicio, LocalDate fim);
 
+    @Query("""
+            SELECT new com.musicMakers.Projeto.domain.dto.PainelResponse$MeuCache(
+                COALESCE(SUM(CASE WHEN f.status = 'PENDENTE' THEN f.valor END), 0),
+                COALESCE(SUM(CASE WHEN f.status <> 'PENDENTE' AND f.dataTransacao >= :ano THEN f.valor END), 0))
+            FROM Financeiro f WHERE f.banda.id = :bandaId AND f.pessoa.id = :usuarioId AND f.tipo = 'DESPESA'""")
+    PainelResponse.MeuCache meuCache(Long bandaId, Long usuarioId, LocalDate ano);
+
     @Query(nativeQuery = true, value = """
             SELECT to_char(data_transacao, 'YYYY-MM') AS mes, SUM(CASE WHEN tipo = 'RECEITA' THEN valor ELSE -valor END) AS saldo
             FROM financeiro WHERE banda_id = :bandaId AND status <> 'PENDENTE' AND data_transacao >= :inicio AND data_transacao < :fim

@@ -53,7 +53,10 @@ class PainelTest extends ApiTest {
         assertThat(nada.<Object>get("$.caixa")).isNull();
         assertThat(nada.<Object>get("$.repertorio")).isNull();
         assertThat(nada.<Object>get("$.vagas")).isNull();
-        assertThat(nada.<Object>get("$.integrantes")).isNull();
+        assertThat(nada.<List<?>>get("$.integrantes")).hasSize(2);
+        var todos = chamar("GET", "/bandas/" + banda + "/membros", musico, null).exige(200);
+        assertThat(todos.<List<?>>get("$")).hasSize(2);
+        assertThat(todos.<List<Object>>get("$[*].permissoes")).containsOnlyNulls();
         permitir(gestor, membro, "repertorio");
         var parte = chamar("GET", "/painel", musico, null).exige(200);
         assertThat(parte.<Object>get("$.caixa")).isNull();

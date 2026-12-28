@@ -2,43 +2,50 @@ import '@fontsource-variable/figtree/wght.css'
 import '@fontsource/yellowtail/latin-400.css'
 import './index.css'
 import { QueryClientProvider } from '@tanstack/react-query'
-import { StrictMode } from 'react'
+import { lazy, StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, Navigate, Outlet, RouterProvider, ScrollRestoration } from 'react-router'
-import { Agenda } from './agenda/Agenda'
 import { memoria } from './api/useBusca'
-import { Banda } from './banda/Banda'
-import { Historico } from './historico/Historico'
-import { Caixa } from './caixa/Caixa'
 import { Canonica } from './componentes/Canonica'
 import { EmPe } from './componentes/EmPe'
 import { Falhou } from './componentes/Falhou'
 import { NaoEncontrada } from './componentes/NaoEncontrada'
 import { Quebrou } from './componentes/Quebrou'
+import { VoltarFecha } from './componentes/VoltarFecha'
 import { Cadastro } from './conta/Cadastro'
 import { Entrar } from './conta/Entrar'
+import { pareceLogado } from './conta/contexto'
 import { registraErro, vigiaErros } from './erros'
 import { Esqueci, Redefinir, Verificar } from './conta/Links'
 import { Sessao, SoComConta, SoSemConta } from './conta/Sessao'
 import { Inicio } from './inicio/Inicio'
-import { Configuracoes } from './painel/Configuracoes'
-import { MolduraPainel } from './painel/Moldura'
-import { Resumo } from './painel/Resumo'
-import { MeuPerfil } from './perfil/MeuPerfil'
-import { PrimeiroAcesso } from './perfil/PrimeiroAcesso'
 import { Preferencias } from './preferencias/Preferencias'
 import { PaginaBanda } from './publico/PaginaBanda'
 import { PaginaConvite } from './publico/PaginaConvite'
 import { PaginaMusico } from './publico/PaginaMusico'
 import { VagaCompartilhada } from './publico/PaginaVaga'
 import { Privacidade } from './privacidade/Privacidade'
-import { Repertorio } from './repertorio/Repertorio'
-import { Show } from './show/Show'
 import { PedeAceite } from './termos/Aceite'
 import { Termos } from './termos/Termos'
 import { Sobre } from './sobre/Sobre'
-import { PaginaVaga } from './vagas/Vaga'
-import { Vagas } from './vagas/Vagas'
+
+const telas = () => import('./painel/telas')
+// Quem já entrou neste aparelho vai precisar delas: começa a baixar antes de a página pedir
+if (pareceLogado()) telas().catch(() => {})
+const tela = (nome: keyof Awaited<ReturnType<typeof telas>>) => lazy(() => telas().then((todas) => ({ default: todas[nome] })))
+const Agenda = tela('Agenda')
+const Banda = tela('Banda')
+const Caixa = tela('Caixa')
+const Configuracoes = tela('Configuracoes')
+const Historico = tela('Historico')
+const MeuPerfil = tela('MeuPerfil')
+const MolduraPainel = tela('MolduraPainel')
+const PaginaVaga = tela('PaginaVaga')
+const PrimeiroAcesso = tela('PrimeiroAcesso')
+const Repertorio = tela('Repertorio')
+const Resumo = tela('Resumo')
+const Show = tela('Show')
+const Vagas = tela('Vagas')
 
 const rotas = createBrowserRouter([
   {
@@ -49,6 +56,7 @@ const rotas = createBrowserRouter([
           <ScrollRestoration />
           <Falhou />
           <EmPe />
+          <VoltarFecha />
           <Canonica />
         </Sessao>
       </Preferencias>
@@ -104,6 +112,13 @@ const rotas = createBrowserRouter([
     ],
   },
 ])
+
+// Saiu versão nova com a página aberta, e o arquivo antigo sumiu: recarrega, no máximo uma vez por minuto
+addEventListener('vite:preloadError', () => {
+  if (Date.now() - Number(sessionStorage.getItem('recarregou')) < 60_000) return
+  sessionStorage.setItem('recarregou', String(Date.now()))
+  location.reload()
+})
 
 if (import.meta.env.PROD) {
   vigiaErros()

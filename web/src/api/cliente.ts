@@ -11,8 +11,9 @@ export type Convite = Esquemas['ConviteResponse']
 export type PerfilMusico = Partial<Esquemas['PerfilCompletoResponseDTO']>
 // Cada parte só vem para quem tem acesso a ela
 export type Painel = {
-  [Parte in keyof Omit<Esquemas['PainelResponse'], 'vagas' | 'integrantes'>]: (Parte extends 'proximo' ? Evento : Esquemas['PainelResponse'][Parte]) | null
+  [Parte in keyof Omit<Esquemas['PainelResponse'], 'vagas' | 'integrantes' | 'depois'>]: (Parte extends 'proximo' ? Evento : Esquemas['PainelResponse'][Parte]) | null
 } & {
+  depois: Evento[] | null
   integrantes: { nome: string; foto: string | null }[] | null
   vagas: { id: number; titulo: string; pendentes: number }[] | null
 }

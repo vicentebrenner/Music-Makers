@@ -82,6 +82,12 @@ public class EventoController {
         eventoService.excluir(id, alcance, avisar);
     }
 
+    @PostMapping("/{id}/cobranca")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void cobrar(@PathVariable Long id) {
+        eventoService.cobrar(id);
+    }
+
     @PutMapping("/{id}/presenca")
     public void responder(@PathVariable Long id, @Valid @RequestBody PresencaRequest dados) {
         eventoService.responder(id, dados.resposta());

@@ -23,6 +23,7 @@ import java.time.LocalDate;
 public class PainelService {
 
     private static final int FOTOS = 6;
+    private static final int PROXIMOS = 3;
 
     private final MembroBandaRepository membroRepository;
     private final FinanceiroRepository financeiroRepository;
@@ -37,16 +38,18 @@ public class PainelService {
         Long usuarioId = autorizacao.usuarioAtual().getId();
         var membro = bandaId == null ? membroRepository.findFirstByUsuarioIdOrderById(usuarioId) : Optional.of(autorizacao.exigirMembro(bandaId));
         if (membro.isEmpty()) {
-            return new PainelResponse(null, null, null, null, null, null, null, candidaturaRepository.countByPerfilMusico_UsuarioIdAndStatus(usuarioId, "PENDENTE"));
+            return new PainelResponse(null, null, null, null, null, null, null, null, null, candidaturaRepository.countByPerfilMusico_UsuarioIdAndStatus(usuarioId, "PENDENTE"));
         }
         var banda = membro.get().getBanda();
         boolean gestor = membro.get().ehGestor();
+        var proximos = eventoService.proximos(membro.get(), PROXIMOS);
         LocalDate mes = LocalDate.now().withDayOfMonth(1);
-        return new PainelResponse(BandaResumo.de(banda), eventoService.proximo(membro.get()).orElse(null),
+        return new PainelResponse(BandaResumo.de(banda), proximos.isEmpty() ? null : proximos.getFirst(), proximos.stream().skip(1).toList(),
+                financeiroRepository.meuCache(banda.getId(), usuarioId, mes.withDayOfYear(1)),
                 autorizacao.podeVer(membro.get(), "financeiro") ? financeiroRepository.resumir(banda.getId(), mes, mes.plusMonths(1)) : null,
                 autorizacao.podeVer(membro.get(), "repertorio") ? musicaRepository.resumir(banda.getId()) : null,
-                autorizacao.podeVer(membro.get(), "membros") ? membroRepository.countByBandaId(banda.getId()) : null,
-                autorizacao.podeVer(membro.get(), "membros") ? integrantes(banda.getId()) : null,
+                membroRepository.countByBandaId(banda.getId()),
+                integrantes(banda.getId()),
                 gestor ? vagas(banda.getId()) : null,
                 gestor ? candidaturaRepository.pendentesDaBanda(banda.getId()) : null);
     }

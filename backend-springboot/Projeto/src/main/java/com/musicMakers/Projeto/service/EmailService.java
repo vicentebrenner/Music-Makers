@@ -22,6 +22,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Slf4j
@@ -129,10 +130,12 @@ public class EmailService {
         return Map.of("from", remetente, "to", List.of(usuario.getEmail()), "subject", assunto, "html", html);
     }
 
-    // Data, horário e local, um por linha. Sem local, são duas
+    // Data, horário e local, um por linha, com o valor de antes riscado em cima. Sem local, são duas
     private static String quadro(Map<String, String> dados) {
-        var linhas = Stream.of("data", "horario", "local").filter(d -> !dados.get(d).isBlank()).toList();
-        return QUADRO.formatted("<b class=\"forte\" style=\"color:#17181c;\">{{" + linhas.getFirst() + "}}</b><br>{{" + String.join("}}<br>{{", linhas.subList(1, linhas.size())) + "}}");
+        return QUADRO.formatted(Stream.of("data", "horario", "local").flatMap(d -> Stream.of(
+                dados.containsKey(d + "Antes") ? "<s>{{" + d + "Antes}}</s>" : "",
+                dados.get(d).isBlank() ? "" : d.equals("data") || dados.containsKey(d + "Antes") ? "<b class=\"forte\" style=\"color:#17181c;\">{{" + d + "}}</b>" : "{{" + d + "}}"))
+                .filter(linha -> !linha.isEmpty()).collect(Collectors.joining("<br>")));
     }
 
     // Os textos dizem o fim do endereço de cada botão. O primeiro leva a cor do tema

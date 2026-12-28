@@ -7,7 +7,7 @@ export const esqueceVolta = () => localStorage.removeItem(chave)
 // Convite aceito já dá uma banda: não faz sentido pedir para criar outra antes
 export const veioDeConvite = () => volta().startsWith('/c/')
 
-const vale = (caminho: string | null) => caminho?.match(/^\/(v\/\d+|[bcm]\/[\w.-]+|agenda\/\d+\?resposta=\w+|configuracoes\?emails)$/)
+const vale = (caminho: string | null) => caminho?.match(/^\/(v\/\d+|[bcm]\/[\w.-]+|agenda\/\d+\?resposta=\w+|configuracoes\?emails|(agenda|vagas)(\/\d+)?|repertorio|caixa|banda|historico|perfil|configuracoes)$/)
 
 export function volta() {
   const caminho = localStorage.getItem(chave)
@@ -18,3 +18,8 @@ export function volta() {
 export const guardaSeDoEmail = (caminho: string) => {
   if (caminho.includes('?') && vale(caminho)) guardaVolta(caminho)
 }
+
+// A sessão acabou sozinha: a tela de entrar explica, e a pessoa volta para onde estava
+let caiu = false
+export const sessaoCaiu = () => caiu
+export const marcaQueda = (sim: boolean) => void (caiu = sim)

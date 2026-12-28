@@ -8,7 +8,7 @@ import java.util.List;
 
 // As respostas de cada pessoa só vão para quem cuida da agenda.
 public record EventoResponse(Long id, Long bandaId, Evento.Tipo tipo, String titulo, LocalDateTime inicio, LocalDateTime fim, String local, String descricao,
-                             boolean repete, boolean publico, Resposta minhaResposta, long confirmados, long musicas, List<Pessoa> pessoas) {
+                             boolean repete, boolean publico, Resposta minhaResposta, long confirmados, long musicas, List<Pessoa> pessoas, boolean cobradoHoje) {
 
     public record Pessoa(String nome, String foto, Resposta resposta) {
     }

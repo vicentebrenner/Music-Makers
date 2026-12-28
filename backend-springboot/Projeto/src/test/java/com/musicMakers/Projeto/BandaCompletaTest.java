@@ -116,6 +116,9 @@ class BandaCompletaTest extends ApiTest {
         assertThat(tudo.<Number>get("$.entrou").doubleValue()).isEqualTo(1000);
         assertThat(tudo.<Number>get("$.gastos").doubleValue()).isEqualTo(100);
         assertThat(tudo.<List<?>>get("$.pessoas")).hasSize(3);
+        var painel = chamar("GET", "/painel", ana, null).exige(200);
+        assertThat(painel.<Number>get("$.meuCache.aReceber").doubleValue()).isPositive();
+        assertThat(painel.<Number>get("$.meuCache.recebido").doubleValue()).isZero();
         var daAna = cache(ana, show);
         assertThat(daAna.<List<?>>get("$.partes")).hasSize(1);
         assertThat(daAna.<Number>get("$.partes[0].valor").doubleValue()).isEqualTo(300.5);

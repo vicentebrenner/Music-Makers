@@ -21,11 +21,11 @@ function haQuanto(criadoEm: string, idioma: Idioma) {
   return formato.format(Math.round(minutos / 60 / 24), 'day')
 }
 
-const IMPORTANTES: Aviso['tipo'][] = ['CONVITE', 'CANDIDATURA_APROVADA', 'EVENTO_CANCELADO', 'EVENTO_MUDOU', 'EVENTO_LEMBRETE', 'BANDA_PASSADA']
+const IMPORTANTES: Aviso['tipo'][] = ['CONVITE', 'CANDIDATURA_APROVADA', 'EVENTO_CANCELADO', 'EVENTO_MUDOU', 'EVENTO_LEMBRETE', 'EVENTO_COBRADO', 'BANDA_PASSADA']
 
 function iconeDo(tipo: Aviso['tipo']): LucideIcon {
   if (tipo === 'EVENTO_CANCELADO') return CalendarX2
-  if (tipo === 'EVENTO_LEMBRETE') return BellRing
+  if (tipo === 'EVENTO_LEMBRETE' || tipo === 'EVENTO_COBRADO') return BellRing
   if (tipo === 'BANDA_PASSADA') return Crown
   if (tipo.startsWith('CONVITE')) return Users
   return tipo.startsWith('CANDIDATURA') || tipo === 'VAGA' ? Megaphone : CalendarDays

@@ -1,6 +1,7 @@
 package com.musicMakers.Projeto.repository;
 
 import com.musicMakers.Projeto.domain.entity.Evento;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -8,7 +9,6 @@ import org.springframework.data.jpa.repository.Query;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 public interface EventoRepository extends JpaRepository<Evento, Long> {
@@ -16,7 +16,7 @@ public interface EventoRepository extends JpaRepository<Evento, Long> {
     @Query("SELECT e FROM Evento e WHERE e.banda.id = :bandaId AND e.fim > :de AND e.inicio < :ate ORDER BY e.inicio, e.id")
     List<Evento> listar(Long bandaId, LocalDateTime de, LocalDateTime ate);
 
-    Optional<Evento> findFirstByBandaIdAndFimAfterOrderByInicioAscIdAsc(Long bandaId, LocalDateTime agora);
+    List<Evento> findByBandaIdAndFimAfterOrderByInicioAscIdAsc(Long bandaId, LocalDateTime agora, Limit limite);
 
     List<Evento> findBySerieAndInicioGreaterThanEqualOrderByInicio(UUID serie, LocalDateTime inicio);
 

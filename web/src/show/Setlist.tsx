@@ -1,32 +1,36 @@
-import { Clock, ExternalLink, FileText, ListMusic, Maximize, Plus, X } from 'lucide-react'
+import { Clock, Copy, ExternalLink, FileText, ListMusic, Maximize, Plus, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { api, type DadosSetlist, type Musica } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
+import { diaPorExtenso } from '../agenda/datas'
 import { Arquivos } from '../componentes/Arquivos'
 import { Erro } from '../componentes/Aviso'
 import { BotaoIcone } from '../componentes/BotaoIcone'
+import { Compartilhar, estiloPequeno } from '../componentes/Compartilhar'
 import { estiloBotao, estiloCaixinha, estiloCampo, estiloLeve } from '../componentes/estilos'
 import { Etiqueta } from '../componentes/Etiqueta'
 import { Janela } from '../componentes/Janela'
 import { Ordenavel } from '../componentes/Ordenavel'
 import { usePreferencias } from '../preferencias/contexto'
 import { detalhes, semAcento } from '../repertorio/tempo'
+import { CopiaSetlist } from './CopiaSetlist'
 import { Palco } from './Palco'
 
 // No dia do show, o destaque é o modo palco
 const destaque = `${estiloBotao} justify-center !px-3`
 const comum = `${estiloLeve} min-h-12 bg-fundo !px-3`
 
-export function Setlist({ eventoId, bandaId, eHoje, inicio }: { eventoId: number; bandaId: number; eHoje: boolean; inicio: string }) {
-  const { t } = usePreferencias()
+export function Setlist({ eventoId, bandaId, eHoje, inicio, nome }: { eventoId: number; bandaId: number; eHoje: boolean; inicio: string; nome: string }) {
+  const { t, idioma } = usePreferencias()
   const caminho = `/eventos/${eventoId}/setlist`
   const { dados, recarrega } = useBusca<DadosSetlist>(caminho)
   const [escolhendo, setEscolhendo] = useState(false)
   const [aberta, setAberta] = useState<Musica>()
   const [erro, setErro] = useState('')
-  // A última música tirada, com a ordem de antes, para desfazer
-  const [tirada, setTirada] = useState<{ nome: string; antes: Musica[] }>()
+  const [copiando, setCopiando] = useState(false)
+  // A última música tirada ou a lista trocada, com a de antes, para desfazer
+  const [tirada, setTirada] = useState<{ texto: string; antes: Musica[] }>()
   // No endereço, para o botão de voltar do celular sair do palco
   const [parametros, setParametros] = useSearchParams()
   const fila = useRef(Promise.resolve())
@@ -50,7 +54,7 @@ export function Setlist({ eventoId, bandaId, eHoje, inicio }: { eventoId: number
 
   const tira = (m: Musica) => {
     muda(musicas.filter((outra) => outra.id !== m.id))
-    setTirada({ nome: m.nome, antes: musicas })
+    setTirada({ texto: `${m.nome} ${t.show.saiu}`, antes: musicas })
   }
 
   return (
@@ -60,14 +64,18 @@ export function Setlist({ eventoId, bandaId, eHoje, inicio }: { eventoId: number
         {musicas.length > 0 && <Etiqueta Icone={ListMusic}>{musicas.length} {musicas.length === 1 ? t.show.musica : t.show.musicas}</Etiqueta>}
         {total > 0 && <Etiqueta Icone={Clock}>{Math.round(total / 60)} min{semTempo > 0 && ` (${semTempo} ${t.show.semTempo})`}</Etiqueta>}
       </div>
-      <div className="mb-4 grid auto-cols-fr grid-flow-col gap-2 empty:hidden max-[359px]:grid-flow-row">
+      <div className="mb-4 grid auto-cols-fr grid-flow-col gap-2 empty:hidden max-[359px]:grid-flow-row max-[429px]:[&_svg]:hidden">
         {musicas.length > 0 && <button className={eHoje || !podeEditar ? destaque : comum} onClick={() => setParametros({ palco: '1' })}><Maximize size={18} /> {t.show.palco}</button>}
         {podeEditar && <button className={eHoje && musicas.length > 0 ? comum : destaque} onClick={() => setEscolhendo(true)}><Plus size={20} /> {t.show.escolher}</button>}
+      </div>
+      <div className="mb-4 flex flex-wrap gap-2 empty:hidden">
+        {podeEditar && <button className={`${estiloPequeno} bg-fundo`} onClick={() => setCopiando(true)}><Copy size={17} /> {t.show.copiar}</button>}
+        {musicas.length > 0 && <Compartilhar className={`${estiloPequeno} bg-fundo`} titulo={nome} nome={t.show.mandar} texto={[`${nome}, ${diaPorExtenso(inicio, idioma).toLowerCase()}`, '', ...musicas.map((m, i) => [`${i + 1}. ${m.nome}`, detalhes(m)].filter(Boolean).join(' · '))].join('\n')} />}
       </div>
       <Erro texto={erro} />
       {tirada && !erro && (
         <div role="status" className="mb-3 flex items-center gap-3 rounded-3xl bg-fundo py-2 pr-2 pl-5">
-          <span className="min-w-0 flex-1 break-words">{tirada.nome} {t.show.saiu}</span>
+          <span className="min-w-0 flex-1 break-words">{tirada.texto}</span>
           <button className={`${estiloLeve} bg-aba`} onClick={() => muda(tirada.antes)}>{t.show.desfazer}</button>
         </div>
       )}
@@ -89,6 +97,18 @@ export function Setlist({ eventoId, bandaId, eHoje, inicio }: { eventoId: number
       </Ordenavel>
       {musicas.length > 0 && parametros.has('palco') && <Palco musicas={musicas} inicio={inicio} aoFechar={() => setParametros({}, { replace: true })} />}
       {escolhendo && <EscolheMusicas bandaId={bandaId} musicas={musicas} aoMudar={muda} aoFechar={() => setEscolhendo(false)} />}
+      {copiando && (
+        <CopiaSetlist
+          eventoId={eventoId}
+          bandaId={bandaId}
+          aoCopiar={(novas) => {
+            muda(novas)
+            if (musicas.length > 0) setTirada({ texto: t.show.trocado, antes: musicas })
+            setCopiando(false)
+          }}
+          aoFechar={() => setCopiando(false)}
+        />
+      )}
       {aberta && (
         <Janela titulo={aberta.nome} aoFechar={() => setAberta(undefined)}>
           <div className="grid gap-4">

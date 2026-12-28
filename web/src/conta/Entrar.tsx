@@ -7,6 +7,7 @@ import { BotaoGoogle } from './BotaoGoogle'
 import { ConfiraEmail } from './ConfiraEmail'
 import { useSessao } from './contexto'
 import { OutraPagina, PaginaConta } from './PaginaConta'
+import { sessaoCaiu } from './volta'
 
 export function Entrar() {
   const { t } = usePreferencias()
@@ -16,7 +17,7 @@ export function Entrar() {
   if (semConfirmar) return <ConfiraEmail email={semConfirmar} titulo={t.conta.faltaConfirmar} texto={t.conta.linkNoCadastro} caminho="/conta/verificacao/reenviar" />
 
   return (
-    <PaginaConta titulo={t.conta.entrarTitulo} canto={<OutraPagina pergunta={t.conta.semConta} para="/cadastro" nome={t.criarConta} />}>
+    <PaginaConta titulo={t.conta.entrarTitulo} texto={sessaoCaiu() && t.conta.sessaoCaiu} canto={<OutraPagina pergunta={t.conta.semConta} para="/cadastro" nome={t.criarConta} />}>
       <Formulario
         botao={t.entrar}
         enviar={async ({ email, senha }) => {

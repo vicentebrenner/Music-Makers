@@ -217,7 +217,7 @@
   to { opacity: 0.25; scale: 0.8; }
 }
 
-/* Aparece ao rolar, sem JavaScript. Onde não há suporte, já vem visível */
+/* Sobe ao rolar, sem JavaScript e sem ficar transparente: texto apagado perde o contraste. Onde não há suporte, já vem visível */
 @supports (animation-timeline: view()) {
   .rola {
     animation: revela linear both;
@@ -226,7 +226,7 @@
   }
 }
 @keyframes revela {
-  from { opacity: 0; transform: translateY(50px) scale(0.94); }
+  from { transform: translateY(50px) scale(0.94); }
 }
 
 @media (prefers-reduced-motion: reduce) {

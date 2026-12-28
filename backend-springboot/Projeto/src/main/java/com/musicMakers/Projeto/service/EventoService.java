@@ -15,6 +15,7 @@ import com.musicMakers.Projeto.repository.MembroBandaRepository;
 import com.musicMakers.Projeto.repository.PresencaRepository;
 import com.musicMakers.Projeto.security.AutorizacaoService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,7 +29,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -66,9 +66,8 @@ public class EventoService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<EventoResponse> proximo(MembroBanda membro) {
-        return eventoRepository.findFirstByBandaIdAndFimAfterOrderByInicioAscIdAsc(membro.getBanda().getId(), agora())
-                .map(evento -> montar(membro, List.of(evento)).getFirst());
+    public List<EventoResponse> proximos(MembroBanda membro, int quantos) {
+        return montar(membro, eventoRepository.findByBandaIdAndFimAfterOrderByInicioAscIdAsc(membro.getBanda().getId(), agora(), Limit.of(quantos)));
     }
 
     @Transactional(readOnly = true)
@@ -115,7 +114,8 @@ public class EventoService {
         Evento alvo = carregarParaEditar(id);
         exigirPeriodo(dados.inicio(), dados.fim());
         var camposAntes = campos(alvo, 1);
-        LocalDateTime antes = alvo.getInicio();
+        LocalDateTime antes = alvo.getInicio(), fimAntes = alvo.getFim();
+        String localAntes = alvo.getLocal();
         boolean mudouHorario = !antes.equals(dados.inicio()) || !alvo.getFim().equals(dados.fim());
         long dias = ChronoUnit.DAYS.between(antes.toLocalDate(), dados.inicio().toLocalDate());
         LocalTime hora = dados.inicio().toLocalTime();
@@ -130,12 +130,13 @@ public class EventoService {
             evento.setInicio(evento.getInicio().toLocalDate().plusDays(dias).atTime(hora));
             evento.setFim(evento.getInicio().plus(duracao));
             evento.setLembreteEnviado(false);
+            evento.setCobradoEm(null);
         }
         historico.doEvento(Tipo.EVENTO_MUDADO, alvo, null, camposAntes, campos(alvo, camposAntes.equals(campos(alvo, 1)) ? 1 : eventos.size()));
         // Quem disse "vou" em um horário precisa responder de novo no outro.
         if (mudouHorario) presencaRepository.apagarDosEventos(eventos.stream().map(Evento::getId).toList());
         if (mudouHorario || mudouLocal) avisos.evento(Aviso.Tipo.EVENTO_MUDOU, alvo);
-        if (Boolean.TRUE.equals(dados.avisar())) aviso.mudou(alvo, eventos.size() > 1);
+        if (Boolean.TRUE.equals(dados.avisar())) aviso.mudou(alvo, eventos.size() > 1, antes, fimAntes, localAntes);
     }
 
     @Transactional
@@ -161,6 +162,18 @@ public class EventoService {
         avisos.presenca(evento, resposta);
     }
 
+    // Só para quem ainda não respondeu, uma vez por dia
+    @Transactional
+    public void cobrar(Long id) {
+        Evento evento = carregarParaEditar(id);
+        if (evento.getFim().isBefore(agora())) throw ApiException.conflito("Este compromisso já passou.");
+        LocalDate hoje = agora().toLocalDate();
+        if (hoje.equals(evento.getCobradoEm())) throw ApiException.conflito("A banda já foi lembrada hoje.");
+        evento.setCobradoEm(hoje);
+        var responderam = presencaRepository.findByEventoIdIn(List.of(id)).stream().map(p -> p.getMembro().getId()).collect(Collectors.toSet());
+        avisos.cobranca(evento, m -> !responderam.contains(m.getId()));
+    }
+
     // Datas só aparece quando a mudança valeu para mais de uma.
     private static Map<String, String> campos(Evento e, int datas) {
         return HistoricoService.campos("tipoEvento", e.getTipo(), "nome", e.getTitulo(), "inicio", e.getInicio(), "fim", e.getFim(), "local", e.getLocal(),
@@ -184,7 +197,8 @@ public class EventoService {
             return new EventoResponse(e.getId(), e.getBanda().getId(), e.getTipo(), e.getTitulo(), e.getInicio(), e.getFim(), e.getLocal(), e.getDescricao(),
                     e.getSerie() != null, e.isPublico(), doEvento.get(eu.getId()), doEvento.values().stream().filter(Presenca.Resposta.VOU::equals).count(),
                     musicas.getOrDefault(e.getId(), 0L),
-                    cuida ? membros.stream().map(m -> new EventoResponse.Pessoa(m.getUsuario().getNome(), m.getUsuario().getFoto(), doEvento.get(m.getId()))).toList() : null);
+                    cuida ? membros.stream().map(m -> new EventoResponse.Pessoa(m.getUsuario().getNome(), m.getUsuario().getFoto(), doEvento.get(m.getId()))).toList() : null,
+                    agora().toLocalDate().equals(e.getCobradoEm()));
         }).toList();
     }
 

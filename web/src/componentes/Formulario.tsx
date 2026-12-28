@@ -55,6 +55,7 @@ export function Formulario({ botao, perigo, enviar, children, limpa, desligado, 
     try {
       await enviar(Object.fromEntries(new FormData(form)) as Record<string, string>)
       delete form.dataset.tentou
+      delete form.dataset.mexeu
       if (limpa) form.reset()
       salvo.current = retrato(form)
       setMudou(false)
@@ -69,6 +70,11 @@ export function Formulario({ botao, perigo, enviar, children, limpa, desligado, 
     setErro('')
     confere()
   }
+  // A janela pergunta antes de jogar fora. Confirmação de exclusão não tem o que perder
+  const escreveu = () => {
+    if (!perigo) formulario.current!.dataset.mexeu = 'sim'
+    mexeu()
+  }
   const enviarBotao = (
     <button className={`${estiloBotao} justify-center disabled:opacity-60 ${perigo ? '!bg-perigo !text-white' : ''}`} disabled={enviando || desligado}>
       {enviando && <LoaderCircle size={20} className="animate-spin" />}
@@ -77,7 +83,7 @@ export function Formulario({ botao, perigo, enviar, children, limpa, desligado, 
   )
 
   return (
-    <form ref={formulario} noValidate className="group/form grid gap-4" onSubmit={aoEnviar} onInput={mexeu} onClick={mexeu} onBlur={confere}>
+    <form ref={formulario} noValidate className="group/form grid gap-4" onSubmit={aoEnviar} onInput={escreveu} onClick={mexeu} onBlur={confere}>
       {children}
       {!fixo && <><Erro texto={erro} />{enviarBotao}</>}
       {fixo && mudou && <div className="surge sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-10 grid gap-2 rounded-[32px] bg-fundo/90 p-2 shadow-2xl backdrop-blur md:bottom-6"><Erro texto={erro} />{enviarBotao}</div>}

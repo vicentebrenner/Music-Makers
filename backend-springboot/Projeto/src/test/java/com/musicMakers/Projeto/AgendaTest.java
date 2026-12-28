@@ -184,6 +184,49 @@ class AgendaTest extends ApiTest {
     }
 
     @Test
+    void lembraSoQuemNaoRespondeuUmaVezPorDia() {
+        var gestor = conta("GESTOR");
+        long banda = banda(gestor);
+        var respondeu = conta("MUSICO");
+        entrarNaBanda(gestor, banda, respondeu);
+        var calado = conta("MUSICO");
+        entrarNaBanda(gestor, banda, calado);
+        criar(gestor, banda, "SHOW", DIA, "20:00", "23:00", "").exige(201);
+        long show = listar(gestor, banda).id("$.eventos[0].id");
+        responder(respondeu, show, "TALVEZ").exige(200);
+
+        chamar("POST", "/eventos/" + show + "/cobranca", calado, null).exige(403);
+        chamar("POST", "/eventos/" + show + "/cobranca", gestor, null).exige(204);
+        chamar("POST", "/eventos/" + show + "/cobranca", gestor, null).exige(409);
+        assertThat(listar(gestor, banda).<Boolean>get("$.eventos[0].cobradoHoje")).isTrue();
+        assertThat(tipos(calado)).contains("EVENTO_COBRADO");
+        assertThat(tipos(respondeu)).doesNotContain("EVENTO_COBRADO");
+        assertThat(tipos(gestor)).doesNotContain("EVENTO_COBRADO");
+    }
+
+    @Test
+    void emailDeMudancaDizOQueEraAntes() {
+        var gestor = conta("GESTOR");
+        long banda = banda(gestor);
+        var musico = conta("MUSICO");
+        entrarNaBanda(gestor, banda, musico);
+        criar(gestor, banda, "SHOW", DIA, "20:00", "23:00", ", \"local\": \"Bar\"").exige(201);
+        long show = listar(gestor, banda).id("$.eventos[0].id");
+        chamar("PUT", "/eventos/" + show, gestor, corpo("SHOW", DIA, "21:00", "23:00", ", \"local\": \"Bar\", \"avisar\": true")).exige(200);
+        var hora = enviadas().getLast();
+        assertThat(hora.modelo()).isEqualTo("EVENTO_REMARCADO");
+        assertThat(hora.dados()).containsEntry("horarioAntes", "20:00 às 23:00").doesNotContainKeys("dataAntes", "localAntes");
+        chamar("PUT", "/eventos/" + show, gestor, corpo("SHOW", DIA, "21:00", "23:00", ", \"local\": \"Clube\", \"avisar\": true")).exige(200);
+        var local = enviadas().getLast();
+        assertThat(local.modelo()).isEqualTo("EVENTO_MUDOU");
+        assertThat(local.dados()).containsEntry("localAntes", "Bar").doesNotContainKeys("dataAntes", "horarioAntes");
+    }
+
+    private List<String> tipos(Conta conta) {
+        return chamar("GET", "/avisos", conta, null).get("$.avisos[*].tipo");
+    }
+
+    @Test
     void lembreteSaiUmaVezSo() {
         var gestor = conta("GESTOR");
         long banda = banda(gestor);
