@@ -34,9 +34,9 @@ class AdminTest extends ApiTest {
 
     @BeforeEach
     void contasDoGoogle() {
-        when(googleLogin.verificar("dona")).thenReturn(new GoogleLogin.Pessoa("dona@teste.com", "Dona"));
-        when(googleLogin.verificar("dono")).thenReturn(new GoogleLogin.Pessoa("Dono@Teste.com", "Dono"));
-        when(googleLogin.verificar("estranho")).thenReturn(new GoogleLogin.Pessoa("estranho@teste.com", "Estranho"));
+        when(googleLogin.verificar("dona")).thenReturn(new GoogleLogin.Pessoa("dona@teste.com", "Dona", null));
+        when(googleLogin.verificar("dono")).thenReturn(new GoogleLogin.Pessoa("Dono@Teste.com", "Dono", null));
+        when(googleLogin.verificar("estranho")).thenReturn(new GoogleLogin.Pessoa("estranho@teste.com", "Estranho", null));
         when(googleLogin.verificar("falsa")).thenThrow(ApiException.naoAutenticado("Não foi possível entrar com o Google."));
     }
 
@@ -158,7 +158,7 @@ class AdminTest extends ApiTest {
         agir(cookie, "PUT", conta + "/suspensao", null, 200);
         chamar("GET", "/bandas/" + banda, gestora, null).exige(401);
         assertThat(login(gestora.email(), SENHA).exige(409).corpo()).contains("contato@vicentebrenner.com");
-        when(googleLogin.verificar("suspensa")).thenReturn(new GoogleLogin.Pessoa(gestora.email(), "Suspensa"));
+        when(googleLogin.verificar("suspensa")).thenReturn(new GoogleLogin.Pessoa(gestora.email(), "Suspensa", null));
         chamar("POST", "/sessao/google", null, "{\"credential\": \"suspensa\"}").exige(409);
         assertThat(agir(cookie, "GET", "/usuarios?busca=" + gestora.email(), null, 200)).contains("\"suspensa\":true");
 

@@ -14,6 +14,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse.BodyHandlers;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -145,11 +146,11 @@ class SessaoTest extends ApiTest {
     void googleSoEntraEmContaConfirmada() {
         String email = novoEmail();
         cadastrar(email, SENHA);
-        when(googleLogin.verificar("dono")).thenReturn(new GoogleLogin.Pessoa(email, "Dono"));
+        when(googleLogin.verificar("dono")).thenReturn(new GoogleLogin.Pessoa(email, "Dono", null));
         assertThat(pedir("POST", "/sessao/google", null, "{\"credential\": \"dono\"}").status()).isEqualTo(403);
 
         String novo = novoEmail();
-        when(googleLogin.verificar("novo")).thenReturn(new GoogleLogin.Pessoa(novo, "Novo"));
+        when(googleLogin.verificar("novo")).thenReturn(new GoogleLogin.Pessoa(novo, "Novo", null));
         var entrada = pedir("POST", "/sessao/google", null, "{\"credential\": \"novo\", \"tipoUsuario\": \"GESTOR\"}");
         assertThat(entrada.corpo()).contains("GESTOR");
         assertThat(pedir("GET", "/vagas", entrada.token(), null).status()).isEqualTo(200);
@@ -159,8 +160,8 @@ class SessaoTest extends ApiTest {
     @Test
     void contaDoGoogleCriaSenhaEExcluiSemSaberSenha() {
         String email = novoEmail();
-        when(googleLogin.verificar("eu")).thenReturn(new GoogleLogin.Pessoa(email.toUpperCase(), "Eu"));
-        when(googleLogin.verificar("outra")).thenReturn(new GoogleLogin.Pessoa(novoEmail(), "Outra"));
+        when(googleLogin.verificar("eu")).thenReturn(new GoogleLogin.Pessoa(email.toUpperCase(), "Eu", null));
+        when(googleLogin.verificar("outra")).thenReturn(new GoogleLogin.Pessoa(novoEmail(), "Outra", null));
         when(googleLogin.verificar("falsa")).thenThrow(ApiException.naoAutenticado("x"));
         String entrar = "{\"credential\": \"eu\"}";
         String token = pedir("POST", "/sessao/google", null, entrar).token();
@@ -178,6 +179,23 @@ class SessaoTest extends ApiTest {
         assertThat(pedir("DELETE", "/usuarios/" + id, criada.token(), "{\"credential\": \"outra\"}").status()).isEqualTo(400);
         assertThat(pedir("DELETE", "/usuarios/" + id, criada.token(), entrar).status()).isEqualTo(200);
         assertThat(usuarios.findById(id)).isEmpty();
+    }
+
+    @Test
+    void fotoDoGoogleVemUmaVezESoParaQuemNaoTem() {
+        String email = novoEmail(), entrar = "{\"credential\": \"comfoto\"}";
+        when(googleLogin.verificar("comfoto")).thenReturn(new GoogleLogin.Pessoa(email, "Com Foto", "endereco"));
+        // Fora do ar ou com outra coisa no lugar da imagem, entra sem foto e tenta na próxima
+        when(fotoDoGoogle.baixar("endereco")).thenReturn(Optional.empty(), Optional.of("<html>".getBytes()), Optional.of(new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 1}));
+        assertThat(pedir("POST", "/sessao/google", null, entrar).corpo()).contains("\"foto\":null");
+        assertThat(pedir("POST", "/sessao/google", null, entrar).corpo()).contains("\"foto\":null");
+        var comFoto = pedir("POST", "/sessao/google", null, entrar);
+        assertThat(comFoto.corpo()).doesNotContain("\"foto\":null");
+        assertThat(pedir("GET", "/sessao", comFoto.token(), null).corpo()).doesNotContain("\"foto\":null");
+
+        assertThat(pedir("PUT", "/conta/termos", comFoto.token(), null).status()).isEqualTo(200);
+        assertThat(pedir("DELETE", "/fotos/minha", comFoto.token(), null).status()).isEqualTo(200);
+        assertThat(pedir("POST", "/sessao/google", null, entrar).corpo()).contains("\"foto\":null");
     }
 
     @Test

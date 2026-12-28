@@ -35,9 +35,9 @@ function haQuanto(criadoEm: string, idioma: Idioma) {
   return formato.format(Math.round(minutos / 60 / 24), 'day')
 }
 
-type Props = { avisos: Aviso[]; escolheBanda: (id: number) => void; aoFechar: () => void }
+type Props = { avisos: Aviso[]; escolheBanda: (id: number) => void; abreConvite: (bandaId: number) => void; aoFechar: () => void }
 
-export function Avisos({ avisos, escolheBanda, aoFechar }: Props) {
+export function Avisos({ avisos, escolheBanda, abreConvite, aoFechar }: Props) {
   const { t, idioma } = usePreferencias()
   const vai = useNavigate()
   const ultimo = avisos[0]?.id
@@ -70,6 +70,7 @@ export function Avisos({ avisos, escolheBanda, aoFechar }: Props) {
                     className="flex min-h-14 w-full items-start gap-3 rounded-3xl p-3 text-left transition-colors hover:bg-aba"
                     onClick={() => {
                       fecha()
+                      if (a.bandaId && (a.tipo === 'CONVITE' || a.tipo === 'CANDIDATURA_APROVADA')) return abreConvite(a.bandaId)
                       if (a.bandaId) escolheBanda(a.bandaId)
                       void vai(destino(a))
                     }}

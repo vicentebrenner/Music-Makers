@@ -1,6 +1,7 @@
 package com.musicMakers.Projeto;
 
 import com.jayway.jsonpath.JsonPath;
+import com.musicMakers.Projeto.security.FotoDoGoogle;
 import com.musicMakers.Projeto.security.GoogleLogin;
 import com.musicMakers.Projeto.service.EmailService;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -39,6 +40,9 @@ abstract class ApiTest {
 
     @MockitoBean
     GoogleLogin googleLogin;
+
+    @MockitoBean
+    FotoDoGoogle fotoDoGoogle;
 
     record Resposta(int status, String corpo, String token) {
         <T> T get(String caminho) {

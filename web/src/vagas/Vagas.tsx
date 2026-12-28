@@ -8,6 +8,7 @@ import { Titulo } from '../componentes/Titulo'
 import { usePreferencias } from '../preferencias/contexto'
 import { DaBanda } from './DaBanda'
 import { FormularioVaga } from './FormularioVaga'
+import { JanelaVaga } from './JanelaVaga'
 import { Minhas } from './Minhas'
 import { Procurar } from './Procurar'
 
@@ -24,6 +25,7 @@ export function Vagas() {
     ['minhas', t.vagas.minhas],
   ]
   const aba = opcoes.find(([valor]) => valor === busca.get('aba'))?.[0] ?? opcoes[0][0]
+  const aberta = Number(busca.get('vaga'))
   const publicar = banda?.gestor && <button className={estiloBotao} onClick={() => setCriando(true)}><Plus size={20} /> {t.vagas.publicar}</button>
 
   return (
@@ -37,6 +39,7 @@ export function Vagas() {
       {aba === 'procurar' && <Procurar />}
       {aba === 'minhas' && <Minhas />}
       {aba === 'banda' && <DaBanda bandaId={banda!.banda.id}>{publicar}</DaBanda>}
+      {aberta > 0 && <JanelaVaga id={aberta} aoFechar={() => setBusca({ aba }, { replace: true })} />}
       {criando && (
         <FormularioVaga
           banda={banda!.banda}

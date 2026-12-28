@@ -44,4 +44,9 @@ public class Banda {
     @JsonIgnore
     @Column(name = "convite_expira")
     private LocalDateTime conviteExpira;
+
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "convite_de")
+    private Usuario conviteDe;
 }

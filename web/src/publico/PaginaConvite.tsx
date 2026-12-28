@@ -1,29 +1,25 @@
 import { useEffect } from 'react'
-import { useNavigate, useParams } from 'react-router'
-import { api } from '../api/cliente'
-import { memoria, useBusca } from '../api/useBusca'
-import { BotaoLink } from '../componentes/Botao'
+import { Navigate, useNavigate, useParams } from 'react-router'
+import { useBusca } from '../api/useBusca'
 import { estiloBotao, estiloLeve } from '../componentes/estilos'
-import { Formulario } from '../componentes/Formulario'
-import { Foto } from '../componentes/Foto'
 import { useSessao } from '../conta/contexto'
 import { esqueceVolta, guardaVolta } from '../conta/volta'
-import { lugar } from '../perfil/listas'
+import { PeloLink, type ConviteAberto } from '../convite/PeloLink'
 import { usePreferencias } from '../preferencias/contexto'
 import { Pagina } from './Pagina'
 
-type ConviteAberto = { banda: string; generoMusical: string | null; cidade: string | null; estado: string | null; foto: string | null; jaParticipa: boolean }
-
 export function PaginaConvite() {
   const { t } = usePreferencias()
-  const { usuario, atualiza, sai } = useSessao()
+  const { usuario, sai } = useSessao()
   const vai = useNavigate()
-  const token = encodeURIComponent(useParams().token!)
-  const busca = useBusca<ConviteAberto>(`/publico/convites/${token}`)
-  const c = busca.dados
+  const token = useParams().token!
+  const busca = useBusca<ConviteAberto>(`/publico/convites/${encodeURIComponent(token)}`)
   useEffect(esqueceVolta, [])
 
   const comConta = usuario && !usuario.demonstracao
+  // Com a conta pronta, o convite abre por cima do painel. Conta nova entra na banda por aqui, sem precisar cadastrar outra
+  if (comConta && usuario.pronto) return <Navigate to={`/painel?convite=${encodeURIComponent(token)}`} replace />
+
   // Quem ainda não tem conta passa pelo cadastro e volta para cá
   const segue = async (para: string) => {
     if (usuario) await sai()
@@ -33,34 +29,17 @@ export function PaginaConvite() {
 
   return (
     <Pagina busca={busca} semPagina={t.convite.vencido}>
-      {c && usuario !== undefined && (
-        <section className="surge mx-auto mt-[4svh] grid max-w-xl justify-items-center gap-5 rounded-secao bg-aba px-6 py-12 text-center">
-          <title>{`${c.banda} | Music Makers`}</title>
-          <Foto banda foto={c.foto} className="size-28" />
-          <div>
-            <h1 className="text-[clamp(2.25rem,6vw,3.5rem)] break-words">{c.banda}</h1>
-            <p className="mt-2 text-suave">{[c.generoMusical, lugar(c)].filter(Boolean).join(' · ')}</p>
-          </div>
-          <p className="text-apoio">{c.jaParticipa ? t.convite.jaParticipa : t.convite.chamouVoce}</p>
-          {comConta && c.jaParticipa && <BotaoLink to="/painel">{t.inicio.abrirApp}</BotaoLink>}
-          {comConta && !c.jaParticipa && (
-            <Formulario
-              botao={t.convite.entrar}
-              enviar={async () => {
-                const { bandaId } = await api<{ bandaId: number }>('POST', `/convites/link/${token}/entrar`)
-                localStorage.setItem('banda', String(bandaId))
-                await atualiza()
-                void vai('/painel')
-                void memoria.invalidateQueries()
-              }}
-            />
-          )}
-          {!comConta && (
-            <div className="flex flex-wrap justify-center gap-2">
-              <button className={estiloBotao} onClick={() => void segue('/cadastro')}>{t.convite.criarConta}</button>
-              <button className={`${estiloLeve} min-h-12 bg-fundo`} onClick={() => void segue('/entrar')}>{t.vagas.jaTenho}</button>
-            </div>
-          )}
+      {busca.dados && usuario !== undefined && (
+        <section className="surge mx-auto mt-[4svh] max-w-xl rounded-secao bg-aba px-6 py-12">
+          <title>{`${busca.dados.banda} | Music Makers`}</title>
+          <PeloLink token={token} convite={busca.dados} aoEntrar={() => void vai('/painel')}>
+            {!comConta && (
+              <div className="flex flex-wrap justify-center gap-2">
+                <button className={estiloBotao} onClick={() => void segue('/cadastro')}>{t.criarConta}</button>
+                <button className={`${estiloLeve} min-h-12 bg-fundo`} onClick={() => void segue('/entrar')}>{t.entrar}</button>
+              </div>
+            )}
+          </PeloLink>
         </section>
       )}
     </Pagina>

@@ -1,16 +1,20 @@
-import { ChevronRight, Send } from 'lucide-react'
+import { ChevronRight, MapPin, Music2, Send } from 'lucide-react'
+import { useEffect } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { diaPorExtenso, hora } from '../agenda/datas'
 import type { BandaPublica } from '../api/cliente'
 import { useBusca } from '../api/useBusca'
 import { Compartilhar } from '../componentes/Compartilhar'
+import { DiaMes } from '../componentes/DiaMes'
 import { Foto } from '../componentes/Foto'
+import { Informacoes } from '../componentes/Informacoes'
+import { esqueceVolta } from '../conta/volta'
 import { lugar } from '../perfil/listas'
 import { usePreferencias } from '../preferencias/contexto'
 import { Bloquear } from './Bloquear'
 import { Denunciar, estiloDiscreto } from './Denunciar'
 import { linkDoContato } from './linkContato'
-import { Bloco, Blocos, Capa, estiloChamar, Pagina } from './Pagina'
+import { Bloco, Blocos, Capa, estiloChamar, estiloNaCapa, Pagina } from './Pagina'
 import { Videos } from './Videos'
 
 export function PaginaBanda() {
@@ -18,26 +22,33 @@ export function PaginaBanda() {
   const vai = useNavigate()
   const endereco = encodeURIComponent(useParams().endereco!)
   const busca = useBusca<BandaPublica>(`/publico/bandas/${endereco}`)
+  const pagina = `/b/${endereco}`
   const b = busca.dados
+  useEffect(esqueceVolta, [])
   const chamar = b?.contato && linkDoContato(b.contato)
   return (
     <Pagina busca={busca} semPagina={t.publico.semBanda} rascunho={b && !b.publica}>
       {b && (
         <>
           <title>{`${b.nome} | Music Makers`}</title>
-          <Capa banda nome={b.nome} foto={b.foto} linhas={[[b.generoMusical, lugar(b)].filter(Boolean).join(' · ')]}>
+          <Capa banda nome={b.nome} foto={b.foto} canto={b.publica && <Compartilhar className={estiloNaCapa} titulo={b.nome} caminho={pagina} />}>
+            <div className="basis-full"><Informacoes className="sm:grid-cols-[auto_1fr] sm:gap-x-10" itens={[[Music2, t.perfil.estilo, b.generoMusical], [MapPin, t.publico.local, lugar(b)]]} /></div>
             {chamar && <a className={estiloChamar} href={chamar} target="_blank" rel="noreferrer"><Send size={20} /> {t.publico.chamar}</a>}
-            {b.publica && <Compartilhar className="bg-black/10 dark:bg-white/15" titulo={b.nome} caminho={`/b/${endereco}`} />}
+            {b.contato && <b className="text-xl break-all">{b.contato}</b>}
           </Capa>
           <Blocos>
+            {b.descricao && <Bloco titulo={t.publico.sobre} cor={3}><p className="text-wrap break-words whitespace-pre-line">{b.descricao}</p></Bloco>}
             {b.shows.length > 0 && (
               <Bloco titulo={t.publico.shows} cor={2}>
                 <ul className="grid grid-cols-1 gap-5">
                   {b.shows.map((s) => (
-                    <li key={s.inicio}>
-                      <p className="opacity-80">{diaPorExtenso(s.inicio, idioma)}, {hora(s.inicio, idioma)}</p>
-                      <b className="block text-xl tracking-tight break-words">{s.titulo ?? t.agenda.tipos.SHOW}</b>
-                      {s.local && <p className="break-words">{s.local}</p>}
+                    <li key={s.inicio} className="flex items-center gap-4">
+                      <DiaMes data={s.inicio} className="bg-white text-[#17181c]" />
+                      <div className="min-w-0">
+                        <b className="block text-xl tracking-tight break-words">{s.titulo ?? t.agenda.tipos.SHOW}</b>
+                        {s.local && <p className="break-words">{s.local}</p>}
+                        <p className="text-[15px] opacity-80">{diaPorExtenso(s.inicio, idioma)}, {hora(s.inicio, idioma)}</p>
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -56,7 +67,6 @@ export function PaginaBanda() {
                 ))}
               </ul>
             </Bloco>
-            {b.descricao && <Bloco titulo={t.publico.sobre} cor={3}><p className="text-wrap break-words whitespace-pre-line">{b.descricao}</p></Bloco>}
             {b.vagas.length > 0 && (
               <Bloco titulo={t.publico.vagas} cor={1}>
                 <ul>
@@ -66,12 +76,11 @@ export function PaginaBanda() {
                 </ul>
               </Bloco>
             )}
-            {b.contato && <Bloco titulo={t.publico.contatoShows} cor={3}><p className="text-xl font-bold break-words">{b.contato}</p></Bloco>}
             {b.videos.length > 0 && <div className="!basis-full"><Bloco titulo={t.publico.videos} cor={1}><Videos links={b.videos} /></Bloco></div>}
           </Blocos>
           {b.publica && (
             <Denunciar tipo="BANDA" alvo={endereco}>
-              <Bloquear origem="BANDA" alvo={endereco} nome={b.nome} className={estiloDiscreto} depois={() => void vai('/painel')} />
+              <Bloquear origem="BANDA" alvo={endereco} nome={b.nome} className={estiloDiscreto} pagina={pagina} depois={() => void vai('/painel')} />
             </Denunciar>
           )}
         </>

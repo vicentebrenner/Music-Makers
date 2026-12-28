@@ -51,6 +51,10 @@ public class Usuario {
     private String foto;
 
     @JsonIgnore
+    @Column(name = "foto_do_google", nullable = false)
+    private boolean fotoDoGoogle;
+
+    @JsonIgnore
     @Column(name = "calendario_hash")
     private String calendarioHash;
 

@@ -10,7 +10,7 @@ public record VagaResponse(Long id, String titulo, String instrumento, String de
                            LocalDate dataLimite, String status, boolean aberta, DaBanda banda, CompatibilidadeResponse combina,
                            MinhaCandidatura candidatura, Long pendentes) {
 
-    public record DaBanda(Long id, String nome, String generoMusical, String endereco) {
+    public record DaBanda(Long id, String nome, String generoMusical, String endereco, String foto) {
     }
 
     public record MinhaCandidatura(Long id, String status) {
@@ -20,6 +20,6 @@ public record VagaResponse(Long id, String titulo, String instrumento, String de
         Banda b = v.getBanda();
         return new VagaResponse(v.getId(), v.getTitulo(), v.getInstrumento(), v.getDescricao(), v.getNivel(), v.getCidade(), v.getEstado(),
                 v.getQuantidade(), v.getDataLimite(), v.getStatus(), v.aceitaCandidaturas(),
-                new DaBanda(b.getId(), b.getNome(), b.getGeneroMusical(), b.isPublica() ? b.getEndereco() : null), combina, candidatura, pendentes);
+                new DaBanda(b.getId(), b.getNome(), b.getGeneroMusical(), b.isPublica() ? b.getEndereco() : null, b.getFoto()), combina, candidatura, pendentes);
     }
 }

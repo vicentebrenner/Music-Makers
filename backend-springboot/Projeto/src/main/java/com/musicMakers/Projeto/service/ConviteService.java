@@ -114,6 +114,7 @@ public class ConviteService {
         autorizacao.exigirGestor(bandaId);
         Banda banda = bandaRepository.findById(bandaId).orElseThrow();
         banda.setConviteToken(TokenAleatorio.novo());
+        banda.setConviteDe(autorizacao.usuarioAtual());
         banda.setConviteExpira(LocalDateTime.now().plusDays(DIAS_DO_LINK));
         historico.registrar(Tipo.LINK_CRIADO, banda, null, Map.of(), Map.of());
         return new LinkConviteResponse(banda.getConviteToken(), banda.getConviteExpira());
@@ -130,13 +131,15 @@ public class ConviteService {
     static void desligarLink(Banda banda) {
         banda.setConviteToken(null);
         banda.setConviteExpira(null);
+        banda.setConviteDe(null);
     }
 
     @Transactional(readOnly = true)
     public ConviteAbertoResponse abrirLink(String token) {
         Banda b = bandaDoLink(token);
         boolean jaParticipa = autorizacao.usuarioOpcional().filter(u -> membroRepository.existsByBandaIdAndUsuarioId(b.getId(), u.getId())).isPresent();
-        return new ConviteAbertoResponse(b.getNome(), b.getGeneroMusical(), b.getCidade(), b.getEstado(), b.getFoto(), jaParticipa);
+        return new ConviteAbertoResponse(b.getNome(), b.getGeneroMusical(), b.getCidade(), b.getEstado(), b.getFoto(),
+                b.getConviteDe() == null ? null : b.getConviteDe().getNome(), b.getConviteExpira(), jaParticipa);
     }
 
     @Transactional

@@ -10,6 +10,7 @@ import com.musicMakers.Projeto.repository.ConviteBandaRepository;
 import com.musicMakers.Projeto.repository.MembroBandaRepository;
 import com.musicMakers.Projeto.repository.PerfilMusicoRepository;
 import com.musicMakers.Projeto.repository.UsuarioRepository;
+import com.musicMakers.Projeto.security.FotoDoGoogle;
 import com.musicMakers.Projeto.security.GoogleLogin;
 import com.musicMakers.Projeto.security.LimiteTentativas;
 import jakarta.annotation.PostConstruct;
@@ -32,6 +33,8 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final LimiteTentativas limite;
     private final GoogleLogin google;
+    private final FotoDoGoogle fotoDoGoogle;
+    private final FotoService fotos;
 
     private String hashFalso;
 
@@ -59,12 +62,19 @@ public class AuthService {
             if (!existente.get().isEmailVerificado()) {
                 throw ApiException.acessoNegado("Já existe uma conta com este e-mail, ainda sem confirmação. Use \"Esqueci a senha\" para recuperar o acesso.");
             }
-            return existente.get();
+            return comFoto(existente.get(), pessoa.foto());
         }
         Usuario novo = usuarios.criar(pessoa.nome() == null ? pessoa.email() : pessoa.nome(), pessoa.email(),
                 passwordEncoder.encode(UUID.randomUUID().toString()), dados.tipoUsuario(), dados.idioma(), true);
         novo.setSenhaPropria(false);
-        return usuarioRepository.save(novo);
+        return comFoto(usuarioRepository.save(novo), pessoa.foto());
+    }
+
+    private Usuario comFoto(Usuario usuario, String endereco) {
+        if (usuario.getFoto() == null && !usuario.isFotoDoGoogle() && !usuario.isSuspensa()) {
+            fotoDoGoogle.baixar(endereco).ifPresent(foto -> usuario.setFoto(fotos.copiarDoGoogle(usuario.getId(), foto)));
+        }
+        return usuario;
     }
 
     public StatusResponse status(Usuario u) {

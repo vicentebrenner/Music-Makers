@@ -64,12 +64,15 @@ export type Vaga = Pick<Esquemas['VagaResponse'], 'id' | 'titulo' | 'instrumento
   nivel: string | null
   dataLimite: string | null
   status: StatusVaga
-  banda: { id: number; nome: string; generoMusical: string | null; endereco: string | null }
+  banda: { id: number; nome: string; generoMusical: string | null; endereco: string | null; foto: string | null }
   combina: Combina | null
   candidatura: { id: number; status: StatusCandidatura } | null
   pendentes: number | null
 }
-export type PerfilPublico = Pick<Esquemas['PerfilPublicoResponse'], 'nome' | 'publico' | 'instrumentos' | 'videos' | 'bandas'> & Local & {
+export type PerfilPublico = Pick<Esquemas['PerfilPublicoResponse'], 'nome' | 'publico' | 'instrumentos' | 'videos'> & Local & {
+  // Diz que há contato, sem mostrar qual, para quem está sem conta
+  temContato: boolean
+  bandas: { nome: string; endereco: string; foto: string | null; funcao: string | null }[]
   foto: string | null
   username: string | null
   nivel: string | null

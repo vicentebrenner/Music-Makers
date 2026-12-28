@@ -1,6 +1,6 @@
 import { CalendarDays, Ellipsis, Home, Megaphone, Music, Settings, Users, Wallet } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
+import { Navigate, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
 import type { MinhaBanda, Modulo } from '../api/cliente'
 import { useBusca } from '../api/useBusca'
 import { Avisos, Sino } from '../avisos/Avisos'
@@ -13,6 +13,7 @@ import { Foto } from '../componentes/Foto'
 import { estiloIcone as estiloRedondo } from '../componentes/estilos'
 import { Janela } from '../componentes/Janela'
 import { Logo } from '../componentes/Logo'
+import { JanelaConvite, JanelaLink } from '../convite/Janelas'
 import { AvisoDemo } from '../conta/BotaoDemo'
 import { SemInternet } from '../componentes/SemInternet'
 import { useSessao } from '../conta/contexto'
@@ -34,6 +35,10 @@ export function MolduraPainel() {
     if (banda) localStorage.setItem('banda', String(banda.banda.id))
   }, [banda])
   const avisos = useAvisos(usuario?.pronto ?? false)
+  // O convite que abre por cima da tela: do sininho, pela banda, ou do link, pelo endereço
+  const [convite, setConvite] = useState<number>()
+  const [busca, setBusca] = useSearchParams()
+  const link = pathname === '/painel' && busca.get('convite')
   const [janela, setJanela] = useState<'avisos' | 'mais'>()
   if (!usuario) return null
   // Sem banda nem perfil ainda dá para sair ou excluir a conta
@@ -127,7 +132,9 @@ export function MolduraPainel() {
         </button>
       </nav>
 
-      {janela === 'avisos' && <Avisos avisos={avisos?.avisos ?? []} escolheBanda={(id) => bandas?.some((b) => b.banda.id === id) && valor.escolhe(id)} aoFechar={() => setJanela(undefined)} />}
+      {janela === 'avisos' && <Avisos avisos={avisos?.avisos ?? []} escolheBanda={(id) => bandas?.some((b) => b.banda.id === id) && valor.escolhe(id)} abreConvite={setConvite} aoFechar={() => setJanela(undefined)} />}
+      {convite !== undefined && <JanelaConvite bandaId={convite} escolheBanda={valor.escolhe} aoFechar={() => setConvite(undefined)} />}
+      {link && <JanelaLink token={link} escolheBanda={valor.escolhe} aoFechar={() => setBusca({}, { replace: true })} />}
       {janela === 'mais' && (
         <Janela titulo={t.painel.mais} aoFechar={() => setJanela(undefined)}>
           <nav className="grid gap-1">

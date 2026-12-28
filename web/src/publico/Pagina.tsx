@@ -25,20 +25,25 @@ export function Pagina({ busca, semPagina, rascunho, children }: Props) {
   )
 }
 
+type CapaProps = { nome: string; foto?: string | null; banda?: boolean; linha?: string; canto?: ReactNode; children?: ReactNode }
+
 // A faixa grande do topo, igual para músico e banda
-export function Capa({ nome, foto, banda, linhas, children }: { nome: string; foto?: string | null; banda?: boolean; linhas: string[]; children?: ReactNode }) {
+export function Capa({ nome, foto, banda, linha, canto, children }: CapaProps) {
   return (
-    <header className="surge flex items-center justify-between gap-8 rounded-secao bg-destaque p-[clamp(28px,4.5vw,64px)] text-destaque-tinta">
-      <div className="min-w-0">
-        <Foto banda={banda} foto={foto} className="mb-6 size-20 md:hidden" />
+    <header className="surge relative flex items-center justify-between gap-8 rounded-secao bg-destaque p-[clamp(28px,4.5vw,64px)] text-destaque-tinta">
+      <div className="absolute top-5 right-5 md:top-6 md:right-6">{canto}</div>
+      <div className="min-w-0 flex-1">
+        <Foto banda={banda} foto={foto} className="mb-6 size-24 md:hidden" />
         <h1 className="text-titulo break-words">{nome}</h1>
-        {linhas.filter(Boolean).map((linha) => <p key={linha} className="mt-4 text-apoio font-semibold text-wrap">{linha}</p>)}
-        <div className="mt-8 flex flex-wrap items-center gap-2">{children}</div>
+        {linha && <p className="mt-4 text-apoio font-semibold text-wrap">{linha}</p>}
+        <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 empty:hidden">{children}</div>
       </div>
-      <Foto banda={banda} foto={foto} className="size-[clamp(160px,20vw,260px)] max-md:hidden" />
+      <Foto banda={banda} foto={foto} className="mt-6 size-[clamp(160px,20vw,260px)] max-md:hidden" />
     </header>
   )
 }
+
+export const estiloNaCapa = 'inline-flex min-h-11 items-center gap-2 rounded-full bg-black/15 px-4 text-[15px] font-bold transition-colors hover:bg-black/25 dark:bg-white/15 dark:hover:bg-white/25'
 
 // Lado a lado na tela grande. Bloco sozinho na linha ocupa a largura toda
 export const Blocos = ({ children }: { children: ReactNode }) => <div className="mt-3 flex flex-wrap gap-3 *:grow *:basis-full lg:*:basis-[45%]">{children}</div>

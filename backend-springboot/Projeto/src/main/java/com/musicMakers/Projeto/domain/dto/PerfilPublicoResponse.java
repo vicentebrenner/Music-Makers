@@ -7,16 +7,17 @@ import java.util.List;
 
 // O contato só vai para quem está com a conta aberta, e só se a pessoa quis mostrar.
 public record PerfilPublicoResponse(String nome, String foto, String username, boolean publico, List<String> instrumentos, String nivel, String estilos,
-                                    String cidade, String estado, String biografia, List<String> videos, String email, String whatsapp,
+                                    String cidade, String estado, String biografia, List<String> videos, boolean temContato, String email, String whatsapp,
                                     List<BandaDoMusico> bandas) {
 
-    public record BandaDoMusico(String nome, String endereco) {
+    public record BandaDoMusico(String nome, String endereco, String foto, String funcao) {
     }
 
     public static PerfilPublicoResponse de(PerfilMusico p, boolean comContato, List<BandaDoMusico> bandas) {
         Usuario u = p.getUsuario();
         return new PerfilPublicoResponse(u.getNome(), u.getFoto(), p.isPublico() ? u.getUsername() : null, p.isPublico(), itens(p.getInstrumentosPrincipais(), ", "),
                 p.getNivelHabilidade(), p.getGenerosMusicais(), p.getCidade(), p.getEstado(), p.getBiografia(), itens(p.getLinkVideos(), "\n"),
+                p.isMostraEmail() || p.isMostraWhatsapp() && p.getWhatsapp() != null && !p.getWhatsapp().isBlank(),
                 comContato && p.isMostraEmail() ? u.getEmail() : null, comContato && p.isMostraWhatsapp() ? p.getWhatsapp() : null, bandas);
     }
 
@@ -24,7 +25,7 @@ public record PerfilPublicoResponse(String nome, String foto, String username, b
     public static PerfilPublicoResponse resumo(PerfilMusico p) {
         return p.isPublico() ? de(p, true, List.of()) : new PerfilPublicoResponse(p.getUsuario().getNome(), null, null, false,
                 itens(p.getInstrumentosPrincipais(), ", "), p.getNivelHabilidade(), p.getGenerosMusicais(), p.getCidade(), p.getEstado(),
-                null, List.of(), null, null, List.of());
+                null, List.of(), false, null, null, List.of());
     }
 
     static List<String> itens(String texto, String separador) {

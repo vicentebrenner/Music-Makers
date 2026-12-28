@@ -2,7 +2,9 @@ import { Check, Share2 } from 'lucide-react'
 import { useState } from 'react'
 import { usePreferencias } from '../preferencias/contexto'
 
-export function Compartilhar({ titulo, caminho, className = 'bg-aba' }: { titulo: string; caminho: string; className?: string }) {
+export const estiloPequeno = 'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-[15px] font-bold transition-opacity hover:opacity-75'
+
+export function Compartilhar({ titulo, caminho, className = `${estiloPequeno} bg-aba` }: { titulo: string; caminho: string; className?: string }) {
   const { t } = usePreferencias()
   const [copiado, setCopiado] = useState(false)
 
@@ -20,8 +22,8 @@ export function Compartilhar({ titulo, caminho, className = 'bg-aba' }: { titulo
   }
 
   return (
-    <button className={`inline-flex min-h-12 items-center gap-2 rounded-full px-5 font-bold ${className}`} onClick={compartilha}>
-      {copiado ? <Check size={20} /> : <Share2 size={20} />} <span aria-live="polite">{copiado ? t.publico.copiado : t.publico.compartilhar}</span>
+    <button className={className} onClick={compartilha}>
+      {copiado ? <Check size={17} /> : <Share2 size={17} />} <span aria-live="polite">{copiado ? t.publico.copiado : t.publico.compartilhar}</span>
     </button>
   )
 }

@@ -119,7 +119,7 @@ test.describe('sem conta', () => {
   })
 
   test('quem não tem conta consegue denunciar uma página', async ({ page }) => {
-    const musico = { nome: 'Músico Teste', publico: true, username: 'teste', instrumentos: ['Baixo'], videos: [], bandas: [], foto: null, cidade: null, estado: null, nivel: null, estilos: null, biografia: null, email: null, whatsapp: null }
+    const musico = { nome: 'Músico Teste', publico: true, username: 'teste', instrumentos: ['Baixo'], videos: [], bandas: [], temContato: true, foto: null, cidade: null, estado: null, nivel: null, estilos: null, biografia: null, email: null, whatsapp: null }
     let corpo = ''
     await page.route('**/api/publico/musicos/teste', (rota) => rota.fulfill({ json: musico }))
     await page.route('**/api/denuncias', (rota) => {
@@ -136,6 +136,19 @@ test.describe('sem conta', () => {
     await janela.getByRole('button', { name: 'Enviar denúncia' }).click()
     await expect(janela.getByText('Recebemos a sua denúncia')).toBeVisible()
     expect(JSON.parse(corpo)).toEqual({ tipo: 'MUSICO', alvo: 'teste', motivo: 'GOLPE', detalhe: '' })
+  })
+
+  test('contato e bloqueio de uma página levam para entrar', async ({ page }) => {
+    const musico = { nome: 'Músico Teste', publico: true, username: 'teste', instrumentos: ['Baixo'], videos: [], bandas: [{ nome: 'Banda Teste', endereco: 'banda-teste', foto: null, funcao: 'Baixista' }], temContato: true, foto: null, cidade: 'Montenegro', estado: 'RS', nivel: 'Avançado', estilos: 'Rock', biografia: 'Toco há dez anos.', email: null, whatsapp: null }
+    await page.route('**/api/publico/musicos/teste', (rota) => rota.fulfill({ json: musico }))
+    for (const nome of ['Entrar em contato', 'Bloquear']) {
+      await page.goto('/m/teste')
+      await expect(page.getByRole('heading', { name: 'Membro da banda' })).toBeVisible()
+      await semFalhasDeAcessibilidade(page)
+      await page.getByRole('link', { name: nome }).click()
+      await expect(page).toHaveURL(/entrar$/)
+      expect(await page.evaluate(() => localStorage.getItem('volta'))).toBe('/m/teste')
+    }
   })
 
   // Uma conta de verdade não dá para usar aqui: a API dela é simulada
@@ -238,8 +251,76 @@ test.describe('sem conta', () => {
       await expect.poll(() => banda).toEqual({ nome: 'Banda Teste', generoMusical: 'Rock, MPB, Baile', estado: 'RS', cidade: 'Montenegro' })
     })
 
+    const banda = { id: 7, nome: 'Banda Teste', generoMusical: 'Rock, MPB', descricao: null, cidade: 'Montenegro', estado: 'RS', contato: null, foto: null }
+
+    test('convite do sininho abre por cima da tela e entra na banda', async ({ page }) => {
+      const pedidos: string[] = []
+      let pendentes = [{ id: 3, banda, usuarioGestor: { id: 2, nome: 'Marina Costa' }, status: 'PENDENTE' }]
+      await page.route('**/api/**', (rota) => rota.fulfill({ json: [] }))
+      await page.route('**/api/sessao', (rota) => rota.fulfill({ json: { ...conta, aceitouTermos: true, senhaPropria: true } }))
+      await page.route('**/api/avisos', (rota) => rota.fulfill({ json: { naoLidos: 1, avisos: [{ id: 9, tipo: 'CONVITE', bandaId: 7, banda: 'Banda Teste', lido: false, criadoEm: new Date().toISOString() }] } }))
+      await page.route('**/api/convites/pendentes', (rota) => rota.fulfill({ json: pendentes }))
+      await page.route('**/api/convites/3/*', (rota) => {
+        pedidos.push(rota.request().url().split('/api')[1])
+        pendentes = []
+        return rota.fulfill({ status: 200 })
+      })
+      await page.goto('/configuracoes')
+      await page.getByRole('button', { name: /^Avisos/ }).first().click()
+      await page.getByRole('dialog').getByRole('button', { name: /Banda Teste/ }).click()
+      const janela = page.getByRole('dialog', { name: 'Convite para a banda' })
+      await expect(janela.getByText('Marina Costa convidou você para a banda')).toBeVisible()
+      await expect(page).toHaveURL(/configuracoes/)
+      await semFalhasDeAcessibilidade(page)
+      await janela.getByRole('button', { name: 'Aceitar' }).click()
+      await expect(janela).toBeHidden()
+      expect(pedidos).toEqual(['/convites/3/aceitar'])
+    })
+
+    test('link de convite abre por cima do painel para quem já tem conta', async ({ page }) => {
+      await page.route('**/api/**', (rota) => rota.fulfill({ json: [] }))
+      await page.route('**/api/avisos', (rota) => rota.fulfill({ json: { naoLidos: 0, avisos: [] } }))
+      await page.route('**/api/sessao', (rota) => rota.fulfill({ json: { ...conta, aceitouTermos: true, senhaPropria: true } }))
+      await page.route('**/api/publico/convites/abc', (rota) => rota.fulfill({ json: { banda: 'Banda Teste', generoMusical: null, cidade: null, estado: null, foto: null, convidou: null, expiraEm: '2027-01-04T10:00:00', jaParticipa: false } }))
+      let entrou = false
+      await page.route('**/api/convites/link/abc/entrar', (rota) => {
+        entrou = true
+        return rota.fulfill({ json: { bandaId: 7 } })
+      })
+      await page.goto('/c/abc')
+      await expect(page).toHaveURL(/painel\?convite=abc/)
+      const janela = page.getByRole('dialog', { name: 'Convite para a banda' })
+      await expect(janela.getByText('Convite válido até 4 de janeiro')).toBeVisible()
+      await janela.getByRole('button', { name: 'Entrar na banda' }).click()
+      await expect(janela).toBeHidden()
+      await expect(page).toHaveURL(/painel$/)
+      expect(entrou).toBe(true)
+    })
+
+    test('vaga abre por cima da busca e volta com o botão do navegador', async ({ page }) => {
+      const vaga = { id: 5, titulo: 'Baixista', instrumento: 'Baixo', quantidade: 1, aberta: true, descricao: 'Ensaio às quartas', nivel: null, dataLimite: '2027-01-27', status: 'ABERTA', cidade: 'Montenegro', estado: 'RS',
+        banda: { id: 7, nome: 'Banda Teste', generoMusical: 'Rock', endereco: null, foto: null }, combina: { percentual: 80, motivos: ['INSTRUMENTO'] }, candidatura: null, pendentes: null }
+      await page.route('**/api/**', (rota) => rota.fulfill({ json: [] }))
+      await page.route('**/api/avisos', (rota) => rota.fulfill({ json: { naoLidos: 0, avisos: [] } }))
+      await page.route('**/api/sessao', (rota) => rota.fulfill({ json: { ...conta, aceitouTermos: true, senhaPropria: true } }))
+      await page.route('**/api/vagas?*', (rota) => rota.fulfill({ json: { vagas: [vaga], temMais: false } }))
+      await page.route('**/api/publico/vagas/5', (rota) => rota.fulfill({ json: vaga }))
+      await page.goto('/vagas?aba=procurar')
+      await page.getByRole('link', { name: 'Baixista' }).click()
+      const janela = page.getByRole('dialog', { name: 'Baixista' })
+      await expect(janela.getByText('Até 27 de janeiro')).toBeVisible()
+      await semFalhasDeAcessibilidade(page)
+      await janela.getByRole('button', { name: 'Quero me candidatar' }).click()
+      await expect(page.getByLabel('Mensagem para a banda')).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(janela).toBeVisible()
+      await page.goBack()
+      await expect(janela).toBeHidden()
+      await expect(page.getByRole('link', { name: 'Baixista' })).toBeVisible()
+    })
+
     test('bloqueia uma página e desfaz nas configurações', async ({ page }) => {
-      const musico = { nome: 'Músico Teste', publico: true, username: 'teste', instrumentos: ['Baixo'], videos: [], bandas: [], foto: null, cidade: null, estado: null, nivel: null, estilos: null, biografia: null, email: null, whatsapp: null }
+      const musico = { nome: 'Músico Teste', publico: true, username: 'teste', instrumentos: ['Baixo'], videos: [], bandas: [], temContato: true, foto: null, cidade: null, estado: null, nivel: null, estilos: null, biografia: null, email: null, whatsapp: null }
       let bloqueados: object[] = []
       const pedidos: string[] = []
       await page.route('**/api/**', (rota) => rota.fulfill({ json: [] }))

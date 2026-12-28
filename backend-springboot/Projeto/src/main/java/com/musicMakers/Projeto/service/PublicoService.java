@@ -3,7 +3,6 @@ package com.musicMakers.Projeto.service;
 import com.musicMakers.Projeto.domain.dto.BandaPublicaResponse;
 import com.musicMakers.Projeto.domain.dto.PerfilPublicoResponse;
 import com.musicMakers.Projeto.domain.entity.Banda;
-import com.musicMakers.Projeto.domain.entity.MembroBanda;
 import com.musicMakers.Projeto.domain.entity.Usuario;
 import com.musicMakers.Projeto.exception.ApiException;
 import com.musicMakers.Projeto.repository.*;
@@ -34,7 +33,8 @@ public class PublicoService {
                 .filter(p -> eu == null || !bloqueioRepository.entre(eu, p.getUsuario().getId()))
                 .orElseThrow(PublicoService::naoEncontrada);
         var bandas = membroRepository.findByUsuarioIdOrderById(perfil.getUsuario().getId()).stream()
-                .map(MembroBanda::getBanda).filter(Banda::isPublica).map(b -> new PerfilPublicoResponse.BandaDoMusico(b.getNome(), b.getEndereco())).toList();
+                .filter(m -> m.getBanda().isPublica())
+                .map(m -> new PerfilPublicoResponse.BandaDoMusico(m.getBanda().getNome(), m.getBanda().getEndereco(), m.getBanda().getFoto(), m.getFuncao())).toList();
         return PerfilPublicoResponse.de(perfil, autorizacao.usuarioOpcional().filter(u -> !u.isDemonstracao()).isPresent(), bandas);
     }
 

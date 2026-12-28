@@ -16,7 +16,7 @@ import java.util.List;
 @Component
 public class GoogleLogin {
 
-    public record Pessoa(String email, String nome) {
+    public record Pessoa(String email, String nome, String foto) {
     }
 
     private final GoogleIdTokenVerifier verificador;
@@ -32,7 +32,7 @@ public class GoogleLogin {
             var token = verificador.verify(credencial);
             if (token != null && Boolean.TRUE.equals(token.getPayload().getEmailVerified())) {
                 var dados = token.getPayload();
-                return new Pessoa(dados.getEmail(), (String) dados.get("name"));
+                return new Pessoa(dados.getEmail(), (String) dados.get("name"), (String) dados.get("picture"));
             }
         } catch (GeneralSecurityException | IOException | IllegalArgumentException e) {
             log.warn("Falha ao verificar o login do Google", e);

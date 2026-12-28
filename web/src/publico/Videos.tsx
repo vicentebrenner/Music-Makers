@@ -16,7 +16,7 @@ export function Videos({ links }: { links: string[] }) {
   return (
     <div className="grid gap-3">
       {videos.length > 0 && (
-        <div className={`grid gap-3 ${videos.length > 1 ? 'sm:grid-cols-2' : 'max-w-3xl'}`}>
+        <div className={`grid gap-3 ${videos.length > 1 ? 'sm:grid-cols-2' : ''}`}>
           {videos.map((l, i) => <Video key={l} id={idDoYouTube(l)!} numero={i + 1} />)}
         </div>
       )}

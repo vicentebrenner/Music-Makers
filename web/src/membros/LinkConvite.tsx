@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { diaPorExtenso } from '../agenda/datas'
 import { api } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
-import { Compartilhar } from '../componentes/Compartilhar'
+import { Compartilhar, estiloPequeno } from '../componentes/Compartilhar'
 import { estiloLeve } from '../componentes/estilos'
 import { Excluir } from '../componentes/Excluir'
 import { Formulario } from '../componentes/Formulario'
@@ -26,7 +26,7 @@ export function LinkConvite({ bandaId, nome }: { bandaId: number; nome: string }
         <>
           <p className="mb-3 truncate rounded-2xl bg-fundo px-4 py-3 select-all">{`${location.host}/c/${token}`}</p>
           <div className="flex flex-wrap gap-2">
-            <Compartilhar className="bg-botao text-botao-tinta" titulo={`${nome} ${t.convite.chamou}`} caminho={`/c/${token}`} />
+            <Compartilhar className={`${estiloPequeno} bg-botao text-botao-tinta`} titulo={`${nome} ${t.convite.chamou}`} caminho={`/c/${token}`} />
             <button className={`${estiloLeve} min-h-12 bg-fundo`} onClick={() => setDesligando(true)}>{t.config.desligar}</button>
           </div>
           <p className="mt-3 text-[15px] text-suave">{t.convite.valeAte} {diaPorExtenso(dados.expiraEm, idioma)}</p>

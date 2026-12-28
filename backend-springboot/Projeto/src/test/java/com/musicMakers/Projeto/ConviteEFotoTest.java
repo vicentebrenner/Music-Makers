@@ -35,6 +35,8 @@ class ConviteEFotoTest extends ApiTest {
         var aberto = chamar("GET", "/publico/convites/" + token, null, null).exige(200);
         assertThat(aberto.<String>get("$.banda")).isEqualTo("Banda Teste");
         assertThat(aberto.<Boolean>get("$.jaParticipa")).isFalse();
+        assertThat(aberto.<String>get("$.convidou")).isNotBlank();
+        assertThat(aberto.<String>get("$.expiraEm")).isNotBlank();
         entrarPeloLink(null, token).exige(401);
 
         // Conta nova, sem perfil nem banda, e com um convite direto esperando

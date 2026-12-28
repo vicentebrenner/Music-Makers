@@ -29,11 +29,24 @@ public class FotoService {
     @Transactional
     public void trocarMinha(InputStream foto) throws IOException {
         trocar("usuario", autorizacao.usuarioAtual().getId(), ler(foto));
+        jaEscolheu(autorizacao.usuarioAtual().getId());
     }
 
     @Transactional
     public void tirarMinha() {
         trocar("usuario", autorizacao.usuarioAtual().getId(), null);
+        jaEscolheu(autorizacao.usuarioAtual().getId());
+    }
+
+    @Transactional
+    public String copiarDoGoogle(Long usuarioId, byte[] foto) {
+        if (!ehJpeg(foto)) return null;
+        jaEscolheu(usuarioId);
+        return trocar("usuario", usuarioId, foto);
+    }
+
+    private void jaEscolheu(Long usuarioId) {
+        banco.update("UPDATE usuario SET foto_do_google = TRUE WHERE id = ?", usuarioId);
     }
 
     @Transactional
@@ -56,19 +69,22 @@ public class FotoService {
     }
 
     // A linha do dono trava primeiro: duas trocas ao mesmo tempo entram em fila.
-    void trocar(String dono, Long id, byte[] foto) {
+    String trocar(String dono, Long id, byte[] foto) {
         String chave = foto == null ? null : UUID.randomUUID().toString();
         banco.update("UPDATE " + dono + " SET foto = ? WHERE id = ?", chave, id);
         banco.update("DELETE FROM foto WHERE " + dono + "_id = ?", id);
         if (foto != null) banco.update("INSERT INTO foto (chave, " + dono + "_id, conteudo) VALUES (?, ?, ?)", chave, id, foto);
+        return chave;
     }
 
     private static byte[] ler(InputStream entrada) throws IOException {
         byte[] foto = entrada.readNBytes(MAXIMO + 1);
         if (foto.length > MAXIMO) throw ApiException.invalido("A foto ficou grande demais. Escolha outra.");
-        if (foto.length < 3 || foto[0] != (byte) 0xFF || foto[1] != (byte) 0xD8 || foto[2] != (byte) 0xFF) {
-            throw ApiException.invalido("Envie uma imagem.");
-        }
+        if (!ehJpeg(foto)) throw ApiException.invalido("Envie uma imagem.");
         return foto;
+    }
+
+    private static boolean ehJpeg(byte[] foto) {
+        return foto.length > 3 && foto[0] == (byte) 0xFF && foto[1] == (byte) 0xD8 && foto[2] == (byte) 0xFF;
     }
 }

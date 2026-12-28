@@ -30,7 +30,7 @@ class TermosEBloqueioTest extends ApiTest {
 
     @Test
     void contaNovaDoGoogleAceitaDepoisEPodeExcluirSemAceitar() {
-        when(googleLogin.verificar("nova")).thenReturn(new GoogleLogin.Pessoa("google-termos@teste.com", "Nova"));
+        when(googleLogin.verificar("nova")).thenReturn(new GoogleLogin.Pessoa("google-termos@teste.com", "Nova", null));
         var entrada = chamar("POST", "/sessao/google", null, "{\"credential\": \"nova\"}").exige(200);
         assertThat(entrada.<Boolean>get("$.aceitouTermos")).isFalse();
         // Senha errada: passou dos termos e chegou na exclusão

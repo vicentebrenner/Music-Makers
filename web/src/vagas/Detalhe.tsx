@@ -1,56 +1,66 @@
+import { CalendarClock, Gauge, MapPin, Music2, Users } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { api, type Vaga } from '../api/cliente'
 import { memoria } from '../api/useBusca'
-import { diaPorExtenso } from '../agenda/datas'
 import { BotaoLink } from '../componentes/Botao'
-import { Compartilhar } from '../componentes/Compartilhar'
+import { Compartilhar, estiloPequeno } from '../componentes/Compartilhar'
 import { estiloBotao, estiloLeve } from '../componentes/estilos'
 import { Excluir } from '../componentes/Excluir'
+import { Foto } from '../componentes/Foto'
+import { Informacoes } from '../componentes/Informacoes'
 import { Formulario, Texto } from '../componentes/Formulario'
 import { Janela } from '../componentes/Janela'
-import { useSessao } from '../conta/contexto'
+import { jaTeveConta, useSessao } from '../conta/contexto'
 import { guardaVolta } from '../conta/volta'
+import { iconeDo } from '../perfil/icones'
 import { instrumentos, lugar, niveis, noIdioma } from '../perfil/listas'
 import { usePreferencias } from '../preferencias/contexto'
 import { Combina } from './Combina'
 
 // Serve para a página do painel e para o link que a banda compartilha
-export function DetalheVaga({ vaga, children }: { vaga: Vaga; children?: ReactNode }) {
+export function DetalheVaga({ vaga, naJanela, children }: { vaga: Vaga; naJanela?: boolean; children?: ReactNode }) {
   const { t, idioma } = usePreferencias()
   const { banda } = vaga
-  const itens = [
-    [t.vagas.instrumento, noIdioma(vaga.instrumento, instrumentos, idioma)],
-    [t.perfil.nivel, vaga.nivel ? noIdioma(vaga.nivel, niveis, idioma) : t.vagas.qualquer],
-    [t.perfil.cidade, lugar(vaga)],
-    [t.perfil.estilo, banda.generoMusical],
-    [t.vagas.quantas, vaga.quantidade > 1 && vaga.quantidade],
-    [t.vagas.ateDia, vaga.dataLimite && diaPorExtenso(vaga.dataLimite, idioma)],
-  ].filter(([, valor]) => valor)
+  const daBanda = <><Foto banda foto={banda.foto} className="size-14" /><b className="min-w-0 text-xl leading-tight tracking-tight break-words">{banda.nome}</b></>
+  const prazo = vaga.dataLimite && new Intl.DateTimeFormat(idioma, { day: 'numeric', month: 'long' }).format(new Date(`${vaga.dataLimite}T12:00`))
 
   return (
-    <article className="surge rounded-[32px] bg-aba p-6 sm:p-10">
-      <title>{`${vaga.titulo} | Music Makers`}</title>
-      <p className="font-semibold text-suave">{banda.endereco ? <Link className="underline" to={`/b/${banda.endereco}`}>{banda.nome}</Link> : banda.nome}</p>
-      <h1 className="mt-2 text-[clamp(2.25rem,5.5vw,4rem)] break-words">{vaga.titulo}</h1>
+    <article className={naJanela ? '[&_.bg-fundo]:bg-aba' : 'surge rounded-[32px] bg-aba p-6 sm:p-10'}>
+      <div className="mb-6 flex items-center justify-between gap-3">
+        {banda.endereco ? <Link className="flex min-w-0 items-center gap-3 hover:underline" to={`/b/${banda.endereco}`}>{daBanda}</Link> : <div className="flex min-w-0 items-center gap-3">{daBanda}</div>}
+        {vaga.aberta && <Compartilhar className={`${estiloPequeno} ${naJanela ? 'bg-aba' : 'bg-fundo'}`} titulo={`${vaga.titulo} · ${banda.nome}`} caminho={`/v/${vaga.id}`} />}
+      </div>
+      {!naJanela && (
+        <>
+          <title>{`${vaga.titulo} | Music Makers`}</title>
+          <h1 className="text-[clamp(2rem,5vw,3.5rem)] break-words">{vaga.titulo}</h1>
+        </>
+      )}
       {vaga.combina && <Combina dados={vaga.combina} />}
-      <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
-        {itens.map(([nome, valor]) => (
-          <div key={String(nome)}>
-            <dt className="text-[15px] text-suave">{nome}</dt>
-            <dd className="text-lg font-bold break-words">{valor}</dd>
-          </div>
-        ))}
-      </dl>
-      {vaga.descricao && <p className="mt-7 max-w-[65ch] text-wrap break-words whitespace-pre-line">{vaga.descricao}</p>}
-      <div className="mt-8 flex flex-wrap items-center gap-2">
+      {vaga.descricao && <p className="mt-5 max-w-[65ch] text-wrap break-words whitespace-pre-line">{vaga.descricao}</p>}
+      <div className="mt-7">
+        <Informacoes
+          className="sm:grid-cols-2"
+          itens={[
+            [iconeDo(vaga.instrumento), t.vagas.instrumento, noIdioma(vaga.instrumento, instrumentos, idioma)],
+            [Gauge, t.perfil.nivel, vaga.nivel ? noIdioma(vaga.nivel, niveis, idioma) : t.vagas.qualquer],
+            [MapPin, t.perfil.cidade, lugar(vaga)],
+            [Music2, t.perfil.estilo, banda.generoMusical],
+            [CalendarClock, t.vagas.prazo, prazo && `${t.vagas.ateDia} ${prazo}`],
+            [Users, t.vagas.quantas, vaga.quantidade > 1 && vaga.quantidade],
+          ]}
+        />
+      </div>
+      <div className="mt-8 flex flex-wrap items-center gap-2 empty:hidden">
         {vaga.pendentes === null && <Candidatar vaga={vaga} />}
         {children}
-        {vaga.aberta && <Compartilhar className="bg-fundo" titulo={`${vaga.titulo} · ${banda.nome}`} caminho={`/v/${vaga.id}`} />}
       </div>
     </article>
   )
 }
+
+const largo = 'min-h-14 w-full justify-center text-lg'
 
 function Candidatar({ vaga }: { vaga: Vaga }) {
   const { t } = usePreferencias()
@@ -71,19 +81,13 @@ function Candidatar({ vaga }: { vaga: Vaga }) {
     )
   }
   if (!usuario) {
-    const guarda = () => guardaVolta(`/v/${vaga.id}`)
-    return (
-      <>
-        <BotaoLink to="/cadastro" onClick={guarda}>{t.vagas.criarConta}</BotaoLink>
-        <Link className="min-h-11 content-center px-2 font-semibold underline" to="/entrar" onClick={guarda}>{t.vagas.jaTenho}</Link>
-      </>
-    )
+    return <BotaoLink className={largo} to={jaTeveConta() ? '/entrar' : '/cadastro'} onClick={() => guardaVolta(`/v/${vaga.id}`)}>{t.vagas.candidatar}</BotaoLink>
   }
   // Sem instrumento no perfil não há o que comparar
-  if (!vaga.combina) return <BotaoLink to={usuario.pronto ? '/perfil' : '/comeco'}>{t.vagas.completar}</BotaoLink>
+  if (!vaga.combina) return <BotaoLink className={largo} to={usuario.pronto ? '/perfil' : '/comeco'}>{t.vagas.completar}</BotaoLink>
   return (
     <>
-      <button className={estiloBotao} onClick={() => setAberto(true)}>{t.vagas.candidatar}</button>
+      <button className={`${estiloBotao} ${largo}`} onClick={() => setAberto(true)}>{t.vagas.candidatar}</button>
       {aberto && (
         <Janela titulo={t.vagas.candidatar} aoFechar={() => setAberto(false)}>
           <Formulario
