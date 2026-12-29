@@ -1,14 +1,24 @@
+# Troca de versão grande vem em PR separado: é a que costuma quebrar
 version: 2
 updates:
   - package-ecosystem: maven
     directory: /backend-springboot/Projeto
     schedule:
       interval: weekly
+    groups:
+      menores:
+        update-types: [minor, patch]
   - package-ecosystem: npm
     directory: /web
     schedule:
       interval: weekly
+    groups:
+      menores:
+        update-types: [minor, patch]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    groups:
+      menores:
+        update-types: [minor, patch]
