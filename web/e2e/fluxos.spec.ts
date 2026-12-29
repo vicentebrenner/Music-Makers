@@ -604,6 +604,12 @@ test('modo palco passa as músicas e volta com o botão do navegador', async ({ 
   await page.goBack()
   await expect(palco).toBeHidden()
   await expect(page.getByRole('heading', { name: 'Setlist' })).toBeVisible()
+  // Sair pelo X não deixa um "voltar" sobrando
+  await page.getByRole('button', { name: 'Modo palco' }).click()
+  await palco.getByRole('button', { name: 'Sair do modo palco' }).click()
+  await expect(palco).toBeHidden()
+  await page.goBack()
+  await expect(page).toHaveURL(/\/agenda$/)
 })
 
 test('modo palco mostra a letra com os acordes e rola sozinho', async ({ page }) => {

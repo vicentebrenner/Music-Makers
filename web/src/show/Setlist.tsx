@@ -1,6 +1,6 @@
 import { Clock, Copy, ExternalLink, FileText, ListMusic, Maximize, Plus, X } from 'lucide-react'
 import { useRef, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { api, ErroApi, type DadosSetlist, type Musica } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
 import { diaPorExtenso } from '../agenda/datas'
@@ -33,6 +33,9 @@ export function Setlist({ eventoId, bandaId, eHoje, inicio, nome }: { eventoId: 
   const [tirada, setTirada] = useState<{ texto: string; antes: Musica[] }>()
   // No endereço, para o botão de voltar do celular sair do palco
   const [parametros, setParametros] = useSearchParams()
+  const { key } = useLocation()
+  const navega = useNavigate()
+  const saiDoPalco = () => (key === 'default' ? setParametros({}, { replace: true }) : navega(-1))
   const fila = useRef(Promise.resolve())
   if (!dados) return null
   const { musicas, podeEditar } = dados
@@ -96,7 +99,7 @@ export function Setlist({ eventoId, bandaId, eHoje, inicio, nome }: { eventoId: 
           </>
         )}
       </Ordenavel>
-      {musicas.length > 0 && parametros.has('palco') && <Palco musicas={musicas} inicio={inicio} aoFechar={() => setParametros({}, { replace: true })} />}
+      {musicas.length > 0 && parametros.has('palco') && <Palco musicas={musicas} inicio={inicio} aoFechar={saiDoPalco} />}
       {escolhendo && <EscolheMusicas bandaId={bandaId} musicas={musicas} aoMudar={muda} aoFechar={() => setEscolhendo(false)} />}
       {copiando && (
         <CopiaSetlist

@@ -57,13 +57,15 @@ export function Letra({ texto, duracao, topo, children }: { texto: string; durac
     if (!rolando) return
     const el = area.current!
     let antes = performance.now()
-    let resto = 0
+    let onde = el.scrollTop
+    let posto = onde
     let quadro = requestAnimationFrame(function passo(agora) {
       const fim = el.scrollHeight - el.clientHeight
-      resto += (Math.max(0, agora - antes) / 1000) * VELOCIDADES[velocidade] * (duracao ? fim / duracao : 20)
+      // A tela arredonda a posição; a diferença é o que o dedo rolou
+      onde += el.scrollTop - posto + (Math.max(0, agora - antes) / 1000) * VELOCIDADES[velocidade] * (duracao ? fim / duracao : 20)
       antes = agora
-      el.scrollTop += Math.floor(resto)
-      resto %= 1
+      el.scrollTop = onde
+      posto = el.scrollTop
       if (el.scrollTop >= fim - 1) setRolando(false)
       else quadro = requestAnimationFrame(passo)
     })
