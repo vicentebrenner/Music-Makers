@@ -126,13 +126,15 @@ test.describe('sem conta', () => {
     await vai('Moderação', 'Público')
     for (const botao of ['Tirar do ar', 'Liberar']) await confirma(botao)
     await vai('Avisar')
-    await page.getByLabel('Mensagem').fill('Novidade no app')
+    await page.getByLabel('Em português').fill('Novidade no app')
+    await expect(page.getByRole('button', { name: 'Revisar e enviar' })).toBeDisabled()
+    await page.getByLabel('Em inglês').fill('News in the app')
     await confirma('Revisar e enviar')
     await expect(page.getByText('Aviso enviado.')).toBeVisible()
     expect(pedidos).toEqual([
       'POST /usuarios/planilha', 'PUT /usuarios/1/suspensao', 'DELETE /usuarios/1/sessoes', 'POST /usuarios/1/confirmacao',
       'PUT /publicos/BANDA/5/bloqueio', 'DELETE /denuncias/7', 'PUT /usuarios/12/suspensao',
-      'PUT /publicos/BANDA/1/bloqueio', 'DELETE /publicos/VAGA/1/bloqueio', '{"texto":"Novidade no app"}',
+      'PUT /publicos/BANDA/1/bloqueio', 'DELETE /publicos/VAGA/1/bloqueio', '{"texto":"Novidade no app","textoIngles":"News in the app"}',
     ])
     if (celular) await page.getByRole('button', { name: 'Mais' }).click()
     await expect(page.getByRole('link', { name: 'Abrir o app' })).toHaveAttribute('href', '/painel')

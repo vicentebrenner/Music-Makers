@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 // Nada aqui apaga conta, página ou vaga, e cada ação fica no registro.
 @Service
@@ -112,9 +113,11 @@ public class AdminControleService {
     }
 
     @Transactional
-    public int avisarTodos(String quem, String texto) {
+    public int avisarTodos(String quem, String texto, String ingles) {
         var pessoas = usuarioRepository.paraAvisar();
-        avisos.doApp(Aviso.Tipo.COMUNICADO, texto.trim(), pessoas);
+        var porIdioma = pessoas.stream().collect(Collectors.partitioningBy(p -> "en".equals(p.getIdioma())));
+        avisos.doApp(Aviso.Tipo.COMUNICADO, texto.trim(), porIdioma.get(false));
+        avisos.doApp(Aviso.Tipo.COMUNICADO, ingles.trim(), porIdioma.get(true));
         admin.registrar(quem, Acao.AVISOU, null, texto.trim());
         return pessoas.size();
     }

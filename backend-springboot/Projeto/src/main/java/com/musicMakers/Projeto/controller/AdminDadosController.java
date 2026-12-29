@@ -132,7 +132,7 @@ public class AdminDadosController {
 
     @PostMapping("/avisos")
     public Alcance avisar(@RequestAttribute("admin") String quem, @Valid @RequestBody ComunicadoRequest aviso) {
-        return new Alcance(controle.avisarTodos(quem, aviso.texto()));
+        return new Alcance(controle.avisarTodos(quem, aviso.texto(), aviso.textoIngles()));
     }
 
     @GetMapping("/registros")

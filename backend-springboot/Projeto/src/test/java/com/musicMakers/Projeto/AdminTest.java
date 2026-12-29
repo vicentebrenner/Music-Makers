@@ -263,11 +263,16 @@ class AdminTest extends ApiTest {
     void avisaTodosMenosADemonstracao() {
         String cookie = cookie(entrarComo("dona"));
         Conta musico = conta("MUSICO");
-        agir(cookie, "POST", "/avisos", "{\"texto\": \" \"}", 400);
-        agir(cookie, "POST", "/avisos", "{\"texto\": \"" + "a".repeat(251) + "\"}", 400);
+        Conta estrangeiro = conta("MUSICO");
+        banco.update("UPDATE usuario SET idioma = 'en' WHERE id = ?", estrangeiro.id());
+        String aviso = "{\"texto\": \"%s\", \"textoIngles\": \"%s\"}";
+        agir(cookie, "POST", "/avisos", aviso.formatted(" ", "News"), 400);
+        agir(cookie, "POST", "/avisos", aviso.formatted("Novidade", " "), 400);
+        agir(cookie, "POST", "/avisos", aviso.formatted("Novidade", "a".repeat(251)), 400);
         int pessoas = JsonPath.read(agir(cookie, "GET", "/avisos", null, 200), "$.pessoas");
-        assertThat(JsonPath.<Integer>read(agir(cookie, "POST", "/avisos", "{\"texto\": \"Novidade no app\"}", 200), "$.pessoas")).isEqualTo(pessoas);
-        assertThat(chamar("GET", "/avisos", musico, null).corpo()).contains("COMUNICADO", "Novidade no app");
+        assertThat(JsonPath.<Integer>read(agir(cookie, "POST", "/avisos", aviso.formatted("Novidade no app", "News in the app"), 200), "$.pessoas")).isEqualTo(pessoas);
+        assertThat(chamar("GET", "/avisos", musico, null).corpo()).contains("COMUNICADO", "Novidade no app").doesNotContain("News in the app");
+        assertThat(chamar("GET", "/avisos", estrangeiro, null).corpo()).contains("COMUNICADO", "News in the app").doesNotContain("Novidade no app");
         assertThat(banco.queryForObject("SELECT count(*) FROM aviso a JOIN usuario u ON u.id = a.usuario_id WHERE u.demonstracao AND a.tipo = 'COMUNICADO'", Integer.class)).isZero();
     }
 
@@ -424,6 +429,9 @@ class AdminTest extends ApiTest {
         // A demonstração se refaz toda noite, e a Banda de Teste fica como está
         demonstracao.montar();
         assertThat(chamar("GET", "/bandas/" + teste + "/membros", dona, null).exige(200).<List<?>>get("$")).hasSize(6);
+        assertThat(banco.queryForObject("SELECT count(*) FROM candidatura c JOIN vaga v ON v.id = c.vaga_id WHERE v.banda_id = ?", Integer.class, teste)).isEqualTo(3);
+        assertThat(chamar("GET", "/avisos", dona, null).exige(200).corpo()).contains("Lia Ferraz");
+        assertThat(chamar("GET", "/vagas", musico, null).corpo()).doesNotContain("Tecladista para shows de verão");
 
         chamar("PUT", "/teste", dona, "{\"tipoUsuario\": \"MUSICO\"}").exige(200);
         chamar("GET", "/financeiro/banda/" + teste, dona, null).exige(403);
