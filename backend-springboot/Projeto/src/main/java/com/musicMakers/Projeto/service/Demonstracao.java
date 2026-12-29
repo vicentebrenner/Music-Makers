@@ -71,6 +71,31 @@ public class Demonstracao {
 
             [Final] C  G  D  G
             """;
+    private static final String BALADA = """
+            [Intro] Am  F  C  G
+
+            [Verso]
+            Am               F
+            Deixei a chave na porta
+            C                G
+            E o rádio ligado no chão
+            Am                  F
+            A estrada é longa e torta
+            C              G
+            Mas cabe no violão
+
+            [Refrão]
+            F            C
+            Estrada de sal
+            G             Am
+            Me leva outra vez
+            F             C
+            O fim do quintal
+            G            Am
+            É onde o mar se fez
+
+            [Final] F  G  Am
+            """;
 
     private final JdbcTemplate banco;
     private final UsuarioRepository usuarioRepository;
@@ -91,20 +116,90 @@ public class Demonstracao {
         // Os arquivos ficam sem banda quando ela sai: vão antes. A Banda de Teste de cada admin não é daqui
         banco.update("DELETE FROM arquivo WHERE chave LIKE ? AND (banda_id IS NULL OR banda_id IN (SELECT id FROM banda WHERE teste_de IS NULL))", ArquivoService.DEMONSTRACAO + "%");
         banco.update("DELETE FROM banda b WHERE teste_de IS NULL AND EXISTS (SELECT 1 FROM membro_banda m JOIN usuario u ON u.id = m.usuario_id WHERE m.banda_id = b.id AND u.demonstracao)");
-        banco.update("DELETE FROM usuario u WHERE demonstracao AND NOT EXISTS (SELECT 1 FROM membro_banda m WHERE m.usuario_id = u.id)");
+        banco.update("DELETE FROM usuario u WHERE demonstracao AND NOT EXISTS (SELECT 1 FROM membro_banda m WHERE m.usuario_id = u.id)"
+                + " AND NOT EXISTS (SELECT 1 FROM candidatura c JOIN perfil_musico p ON p.id = c.perfil_musico_id WHERE p.usuario_id = u.id)");
         if (ligada) criar("Paradise Cover", EMAIL, "");
     }
 
     // A mesma banda fictícia, só que de um admin, onde ele mexe de verdade
     long criarTeste(long admin) {
-        long banda = criar("Banda de Teste", "marina-teste" + admin + "@musicmakers.invalid", "-teste" + admin);
+        String fim = "-teste" + admin;
+        long banda = criar("Banda de Teste", "marina" + fim + "@musicmakers.invalid", fim);
         banco.update("UPDATE banda SET teste_de = ?, teste_tipo = (SELECT tipo_usuario FROM usuario WHERE id = ?) WHERE id = ?", admin, admin, banda);
+        encher(admin, banda, fim);
         return banda;
+    }
+
+    // O que a demonstração não tem: mais músicas, agenda cheia, vagas com candidatos e avisos
+    private void encher(long admin, long banda, String fim) {
+        long marina = banco.queryForObject("SELECT usuario_id FROM membro_banda WHERE banda_id = ? AND dono", Long.class, banda);
+        var membros = banco.queryForList("SELECT id FROM membro_banda WHERE banda_id = ? ORDER BY id", Long.class, banda);
+        Object[][] musicas = {{"Mr. Brownstone", GUNS, "PRONTA", "A", 106, 226, null}, {"Knockin' on Heaven's Door", GUNS, "PRONTA", "G", 66, 336, null},
+                {"You Could Be Mine", GUNS, "PRONTA", "F#m", 150, 343, null}, {"It's So Easy", GUNS, "EM_ESTUDO", "A", 150, 201, null},
+                {"Used to Love Her", GUNS, "EM_ESTUDO", "D", 134, 190, null}, {"Rocket Queen", GUNS, "NOVA", "E", 113, 373, null},
+                {"Estrada de Sal", "Autoral", "PRONTA", "Am", 76, 214, BALADA}, {"Última Sessão", "Autoral", "EM_ESTUDO", "Em", 128, 198, null},
+                {"Garagem 27", "Autoral", "EM_ESTUDO", "A", 140, 175, null}, {"Domingo Elétrico", "Autoral", "NOVA", "D", 118, 222, null}};
+        long[] ids = new long[musicas.length];
+        for (int i = 0; i < musicas.length; i++) {
+            Object[] m = musicas[i];
+            ids[i] = id("INSERT INTO musica (banda_id, nome, origem, status, tom, bpm, duracao, letra) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id", banda, m[0], m[1], m[2], m[3], m[4], m[5], m[6]);
+            arquivo(banda, ids[i], "TABLATURA", "Guitarra", "guitarra");
+            arquivo(banda, ids[i], "TABLATURA", "Baixo", "baixo");
+        }
+
+        LocalDateTime hoje = EventoService.agora().toLocalDate().atStartOfDay();
+        evento(banda, marina, "ENSAIO", null, hoje.minusDays(9).withHour(19), 3, "Estúdio Garagem", false);
+        long ensaio = evento(banda, marina, "ENSAIO", "Ensaio geral", hoje.plusDays(5).withHour(19), 2, "Estúdio Garagem", false);
+        evento(banda, marina, "SHOW", "Noite do Rock", hoje.plusDays(20).withHour(22), 3, "Pub da Esquina", false);
+        evento(banda, marina, "ENSAIO", null, hoje.plusDays(23).withHour(19), 3, "Estúdio Garagem", false);
+        long casamento = evento(banda, marina, "SHOW", "Casamento na Serra", hoje.plusDays(34).withHour(18), 4, "Sítio das Araucárias", false);
+        for (int i = 0; i < 7; i++) banco.update("INSERT INTO agenda_musica (evento_id, musica_id, ordem_execucao) VALUES (?, ?, ?)", casamento, ids[i], i);
+        long proximo = banco.queryForObject("SELECT id FROM evento WHERE banda_id = ? AND inicio > ? ORDER BY inicio LIMIT 1", Long.class, banda, Timestamp.valueOf(hoje));
+        for (int i = 1; i < membros.size(); i++) {
+            presenca(proximo, membros.get(i), i == 3 ? "TALVEZ" : "VOU");
+            presenca(ensaio, membros.get(i), i == 2 ? "NAO_VOU" : "VOU");
+        }
+
+        lancamento(banda, casamento, null, "RECEITA", "Sinal do Casamento na Serra", "1200.00", hoje, "Show", "PAGO");
+        lancamento(banda, null, null, "RECEITA", "Venda de camisetas", "340.00", hoje.minusDays(2), "Divulgação", "PAGO");
+        lancamento(banda, null, null, "DESPESA", "Cartazes e adesivos", "120.00", hoje.minusDays(3), "Divulgação", "PAGO");
+        lancamento(banda, null, null, "DESPESA", "Lanche do ensaio", "86.50", hoje.minusDays(9), "Alimentação", "PAGO");
+        lancamento(banda, null, null, "DESPESA", "Revisão do amplificador", "280.00", hoje, "Equipamento", "PENDENTE");
+
+        long teclado = vaga(banda, "Tecladista para shows de verão", "Teclado", "Ensaios às terças e shows nos fins de semana. Precisa ter teclado próprio", "Intermediário", "ABERTA");
+        long apoio = vaga(banda, "Segunda voz", "Vocal", "Para as harmonias dos refrões e as músicas acústicas", "Iniciante", "ABERTA");
+        vaga(banda, "Baterista substituto", "Bateria", "Só para datas em que o Caio não pode", "Avançado", "PAUSADA");
+        long lia = candidato("Lia Ferraz", "lia" + fim, "Teclado, Piano", "Avançado", teclado, "Toco teclado há oito anos e já fiz cover de hard rock. Posso ensaiar às terças", "PENDENTE");
+        candidato("Davi Rocha", "davi" + fim, "Teclado", "Intermediário", teclado, "Tenho teclado e carro. Conheço metade do repertório", "PENDENTE");
+        candidato("Nina Prado", "nina" + fim, "Vocal, Violão", "Intermediário", apoio, "Canto em coral e adoro fazer a segunda voz", "APROVADO");
+
+        aviso(admin, banda, marina, "EVENTO_NOVO", casamento, "Casamento na Serra", hoje.plusDays(34).withHour(18), true, 50);
+        aviso(admin, banda, marina, "EVENTO_MUDOU", ensaio, "Ensaio geral", hoje.plusDays(5).withHour(19), false, 20);
+        aviso(admin, banda, lia, "CANDIDATURA", teclado, "Tecladista para shows de verão", null, false, 3);
+    }
+
+    private long vaga(long banda, String titulo, String instrumento, String descricao, String nivel, String status) {
+        return id("INSERT INTO vaga (banda_id, titulo, instrumento_necessario, descricao, nivel_experiencia, status, cidade, estado) VALUES (?, ?, ?, ?, ?, ?, 'Porto Alegre', 'RS') RETURNING id",
+                banda, titulo, instrumento, descricao, nivel, status);
+    }
+
+    private long candidato(String nome, String email, String instrumentos, String nivel, long vaga, String mensagem, String status) {
+        long pessoa = pessoa(nome, email + "@musicmakers.invalid", "MUSICO");
+        perfil(pessoa, instrumentos, nivel);
+        banco.update("INSERT INTO candidatura (perfil_musico_id, vaga_id, mensagem, status) SELECT id, ?, ?, ? FROM perfil_musico WHERE usuario_id = ?", vaga, mensagem, status, pessoa);
+        return pessoa;
+    }
+
+    private void aviso(long usuario, long banda, long pessoa, String tipo, long alvo, String assunto, LocalDateTime quando, boolean lido, int horasAtras) {
+        banco.update("INSERT INTO aviso (usuario_id, banda_id, pessoa_id, tipo, alvo_id, assunto, quando, lido, criado_em) VALUES (?, ?, ?, ?, ?, ?, ?, ?, now() - make_interval(hours => ?))",
+                usuario, banda, pessoa, tipo, alvo, assunto, quando == null ? null : Timestamp.valueOf(quando), lido, horasAtras);
     }
 
     void apagarTeste(long banda) {
         banco.update("DELETE FROM arquivo WHERE chave LIKE ? AND banda_id = ?", ArquivoService.DEMONSTRACAO + "%", banda);
-        var pessoas = banco.queryForList("SELECT u.id FROM usuario u JOIN membro_banda m ON m.usuario_id = u.id WHERE m.banda_id = ? AND u.demonstracao", Long.class, banda);
+        var pessoas = banco.queryForList("""
+                SELECT u.id FROM usuario u WHERE u.demonstracao AND (EXISTS (SELECT 1 FROM membro_banda m WHERE m.usuario_id = u.id AND m.banda_id = ?)
+                OR EXISTS (SELECT 1 FROM candidatura c JOIN perfil_musico p ON p.id = c.perfil_musico_id JOIN vaga v ON v.id = c.vaga_id WHERE p.usuario_id = u.id AND v.banda_id = ?))""", Long.class, banda, banda);
         banco.update("DELETE FROM banda WHERE id = ?", banda);
         for (Long pessoa : pessoas) banco.update("DELETE FROM usuario WHERE id = ?", pessoa);
     }
