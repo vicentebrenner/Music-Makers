@@ -17,7 +17,7 @@ export function SeletorBanda({ banda, bandas, escolhe }: ValorBanda) {
   const atual = (
     <>
       <Foto banda foto={banda.banda.foto} className="size-9" />
-      <b className="min-w-0 flex-1 truncate text-left text-lg font-[850] tracking-tight">{banda.banda.nome}</b>
+      <b className="line-clamp-2 min-w-0 flex-1 text-left text-lg leading-tight break-words font-[850] tracking-tight">{banda.banda.nome}</b>
     </>
   )
 

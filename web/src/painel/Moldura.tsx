@@ -105,7 +105,7 @@ export function MolduraPainel() {
         <div className="mt-auto flex items-center gap-1 rounded-full bg-aba p-1.5">
           <NavLink to="/perfil" className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full pr-3 pl-1 transition-colors hover:bg-fundo aria-[current=page]:bg-fundo" title={t.perfil.titulo}>
             <Foto foto={usuario.foto} className="size-9" />
-            <b className="min-w-0 truncate text-[15px]">{usuario.nome}</b>
+            <b className="line-clamp-2 min-w-0 text-[15px] leading-tight break-words">{usuario.nome}</b>
           </NavLink>
           <NavLink to="/configuracoes" className={`${estiloRedondo} aria-[current=page]:bg-fundo`} title={t.painel.configuracoes} aria-label={t.painel.configuracoes}><Settings size={20} /></NavLink>
         </div>

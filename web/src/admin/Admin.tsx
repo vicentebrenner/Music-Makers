@@ -82,7 +82,7 @@ export function Admin() {
         <b className="flex items-center gap-2.5 text-[1.375rem] font-[850] tracking-tight"><Simbolo /> Admin</b>
         <nav aria-label="Telas do admin" className="mt-7 grid gap-1">{linhas(GRUPOS, estiloLinha)}</nav>
         <div className="mt-auto grid gap-1 pt-6">
-          <p className="truncate px-4 pb-1 text-[15px] text-suave" title={sessao.email}>{sessao.email}</p>
+          <p className="px-4 pb-1 text-[15px] leading-snug break-words text-suave">{sessao.email.split('@')[0]}<wbr />@{sessao.email.split('@')[1]}</p>
           {saidas}
         </div>
       </aside>
