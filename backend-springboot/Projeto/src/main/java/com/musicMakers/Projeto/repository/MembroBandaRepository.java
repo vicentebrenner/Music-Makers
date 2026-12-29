@@ -31,7 +31,8 @@ public interface MembroBandaRepository extends JpaRepository<MembroBanda, Long> 
     Long idDoDono(Long bandaId);
 
     // A Banda de Teste sai junto com a conta
-    boolean existsByUsuarioIdAndDonoTrueAndBanda_TesteDeIsNull(Long usuarioId);
+    @Query("SELECT m.banda.id FROM MembroBanda m WHERE m.usuario.id = :usuarioId AND m.dono = true AND m.banda.testeDe IS NULL")
+    List<Long> bandasDoDono(Long usuarioId);
 
     long countByUsuarioIdAndDonoTrueAndBanda_TesteDeIsNull(Long usuarioId);
 

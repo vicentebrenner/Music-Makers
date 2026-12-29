@@ -245,6 +245,9 @@ test.describe('sem conta', () => {
         corpos.push(rota.request().postData()!)
         return rota.fulfill({ status: 200 })
       })
+      const minha = (id: number, nome: string, dono: boolean) => ({ banda: { id, nome, genero: null, foto: null }, gestor: dono, dono, funcao: null, modulos: [] })
+      await page.route('**/api/bandas', (rota) => rota.fulfill({ json: [minha(71, 'Banda Só Minha', true), minha(72, 'Banda Cheia', true), minha(73, 'Banda de Outro', false)] }))
+      await page.route('**/api/bandas/*/membros', (rota) => rota.fulfill({ json: rota.request().url().includes('/71/') ? [{ id: 1 }] : [{ id: 1 }, { id: 2 }] }))
       // No lugar do botão do Google, um que responde na hora
       await page.route('https://accounts.google.com/gsi/client', (rota) => rota.fulfill({
         contentType: 'text/javascript',
@@ -262,10 +265,12 @@ test.describe('sem conta', () => {
       await janela.getByRole('button', { name: 'Criar senha' }).click()
       await expect(janela).toBeHidden()
       await page.getByRole('button', { name: 'Excluir minha conta' }).click()
+      await expect(janela.getByRole('listitem')).toHaveText(['Banda Só Minha'])
+      await semFalhasDeAcessibilidade(page)
       await janela.getByRole('button', { name: 'Google de teste' }).click()
       await janela.getByRole('button', { name: 'Excluir de vez' }).click()
       await expect.poll(() => corpos.length).toBe(2)
-      expect(corpos.map((c) => JSON.parse(c))).toEqual([{ credential: 'prova', novaSenha: 'senha-de-teste' }, { credential: 'prova' }])
+      expect(corpos.map((c) => JSON.parse(c))).toEqual([{ credential: 'prova', novaSenha: 'senha-de-teste' }, { credential: 'prova', bandas: [71] }])
     })
 
     test('primeiro acesso cadastra a banda com mais de um estilo', async ({ page }) => {

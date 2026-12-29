@@ -1,7 +1,9 @@
 import { Ban, Bell, CalendarDays, Check, Download, Globe, KeyRound, LogOut, Mail, ScrollText } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { api, ErroApi } from '../api/cliente'
+import { api, ErroApi, type Integrante } from '../api/cliente'
+import { useBanda } from '../banda/contexto'
 import { Erro } from '../componentes/Aviso'
 import { Brasil, EstadosUnidos } from '../componentes/Bandeiras'
 import { estiloPequeno } from '../componentes/Compartilhar'
@@ -52,6 +54,44 @@ function ProvaDono({ rotulo, temSenha, credential, aoConfirmar }: ProvaProps) {
         <p className="text-[15px] text-wrap text-suave">{temSenha && `${t.config.semSenha} `}{t.config.confirmeGoogle}</p>
       </EntrarComGoogle>
     </>
+  )
+}
+
+function ExcluirConta({ aoFechar }: { aoFechar: () => void }) {
+  const { t } = usePreferencias()
+  const { usuario, atualiza } = useSessao()
+  const { bandas } = useBanda()
+  const [credential, setCredential] = useState<string>()
+  // Só vai junto a banda que não tem mais ninguém
+  const { data: sozinhas = [], isFetching } = useQuery({
+    queryKey: ['sozinhas'],
+    queryFn: async () => {
+      const minhas = bandas.filter((b) => b.dono).map((b) => b.banda)
+      const membros = await Promise.all(minhas.map((b) => api<Integrante[]>('GET', `/bandas/${b.id}/membros`)))
+      return minhas.filter((_, i) => membros[i].length === 1)
+    },
+  })
+  return (
+    <Janela titulo={t.config.excluir} aoFechar={aoFechar}>
+      <p className="mb-5 text-wrap">{t.config.excluirTexto}</p>
+      {sozinhas.length > 0 && (
+        <div className="mb-5 rounded-2xl bg-aba p-4">
+          <p className="text-wrap">{t.config.excluirSozinhas}</p>
+          <ul className="mt-2 font-bold break-words">{sozinhas.map((b) => <li key={b.id}>{b.nome}</li>)}</ul>
+        </div>
+      )}
+      <Formulario
+        perigo
+        botao={t.config.excluirDeVez}
+        desligado={isFetching}
+        enviar={async ({ senha }) => {
+          await api('DELETE', `/usuarios/${usuario!.id}`, { senha, credential, bandas: sozinhas.map((b) => b.id) })
+          await atualiza()
+        }}
+      >
+        <ProvaDono rotulo={t.conta.senha} temSenha={usuario!.senhaPropria} credential={credential} aoConfirmar={setCredential} />
+      </Formulario>
+    </Janela>
   )
 }
 
@@ -152,21 +192,7 @@ export function Configuracoes() {
         </Janela>
       )}
       {janela === 'sair' && <Confirma titulo={t.painel.sairTitulo} texto={t.painel.sairTexto} botao={t.painel.sair} enviar={sai} aoFechar={fecha} />}
-      {janela === 'excluir' && (
-        <Janela titulo={t.config.excluir} aoFechar={fecha}>
-          <p className="mb-5 text-wrap">{t.config.excluirTexto}</p>
-          <Formulario
-            perigo
-            botao={t.config.excluirDeVez}
-            enviar={async ({ senha }) => {
-              await api('DELETE', `/usuarios/${usuario.id}`, { senha, credential })
-              await atualiza()
-            }}
-          >
-            <ProvaDono rotulo={t.conta.senha} temSenha={usuario.senhaPropria} credential={credential} aoConfirmar={setCredential} />
-          </Formulario>
-        </Janela>
-      )}
+      {janela === 'excluir' && <ExcluirConta aoFechar={fecha} />}
       <Salvo vezes={salvos} />
     </>
   )

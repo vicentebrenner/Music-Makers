@@ -2151,6 +2151,7 @@ export interface components {
         ExcluirContaRequest: {
             senha: string;
             credential: string;
+            bandas: number[];
         };
     };
     responses: never;

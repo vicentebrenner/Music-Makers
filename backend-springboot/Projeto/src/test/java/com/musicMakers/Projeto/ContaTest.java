@@ -5,6 +5,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 
+import java.util.stream.LongStream;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
@@ -86,6 +89,26 @@ class ContaTest extends ApiTest {
         chamar("DELETE", "/bandas/" + banda, gestor, null).exige(204);
         chamar("DELETE", "/usuarios/" + gestor.id(), gestor, json).exige(200);
         chamar("GET", "/vagas", gestor, null).exige(401);
+    }
+
+    @Test
+    void bandaSemMaisNinguemSaiComAConta() {
+        Conta dono = conta("GESTOR"), musico = conta("MUSICO");
+        long sozinho = banda(dono), acompanhado = banda(dono);
+        long membro = entrarNaBanda(dono, acompanhado, musico);
+        String json = """
+                {"senha": "%s", "bandas": [%d, %d]}""".formatted(SENHA, sozinho, acompanhado);
+        chamar("DELETE", "/usuarios/" + dono.id(), dono, json).exige(409);
+        assertThat(quantas(sozinho, acompanhado)).isEqualTo(2);
+        chamar("PUT", "/bandas/" + acompanhado + "/dono/" + membro, dono, null).exige(200);
+        // Banda de outra pessoa na lista não é tocada
+        chamar("DELETE", "/usuarios/" + dono.id(), dono, json).exige(200);
+        assertThat(quantas(sozinho)).isZero();
+        assertThat(quantas(acompanhado)).isEqualTo(1);
+    }
+
+    private long quantas(long... bandas) {
+        return LongStream.of(bandas).filter(b -> banco.queryForObject("SELECT count(*) FROM banda WHERE id = ?", Integer.class, b) > 0).count();
     }
 
     @Test

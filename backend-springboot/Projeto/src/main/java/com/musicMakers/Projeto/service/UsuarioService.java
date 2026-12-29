@@ -5,6 +5,7 @@ import com.musicMakers.Projeto.domain.dto.ExcluirContaRequest;
 import com.musicMakers.Projeto.domain.dto.UsuarioResumo;
 import com.musicMakers.Projeto.domain.entity.Usuario;
 import com.musicMakers.Projeto.exception.ApiException;
+import com.musicMakers.Projeto.repository.BandaRepository;
 import com.musicMakers.Projeto.repository.MembroBandaRepository;
 import com.musicMakers.Projeto.repository.UsuarioRepository;
 import com.musicMakers.Projeto.security.AutorizacaoService;
@@ -25,6 +26,7 @@ public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final MembroBandaRepository membroRepository;
+    private final BandaRepository bandaRepository;
     private final PasswordEncoder passwordEncoder;
     private final AutorizacaoService autorizacao;
     private final SessaoService sessoes;
@@ -85,9 +87,12 @@ public class UsuarioService {
             limite.registrar(email, "excluir" + id);
             throw e;
         }
-        if (membroRepository.existsByUsuarioIdAndDonoTrueAndBanda_TesteDeIsNull(id)) {
+        // Banda em que só a pessoa está sai junto, desde que a tela tenha avisado
+        var bandas = membroRepository.bandasDoDono(id);
+        if (!bandas.stream().allMatch(b -> dados.bandas() != null && dados.bandas().contains(b) && membroRepository.countByBandaId(b) == 1)) {
             throw ApiException.conflito("Você é dono de uma banda. Na tela Banda, passe ela para outra pessoa ou exclua, e tente de novo.");
         }
+        bandas.forEach(bandaRepository::excluir);
         // A parte do cachê fica na conta da banda, mas sem o nome de quem saiu.
         banco.update("UPDATE financeiro SET descricao = 'Cachê' WHERE pessoa_id = ?", id);
         usuarioRepository.excluir(id);

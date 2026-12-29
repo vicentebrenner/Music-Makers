@@ -793,6 +793,7 @@ export const en: Textos = {
     nomeDiferente: "The name doesn't match the band's.",
     excluir: 'Delete my account',
     excluirTexto: "Your profile, applications and band memberships will be erased. This can't be undone.",
+    excluirSozinhas: 'Bands where you are the only member go too, with their schedule, songs, finances and openings:',
     excluirDeVez: 'Delete for good',
     notificacoes: 'Device notifications',
     notificacoesTexto: 'Invites, applications and schedule changes arrive even with the app closed. Only for this device.',

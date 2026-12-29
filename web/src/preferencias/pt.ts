@@ -791,6 +791,7 @@ export const pt = {
     nomeDiferente: 'O nome não é igual ao da banda.',
     excluir: 'Excluir minha conta',
     excluirTexto: 'Seu perfil, suas candidaturas e sua participação em bandas são apagados. Não dá para desfazer.',
+    excluirSozinhas: 'Bandas em que só tem você saem junto, com agenda, repertório, financeiro e vagas:',
     excluirDeVez: 'Excluir de vez',
     notificacoes: 'Notificações no aparelho',
     notificacoesTexto: 'Convites, candidaturas e mudanças na agenda chegam mesmo com o app fechado. Vale só para este aparelho.',
