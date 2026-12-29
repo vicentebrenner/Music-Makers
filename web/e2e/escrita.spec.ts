@@ -20,6 +20,8 @@ test('o que se cria pela tela continua lá depois de recarregar', async ({ page,
     const janela = page.getByRole('dialog')
     const salva = () => janela.getByRole('button', { name: 'Salvar' }).dblclick()
 
+    // De noite, o ensaio de hoje às 19h já teria saído da lista de próximos
+    await page.clock.setFixedTime(new Date(`${new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' })}T12:00:00-03:00`))
     await page.goto('/agenda')
     await page.getByRole('button', { name: 'Novo compromisso' }).first().click()
     await janela.getByRole('textbox', { name: 'Local (opcional)' }).fill('Garagem da Lia')

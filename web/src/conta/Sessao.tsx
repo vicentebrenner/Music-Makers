@@ -111,6 +111,7 @@ export function SoComConta() {
 
 export function SoSemConta() {
   const { usuario } = useSessao()
-  if (usuario === undefined) return <Abrindo />
+  // Sem sinal de conta neste aparelho, o formulário não espera o servidor acordar
+  if (usuario === undefined && pareceLogado()) return <Abrindo />
   return usuario ? <Navigate to={usuario.pronto || veioDeConvite() ? volta() : '/comeco'} replace /> : <Outlet />
 }

@@ -176,6 +176,22 @@ test.describe('sem conta', () => {
   // Uma conta de verdade não dá para usar aqui: a API dela é simulada
   const conta = { id: 1, nome: 'Dona Teste', username: 'dona', email: 'dona@exemplo.invalid', tipoUsuario: 'GESTOR', membroId: null, bandaId: null, gestor: false, convitesPendentes: 0, idioma: 'pt-BR', pronto: true, demonstracao: false, foto: null }
 
+  test.describe('com o servidor dormindo', () => {
+    // O service worker faria o pedido por fora da simulação
+    test.use({ serviceWorkers: 'block' })
+
+    test('quem não tem conta já vê o formulário', async ({ page }) => {
+      await page.route('**/api/sessao', () => {})
+      for (const [caminho, botao] of [['/cadastro', 'Criar conta'], ['/entrar', 'Entrar']]) {
+        await page.goto(caminho)
+        await expect(page.getByRole('main').getByRole('button', { name: botao, exact: true })).toBeVisible()
+      }
+      await page.addInitScript(() => localStorage.setItem('conta', '1'))
+      await page.reload()
+      await expect(page.getByText('Afinando os instrumentos')).toBeVisible()
+    })
+  })
+
   test('cadastro só segue com os termos aceitos', async ({ page }) => {
     let corpo = ''
     await page.route('**/api/conta', (rota) => {
