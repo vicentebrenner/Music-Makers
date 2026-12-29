@@ -12,6 +12,10 @@ jobs:
   telas:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        aparelho: [computador, celular]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -19,15 +23,26 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: web/package-lock.json
+      - uses: docker/setup-buildx-action@v4
+      # Guarda as dependências entre uma rodada e outra
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: musicmakers-backend
+          cache-from: type=gha
+          cache-to: ${{ matrix.aparelho == 'computador' && 'type=gha,mode=max' || '' }}
       - name: Subir o app
         run: |
-          docker compose up -d --build db arquivos backend
+          docker compose up -d --no-build db arquivos backend
           timeout 180 sh -c 'until curl -sf -o /dev/null localhost:8081/api/sessao; do sleep 3; done'
+        env:
+          COMPOSE_PROJECT_NAME: musicmakers
       - run: npm ci
         working-directory: web
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install chromium
         working-directory: web
-      - run: npx playwright test
+      - run: npx playwright test --project=${{ matrix.aparelho }}
         working-directory: web
       - if: failure()
-        run: docker compose logs backend | tail -100
+        run: docker logs musicmakers-backend | tail -100
