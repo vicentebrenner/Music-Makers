@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { agora, chave, diaDe, diaPorExtenso, hora, horario, nomeDoEvento, somaDias } from '../agenda/datas'
-import { ErroApi, type Agenda, type DadosCache, type Evento } from '../api/cliente'
+import { ErroApi, type Agenda, type DadosCache, type Evento, type Negociacao } from '../api/cliente'
 import { useBusca } from '../api/useBusca'
 import { useBanda } from '../banda/contexto'
 import { leValor, mascara, paraCampo, reais } from '../caixa/dinheiro'
@@ -15,15 +15,15 @@ import { corDoPapel } from '../preferencias/useCor'
 import { entrega } from './entrega'
 import { extenso } from './extenso'
 
-// Só para quem cuida do dinheiro da banda. No Financeiro abre sem show: dá para escolher um ou preencher à mão
-export function JanelaProposta({ evento: doShow, aoFechar }: { evento?: Evento; aoFechar: () => void }) {
+// Só para quem cuida do dinheiro da banda ou negocia: do cartão, já vem preenchida. No Financeiro abre sem show: dá para escolher um ou preencher à mão
+export function JanelaProposta({ evento: doShow, negociacao, aoFechar }: { evento?: Evento; negociacao?: Negociacao; aoFechar: () => void }) {
   const { t, idioma } = usePreferencias()
   const { usuario } = useSessao()
   const { banda: atual, bandas } = useBanda()
   const { banda } = bandas.find((b) => b.banda.id === doShow?.bandaId) ?? atual!
   const [hoje] = useState(() => diaDe(agora()))
   const perto = (dias: number) => chave(somaDias(new Date(`${hoje}T12:00`), dias))
-  const { dados: agenda } = useBusca<Agenda>(doShow ? null : `/eventos/banda/${banda.id}?de=${perto(-180)}&ate=${perto(180)}`)
+  const { dados: agenda } = useBusca<Agenda>(doShow || negociacao ? null : `/eventos/banda/${banda.id}?de=${perto(-180)}&ate=${perto(180)}`)
   const shows = agenda?.eventos.filter((e) => e.tipo === 'SHOW') ?? []
   const [escolhido, setEscolhido] = useState('0')
   const evento = doShow ?? shows.find((e) => String(e.id) === escolhido)
@@ -32,7 +32,7 @@ export function JanelaProposta({ evento: doShow, aoFechar }: { evento?: Evento; 
   const recibo = tipo === 'recibo'
   // Começa com o que já foi lançado para o show
   const [digitado, setDigitado] = useState<string>()
-  const valor = digitado ?? (cache?.entrou ? mascara(paraCampo(cache.entrou, idioma), idioma) : '')
+  const valor = digitado ?? (cache?.entrou || negociacao?.valor ? mascara(paraCampo(cache?.entrou || negociacao!.valor!, idioma), idioma) : '')
   const [comeca, setComeca] = useState('')
   const [termina, setTermina] = useState('')
   // O celular só deixa compartilhar logo depois do toque: o código do PDF já vem antes
@@ -83,7 +83,7 @@ export function JanelaProposta({ evento: doShow, aoFechar }: { evento?: Evento; 
     <Janela larga titulo={t.proposta.abrir} aoFechar={aoFechar}>
       <Formulario duas botao={t.proposta.gerar} enviar={enviar}>
         <Escolha rotulo={t.proposta.abrir} atual={tipo} opcoes={[['proposta', t.proposta.proposta], ['recibo', t.proposta.recibo]]} aoEscolher={setTipo} />
-        {!doShow && (
+        {!doShow && !negociacao && (
           <Opcoes
             rotulo={t.caixa.show}
             valor={escolhido}
@@ -93,8 +93,8 @@ export function JanelaProposta({ evento: doShow, aoFechar }: { evento?: Evento; 
         )}
         {!evento && (
           <>
-            <Campo rotulo={t.proposta.nomeEvento} name="nome" maxLength={150} />
-            <CampoData rotulo={t.agenda.dia} name="dia" inicial={hoje} />
+            <Campo rotulo={t.proposta.nomeEvento} name="nome" defaultValue={negociacao?.titulo} maxLength={150} />
+            <CampoData rotulo={t.agenda.dia} name="dia" inicial={negociacao?.dia ?? hoje} />
             <div className="grid grid-cols-2 gap-3">
               <CampoHora opcional rotulo={t.agenda.comeca} valor={comeca} aoMudar={setComeca} />
               <CampoHora opcional rotulo={t.agenda.termina} valor={termina} aoMudar={setTermina} />
@@ -102,7 +102,7 @@ export function JanelaProposta({ evento: doShow, aoFechar }: { evento?: Evento; 
             <Campo rotulo={t.proposta.localOpcional} name="local" required={false} maxLength={255} />
           </>
         )}
-        <Campo rotulo={recibo ? t.proposta.quemPagou : t.proposta.contratante} name="quem" required={recibo} maxLength={150} />
+        <Campo rotulo={recibo ? t.proposta.quemPagou : t.proposta.contratante} name="quem" defaultValue={negociacao?.contratante ?? ''} required={recibo} maxLength={150} />
         <Campo rotulo={t.proposta.dados} name="dados" required={false} maxLength={150} />
         <div className="grid grid-cols-2 gap-3">
           <Campo rotulo={t.caixa.valor} inputMode="numeric" mascara={(texto) => mascara(texto, idioma)} placeholder={paraCampo(0, idioma)} value={valor} onChange={(e) => setDigitado(e.target.value)} />

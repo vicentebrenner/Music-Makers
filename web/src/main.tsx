@@ -40,6 +40,7 @@ const Configuracoes = tela('Configuracoes')
 const Historico = tela('Historico')
 const MeuPerfil = tela('MeuPerfil')
 const MolduraPainel = tela('MolduraPainel')
+const Negociacoes = tela('Negociacoes')
 const PaginaVaga = tela('PaginaVaga')
 const PrimeiroAcesso = tela('PrimeiroAcesso')
 const Repertorio = tela('Repertorio')
@@ -95,6 +96,7 @@ const rotas = createBrowserRouter([
                   { path: '/agenda/:id', element: <Show /> },
                   { path: '/repertorio', element: <Repertorio /> },
                   { path: '/caixa', element: <Caixa /> },
+                  { path: '/negociacoes', element: <Negociacoes /> },
                   { path: '/banda', element: <Banda /> },
                   { path: '/historico', element: <Historico /> },
                   { path: '/membros', element: <Navigate to="/banda" replace /> },

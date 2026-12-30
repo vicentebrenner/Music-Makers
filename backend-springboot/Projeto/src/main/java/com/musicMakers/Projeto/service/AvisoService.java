@@ -107,6 +107,17 @@ public class AvisoService {
         enviar(pessoas.stream(), completar(modelo, evento));
     }
 
+    // Também do relógio, e só para quem negocia. O nome do contratante não vai
+    void negociacao(Tipo tipo, Negociacao negociacao) {
+        Aviso modelo = new Aviso();
+        modelo.setTipo(tipo);
+        modelo.setBanda(negociacao.getBanda());
+        modelo.setAlvoId(negociacao.getId());
+        String passo = negociacao.getProximoPasso();
+        modelo.setAssunto(tipo == Tipo.NEGOCIACAO_PASSO && passo != null ? passo + " (" + negociacao.getTitulo() + ")" : negociacao.getTitulo());
+        enviar(membros(negociacao.getBanda(), m -> autorizacao.podeVer(m, NegociacaoService.MODULO)), modelo);
+    }
+
     void evento(Tipo tipo, Evento evento) {
         if (evento.getFim().isBefore(EventoService.agora())) return;
         enviar(membros(evento.getBanda(), m -> true), doEvento(tipo, evento));

@@ -134,7 +134,7 @@ class AdminTest extends ApiTest {
         assertThat(JsonPath.<Integer>read(bandas, "$.itens[0].musicas")).isEqualTo(1);
         assertThat(JsonPath.<Integer>read(bandas, "$.itens[0].integrantes")).isEqualTo(2);
         assertThat(bandas).doesNotContain("Música Secreta");
-        assertThat(pedir("GET", CAMINHO + "/api/uso", cookie, null).body()).contains("REPERTORIO").doesNotContain("Música Secreta");
+        assertThat(pedir("GET", CAMINHO + "/api/uso", cookie, null).body()).contains("REPERTORIO", "NEGOCIACOES").doesNotContain("Música Secreta");
         assertThat(chamar("GET", "/conta/dados", gestora, null).corpo()).contains("\"acessos\"");
     }
 

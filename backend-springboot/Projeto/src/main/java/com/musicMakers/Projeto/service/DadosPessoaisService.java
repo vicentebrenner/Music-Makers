@@ -38,6 +38,9 @@ public class DadosPessoaisService {
         CONSULTAS.put("historico", """
                 SELECT b.nome AS banda, h.tipo, h.item, h.criado_em FROM historico h JOIN banda b ON b.id = h.banda_id
                 WHERE h.pessoa_id = ? ORDER BY h.id""");
+        CONSULTAS.put("negociacoes", """
+                SELECT b.nome AS banda, n.titulo, e.etapa, e.criado_em FROM negociacao_etapa e JOIN negociacao n ON n.id = e.negociacao_id JOIN banda b ON b.id = n.banda_id
+                WHERE e.pessoa_id = ? ORDER BY e.id""");
         CONSULTAS.put("acessos", "SELECT dia, celular, instalado FROM acesso WHERE usuario_id = ? ORDER BY dia");
         CONSULTAS.put("bloqueios", """
                 SELECT coalesce(p.nome, b.nome) AS nome, x.criado_em FROM bloqueio x LEFT JOIN usuario p ON p.id = x.pessoa_id

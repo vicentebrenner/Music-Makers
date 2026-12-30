@@ -36,7 +36,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/musicas/{id}": {
+    "/api/negociacoes/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -47,6 +47,38 @@ export interface paths {
         put: operations["atualizar_1"];
         post?: never;
         delete: operations["excluir_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/negociacoes/{id}/etapa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["mudarEtapa"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/musicas/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["atualizar_2"];
+        post?: never;
+        delete: operations["excluir_2"];
         options?: never;
         head?: never;
         patch?: never;
@@ -92,9 +124,9 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["atualizar_2"];
+        put: operations["atualizar_3"];
         post?: never;
-        delete: operations["excluir_2"];
+        delete: operations["excluir_3"];
         options?: never;
         head?: never;
         patch?: never;
@@ -108,9 +140,9 @@ export interface paths {
             cookie?: never;
         };
         get: operations["buscar"];
-        put: operations["atualizar_3"];
+        put: operations["atualizar_4"];
         post?: never;
-        delete: operations["excluir_3"];
+        delete: operations["excluir_4"];
         options?: never;
         head?: never;
         patch?: never;
@@ -284,9 +316,9 @@ export interface paths {
             cookie?: never;
         };
         get: operations["buscar_1"];
-        put: operations["atualizar_4"];
+        put: operations["atualizar_5"];
         post?: never;
-        delete: operations["excluir_4"];
+        delete: operations["excluir_5"];
         options?: never;
         head?: never;
         patch?: never;
@@ -436,6 +468,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/negociacoes/{id}/show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["criarShow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/negociacoes/banda/{bandaId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listar"];
+        put?: never;
+        post: operations["criar_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/musicos/usuario/{usuarioId}/completo": {
         parameters: {
             query?: never;
@@ -459,7 +523,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar"];
+        get: operations["listar_1"];
         put?: never;
         post: operations["adicionar"];
         delete?: never;
@@ -475,7 +539,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_1"];
+        get: operations["listar_2"];
         put?: never;
         post: operations["adicionar_1"];
         delete?: never;
@@ -507,9 +571,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_2"];
+        get: operations["listar_3"];
         put?: never;
-        post: operations["criar_1"];
+        post: operations["criar_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -717,7 +781,7 @@ export interface paths {
         };
         get: operations["situacao"];
         put?: never;
-        post: operations["criar_2"];
+        post: operations["criar_3"];
         delete: operations["desligar"];
         options?: never;
         head?: never;
@@ -731,7 +795,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_3"];
+        get: operations["listar_4"];
         put?: never;
         post: operations["bloquear"];
         delete?: never;
@@ -749,7 +813,7 @@ export interface paths {
         };
         get: operations["minhas"];
         put?: never;
-        post: operations["criar_3"];
+        post: operations["criar_4"];
         delete?: never;
         options?: never;
         head?: never;
@@ -765,7 +829,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["criar_4"];
+        post: operations["criar_5"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1076,6 +1140,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/negociacoes/{id}/etapas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["etapas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/musicos/usuario/{usuarioId}": {
         parameters: {
             query?: never;
@@ -1291,7 +1371,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_4"];
+        get: operations["listar_5"];
         put?: never;
         post?: never;
         delete: operations["apagarTodos"];
@@ -1310,7 +1390,7 @@ export interface paths {
         get: operations["abrir_1"];
         put?: never;
         post?: never;
-        delete: operations["excluir_5"];
+        delete: operations["excluir_6"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1358,7 +1438,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["excluir_6"];
+        delete: operations["excluir_7"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1465,6 +1545,26 @@ export interface components {
         };
         AlterarTipoRequest: {
             tipoUsuario: string;
+        };
+        NegociacaoRequest: {
+            titulo: string;
+            contratante?: string;
+            telefone?: string;
+            /** Format: date */
+            dia?: string;
+            valor?: number;
+            proximoPasso?: string;
+            /** Format: date */
+            proximoEm?: string;
+            anotacoes?: string;
+            /** @enum {string} */
+            etapa?: "CONTATO" | "PROPOSTA" | "NEGOCIANDO" | "RESERVADA" | "FECHADO" | "PERDIDA";
+        };
+        EtapaRequest: {
+            /** @enum {string} */
+            etapa: "CONTATO" | "PROPOSTA" | "NEGOCIANDO" | "RESERVADA" | "FECHADO" | "PERDIDA";
+            /** @enum {string} */
+            motivo?: "PRECO" | "DATA" | "SEM_RESPOSTA" | "OUTRO";
         };
         MusicaUpdateDTO: {
             nome: string;
@@ -1714,6 +1814,15 @@ export interface components {
         InscricaoPushRequest: {
             endpoint: string;
             keys: components["schemas"]["Chaves"];
+        };
+        ShowFechadoRequest: {
+            /** Format: date-time */
+            inicio: string;
+            /** Format: date-time */
+            fim: string;
+            avisar?: boolean;
+            lancar?: boolean;
+            sinal?: number;
         };
         PerfilUpdateDTO: {
             username: string;
@@ -2046,6 +2155,40 @@ export interface components {
             /** Format: date-time */
             inicio: string;
         };
+        Passagem: {
+            /** @enum {string} */
+            etapa: "CONTATO" | "PROPOSTA" | "NEGOCIANDO" | "RESERVADA" | "FECHADO" | "PERDIDA";
+            /** @enum {string} */
+            motivo: "PRECO" | "DATA" | "SEM_RESPOSTA" | "OUTRO";
+            pessoa: string;
+            /** Format: date-time */
+            criadoEm: string;
+        };
+        NegociacaoResponse: {
+            /** Format: int64 */
+            id: number;
+            titulo: string;
+            contratante: string;
+            telefone: string;
+            /** Format: date */
+            dia: string;
+            valor: number;
+            proximoPasso: string;
+            /** Format: date */
+            proximoEm: string;
+            anotacoes: string;
+            /** @enum {string} */
+            etapa: "CONTATO" | "PROPOSTA" | "NEGOCIANDO" | "RESERVADA" | "FECHADO" | "PERDIDA";
+            /** @enum {string} */
+            motivo: "PRECO" | "DATA" | "SEM_RESPOSTA" | "OUTRO";
+            /** Format: date-time */
+            mudouEm: string;
+            /** Format: date */
+            fechouEm: string;
+            /** Format: int64 */
+            eventoId: number;
+            ocupada: boolean;
+        };
         MusicaAchadaResponse: {
             /** Format: int64 */
             id: number;
@@ -2138,7 +2281,7 @@ export interface components {
             /** Format: int64 */
             id: number;
             /** @enum {string} */
-            tipo: "EVENTO_CRIADO" | "EVENTO_MUDADO" | "EVENTO_EXCLUIDO" | "SETLIST_MUDADO" | "MUSICA_CRIADA" | "MUSICA_MUDADA" | "MUSICA_EXCLUIDA" | "ARQUIVO_ENVIADO" | "ARQUIVO_EXCLUIDO" | "LANCAMENTO_CRIADO" | "LANCAMENTO_MUDADO" | "LANCAMENTO_EXCLUIDO" | "COMPROVANTE_ENVIADO" | "COMPROVANTE_EXCLUIDO" | "CACHE_MUDADO" | "BANDA_MUDADA" | "FOTO_TROCADA" | "FOTO_EXCLUIDA" | "INTEGRANTE_ENTROU" | "INTEGRANTE_SAIU" | "INTEGRANTE_MUDADO" | "INTEGRANTE_REMOVIDO" | "BANDA_PASSADA" | "GESTOR_VENCEU" | "CONVITE_ENVIADO" | "CONVITE_CANCELADO" | "CONVITE_RECUSADO" | "LINK_CRIADO" | "LINK_DESLIGADO" | "VAGA_CRIADA" | "VAGA_MUDADA" | "VAGA_EXCLUIDA" | "CANDIDATURA_APROVADA" | "CANDIDATURA_RECUSADA";
+            tipo: "EVENTO_CRIADO" | "EVENTO_MUDADO" | "EVENTO_EXCLUIDO" | "SETLIST_MUDADO" | "MUSICA_CRIADA" | "MUSICA_MUDADA" | "MUSICA_EXCLUIDA" | "ARQUIVO_ENVIADO" | "ARQUIVO_EXCLUIDO" | "LANCAMENTO_CRIADO" | "LANCAMENTO_MUDADO" | "LANCAMENTO_EXCLUIDO" | "COMPROVANTE_ENVIADO" | "COMPROVANTE_EXCLUIDO" | "CACHE_MUDADO" | "BANDA_MUDADA" | "FOTO_TROCADA" | "FOTO_EXCLUIDA" | "INTEGRANTE_ENTROU" | "INTEGRANTE_SAIU" | "INTEGRANTE_MUDADO" | "INTEGRANTE_REMOVIDO" | "BANDA_PASSADA" | "GESTOR_VENCEU" | "CONVITE_ENVIADO" | "CONVITE_CANCELADO" | "CONVITE_RECUSADO" | "LINK_CRIADO" | "LINK_DESLIGADO" | "VAGA_CRIADA" | "VAGA_MUDADA" | "VAGA_EXCLUIDA" | "CANDIDATURA_APROVADA" | "CANDIDATURA_RECUSADA" | "NEGOCIACAO_CRIADA" | "NEGOCIACAO_MUDADA" | "NEGOCIACAO_EXCLUIDA";
             pessoa: components["schemas"]["Pessoa"];
             alvo: string;
             item: string;
@@ -2152,7 +2295,7 @@ export interface components {
             /** Format: int64 */
             id: number;
             /** @enum {string} */
-            tipo: "CONVITE" | "CONVITE_ACEITO" | "CONVITE_RECUSADO" | "CANDIDATURA" | "CANDIDATURA_APROVADA" | "CANDIDATURA_RECUSADA" | "EVENTO_NOVO" | "EVENTO_MUDOU" | "EVENTO_CANCELADO" | "PRESENCA" | "VAGA" | "EVENTO_LEMBRETE" | "EVENTO_COBRADO" | "BANDA_PASSADA" | "COMUNICADO" | "FORA_DO_AR" | "DENUNCIA";
+            tipo: "CONVITE" | "CONVITE_ACEITO" | "CONVITE_RECUSADO" | "CANDIDATURA" | "CANDIDATURA_APROVADA" | "CANDIDATURA_RECUSADA" | "EVENTO_NOVO" | "EVENTO_MUDOU" | "EVENTO_CANCELADO" | "PRESENCA" | "VAGA" | "EVENTO_LEMBRETE" | "EVENTO_COBRADO" | "BANDA_PASSADA" | "NEGOCIACAO_PASSO" | "NEGOCIACAO_PARADA" | "COMUNICADO" | "FORA_DO_AR" | "DENUNCIA";
             /** Format: int64 */
             bandaId: number;
             banda: string;
@@ -2269,6 +2412,74 @@ export interface operations {
         };
         requestBody: {
             content: {
+                "application/json": components["schemas"]["NegociacaoRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    excluir_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    mudarEtapa: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EtapaRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    atualizar_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
                 "application/json": components["schemas"]["MusicaUpdateDTO"];
             };
         };
@@ -2284,7 +2495,7 @@ export interface operations {
             };
         };
     };
-    excluir_1: {
+    excluir_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -2380,7 +2591,7 @@ export interface operations {
             };
         };
     };
-    atualizar_2: {
+    atualizar_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -2406,7 +2617,7 @@ export interface operations {
             };
         };
     };
-    excluir_2: {
+    excluir_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -2448,7 +2659,7 @@ export interface operations {
             };
         };
     };
-    atualizar_3: {
+    atualizar_4: {
         parameters: {
             query?: {
                 alcance?: "UM" | "SEGUINTES";
@@ -2474,7 +2685,7 @@ export interface operations {
             };
         };
     };
-    excluir_3: {
+    excluir_4: {
         parameters: {
             query: {
                 alcance?: "UM" | "SEGUINTES";
@@ -2781,7 +2992,7 @@ export interface operations {
             };
         };
     };
-    atualizar_4: {
+    atualizar_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -2807,7 +3018,7 @@ export interface operations {
             };
         };
     };
-    excluir_4: {
+    excluir_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -3130,6 +3341,80 @@ export interface operations {
             };
         };
     };
+    criarShow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShowFechadoRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": {
+                        [key: string]: number;
+                    };
+                };
+            };
+        };
+    };
+    listar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bandaId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["NegociacaoResponse"][];
+                };
+            };
+        };
+    };
+    criar_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bandaId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NegociacaoRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     salvar: {
         parameters: {
             query?: never;
@@ -3156,7 +3441,7 @@ export interface operations {
             };
         };
     };
-    listar: {
+    listar_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -3204,7 +3489,7 @@ export interface operations {
             };
         };
     };
-    listar_1: {
+    listar_2: {
         parameters: {
             query?: {
                 de?: string;
@@ -3275,7 +3560,7 @@ export interface operations {
             };
         };
     };
-    listar_2: {
+    listar_3: {
         parameters: {
             query: {
                 de: string;
@@ -3300,7 +3585,7 @@ export interface operations {
             };
         };
     };
-    criar_1: {
+    criar_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -3654,7 +3939,7 @@ export interface operations {
             };
         };
     };
-    criar_2: {
+    criar_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -3692,7 +3977,7 @@ export interface operations {
             };
         };
     };
-    listar_3: {
+    listar_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -3754,7 +4039,7 @@ export interface operations {
             };
         };
     };
-    criar_3: {
+    criar_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -3778,7 +4063,7 @@ export interface operations {
             };
         };
     };
-    criar_4: {
+    criar_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -4216,6 +4501,28 @@ export interface operations {
             };
         };
     };
+    etapas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Passagem"][];
+                };
+            };
+        };
+    };
     buscar_2: {
         parameters: {
             query?: never;
@@ -4485,7 +4792,7 @@ export interface operations {
     historico: {
         parameters: {
             query?: {
-                tela?: "AGENDA" | "REPERTORIO" | "CAIXA" | "BANDA" | "VAGAS";
+                tela?: "AGENDA" | "REPERTORIO" | "CAIXA" | "BANDA" | "VAGAS" | "NEGOCIACOES";
                 pessoa?: number;
                 dia?: string;
                 dias?: number;
@@ -4510,7 +4817,7 @@ export interface operations {
             };
         };
     };
-    listar_4: {
+    listar_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -4570,7 +4877,7 @@ export interface operations {
             };
         };
     };
-    excluir_5: {
+    excluir_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -4630,7 +4937,7 @@ export interface operations {
             };
         };
     };
-    excluir_6: {
+    excluir_7: {
         parameters: {
             query?: never;
             header?: never;

@@ -79,7 +79,7 @@ public class EventoService {
     }
 
     @Transactional
-    public void criar(Long bandaId, EventoRequest dados) {
+    public Evento criar(Long bandaId, EventoRequest dados) {
         autorizacao.exigirModulo(bandaId, MODULO);
         exigirPeriodo(dados.inicio(), dados.fim());
         MembroBanda autor = autorizacao.exigirMembro(bandaId);
@@ -101,6 +101,7 @@ public class EventoService {
         historico.doEvento(Tipo.EVENTO_CRIADO, eventos.getFirst(), null, Map.of(), campos(eventos.getFirst(), eventos.size()));
         avisos.evento(Aviso.Tipo.EVENTO_NOVO, eventos.getFirst());
         if (Boolean.TRUE.equals(dados.avisar())) aviso.novo(eventos.getFirst(), eventos.size(), datas.last());
+        return eventos.getFirst();
     }
 
     @Transactional

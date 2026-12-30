@@ -130,7 +130,8 @@ public class MembroService {
 
     private static Map<String, String> campos(MembroBanda membro, Map<String, Boolean> acessos) {
         return HistoricoService.campos("funcao", membro.getFuncao(), "gestor", membro.getGestor(), "gestorAte", membro.getGestorAte(), "acessoAgenda", acessos.get("agenda"),
-                "acessoRepertorio", acessos.get("repertorio"), "acessoCaixa", acessos.get("financeiro"), "acessoMembros", acessos.get("membros"));
+                "acessoRepertorio", acessos.get("repertorio"), "acessoCaixa", acessos.get("financeiro"), "acessoMembros", acessos.get("membros"),
+                "acessoNegociacoes", acessos.get(NegociacaoService.MODULO));
     }
 
     private MembroBanda carregar(Long id) {

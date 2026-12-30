@@ -23,6 +23,9 @@ export const destino = ({ tipo, alvoId, pessoaId }: Aviso) => {
       return `/vagas?aba=procurar&vaga=${alvoId}`
     case 'CANDIDATURA_RECUSADA':
       return '/vagas?aba=minhas'
+    case 'NEGOCIACAO_PASSO':
+    case 'NEGOCIACAO_PARADA':
+      return `/negociacoes?negocio=${alvoId}`
     case 'EVENTO_CANCELADO':
       return '/agenda'
     default:

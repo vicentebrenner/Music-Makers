@@ -1,4 +1,4 @@
-import { CalendarDays, Ellipsis, Home, Lock, Megaphone, Music, Settings, ShieldCheck, Users, Wallet } from 'lucide-react'
+import { CalendarDays, Ellipsis, Handshake, Home, Lock, Megaphone, Music, Settings, ShieldCheck, Users, Wallet } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Navigate, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { tenta, type MinhaBanda, type Modulo } from '../api/cliente'
@@ -25,7 +25,7 @@ import { usePreferencias } from '../preferencias/contexto'
 import { useCor } from '../preferencias/useCor'
 
 const vaiAoAdmin = () => void tenta(abreAdmin())
-const modulos: Record<string, Modulo | undefined> = { '/repertorio': 'repertorio', '/caixa': 'financeiro' }
+const modulos: Record<string, Exclude<Modulo, 'agenda' | 'membros'> | undefined> = { '/repertorio': 'repertorio', '/caixa': 'financeiro', '/negociacoes': 'negociacoes' }
 
 export function MolduraPainel() {
   const { t } = usePreferencias()
@@ -68,6 +68,7 @@ export function MolduraPainel() {
     { para: '/agenda', nome: t.agenda.titulo, Icone: CalendarDays },
     ...(valor.pode('repertorio') ? [{ para: '/repertorio', nome: t.repertorio.menu, Icone: Music }] : []),
     ...(valor.pode('financeiro') ? [{ para: '/caixa', nome: t.caixa.titulo, Icone: Wallet }] : []),
+    ...(valor.pode('negociacoes') ? [{ para: '/negociacoes', nome: t.negociacoes.titulo, Icone: Handshake }] : []),
     { para: '/vagas', nome: t.vagas.titulo, Icone: Megaphone },
     ...(banda ? [{ para: '/banda', nome: t.config.banda, Icone: Users }] : []),
   ]
@@ -113,7 +114,7 @@ export function MolduraPainel() {
         </div>
       </aside>
 
-      <main ref={conteudo} tabIndex={-1} className="mx-auto outline-none w-full max-w-[1100px] px-4 pt-4 pb-32 md:px-10 md:py-10">
+      <main ref={conteudo} tabIndex={-1} className={`mx-auto min-w-0 outline-none w-full ${pathname === '/negociacoes' ? 'max-w-[1500px]' : 'max-w-[1100px]'} px-4 pt-4 pb-32 md:px-10 md:py-10`}>
         <div className="mb-5 flex items-center gap-2 md:hidden">
           <div className="grid min-w-0 flex-1">{banda ? <SeletorBanda {...valor} /> : <Logo />}</div>
           {sino}
@@ -124,7 +125,7 @@ export function MolduraPainel() {
         {!pronto && <Carregando />}
         {bandas && (modulo && !valor.pode(modulo) ? (
           <>
-            <Titulo texto={t[modulo === 'financeiro' ? 'caixa' : 'repertorio'].titulo} />
+            <Titulo texto={t[modulo === 'financeiro' ? 'caixa' : modulo].titulo} />
             {banda ? <Vazio Icone={Lock} texto={t.painel.pecaAcesso} /> : <SemBanda Icone={Lock} />}
           </>
         ) : (

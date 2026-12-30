@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
-import type { Evento } from '../api/cliente'
+import type { Evento, Negociacao } from '../api/cliente'
 import { BotaoIcone } from '../componentes/BotaoIcone'
 import { estiloLeve } from '../componentes/estilos'
 import { usePreferencias } from '../preferencias/contexto'
@@ -15,6 +15,7 @@ type Props = {
   hoje: string
   escolhido: string
   eventos: Evento[]
+  reservas?: Negociacao[]
   aoEscolher: (dia: string) => void
   // Zero volta para hoje
   aoMudar: (passo: number) => void
@@ -23,7 +24,7 @@ type Props = {
   grande?: boolean
 }
 
-export function Mes({ mes, dias, hoje, escolhido, eventos, aoEscolher, aoMudar, aoSoltar, grande }: Props) {
+export function Mes({ mes, dias, hoje, escolhido, eventos, reservas = [], aoEscolher, aoMudar, aoSoltar, grande }: Props) {
   const { t, idioma } = usePreferencias()
   const mesEAno = new Intl.DateTimeFormat(idioma, { month: mes ? 'long' : 'short', year: 'numeric' })
   const nome = mes ? mesEAno.format(mes) : mesEAno.formatRange(dias[0], dias.at(-1)!).replaceAll('.', '')
@@ -57,6 +58,7 @@ export function Mes({ mes, dias, hoje, escolhido, eventos, aoEscolher, aoMudar, 
           const dia = chave(d)
           const feriado = feriados.find((f) => f.dia === dia)?.nome
           const doDia = eventos.filter((e) => diaDe(e.inicio) === dia)
+          const reservados = reservas.filter((r) => r.dia === dia)
           const passou = dia < hoje
           const fimDeSemana = d.getDay() % 6 === 0
           return (
@@ -72,7 +74,7 @@ export function Mes({ mes, dias, hoje, escolhido, eventos, aoEscolher, aoMudar, 
               <button
                 aria-pressed={dia === escolhido}
                 aria-current={dia === hoje ? 'date' : undefined}
-                aria-label={[diaPorExtenso(dia, idioma), feriado, ...doDia.map((e) => nomeDoEvento(e, t))].filter(Boolean).join(', ')}
+                aria-label={[diaPorExtenso(dia, idioma), feriado, ...doDia.map((e) => nomeDoEvento(e, t)), ...reservados.map((r) => `${t.negociacoes.reserva}: ${r.titulo}`)].filter(Boolean).join(', ')}
                 title={feriado || undefined}
                 className="absolute inset-0 transition-colors hover:bg-tinta/6 aria-pressed:bg-(--t-selo) aria-pressed:ring-2 aria-pressed:ring-marca aria-pressed:ring-inset"
                 onClick={() => aoEscolher(dia)}
@@ -93,21 +95,24 @@ export function Mes({ mes, dias, hoje, escolhido, eventos, aoEscolher, aoMudar, 
                       <span className="font-medium">{hora(e.inicio, idioma)}</span> {nomeDoEvento(e, t)}
                     </Link>
                   ))}
+                  {doDia.length < 2 && reservados.slice(0, 1).map((r) => <Link key={r.id} to={`/negociacoes?negocio=${r.id}`} className="pointer-events-auto truncate rounded border border-dashed border-suave px-1.5 py-0.5 text-[13px] leading-tight font-bold hover:underline">{r.titulo}</Link>)}
                   {doDia.length > 2 && <span className="px-1.5 text-[13px] leading-none font-semibold">+{doDia.length - 2}</span>}
                 </span>
               )}
               <span className={`pointer-events-none relative flex h-1.5 gap-0.5 ${grande ? 'lg:hidden' : ''}`}>
                 {doDia.slice(0, 3).map((e) => <i key={e.id} className={`size-1.5 rounded-full ${cores[e.tipo]}`} />)}
+                {reservados.length > 0 && <i className="size-1.5 rounded-full border border-dashed border-tinta" />}
               </span>
             </div>
           )
         })}
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-[15px] text-suave">
-        <ul className="flex gap-3">
+        <ul className="flex flex-wrap gap-x-3">
           {(['ENSAIO', 'SHOW', 'OUTRO'] as const).map((tipo) => (
             <li key={tipo} className="flex items-center gap-1.5"><i className={`size-2.5 rounded-full ${cores[tipo]}`} /> {t.agenda.tipos[tipo]}</li>
           ))}
+          {reservas.length > 0 && <li className="flex items-center gap-1.5"><i className="size-2.5 rounded-full border border-dashed border-tinta" /> {t.negociacoes.reserva}</li>}
         </ul>
         {feriados.length > 0 && (
           <div className="flex flex-wrap gap-x-2">

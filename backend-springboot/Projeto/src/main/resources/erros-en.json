@@ -1,4 +1,11 @@
 {
+  "A banda já tem 300 negociações. Exclua as antigas para criar outra.": "The band already has 300 deals. Delete old ones to add another.",
+  "Escolha por que não fechou.": "Pick why it did not close.",
+  "O show desta negociação já está na agenda.": "The gig for this deal is already on the schedule.",
+  "O sinal precisa ser menor que o valor.": "The deposit must be lower than the price.",
+  "Negociação não encontrada.": "Deal not found.",
+  "Informe o local ou o evento.": "Enter the venue or the event.",
+  "Informe a etapa.": "Choose the stage.",
   "A banda já foi lembrada hoje.": "The band was already reminded today.",
   "Acabou de sair um e-mail. Espere um minuto.": "An email was just sent. Wait a minute.",
   "Os 200 MB de arquivos acabaram. Eles valem para todas as bandas do mesmo dono. Apague algum para enviar outro.": "The 200 MB of files are used up. They are shared by all bands of the same owner. Delete some to send another.",

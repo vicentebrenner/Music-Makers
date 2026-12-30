@@ -205,7 +205,8 @@ public class AdminDadosService {
                        count(*) FILTER (WHERE EXISTS (SELECT 1 FROM musica WHERE banda_id = b.id)) AS repertorio,
                        count(*) FILTER (WHERE EXISTS (SELECT 1 FROM financeiro WHERE banda_id = b.id)) AS caixa,
                        count(*) FILTER (WHERE (SELECT count(*) FROM membro_banda WHERE banda_id = b.id) > 1) AS banda,
-                       count(*) FILTER (WHERE EXISTS (SELECT 1 FROM vaga WHERE banda_id = b.id)) AS vagas, max(a.ativos) AS ativos,
+                       count(*) FILTER (WHERE EXISTS (SELECT 1 FROM vaga WHERE banda_id = b.id)) AS vagas,
+                       count(*) FILTER (WHERE EXISTS (SELECT 1 FROM negociacao WHERE banda_id = b.id)) AS negociacoes, max(a.ativos) AS ativos,
                        max(a.celular) AS celular, max(a.computador) AS computador, max(a.instalado) AS instalado
                 FROM (SELECT count(DISTINCT usuario_id) AS ativos, count(DISTINCT usuario_id) FILTER (WHERE celular) AS celular,
                              count(DISTINCT usuario_id) FILTER (WHERE NOT celular) AS computador, count(DISTINCT usuario_id) FILTER (WHERE instalado) AS instalado

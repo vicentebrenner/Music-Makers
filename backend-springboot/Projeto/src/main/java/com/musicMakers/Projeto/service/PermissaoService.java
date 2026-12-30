@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class PermissaoService {
 
-    private static final List<String> MODULOS = List.of("agenda", "financeiro", "membros", "repertorio");
+    private static final List<String> MODULOS = List.of("agenda", "financeiro", "membros", "repertorio", NegociacaoService.MODULO);
 
     private final PermissaoMembroRepository permissaoRepository;
     private final MembroBandaRepository membroRepository;

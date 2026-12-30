@@ -166,6 +166,13 @@ public class Demonstracao {
         lancamento(banda, null, null, "DESPESA", "Lanche do ensaio", "86.50", hoje.minusDays(9), "Alimentação", "PAGO");
         lancamento(banda, null, null, "DESPESA", "Revisão do amplificador", "280.00", hoje, "Equipamento", "PENDENTE");
 
+        negociacao(banda, marina, "Festa de fim de ano da empresa", "Carla Nunes", hoje.plusDays(48), "2800.00", "Perguntar o tamanho do palco", hoje.plusDays(1), "CONTATO", 1);
+        negociacao(banda, marina, "Bar do Farol", "Jonas Reis", null, null, null, null, "CONTATO", 9);
+        negociacao(banda, marina, "Formatura no Clube União", "Comissão da turma", hoje.plusDays(55), "3500.00", "Ligar para saber da proposta", hoje, "PROPOSTA", 3);
+        negociacao(banda, marina, "Encontro de motos", "Paulo Vidal", hoje.plusDays(20), "2200.00", "Combinar o som", hoje.plusDays(2), "NEGOCIANDO", 2);
+        negociacao(banda, marina, "Aniversário de 50 anos", "Helena Prates", hoje.plusDays(41), "1900.00", "Cobrar o sinal", hoje.plusDays(3), "RESERVADA", 4);
+        negociacao(banda, marina, "Casamento na Serra", "Família Duarte", hoje.plusDays(34), "4000.00", null, null, "FECHADO", 6);
+
         long teclado = vaga(banda, "Tecladista para shows de verão", "Teclado", "Ensaios às terças e shows nos fins de semana. Precisa ter teclado próprio", "Intermediário", "ABERTA");
         long apoio = vaga(banda, "Segunda voz", "Vocal", "Para as harmonias dos refrões e as músicas acústicas", "Iniciante", "ABERTA");
         vaga(banda, "Baterista substituto", "Bateria", "Só para datas em que o Caio não pode", "Avançado", "PAUSADA");
@@ -181,6 +188,13 @@ public class Demonstracao {
     private long vaga(long banda, String titulo, String instrumento, String descricao, String nivel, String status) {
         return id("INSERT INTO vaga (banda_id, titulo, instrumento_necessario, descricao, nivel_experiencia, status, cidade, estado, pagamento, ensaios) VALUES (?, ?, ?, ?, ?, ?, 'Porto Alegre', 'RS', 'CACHE', 'Terças à noite') RETURNING id",
                 banda, titulo, instrumento, descricao, nivel, status);
+    }
+
+    private void negociacao(long banda, long quem, String titulo, String contratante, LocalDateTime dia, String valor, String passo, LocalDateTime em, String etapa, int parado) {
+        Timestamp mudou = Timestamp.valueOf(LocalDateTime.now().minusDays(parado));
+        long id = id("INSERT INTO negociacao (banda_id, titulo, contratante, telefone, dia, valor, proximo_passo, proximo_em, etapa, mudou_em, fechou_em, avisado_em) VALUES (?, ?, ?, '(00) 00000-0000', ?::date, ?::numeric, ?, ?::date, ?, ?, CASE WHEN ? = 'FECHADO' THEN current_date END, current_date) RETURNING id",
+                banda, titulo, contratante, dia == null ? null : dia.toLocalDate().toString(), valor, passo, em == null ? null : em.toLocalDate().toString(), etapa, mudou, etapa);
+        banco.update("INSERT INTO negociacao_etapa (negociacao_id, pessoa_id, etapa, criado_em) VALUES (?, ?, ?, ?)", id, quem, etapa, mudou);
     }
 
     private long candidato(String nome, String email, String instrumentos, String nivel, long vaga, String mensagem, String status) {

@@ -32,6 +32,7 @@ function mostra(campo: string, valor: string, t: Textos, idioma: Idioma): string
     case 'passagem': return horario(valor, idioma)
     case 'gestorAte':
     case 'data':
+    case 'proximoEm':
     case 'prazo': return data(valor, idioma, false)
     case 'evento':
     case 'tipoEvento': return doEvento(valor, t)
@@ -40,6 +41,8 @@ function mostra(campo: string, valor: string, t: Textos, idioma: Idioma): string
     case 'situacaoLancamento': return t.caixa.situacoes[valor as keyof Textos['caixa']['situacoes']] ?? valor
     case 'situacaoMusica': return t.repertorio.situacoes[valor as keyof Textos['repertorio']['situacoes']] ?? valor
     case 'pagamento': return t.vagas.pagamentos[valor as keyof Textos['vagas']['pagamentos']] ?? valor
+    case 'etapa': return t.negociacoes.etapas[valor as keyof Textos['negociacoes']['etapas']] ?? valor
+    case 'motivo': return t.negociacoes.motivos[valor as keyof Textos['negociacoes']['motivos']] ?? valor
     case 'situacaoVaga': return t.vagas.status[valor as keyof Textos['vagas']['status']] ?? valor
     default: return valor === 'true' ? t.historico.sim : valor
   }

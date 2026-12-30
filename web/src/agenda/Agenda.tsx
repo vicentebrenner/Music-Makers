@@ -1,6 +1,7 @@
-import { CalendarDays, List, Plus } from 'lucide-react'
+import { CalendarClock, CalendarDays, List, Plus } from 'lucide-react'
 import { useState } from 'react'
-import type { Agenda as DadosAgenda, Evento } from '../api/cliente'
+import { Link } from 'react-router'
+import type { Agenda as DadosAgenda, Evento, Negociacao } from '../api/cliente'
 import { useBusca } from '../api/useBusca'
 import { useNovo } from '../api/useNovo'
 import { useBanda } from '../banda/contexto'
@@ -13,6 +14,7 @@ import { Titulo } from '../componentes/Titulo'
 import { Vazio } from '../componentes/Vazio'
 import { Google } from '../componentes/Google'
 import { JanelaCalendario } from '../painel/LinkCalendario'
+import { seguraData } from '../negociacoes/etapas'
 import { usePreferencias } from '../preferencias/contexto'
 import { agora, chave, diaDe, diaPorExtenso, diasDoMes, somaDias } from './datas'
 import { feriadoDe } from './feriados'
@@ -52,6 +54,11 @@ function AgendaDaBanda({ bandaId }: { bandaId: number }) {
   const dias = mes ? diasDoMes(mes) : Array.from({ length: SEMANAS * 7 }, (_, i) => somaDias(dataDeHoje, i - dataDeHoje.getDay()))
   const { dados, falhou, recarrega } = useBusca<DadosAgenda>(`/eventos/banda/${bandaId}?de=${chave(dias[0])}&ate=${chave(dias.at(-1)!)}`)
 
+  // Data reservada em uma negociação: só quem negocia vê
+  const { pode } = useBanda()
+  const { dados: negociacoes } = useBusca<Negociacao[]>(pode('negociacoes') ? `/negociacoes/banda/${bandaId}` : null)
+  const reservas = negociacoes?.filter(seguraData) ?? []
+
   const lista = vista === 'lista'
   const dia = lista ? '' : escolhido
   const feriado = dia && feriadoDe(dia)
@@ -61,6 +68,9 @@ function AgendaDaBanda({ bandaId }: { bandaId: number }) {
   const eventos = vindo
     ? proximos?.eventos.filter((e) => e.fim > momento).slice(0, lista ? undefined : MOSTRA)
     : dados?.eventos.filter((e) => (dia ? diaDe(e.inicio) === dia : e.inicio.startsWith(chave(mes!).slice(0, 7))))
+
+  const reservadas = reservas.filter((r) => (dia ? r.dia === dia : vindo ? r.dia! >= hoje : r.dia!.startsWith(chave(mes!).slice(0, 7))))
+    .sort((a, b) => a.dia!.localeCompare(b.dia!))
 
   const sabado = chave(somaDias(dataDeHoje, 6 - dataDeHoje.getDay()))
   const grupos = new Map<string, Evento[]>()
@@ -81,7 +91,7 @@ function AgendaDaBanda({ bandaId }: { bandaId: number }) {
     if (novoDia === escolhido) return setEscolhido('')
     setEscolhido(novoDia)
     // Dia livre pela frente: já abre para marcar
-    if (dados?.podeEditar && novoDia >= hoje && !dados.eventos.some((e) => diaDe(e.inicio) === novoDia)) setFormulario({ dia: novoDia })
+    if (dados?.podeEditar && novoDia >= hoje && !dados.eventos.some((e) => diaDe(e.inicio) === novoDia) && !reservas.some((r) => r.dia === novoDia)) setFormulario({ dia: novoDia })
   }
 
   const marcar = dados?.podeEditar && (
@@ -117,6 +127,7 @@ function AgendaDaBanda({ bandaId }: { bandaId: number }) {
           hoje={hoje}
           escolhido={escolhido}
           eventos={dados?.eventos ?? []}
+          reservas={reservas}
           aoEscolher={escolhe}
           aoMudar={mudaMes}
           aoSoltar={(id, novoDia) => {
@@ -140,7 +151,21 @@ function AgendaDaBanda({ bandaId }: { bandaId: number }) {
           </section>
         ))}
       </div>
-      {eventos?.length === 0 && <Vazio Icone={CalendarDays} texto={t.agenda.vazio}>{marcar}</Vazio>}
+      {eventos && reservadas.length > 0 && (
+        <section className="mt-5">
+          <h3 className="mb-2 pl-1 text-base !font-semibold !tracking-normal text-suave">{t.negociacoes.reservas}</h3>
+          <ul className="divide-y divide-linha overflow-hidden rounded-xl bg-aba">
+            {reservadas.map((r) => (
+              <li key={r.id}>
+                <Link className="flex min-h-14 items-center gap-3 px-4 py-3 transition-colors hover:bg-tinta/5 sm:px-5" to={`/negociacoes?negocio=${r.id}`}>
+                  <CalendarClock size={20} className="shrink-0 text-suave" /> <span className="min-w-0"><b className="break-words">{r.titulo}</b> <span className="block text-[15px] text-suave">{diaPorExtenso(r.dia!, idioma)}</span></span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {eventos?.length === 0 && !reservadas.length && <Vazio Icone={CalendarDays} texto={t.agenda.vazio}>{marcar}</Vazio>}
       {(formulario || (novo && dados?.podeEditar)) && (
         <FormularioEvento
           bandaId={bandaId}

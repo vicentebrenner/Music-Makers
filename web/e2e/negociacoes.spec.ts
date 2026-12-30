@@ -1,0 +1,75 @@
+import { execFileSync } from 'node:child_process'
+import { createHash, randomBytes } from 'node:crypto'
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
+
+test.skip(Boolean(process.env.SITE), 'grava no banco: só com o app local')
+test.use({ storageState: { cookies: [], origins: [] } })
+
+const banco = (sql: string) => execFileSync('docker', ['exec', '-i', 'musicmakers-db', 'psql', '-U', 'postgres', '-d', 'musicmakers_db', '-v', 'ON_ERROR_STOP=1', '-qAt'], { input: sql }).toString().trim()
+
+test('a negociação vai do contato ao show na agenda', async ({ page, context }, info) => {
+  const email = `negocio-${randomBytes(6).toString('hex')}@exemplo.invalid`
+  const daConta = `(SELECT m.banda_id FROM membro_banda m JOIN usuario u ON u.id = m.usuario_id WHERE u.email = '${email}')`
+  const token = randomBytes(32).toString('base64url')
+  const largo = info.project.name === 'computador'
+  try {
+    banco(`WITH u AS (INSERT INTO usuario (nome, email, senha, tipo_usuario, email_verificado, termos_aceitos_em) VALUES ('Lia Negocia', '${email}', '!', 'GESTOR', true, now()) RETURNING id),
+      s AS (INSERT INTO sessao (usuario_id, token_hash, criada_em, expira_em) SELECT id, '${createHash('sha256').update(token).digest('base64')}', now(), now() + interval '1 hour' FROM u),
+      b AS (INSERT INTO banda (nome, cidade, estado) VALUES ('Banda do Negócio', 'Montenegro', 'RS') RETURNING id)
+      INSERT INTO membro_banda (usuario_id, banda_id, funcao, gestor, dono) SELECT u.id, b.id, 'Fundador', true, true FROM u, b;`)
+    await context.addCookies([{ name: 'sessao', value: token, url: info.project.use.baseURL }])
+    const janela = page.getByRole('dialog').last()
+    const etapa = (nome: string) => page.getByRole('region', { name: nome })
+
+    await page.goto('/negociacoes')
+    await page.getByRole('button', { name: 'Nova negociação' }).first().click()
+    await janela.getByLabel('Local ou evento').fill('Bar do Porto')
+    await janela.getByLabel('Contratante (opcional)', { exact: true }).fill('Jonas Reis')
+    await janela.getByLabel('Valor').fill('150000')
+    await janela.getByRole('button', { name: /^Data do show/ }).click()
+    await janela.getByRole('button', { name: 'Próximo mês' }).click()
+    await janela.getByRole('button', { name: /, 15 de / }).click()
+    await janela.getByRole('button', { name: 'Salvar' }).click()
+    await expect(etapa('Novo contato').getByText('Bar do Porto', { exact: true })).toBeVisible()
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+
+    // No computador arrasta; no celular, pelo menu
+    if (largo) await etapa('Novo contato').getByRole('listitem').dragTo(etapa('Data reservada'))
+    else {
+      await page.getByRole('button', { name: /^Mover para ?: Bar do Porto/ }).click()
+      await page.getByRole('option', { name: 'Data reservada' }).click()
+    }
+    await expect(etapa('Data reservada').getByText('Bar do Porto', { exact: true })).toBeVisible()
+
+    // A reserva aparece na agenda e volta para o cartão
+    await page.goto('/agenda')
+    await page.getByRole('link', { name: /^Bar do Porto .*, 15 de / }).click()
+    await expect(page.getByRole('dialog', { name: 'Bar do Porto' }).getByText('Jonas Reis')).toBeVisible()
+    await page.getByRole('dialog', { name: 'Bar do Porto' }).getByRole('button', { name: 'Fechar' }).click()
+
+    if (!largo) await page.getByRole('button', { name: /^Data reservada/ }).click()
+    await page.getByRole('button', { name: /^Mover para ?: Bar do Porto/ }).click()
+    await page.getByRole('option', { name: 'Fechado' }).click()
+    await janela.getByLabel('Avisar a banda por e-mail').uncheck()
+    await janela.getByLabel('Sinal').fill('50000')
+    await janela.getByRole('button', { name: 'Criar o show na agenda' }).click()
+    await expect(page.getByRole('dialog')).toBeHidden()
+    await expect.poll(() => banco(`SELECT string_agg(valor::int::text, ',' ORDER BY id) FROM financeiro WHERE status = 'PENDENTE' AND banda_id IN ${daConta}`)).toBe('500,1000')
+    await page.getByRole('button', { name: 'Bar do Porto', exact: true }).click()
+    await page.getByRole('link', { name: 'Ver o show na agenda' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Bar do Porto' })).toBeVisible()
+
+    // Não fechou pede o motivo e sai das colunas
+    await page.goto('/negociacoes')
+    if (!largo) await page.getByRole('button', { name: /^Fechado/ }).click()
+    await page.getByRole('button', { name: /^Mover para ?: Bar do Porto/ }).click()
+    await page.getByRole('option', { name: 'Não fechou' }).click()
+    await janela.getByRole('button', { name: /^Por que não fechou/ }).click()
+    await page.getByRole('option', { name: 'Preço' }).click()
+    await janela.getByRole('button', { name: 'Salvar' }).click()
+    await expect(page.getByText('Não fecharam (1)')).toBeVisible()
+  } finally {
+    banco(`DELETE FROM banda WHERE id IN ${daConta}; DELETE FROM usuario WHERE email = '${email}';`)
+  }
+})

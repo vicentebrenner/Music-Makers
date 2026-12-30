@@ -21,7 +21,7 @@ public class PermissaoMembro {
     private MembroBanda membroBanda;
 
     /**
-     * Identificador do módulo: 'agenda', 'financeiro', 'membros', 'repertorio'
+     * Identificador do módulo: 'agenda', 'financeiro', 'membros', 'repertorio', 'negociacoes'
      */
     @Column(nullable = false, length = 50)
     private String modulo;

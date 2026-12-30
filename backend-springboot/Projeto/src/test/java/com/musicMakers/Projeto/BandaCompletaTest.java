@@ -178,7 +178,7 @@ class BandaCompletaTest extends ApiTest {
         chamar("PUT", "/bandas/membros/" + membroLeo, ana, integrante("Bateria", true)).exige(200);
         chamar("PUT", "/bandas/membros/" + membroBia, leo, integrante("Baixo", true)).exige(200);
         var minhas = chamar("GET", "/bandas", leo, null).exige(200);
-        assertThat(minhas.<List<?>>get("$[0].modulos")).hasSize(4);
+        assertThat(minhas.<List<?>>get("$[0].modulos")).hasSize(5);
         assertThat(minhas.<Boolean>get("$[0].dono")).isFalse();
         chamar("GET", "/usuarios/buscar?nome=" + ana.email(), leo, null).exige(200);
 

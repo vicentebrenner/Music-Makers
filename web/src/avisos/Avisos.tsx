@@ -1,4 +1,4 @@
-import { BellRing, CalendarDays, CalendarX2, Crown, Megaphone, Users, X, type LucideIcon } from 'lucide-react'
+import { BellRing, CalendarDays, CalendarX2, Crown, Handshake, Megaphone, Users, X, type LucideIcon } from 'lucide-react'
 import { createElement, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { api, tenta, type Aviso } from '../api/cliente'
@@ -21,12 +21,13 @@ function haQuanto(criadoEm: string, idioma: Idioma) {
   return formato.format(Math.round(minutos / 60 / 24), 'day')
 }
 
-const IMPORTANTES: Aviso['tipo'][] = ['CONVITE', 'CANDIDATURA_APROVADA', 'EVENTO_CANCELADO', 'EVENTO_MUDOU', 'EVENTO_LEMBRETE', 'EVENTO_COBRADO', 'BANDA_PASSADA']
+const IMPORTANTES: Aviso['tipo'][] = ['CONVITE', 'CANDIDATURA_APROVADA', 'EVENTO_CANCELADO', 'EVENTO_MUDOU', 'EVENTO_LEMBRETE', 'EVENTO_COBRADO', 'BANDA_PASSADA', 'NEGOCIACAO_PASSO']
 
 function iconeDo(tipo: Aviso['tipo']): LucideIcon {
   if (tipo === 'EVENTO_CANCELADO') return CalendarX2
   if (tipo === 'EVENTO_LEMBRETE' || tipo === 'EVENTO_COBRADO') return BellRing
   if (tipo === 'BANDA_PASSADA') return Crown
+  if (tipo.startsWith('NEGOCIACAO')) return Handshake
   if (tipo.startsWith('CONVITE')) return Users
   return tipo.startsWith('CANDIDATURA') || tipo === 'VAGA' ? Megaphone : CalendarDays
 }

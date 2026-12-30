@@ -13,7 +13,7 @@ type DadosUso = {
   instalado: number
 }
 
-const PARTES = { AGENDA: 'Agenda', REPERTORIO: 'Repertório', CAIXA: 'Financeiro', BANDA: 'Mais de um integrante', VAGAS: 'Vagas' }
+const PARTES = { AGENDA: 'Agenda', REPERTORIO: 'Repertório', CAIXA: 'Financeiro', BANDA: 'Mais de um integrante', VAGAS: 'Vagas', NEGOCIACOES: 'Negociações' }
 
 export function Uso() {
   const { dados: d, falhou, recarrega } = useBusca<DadosUso>('/uso')

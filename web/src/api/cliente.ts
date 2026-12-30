@@ -31,7 +31,7 @@ export type Evento = Omit<Esquemas['EventoResponse'], 'titulo' | 'local' | 'desc
 export type Agenda = { podeEditar: boolean; eventos: Evento[] }
 export type Conflito = Esquemas['ConflitoResponse']
 export type Calendario = { ativo: boolean; endereco: string | null }
-export type Modulo = 'agenda' | 'financeiro' | 'membros' | 'repertorio'
+export type Modulo = 'agenda' | 'financeiro' | 'membros' | 'repertorio' | 'negociacoes'
 export type MinhaBanda = { banda: Banda; gestor: boolean; dono: boolean; funcao: string | null; modulos: Modulo[] }
 export type Integrante = Omit<Esquemas['IntegranteResponse'], 'funcao' | 'foto' | 'permissoes' | 'gestorAte'> & { foto: string | null; gestorAte: string | null; funcao: string | null; permissoes: Record<Modulo, boolean> | null }
 export type Arquivo = Omit<Esquemas['ArquivoResponse'], 'instrumento' | 'tipo'> & { tipo: Esquemas['ArquivoResponse']['tipo'] | 'AUDIO'; instrumento: string | null }
@@ -118,6 +118,27 @@ export type BandaPublica = Pick<Esquemas['BandaPublicaResponse'], 'nome' | 'publ
   shows: { titulo: string | null; inicio: string; local: string | null }[]
 }
 export type PaginaDaBanda = { nome: string; publica: boolean; endereco: string | null; descricao: string | null; videos: string | null }
+type DaNegociacao = {
+  etapa: 'CONTATO' | 'PROPOSTA' | 'NEGOCIANDO' | 'RESERVADA' | 'FECHADO' | 'PERDIDA'
+  motivo: 'PRECO' | 'DATA' | 'SEM_RESPOSTA' | 'OUTRO' | null
+}
+export type Negociacao = DaNegociacao & {
+  id: number
+  titulo: string
+  contratante: string | null
+  telefone: string | null
+  dia: string | null
+  valor: number | null
+  proximoPasso: string | null
+  proximoEm: string | null
+  anotacoes: string | null
+  mudouEm: string
+  fechouEm: string | null
+  // O show criado ao fechar
+  eventoId: number | null
+  ocupada: boolean
+}
+export type PassagemDaNegociacao = DaNegociacao & { pessoa: string | null; criadoEm: string }
 export type Aviso = Pick<Esquemas['AvisoItem'], 'id' | 'tipo' | 'lido' | 'criadoEm'> & {
   // null: quem avisa é o próprio app
   bandaId: number | null
@@ -131,7 +152,7 @@ export type Aviso = Pick<Esquemas['AvisoItem'], 'id' | 'tipo' | 'lido' | 'criado
   resposta: Resposta | null
 }
 type Pessoa = { id: number; nome: string; foto: string | null }
-export type TelaDoHistorico = 'AGENDA' | 'REPERTORIO' | 'CAIXA' | 'BANDA' | 'VAGAS'
+export type TelaDoHistorico = 'AGENDA' | 'REPERTORIO' | 'CAIXA' | 'BANDA' | 'VAGAS' | 'NEGOCIACOES'
 export type Registro = Pick<Esquemas['Registro'], 'id' | 'tipo' | 'criadoEm'> & {
   // null: a conta foi excluída
   pessoa: Pessoa | null
