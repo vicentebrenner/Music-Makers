@@ -4,7 +4,7 @@
 
 # Music Makers
 
-**Agenda, caixa, repertório e vagas da sua banda em um só app.**
+**Agenda, financeiro, repertório e vagas da sua banda em um só app.**
 
 [**Abrir o app**](https://musicmakers.vicentebrenner.com) · [Arquitetura](#arquitetura) · [Banco de dados](#banco-de-dados) · [Como executar](#como-executar) · [English](README.en.md)
 
@@ -27,9 +27,9 @@ Nasceu como projeto integrador do curso Técnico em Informática do Colégio Sin
 ## O que faz
 
 - **Agenda:** ensaios e shows, presença de cada um, lembretes por e-mail, feriados e link para o Google Agenda e o iPhone.
-- **Repertório:** digite o nome e o app busca artista, duração e BPM. Guarda partitura, cifra ou letra para cada instrumento.
-- **Show:** setlist, modo palco em tela cheia e divisão do cachê.
-- **Caixa:** entradas e saídas com comprovante, saldo por mês, gastos por categoria e planilha.
+- **Repertório:** digite o nome e o app busca artista, duração e BPM. Guarda letra e cifra na própria música e arquivos para cada instrumento.
+- **Show:** setlist, modo palco em tela cheia com letra e cifra, divisão do cachê, e proposta ou recibo em PDF.
+- **Financeiro:** entradas e saídas com comprovante, saldo por mês, gastos por categoria e planilha.
 - **Vagas:** a banda anuncia, o músico vê quanto combina e por quê, se candidata e recebe aviso de vaga nova.
 - **Banda:** convite por link, e-mail ou @usuário, e permissão por módulo para cada membro.
 - **Histórico:** quem criou, mudou ou excluiu cada coisa, com o antes e o depois. Só o gestor vê.
@@ -41,10 +41,10 @@ Nasceu como projeto integrador do curso Técnico em Informática do Colégio Sin
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/painel-escuro.jpg"><img src="docs/screenshots/painel.jpg" alt="Painel"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/agenda-escuro.jpg"><img src="docs/screenshots/agenda.jpg" alt="Agenda"></picture> |
 | **Repertório** | **Show e cachê** |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/repertorio-escuro.jpg"><img src="docs/screenshots/repertorio.jpg" alt="Repertório"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/show-escuro.jpg"><img src="docs/screenshots/show.jpg" alt="Show e cachê"></picture> |
-| **Caixa** | **Vagas** |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/caixa-escuro.jpg"><img src="docs/screenshots/caixa.jpg" alt="Caixa"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/vagas-escuro.jpg"><img src="docs/screenshots/vagas.jpg" alt="Vagas"></picture> |
+| **Financeiro** | **Banda** |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/caixa-escuro.jpg"><img src="docs/screenshots/caixa.jpg" alt="Financeiro"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/banda-escuro.jpg"><img src="docs/screenshots/banda.jpg" alt="Banda"></picture> |
 
-![No celular: painel, repertório, modo palco e caixa](docs/screenshots/celular.jpg)
+![No celular: painel, repertório, modo palco e financeiro](docs/screenshots/celular.jpg)
 
 ## Tecnologias
 

@@ -4,7 +4,7 @@
 
 # Music Makers
 
-**Your band's schedule, cash, repertoire and openings in one app.**
+**Your band's schedule, finances, repertoire and openings in one app.**
 
 [**Open the app**](https://musicmakers.vicentebrenner.com) · [Architecture](#architecture) · [Database](#database) · [Running it](#running-it) · [Português](README.md)
 
@@ -27,9 +27,9 @@ It started as the capstone project of the IT Technician course at Colégio Sinod
 ## Features
 
 - **Schedule:** rehearsals and gigs, attendance, email reminders, Brazilian holidays and a Google Calendar / iPhone feed.
-- **Repertoire:** type a name and the app finds artist, length and BPM. Keeps sheet music, chords or lyrics per instrument.
-- **Gigs:** setlist, full-screen stage mode and fee splitting.
-- **Cash:** income and expenses with receipts, monthly balance, spending by category and spreadsheet export.
+- **Repertoire:** type a name and the app finds artist, length and BPM. Keeps lyrics and chords in the song itself and files per instrument.
+- **Gigs:** setlist, full-screen stage mode with lyrics and chords, fee splitting, and quotes or receipts as PDF.
+- **Finances:** income and expenses with receipts, monthly balance, spending by category and spreadsheet export.
 - **Openings:** bands post, musicians see how well they match and why, apply, and get alerts for new ones.
 - **Band:** invites by link, email or @username, and per-module permissions for each member.
 - **History:** who added, changed or deleted each thing, with before and after. Managers only.
@@ -41,10 +41,10 @@ It started as the capstone project of the IT Technician course at Colégio Sinod
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/painel-escuro.jpg"><img src="docs/screenshots/painel.jpg" alt="Dashboard"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/agenda-escuro.jpg"><img src="docs/screenshots/agenda.jpg" alt="Schedule"></picture> |
 | **Repertoire** | **Gig and fee** |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/repertorio-escuro.jpg"><img src="docs/screenshots/repertorio.jpg" alt="Repertoire"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/show-escuro.jpg"><img src="docs/screenshots/show.jpg" alt="Gig and fee"></picture> |
-| **Cash** | **Openings** |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/caixa-escuro.jpg"><img src="docs/screenshots/caixa.jpg" alt="Cash"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/vagas-escuro.jpg"><img src="docs/screenshots/vagas.jpg" alt="Openings"></picture> |
+| **Finances** | **Band** |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/caixa-escuro.jpg"><img src="docs/screenshots/caixa.jpg" alt="Finances"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/banda-escuro.jpg"><img src="docs/screenshots/banda.jpg" alt="Band"></picture> |
 
-![On the phone: dashboard, repertoire, stage mode and cash](docs/screenshots/celular.jpg)
+![On the phone: dashboard, repertoire, stage mode and finances](docs/screenshots/celular.jpg)
 
 ## Tech stack
 
