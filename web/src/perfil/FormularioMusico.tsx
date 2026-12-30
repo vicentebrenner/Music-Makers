@@ -61,7 +61,7 @@ export function FormularioMusico({ perfil, completo, passos, children, botao, ao
         </button>
       </div>
       {/* Deixa o formulário inválido enquanto nada foi escolhido */}
-      <input className="sr-only" tabIndex={-1} aria-hidden="true" required name="instrumentosPrincipais" value={escolhidos.join(', ')} onChange={() => {}} />
+      <input className="sr-only" inputMode="none" tabIndex={-1} aria-hidden="true" required name="instrumentosPrincipais" value={escolhidos.join(', ')} onChange={() => {}} />
     </fieldset>
   )
   const falta = passos && passos.atual < passos.total - 1

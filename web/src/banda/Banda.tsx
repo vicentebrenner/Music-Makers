@@ -72,7 +72,8 @@ export function Banda() {
           </div>
         )}
         <div className="basis-full">
-          <Informacoes className="lg:grid-cols-3" itens={[[Music2, t.perfil.estilo, banda.generoMusical], [MapPin, t.perfil.cidade, lugar(banda)], [Phone, t.historico.campos.contato, banda.contato]]} />
+          {/* Traço que não quebra: o telefone não se parte no meio */}
+          <Informacoes className="lg:grid-cols-3" itens={[[Music2, t.perfil.estilo, banda.generoMusical], [MapPin, t.perfil.cidade, lugar(banda)], [Phone, t.historico.campos.contato, banda.contato?.replace(/-(?=\d{4}$)/, '\u2011')]]} />
         </div>
         {banda.descricao && <p className="line-clamp-3 max-w-[75ch] basis-full text-wrap break-words whitespace-pre-line text-suave">{banda.descricao}</p>}
       </section>

@@ -118,7 +118,7 @@ export function FormularioLancamento({ bandaId, lancamento, evento = lancamento?
           {outra ? (
             <div className="mt-3"><Campo rotulo={t.caixa.qualCategoria} name="categoria" maxLength={100} autoComplete="off" value={categoria} onChange={(e) => setCategoria(e.target.value)} /></div>
           ) : (
-            <input className="sr-only" tabIndex={-1} aria-hidden="true" required name="categoria" value={categoria} onChange={() => {}} />
+            <input className="sr-only" inputMode="none" tabIndex={-1} aria-hidden="true" required name="categoria" value={categoria} onChange={() => {}} />
           )}
         </fieldset>
         {!lancamento && <CampoArquivo comprovante rotulo={t.caixa.comprovante} required={false} aoEscolher={setTemArquivo} />}

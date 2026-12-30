@@ -34,7 +34,7 @@ export function Estilos({ name, inicial, obrigatorio, maximo }: { name: string; 
         <button type="button" aria-pressed={outro !== undefined} className={estiloEtiqueta} onClick={() => setOutro(outro === undefined ? '' : undefined)}>{t.perfil.outroEstilo}</button>
       </div>
       {outro !== undefined && <div className="surge mt-3"><Campo rotulo={t.perfil.qualEstilo} maxLength={40} value={outro} onChange={(e) => setOutro(e.target.value)} /></div>}
-      <input className="sr-only" tabIndex={-1} aria-hidden="true" required={obrigatorio} name={name} value={valor.slice(0, maximo)} onChange={() => {}} />
+      <input className="sr-only" inputMode="none" tabIndex={-1} aria-hidden="true" required={obrigatorio} name={name} value={valor.slice(0, maximo)} onChange={() => {}} />
     </fieldset>
   )
 }
