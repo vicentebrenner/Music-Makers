@@ -26,7 +26,7 @@ export function Cartao({ evento, passou, podeEditar, aoEditar, aoExcluir }: Prop
               {/* O quadradinho já mostra o dia e o mês */}
               <span>
                 {t.agenda.tipos[evento.tipo]} · <span className="sr-only">{diaPorExtenso(evento.inicio, idioma)}</span><span aria-hidden="true">{diaDaSemana(evento.inicio, idioma)}</span>
-                {', '}<b className="whitespace-nowrap text-tinta">{hora(evento.inicio, idioma)} – {hora(evento.fim, idioma)}</b>
+                <span className="sr-only">, </span><b className="block whitespace-nowrap text-tinta">{hora(evento.inicio, idioma)} – {hora(evento.fim, idioma)}</b>
               </span>
             </p>
             {podeEditar && <Acoes className="-my-2 -mr-2" alvo={nomeDoEvento(evento, t)} itens={[[t.agenda.editar, Pencil, aoEditar], [t.agenda.excluir, Trash2, aoExcluir]]} />}
@@ -36,7 +36,7 @@ export function Cartao({ evento, passou, podeEditar, aoEditar, aoExcluir }: Prop
           ))}
           {evento.local && (
             <a
-              className="mt-1 flex items-start gap-1.5 hover:underline"
+              className="-mb-2.5 mt-[-0.375rem] flex items-start gap-1.5 py-2.5 hover:underline"
               href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(evento.local)}`}
               target="_blank"
               rel="noopener noreferrer"

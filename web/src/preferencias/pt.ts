@@ -424,7 +424,7 @@ export const pt = {
     aMenos: 'a menos que em',
     porPessoa: 'Pago para cada integrante',
     aindaAcertar: 'a acertar',
-    filtroSituacao: { todas: 'Todas', pagas: 'Pagas e recebidas', pendentes: 'Pendentes' },
+    filtroSituacao: { todas: 'Todas', pagas: 'Já acertadas', pendentes: 'Pendentes' },
     planilha: { data: 'dd/mm/yyyy', total: 'Total pago e recebido', resumo: 'Resumo' },
   },
   membros: {
@@ -566,7 +566,7 @@ export const pt = {
     contratante: 'Contratante (opcional)',
     quemPagou: 'Quem pagou',
     recebe: 'Quem assina pela banda',
-    documento: 'CPF ou CNPJ de quem assina (opcional)',
+    documento: 'CPF ou CNPJ de quem assina',
     condicoes: 'Condições',
     condicoesOpcional: 'Condições (opcional)',
     exemplo: 'Uma por linha. Exemplo: som e luz por conta da banda.',

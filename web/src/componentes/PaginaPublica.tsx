@@ -18,6 +18,7 @@ export function PaginaPublica({ ligada, titulo, caminho, quemVe, aoMudar }: Prop
       <div className="min-w-0 flex-1 basis-72">
         <Liga
           rotulo={`${t.publico.pagina}: ${agora ? t.pagina.ligada : t.pagina.desligada}`}
+          texto={ligada && caminho ? location.host + caminho : quemVe}
           ligado={agora}
           aoMudar={async (nova) => {
             setIndo(nova)
@@ -25,7 +26,6 @@ export function PaginaPublica({ ligada, titulo, caminho, quemVe, aoMudar }: Prop
             setIndo(undefined)
           }}
         />
-        <p className="pb-1 text-[15px] text-wrap break-words text-suave">{ligada && caminho ? location.host + caminho : quemVe}</p>
       </div>
       {caminho && (
         <div className="flex flex-wrap gap-2">

@@ -17,11 +17,13 @@ type FormularioProps = {
   fixo?: boolean
   // Em duas colunas no computador, para caber na Janela larga sem rolar
   duas?: boolean
+  // Em três na tela grande
+  tres?: boolean
 }
 
 const retrato = (form: HTMLFormElement) => new URLSearchParams([...new FormData(form)] as [string, string][]).toString()
 
-export function Formulario({ botao, perigo, enviar, children, limpa, desligado, fixo, duas }: FormularioProps) {
+export function Formulario({ botao, perigo, enviar, children, limpa, desligado, fixo, duas, tres }: FormularioProps) {
   const { t } = usePreferencias()
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
@@ -87,7 +89,7 @@ export function Formulario({ botao, perigo, enviar, children, limpa, desligado, 
   )
 
   return (
-    <form ref={formulario} noValidate className={`group/form grid gap-4 ${duas ? 'md:grid-cols-2 md:items-start md:gap-x-6' : ''}`} onSubmit={aoEnviar} onInput={escreveu} onClick={mexeu} onBlur={confere}>
+    <form ref={formulario} noValidate className={`group/form grid gap-4 ${duas ? 'md:grid-cols-2 md:items-start md:gap-x-6' : ''} ${tres ? 'lg:grid-cols-3' : ''}`} onSubmit={aoEnviar} onInput={escreveu} onClick={mexeu} onBlur={confere}>
       {children}
       {!fixo && <><div className={duas ? 'empty:hidden md:col-span-full' : 'contents'}><Erro texto={erro} /></div>{enviarBotao}</>}
       {fixo && mudou && <div className="surge sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-10 grid gap-2 rounded-xl bg-fundo/90 p-2 shadow-2xl backdrop-blur md:bottom-6"><Erro texto={erro} />{enviarBotao}</div>}

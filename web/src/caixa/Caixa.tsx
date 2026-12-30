@@ -287,7 +287,7 @@ function Situacao({ lancamento }: { lancamento: Lancamento }) {
   const pendente = lancamento.status === 'PENDENTE'
   return (
     <button
-      className={`min-h-9 rounded-lg px-3.5 text-[15px] font-bold whitespace-nowrap transition-colors ${pendente ? 'bg-(--t-selo) text-(--t-selo-tinta)' : 'bg-fundo'}`}
+      className={`min-h-11 rounded-lg px-3.5 text-[15px] font-bold whitespace-nowrap transition-colors ${pendente ? 'bg-(--t-selo) text-(--t-selo-tinta)' : 'bg-fundo'}`}
       title={pendente ? t.caixa.marcarPago : t.caixa.marcarPendente}
       onClick={() => void paga(lancamento)}
     >

@@ -66,7 +66,7 @@ function Recursos() {
   const { t, tema, idioma } = usePreferencias()
   const lingua = idioma === 'en' ? 'en' : 'pt'
   return (
-    <main id="app" className="m-3 grid gap-3 lg:grid-cols-2">
+    <div id="app" className="m-3 grid gap-3 lg:grid-cols-2">
       <Secao nome="agenda" cor={1} larga><Agenda /></Secao>
       <Secao nome="caixa" cor={2}><Cache /></Secao>
       <Secao nome="repertorio" cor={3}><Tocador /></Secao>
@@ -81,7 +81,7 @@ function Recursos() {
           ))}
         </div>
       </Secao>
-    </main>
+    </div>
   )
 }
 
@@ -129,10 +129,12 @@ export function Inicio() {
     <>
       <title>{`Music Makers | ${t.inicio.titulo}`}</title>
       <Topo />
-      <Abertura />
-      <Recursos />
-      <ParaQuem />
-      <Chamada />
+      <main>
+        <Abertura />
+        <Recursos />
+        <ParaQuem />
+        <Chamada />
+      </main>
       <Rodape />
     </>
   )

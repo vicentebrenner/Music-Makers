@@ -125,13 +125,16 @@ function Linha({ musica, aoAbrir, aoEditar, aoExcluir }: { musica: Musica; aoAbr
       <div className="min-w-0">
         <h2 className="text-base !leading-snug !tracking-normal"><button className="text-left break-words after:absolute after:inset-0" onClick={aoAbrir}>{musica.nome}</button></h2>
         {musica.origem && <p className="text-[15px] break-words text-suave">{musica.origem}</p>}
-        <p className="flex items-center gap-2 text-[15px] text-suave empty:hidden @3xl:hidden">{detalhes(musica)}{letra}</p>
       </div>
       <span className="font-semibold @max-3xl:hidden">{musica.tom}</span>
       <span className="text-suave tabular-nums @max-3xl:hidden">{musica.bpm}</span>
       <span className="text-suave tabular-nums @max-3xl:hidden">{musica.duracao && tempo(musica.duracao)}</span>
       <span className="@max-3xl:hidden">{letra}</span>
-      <div className="relative z-1 justify-self-start @max-3xl:col-start-2 @max-3xl:row-start-2 @max-3xl:mt-1.5"><Situacao musica={musica} /></div>
+      {/* Na lista estreita, os detalhes e a situação dividem a linha */}
+      <div className="flex flex-wrap items-center justify-between gap-x-2 @max-3xl:col-span-full @max-3xl:row-start-2 @max-3xl:mt-1">
+        <p className="flex items-center gap-2 text-[15px] text-suave @3xl:hidden">{detalhes(musica)}{letra}</p>
+        <div className="relative z-1"><Situacao musica={musica} /></div>
+      </div>
       <div className="relative z-1 -mr-2 flex items-center justify-end @max-3xl:col-start-3 @max-3xl:row-start-1">
         {audio && <Player arquivo={audio} nome={musica.nome} className="size-10 bg-destaque text-destaque-tinta" />}
         <Menu
@@ -159,7 +162,7 @@ function Situacao({ musica }: { musica: Musica }) {
   }
   return (
     <>
-      <button ref={botao} aria-haspopup="listbox" aria-expanded={aberta} className={`flex min-h-10 items-center gap-1.5 rounded-lg pr-2.5 pl-3.5 text-[15px] font-bold ${cores[musica.status]}`} aria-label={`${t.repertorio.situacao}: ${musica.nome}, ${t.repertorio.situacoes[musica.status]}`} onClick={() => setAberta(true)}>
+      <button ref={botao} aria-haspopup="listbox" aria-expanded={aberta} className={`flex min-h-10 items-center gap-1 rounded-lg pr-2 pl-3 text-[15px] font-bold ${cores[musica.status]}`} aria-label={`${t.repertorio.situacao}: ${musica.nome}, ${t.repertorio.situacoes[musica.status]}`} onClick={() => setAberta(true)}>
         {t.repertorio.situacoes[musica.status]} <ChevronDown size={16} />
       </button>
       {aberta && (
@@ -274,7 +277,8 @@ function FormularioMusica({ bandaId, musica, aoFechar }: { bandaId: number; musi
           <Campo rotulo={t.repertorio.duracao} {...liga('duracao')} required={false} inputMode="numeric" mascara={duracao} placeholder="3:35" />
         </div>
         <Campo rotulo={t.repertorio.link} dica={t.repertorio.dicaLink} {...liga('link')} required={false} maxLength={500} inputMode="url" placeholder="https://" />
-        <div>
+        {/* Ocupa duas linhas para o arquivo subir para o lado dela */}
+        <div className="md:row-span-2">
           <Texto rotulo={t.repertorio.letra} name="letra" maxLength={20000} defaultValue={musica?.letra ?? ''} wrap="off" spellCheck={false} className={`${estiloCampo} !h-auto max-h-80 min-h-28 resize-none py-3 font-mono font-medium [field-sizing:content]`} />
           <p className="mt-1.5 text-[15px] text-suave">{t.repertorio.dicaLetra}</p>
         </div>

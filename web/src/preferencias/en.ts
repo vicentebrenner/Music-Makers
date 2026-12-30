@@ -423,7 +423,7 @@ export const en: Textos = {
     aMenos: 'less than in',
     porPessoa: 'Paid to each member',
     aindaAcertar: 'to settle',
-    filtroSituacao: { todas: 'All', pagas: 'Paid and received', pendentes: 'Pending' },
+    filtroSituacao: { todas: 'All', pagas: 'Settled', pendentes: 'Pending' },
     planilha: { data: 'mm/dd/yyyy', total: 'Total paid and received', resumo: 'Summary' },
   },
   membros: {
@@ -565,7 +565,7 @@ export const en: Textos = {
     contratante: 'Client (optional)',
     quemPagou: 'Who paid',
     recebe: 'Who signs for the band',
-    documento: 'Tax ID of who signs (optional)',
+    documento: 'Tax ID of who signs',
     condicoes: 'Terms',
     condicoesOpcional: 'Terms (optional)',
     exemplo: 'One per line. Example: sound and lights provided by the band.',

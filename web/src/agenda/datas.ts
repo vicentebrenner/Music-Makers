@@ -11,8 +11,13 @@ export const somaDias = (d: Date, dias: number) => new Date(d.getFullYear(), d.g
 // O sueco escreve a data no mesmo formato do servidor
 export const agora = (instante?: string) => (instante ? new Date(instante) : new Date()).toLocaleString('sv', { timeZone: 'America/Sao_Paulo' }).replace(' ', 'T')
 
+const comHoras = (idioma: Idioma) => ({ hour: idioma === 'en' ? 'numeric' : '2-digit', minute: '2-digit' }) as const
+
 export const hora = (texto: string, idioma: Idioma) =>
-  new Intl.DateTimeFormat(idioma, { hour: idioma === 'en' ? 'numeric' : '2-digit', minute: '2-digit' }).format(new Date(texto))
+  new Intl.DateTimeFormat(idioma, comHoras(idioma)).format(new Date(texto))
+
+// "3 de jan., 21:00"
+export const diaEHora = (texto: string, idioma: Idioma) => new Intl.DateTimeFormat(idioma, { day: 'numeric', month: 'short', ...comHoras(idioma) }).format(new Date(texto))
 
 // Só a hora, sem o dia: "18:00:00"
 export const horario = (valor: string, idioma: Idioma) => hora(`2000-01-01T${valor}`, idioma)

@@ -1,7 +1,7 @@
 import { ArrowRightLeft, CalendarDays, CalendarPlus, CircleArrowRight, FileText, MessageCircle, Pencil, Trash2, UserRound, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { diaDoAno } from '../agenda/datas'
+import { diaDoAno, diaEHora } from '../agenda/datas'
 import type { Negociacao, PassagemDaNegociacao } from '../api/cliente'
 import { useBusca } from '../api/useBusca'
 import { useBanda } from '../banda/contexto'
@@ -24,7 +24,6 @@ export function DetalheNegociacao({ negociacao: n, aoEditar, aoMover, aoMarcar, 
   const { dados: passagens } = useBusca<PassagemDaNegociacao[]>(`/negociacoes/${n.id}/etapas`)
   const [propondo, setPropondo] = useState(false)
   const [excluindo, setExcluindo] = useState(false)
-  const quando = new Intl.DateTimeFormat(idioma, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
   const leve = `${estiloLeve} bg-aba !px-4`
 
   return (
@@ -57,7 +56,7 @@ export function DetalheNegociacao({ negociacao: n, aoEditar, aoMover, aoMarcar, 
             <h3 className="mb-1.5 text-lg">{t.negociacoes.caminho}</h3>
             <ol className="grid gap-1.5">
               {passagens.map((p) => (
-                <li key={p.criadoEm} className="flex flex-wrap items-baseline gap-x-2 text-[15px]"><b className="text-base">{t.negociacoes.etapas[p.etapa]}</b><span className="text-suave">{[p.motivo && t.negociacoes.motivos[p.motivo], quando.format(new Date(p.criadoEm)), p.pessoa ?? t.historico.contaExcluida].filter(Boolean).join(' · ')}</span></li>
+                <li key={p.criadoEm} className="flex flex-wrap items-baseline gap-x-2 text-[15px]"><b className="text-base">{t.negociacoes.etapas[p.etapa]}</b><span className="text-suave">{[p.motivo && t.negociacoes.motivos[p.motivo], diaEHora(p.criadoEm, idioma), p.pessoa ?? t.historico.contaExcluida].filter(Boolean).join(' · ')}</span></li>
               ))}
             </ol>
           </section>

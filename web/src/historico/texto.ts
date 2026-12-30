@@ -1,4 +1,4 @@
-import { horario } from '../agenda/datas'
+import { diaDoAno, diaEHora, horario } from '../agenda/datas'
 import type { Registro } from '../api/cliente'
 import { categoriaNoIdioma } from '../caixa/cores'
 import { reais } from '../caixa/dinheiro'
@@ -6,10 +6,6 @@ import { funcaoNoIdioma } from '../perfil/listas'
 import type { Idioma } from '../preferencias/contexto'
 import type { Textos } from '../preferencias/pt'
 import { tempo } from '../repertorio/tempo'
-
-const data = (texto: string, idioma: Idioma, comHora = true) =>
-  new Intl.DateTimeFormat(idioma, { day: 'numeric', month: 'short', ...(comHora ? { hour: '2-digit', minute: '2-digit' } : { year: 'numeric' }) })
-    .format(new Date(comHora ? texto : `${texto}T12:00`))
 
 // Compromisso sem nome chega com o tipo no lugar
 const doEvento = (nome: string, t: Textos) => t.agenda.tipos[nome as keyof Textos['agenda']['tipos']] ?? nome
@@ -19,7 +15,7 @@ export function frase({ tipo, item, alvo, quando }: Registro, t: Textos, idioma:
   const nomes: Record<string, string> = {
     item: (quando ? doEvento(item ?? '', t) : (item ?? '')) + (tipo.startsWith('LANCAMENTO') && alvo ? ` (${alvo})` : ''),
     alvo: alvo ?? t.historico.contaExcluida.toLowerCase(),
-    quando: quando ? data(quando, idioma) : '',
+    quando: quando ? diaEHora(quando, idioma) : '',
   }
   return t.historico.tipos[tipo].split(/\{(\w+)\}/).map((parte, i) => (i % 2 ? nomes[parte] : parte))
 }
@@ -29,13 +25,13 @@ function mostra(campo: string, valor: string, t: Textos, idioma: Idioma): string
     case 'valor': return reais(Number(valor), idioma)
     case 'duracao': return tempo(Number(valor))
     case 'inicio':
-    case 'fim': return data(valor, idioma)
+    case 'fim': return diaEHora(valor, idioma)
     case 'chegada':
     case 'passagem': return horario(valor, idioma)
     case 'gestorAte':
     case 'data':
     case 'proximoEm':
-    case 'prazo': return data(valor, idioma, false)
+    case 'prazo': return diaDoAno(valor, idioma)
     case 'evento':
     case 'categoria': return categoriaNoIdioma(valor, idioma)
     case 'funcao': return funcaoNoIdioma(valor, idioma)

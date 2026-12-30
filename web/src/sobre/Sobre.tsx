@@ -52,15 +52,15 @@ export function Sobre() {
                 <img className="aspect-[7/8] w-full rounded-xl object-cover" src={foto} alt={nome} width={560} height={640} loading="lazy" />
                 <b className="mt-4 block text-2xl tracking-tight">{nome}</b>
                 <p className="mt-1 max-w-[60ch] text-wrap">{t.paginaSobre.papeis[papel]}</p>
-                <a className="inline-block py-1 text-suave underline" href={`https://www.instagram.com/${instagram}/`} target="_blank" rel="noreferrer">
+                <a className="inline-flex min-h-11 items-center text-suave underline" href={`https://www.instagram.com/${instagram}/`} target="_blank" rel="noreferrer">
                   @{instagram}
                 </a>
               </li>
             ))}
           </ul>
         </section>
+        <Chamada />
       </main>
-      <Chamada />
       <Rodape />
     </>
   )

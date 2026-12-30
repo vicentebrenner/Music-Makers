@@ -81,7 +81,7 @@ export function JanelaProposta({ evento: doShow, negociacao, aoFechar }: { event
 
   return (
     <Janela larga titulo={t.proposta.abrir} aoFechar={aoFechar}>
-      <Formulario duas botao={t.proposta.gerar} enviar={enviar}>
+      <Formulario duas tres botao={t.proposta.gerar} enviar={enviar}>
         <Escolha rotulo={t.proposta.abrir} atual={tipo} opcoes={[['proposta', t.proposta.proposta], ['recibo', t.proposta.recibo]]} aoEscolher={setTipo} />
         {!doShow && !negociacao && (
           <Opcoes
@@ -114,15 +114,15 @@ export function JanelaProposta({ evento: doShow, negociacao, aoFechar }: { event
         {recibo ? (
           <>
             <Campo rotulo={t.proposta.recebe} name="recebe" defaultValue={usuario!.nome} maxLength={150} />
-            <Campo rotulo={t.proposta.documento} name="documento" required={false} maxLength={30} />
+            <Campo rotulo={t.proposta.documento} name="documento" required={false} maxLength={30} placeholder={t.dataHora.opcional} />
           </>
         ) : (
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 lg:contents">
             <Campo rotulo={t.proposta.numero} name="numero" required={false} maxLength={20} placeholder={t.dataHora.opcional} />
             <CampoData opcional rotulo={t.proposta.validade} name="validade" min={hoje} />
           </div>
         )}
-        <Texto key={tipo} rotulo={recibo ? t.proposta.observacaoOpcional : t.proposta.condicoesOpcional} name="texto" maxLength={1000} placeholder={recibo ? '' : t.proposta.exemplo} />
+        <div className="lg:col-span-2 lg:[&_textarea]:min-h-20"><Texto key={tipo} rotulo={recibo ? t.proposta.observacaoOpcional : t.proposta.condicoesOpcional} name="texto" maxLength={1000} placeholder={recibo ? '' : t.proposta.exemplo} /></div>
         <p className="text-[15px] text-wrap text-suave">{t.proposta.dica}</p>
       </Formulario>
     </Janela>
