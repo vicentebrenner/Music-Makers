@@ -81,8 +81,8 @@ function JanelaProposta({ evento, entrou, aoFechar }: { evento: Evento; entrou: 
   }
 
   return (
-    <Janela titulo={t.proposta.abrir} aoFechar={aoFechar}>
-      <Formulario botao={t.proposta.gerar} enviar={enviar}>
+    <Janela larga titulo={t.proposta.abrir} aoFechar={aoFechar}>
+      <Formulario duas botao={t.proposta.gerar} enviar={enviar}>
         <Escolha rotulo={t.proposta.abrir} atual={tipo} opcoes={[['proposta', t.proposta.proposta], ['recibo', t.proposta.recibo]]} aoEscolher={setTipo} />
         <Campo rotulo={recibo ? t.proposta.quemPagou : t.proposta.contratante} name="quem" required={recibo} maxLength={150} />
         <Campo rotulo={t.caixa.valor} inputMode="numeric" mascara={(texto) => mascara(texto, idioma)} placeholder={paraCampo(0, idioma)} value={valor} onChange={(e) => setValor(e.target.value)} />

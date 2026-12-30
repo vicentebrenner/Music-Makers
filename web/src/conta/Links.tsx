@@ -1,11 +1,11 @@
 import { Check, Mail } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { api, ErroApi } from '../api/cliente'
 import { BotaoLink } from '../componentes/Botao'
 import { Campo, Formulario } from '../componentes/Formulario'
 import { usePreferencias } from '../preferencias/contexto'
-import { ConfiraEmail } from './ConfiraEmail'
+import { ConfiraEmail, VejaSpam } from './ConfiraEmail'
 import { PaginaConta, VoltarParaEntrar } from './PaginaConta'
 
 // Lê o token do link do e-mail e o tira do endereço, para não ficar no histórico
@@ -23,11 +23,13 @@ function useToken() {
 
 export function Esqueci() {
   const { t } = usePreferencias()
+  // O e-mail já digitado em Entrar vem pela navegação, e não pelo endereço
+  const { state } = useLocation() as { state: { email?: string } | null }
   const [enviadoPara, setEnviadoPara] = useState('')
 
   if (enviadoPara) return <ConfiraEmail acabouDeIr email={enviadoPara} titulo={t.conta.confiraEmail} texto={t.conta.seTiverConta} caminho="/conta/senha/esqueci" />
   return (
-    <PaginaConta canto={<VoltarParaEntrar />} titulo={t.conta.recuperar} texto={t.conta.esqueciTexto}>
+    <PaginaConta canto={<VoltarParaEntrar />} titulo={t.conta.recuperar} texto={<>{t.conta.esqueciTexto}<VejaSpam /></>}>
       <Formulario
         botao={t.conta.enviarLink}
         enviar={async ({ email }) => {
@@ -35,7 +37,7 @@ export function Esqueci() {
           setEnviadoPara(email)
         }}
       >
-        <Campo rotulo={t.conta.email} name="email" type="email" autoComplete="email" />
+        <Campo rotulo={t.conta.email} name="email" type="email" autoComplete="email" defaultValue={state?.email} />
       </Formulario>
     </PaginaConta>
   )

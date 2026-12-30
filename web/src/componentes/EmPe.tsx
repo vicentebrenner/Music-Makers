@@ -24,8 +24,8 @@ function Aviso() {
   }, [])
   return (
     <dialog ref={ref} aria-label={t.virar.titulo} onCancel={(e) => e.preventDefault()} className="m-0 size-full max-h-none max-w-none bg-fundo text-tinta open:grid open:place-content-center open:justify-items-center open:gap-3 open:text-center">
-      <span className="relative"><Smartphone size={56} aria-hidden="true" /><RotateCw size={24} className="absolute -right-6 bottom-0 text-destaque" aria-hidden="true" /></span>
-      <p className="text-2xl font-[850] tracking-tight">{t.virar.titulo}</p>
+      <span className="relative"><Smartphone size={56} aria-hidden="true" /><RotateCw size={24} className="absolute -right-6 bottom-0 text-marca" aria-hidden="true" /></span>
+      <p className="text-2xl font-extrabold tracking-tight">{t.virar.titulo}</p>
       <p className="text-suave">{t.virar.texto}</p>
     </dialog>
   )

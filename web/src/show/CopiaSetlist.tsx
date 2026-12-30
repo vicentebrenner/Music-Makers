@@ -30,8 +30,8 @@ export function CopiaSetlist({ eventoId, bandaId, aoCopiar, aoFechar }: Props) {
       <ul className="grid grid-cols-1 gap-2">
         {outros?.map((e) => (
           <li key={e.id}>
-            <button className="flex w-full items-center gap-4 rounded-3xl bg-aba p-3 text-left" onClick={() => copia(e.id)}>
-              <DiaMes data={e.inicio} className="bg-fundo" />
+            <button className="flex w-full items-center gap-4 rounded-xl bg-aba p-3 text-left" onClick={() => copia(e.id)}>
+              <DiaMes data={e.inicio} />
               <span className="min-w-0 flex-1">
                 <b className="block break-words">{nomeDoEvento(e, t)}</b>
                 <span className="block text-[15px] text-suave">{diaPorExtenso(e.inicio, idioma)} · {e.musicas} {e.musicas === 1 ? t.show.musica : t.show.musicas}</span>

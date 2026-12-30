@@ -22,6 +22,7 @@ import { AvisoDemo } from '../conta/BotaoDemo'
 import { SemInternet } from '../componentes/SemInternet'
 import { useSessao } from '../conta/contexto'
 import { usePreferencias } from '../preferencias/contexto'
+import { useCor } from '../preferencias/useCor'
 
 const vaiAoAdmin = () => void tenta(abreAdmin())
 const modulos: Record<string, Modulo | undefined> = { '/repertorio': 'repertorio', '/caixa': 'financeiro' }
@@ -40,6 +41,7 @@ export function MolduraPainel() {
   useEffect(() => {
     if (banda) localStorage.setItem('banda', String(banda.banda.id))
   }, [banda])
+  useCor(banda?.banda.cor)
   const avisos = useAvisos(usuario?.pronto ?? false)
   // O convite que abre por cima da tela: do sininho, pela banda, ou do link, pelo endereço
   const [convite, setConvite] = useState<number>()
@@ -76,14 +78,14 @@ export function MolduraPainel() {
   const resto = itens.slice(4)
   const doMais = [...resto.map((i) => i.para), '/perfil', '/configuracoes']
   const sino = <Sino dados={avisos} escolheBanda={(id) => bandas?.some((b) => b.banda.id === id) && valor.escolhe(id)} abreConvite={setConvite} />
-  const estiloMais = 'flex min-h-14 items-center gap-4 rounded-full px-5 text-lg font-bold aria-[current=page]:bg-aba'
+  const estiloMais = 'flex min-h-14 items-center gap-4 rounded-lg px-5 text-lg font-bold aria-[current=page]:bg-aba'
   const estiloAba = 'group grid min-h-16 min-w-0 flex-1 place-content-center justify-items-center gap-0.5 text-[12px] font-semibold text-suave aria-[current=page]:text-tinta'
-  const estiloIcone = 'rounded-full px-4 py-1 transition-colors group-aria-[current=page]:bg-aba'
+  const estiloIcone = 'rounded-lg px-4 py-1 transition-colors group-aria-[current=page]:bg-(--t-selo) group-aria-[current=page]:text-(--t-selo-tinta)'
 
   return (
     <div className="min-h-svh md:grid md:grid-cols-[260px_1fr]">
-      <button className="fixed top-3 left-3 z-20 -translate-y-24 rounded-full bg-botao px-5 py-3 font-bold text-botao-tinta focus:translate-y-0" onClick={() => conteudo.current?.focus()}>{t.painel.pular}</button>
-      <aside className="sticky top-0 flex h-svh flex-col p-5 max-md:hidden">
+      <button className="fixed top-3 left-3 z-20 -translate-y-24 rounded-lg bg-botao px-5 py-3 font-bold text-botao-tinta focus:translate-y-0" onClick={() => conteudo.current?.focus()}>{t.painel.pular}</button>
+      <aside className="sticky top-0 flex h-svh flex-col border-r border-linha bg-aba p-5 max-md:hidden">
         <div className="flex items-center justify-between gap-2">
           <Logo className="!gap-2 !text-[1.2rem]" />
           {sino}
@@ -95,19 +97,19 @@ export function MolduraPainel() {
             <NavLink
               key={para}
               to={para}
-              className="flex min-h-12 items-center gap-3 rounded-full px-4 font-semibold transition-colors hover:bg-aba aria-[current=page]:bg-botao aria-[current=page]:text-botao-tinta"
+              className="flex min-h-12 items-center gap-3 rounded-lg px-4 font-semibold transition-colors hover:bg-fundo aria-[current=page]:bg-(--t-selo) aria-[current=page]:text-(--t-selo-tinta)"
             >
               <Icone size={20} /> {nome}
             </NavLink>
           ))}
-          {pronto && usuario.admin && <button className="flex min-h-12 items-center gap-3 rounded-full px-4 font-semibold transition-colors hover:bg-aba" onClick={vaiAoAdmin}><ShieldCheck size={20} /> {t.painel.admin}</button>}
+          {pronto && usuario.admin && <button className="flex min-h-12 items-center gap-3 rounded-lg px-4 font-semibold transition-colors hover:bg-fundo" onClick={vaiAoAdmin}><ShieldCheck size={20} /> {t.painel.admin}</button>}
         </nav>
-        <div className="mt-auto flex items-center gap-1 rounded-full bg-aba p-1.5">
-          <NavLink to="/perfil" className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full pr-3 pl-1 transition-colors hover:bg-fundo aria-[current=page]:bg-fundo" title={t.perfil.titulo}>
+        <div className="mt-auto flex items-center gap-1 rounded-lg bg-fundo p-1.5">
+          <NavLink to="/perfil" className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-lg pr-3 pl-1 transition-colors hover:bg-aba aria-[current=page]:bg-aba" title={t.perfil.titulo}>
             <Foto foto={usuario.foto} className="size-9" />
             <b className="line-clamp-2 min-w-0 text-[15px] leading-tight break-words">{usuario.nome}</b>
           </NavLink>
-          <NavLink to="/configuracoes" className={`${estiloRedondo} aria-[current=page]:bg-fundo`} title={t.painel.configuracoes} aria-label={t.painel.configuracoes}><Settings size={20} /></NavLink>
+          <NavLink to="/configuracoes" className={`${estiloRedondo} hover:!bg-aba aria-[current=page]:bg-aba`} title={t.painel.configuracoes} aria-label={t.painel.configuracoes}><Settings size={20} /></NavLink>
         </div>
       </aside>
 
@@ -130,7 +132,7 @@ export function MolduraPainel() {
         ))}
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-10 flex justify-around border-t border-aba bg-fundo pb-[env(safe-area-inset-bottom)] md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-10 flex justify-around border-t border-linha bg-aba pb-[env(safe-area-inset-bottom)] md:hidden">
         {pronto && itens.slice(0, 4).map(({ para, nome, Icone }) => (
           <NavLink key={para} to={para} className={estiloAba}>
             <span className={estiloIcone}><Icone size={22} /></span>

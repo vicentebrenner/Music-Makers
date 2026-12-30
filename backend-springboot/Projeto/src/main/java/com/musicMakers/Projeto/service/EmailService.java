@@ -41,14 +41,14 @@ public class EmailService {
     // As classes trocam as cores no tema escuro (modelo.html)
     private static final String QUADRO = """
             <tr><td style="padding:0 28px 24px;"><table role="presentation" width="100%%" cellpadding="0" cellspacing="0"><tr>
-              <td class="quadro suave" align="center" style="padding:18px 20px;background-color:#eef0f4;border-radius:20px;font-size:16px;line-height:1.6;color:#5b5e68;">%s</td>
+              <td class="quadro suave" align="center" style="padding:18px 20px;background-color:#f3f4f6;border-radius:10px;font-size:16px;line-height:1.6;color:#575c66;">%s</td>
             </tr></table></td></tr>""";
     private static final String BOTAO = """
-            <td width="%d%%" style="%s"><a class="%s" href="%s" style="display:block;background-color:%s;color:%s;font-size:16px;font-weight:700;line-height:20px;text-align:center;text-decoration:none;padding:15px 12px;border-radius:99px;">%s</a></td>""";
+            <td width="%d%%" style="%s"><a class="%s" href="%s" style="display:block;background-color:%s;color:%s;font-size:16px;font-weight:700;line-height:20px;text-align:center;text-decoration:none;padding:15px 12px;border-radius:10px;">%s</a></td>""";
     private static final String RESERVA = """
-            <tr><td class="suave" align="center" style="padding:0 28px 32px;color:#5b5e68;font-size:13px;line-height:1.55;">%s<br><span style="word-break:break-all;">%s</span><br><br>%s</td></tr>""";
+            <tr><td class="suave" align="center" style="padding:0 28px 32px;color:#575c66;font-size:13px;line-height:1.55;">%s<br><span style="word-break:break-all;">%s</span><br><br>%s</td></tr>""";
     private static final String ESCOLHER = """
-             &nbsp;·&nbsp; <a class="suave" href="%s/configuracoes?emails" style="color:#5b5e68;white-space:nowrap;">%s</a>""";
+             &nbsp;·&nbsp; <a class="suave" href="%s/configuracoes?emails" style="color:#575c66;white-space:nowrap;">%s</a>""";
 
     private final RestClient resend;
     private final JdbcTemplate banco;
@@ -134,7 +134,7 @@ public class EmailService {
     private static String quadro(Map<String, String> dados) {
         return QUADRO.formatted(Stream.of("data", "horario", "local").flatMap(d -> Stream.of(
                 dados.containsKey(d + "Antes") ? "<s>{{" + d + "Antes}}</s>" : "",
-                dados.get(d).isBlank() ? "" : d.equals("data") || dados.containsKey(d + "Antes") ? "<b class=\"forte\" style=\"color:#17181c;\">{{" + d + "}}</b>" : "{{" + d + "}}"))
+                dados.get(d).isBlank() ? "" : d.equals("data") || dados.containsKey(d + "Antes") ? "<b class=\"forte\" style=\"color:#14161a;\">{{" + d + "}}</b>" : "{{" + d + "}}"))
                 .filter(linha -> !linha.isEmpty()).collect(Collectors.joining("<br>")));
     }
 
@@ -142,8 +142,8 @@ public class EmailService {
     private static String botoes(Map<String, String> botoes, String link) {
         var html = new StringBuilder();
         botoes.forEach((fim, nome) -> html.append(html.isEmpty()
-                ? BOTAO.formatted(100 / botoes.size(), "", "botao", link + fim, "#d02832", "#ffffff", nome)
-                : BOTAO.formatted(100 / botoes.size(), "padding-left:8px;", "botao2", link + fim, "#eef0f4", "#17181c", nome)));
+                ? BOTAO.formatted(100 / botoes.size(), "", "botao", link + fim, "#1f4e8c", "#ffffff", nome)
+                : BOTAO.formatted(100 / botoes.size(), "padding-left:8px;", "botao2", link + fim, "#f3f4f6", "#14161a", nome)));
         return html.toString();
     }
 

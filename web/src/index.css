@@ -23,11 +23,13 @@
 
 @theme {
   --font-sans: 'Figtree Variable', 'Reserva', system-ui, sans-serif;
-  --text-capa: clamp(2.875rem, 5.7vw, 5.5rem);
-  --text-titulo: clamp(2.5rem, 6vw, 5.5rem);
-  --text-chamada: clamp(2.875rem, 8vw, 7rem);
+  --text-capa: clamp(2.625rem, 5.2vw, 5rem);
+  --text-titulo: clamp(2.25rem, 5vw, 4.5rem);
+  --text-chamada: clamp(2.625rem, 6.4vw, 5.75rem);
   --text-apoio: clamp(1.0625rem, 1.6vw, 1.375rem);
-  --radius-secao: clamp(2rem, 5vw, 4.5rem);
+  --radius-secao: clamp(1rem, 2vw, 1.5rem);
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
 }
 
 @theme inline {
@@ -35,39 +37,51 @@
   --color-tinta: var(--tinta);
   --color-suave: var(--suave);
   --color-aba: var(--aba);
+  --color-linha: var(--linha);
+  --color-marca: var(--marca);
+  --color-ingresso: #f6f3ec;
+  --color-ingresso-tinta: #14161a;
+  --color-vou: #2fae6c;
+  --color-talvez: #d9b52a;
+  --color-nao-vou: #d8364a;
+  --color-brilho: var(--brilho);
   --color-botao: var(--botao);
   --color-botao-tinta: var(--botao-tinta);
   --color-erro: var(--erro);
   --color-erro-tinta: var(--erro-tinta);
   --color-perigo: #c4202a;
-  --color-ensaio: var(--c1);
   --color-show: var(--show);
   --color-entrada: var(--entrada);
   --color-destaque: var(--destaque);
   --color-destaque-tinta: var(--destaque-tinta);
 }
 
-/* c = categorias do caixa, nesta ordem (testadas para daltonismo). s = fundo, i = texto e f = detalhe de cada bloco da página inicial */
+/* c = categorias do caixa, nesta ordem (testadas para daltonismo). s = fundo, i = texto e f = detalhe de cada bloco da página inicial.
+   destaque é fundo para texto branco. marca é a mesma cor para letra e traço fino. brilho é ela em cima do palco, que é sempre escuro */
 :root {
   color-scheme: light;
-  --fundo: #fff;
-  --tinta: #17181c;
-  --suave: #5b5e68;
-  --aba: #eef0f4;
-  --botao: #17181c;
+  --cor: #1f4e8c;
+  --brilho: #8db9f2;
+  --fundo: #f3f4f6;
+  --tinta: #14161a;
+  --suave: #575c66;
+  --aba: #fff;
+  --linha: #d5d8de;
+  --destaque: var(--cor);
+  --destaque-tinta: #fff;
+  --marca: var(--cor);
+  --botao: var(--cor);
   --botao-tinta: #fff;
   --erro: #ffe3df;
   --erro-tinta: #8c1210;
   --entrada: #11693a;
-  --show: #d02832;
+  --show: var(--marca);
   --c1: #257de0; --c2: #00b894; --c3: #f2a600; --c4: #ee7fac; --c5: #008a17; --c6: #6a4ce2;
-  --destaque: #d02832;
-  --destaque-tinta: #fff;
-  --s1: #eef0f4; --i1: #17181c; --f1: #d02832;
-  --s2: #17181c; --i2: #fff; --f2: #e5404a;
-  --s3: #ffdcdc; --i3: #17181c;
-  --s4: #eef0f4; --i4: #17181c;
-  --t-selo: #ffdcdc; --t-selo-tinta: #7a1620;
+  --s1: var(--aba); --i1: var(--tinta); --f1: var(--cor);
+  --s2: #14161a; --i2: #fff; --f2: var(--brilho);
+  --s3: var(--aba); --i3: var(--tinta);
+  --s4: var(--aba); --i4: var(--tinta);
+  --t-selo: color-mix(in srgb, var(--cor) 13%, #fff); --t-selo-tinta: color-mix(in srgb, var(--cor) 72%, #000);
   --casco: #2b2d33;
   --sombra: 0 30px 50px #0003;
   --vulto-fundo: #dcdfe6; --vulto: #8d93a1;
@@ -75,28 +89,41 @@
 
 [data-tema='escuro'] {
   color-scheme: dark;
-  --fundo: #111113;
-  --tinta: #f4f3f8;
-  --suave: #aeabb8;
-  --aba: #232327;
-  --botao: #7c4dff;
-  --botao-tinta: #fff;
+  --cor: #3a3f49;
+  --brilho: #e6e8ec;
+  --fundo: #0c0d10;
+  --tinta: #f3f4f6;
+  --suave: #a5aab5;
+  --aba: #16181c;
+  --linha: #33373f;
+  --marca: var(--brilho);
+  --botao: #e6e8ec;
+  --botao-tinta: #14161a;
   --erro: #4a161a;
   --erro-tinta: #ffd0d0;
   --entrada: #8fe3b0;
-  --show: #9b7bff;
   --c1: #338ced; --c2: #00a888; --c3: #d28e05; --c4: #e24d8b; --c5: #0aac23; --c6: #9887ef;
-  --destaque: #6936f0;
-  --destaque-tinta: #fff;
-  --s1: #1e1e22; --i1: #f4f3f8; --f1: #7c4dff;
-  --s2: #2f1478; --i2: #fff; --f2: #9b7bff;
-  --s3: #1e1e22; --i3: #f4f3f8;
-  --s4: #e8e6f0; --i4: #17181c;
-  --t-selo: #36207a; --t-selo-tinta: #ddd3ff;
+  --s2: #1e2127;
+  --t-selo: color-mix(in srgb, var(--cor) 45%, #16181c); --t-selo-tinta: color-mix(in srgb, var(--brilho) 60%, #fff);
   --casco: #3b3b42;
   --sombra: 0 30px 60px #0008;
-  --vulto-fundo: #3a3a41; --vulto: #8f8f9b;
+  --vulto-fundo: #30343b; --vulto: #8b919d;
 }
+
+/* Amostra da cor padrão, na escolha */
+[data-cor=''] { --cor: #1f4e8c; }
+[data-tema='escuro'] [data-cor=''] { --cor: #3a3f49; }
+
+/* A cor que a banda escolheu. Os nomes são os de BandaUpdateDTO.CORES */
+[data-cor]:not([data-cor='GRAFITE']) { --botao: var(--cor); --botao-tinta: #fff; }
+[data-cor='VERMELHO'] { --cor: #cf2036; --brilho: #ff7080; }
+[data-cor='VINHO'] { --cor: #8a2338; --brilho: #f293a5; }
+[data-cor='ROSA'] { --cor: #c4246d; --brilho: #ff7db6; }
+[data-cor='ROXO'] { --cor: #6a3fc4; --brilho: #b79bff; }
+[data-cor='AZUL'] { --cor: #1d5fc2; --brilho: #7fb2ff; }
+[data-cor='PETROLEO'] { --cor: #17636f; --brilho: #62c9d8; }
+[data-cor='VERDE'] { --cor: #16744a; --brilho: #4fd08f; }
+[data-cor='GRAFITE'] { --cor: #3a3f49; --brilho: #e6e8ec; }
 
 @layer base {
   html {
@@ -111,9 +138,9 @@
     transition: background-color 0.5s, color 0.5s;
   }
   h1, h2 {
-    font-weight: 850;
-    line-height: 0.98 !important;
-    letter-spacing: -0.04em;
+    font-weight: 780;
+    line-height: 1.05 !important;
+    letter-spacing: -0.028em;
     text-wrap: balance;
   }
   p {
@@ -158,6 +185,10 @@
 
 .caixinha:checked {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+}
+/* Grafite no escuro é um botão claro: o certinho precisa ser escuro */
+[data-tema='escuro']:is(:not([data-cor]), [data-cor='GRAFITE']) .caixinha:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314161a' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
 }
 
 .surge {
@@ -237,4 +268,105 @@
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* Palco: a luz sai de cima, na cor da banda, e o fundo é escuro nos dois temas */
+.cena {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #08090b;
+  color: #fff;
+  --suave: #c6cad2;
+}
+.cena .luz {
+  position: absolute;
+  inset: -5% -10% 0;
+  z-index: -2;
+  transform-origin: 50% -10%;
+  background:
+    conic-gradient(from 158deg at 18% -4%, transparent, color-mix(in srgb, var(--cor) 85%, transparent) 11deg, transparent 22deg),
+    conic-gradient(from 180deg at 48% -6%, transparent, color-mix(in srgb, var(--brilho) 50%, transparent) 12deg, transparent 26deg),
+    conic-gradient(from 172deg at 78% -4%, transparent, color-mix(in srgb, var(--cor) 95%, transparent) 13deg, transparent 28deg),
+    radial-gradient(60% 46% at 74% 96%, color-mix(in srgb, var(--cor) 75%, transparent), transparent);
+  animation: luz 9s ease-in-out infinite alternate;
+}
+@keyframes luz {
+  from { transform: rotate(-2.4deg); }
+  to { transform: rotate(2.4deg); }
+}
+.cena .chao {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: 70%;
+  background: linear-gradient(transparent, #08090bd9 70%);
+}
+.cena .instrumento, .cena .retrato {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+}
+.cena .instrumento {
+  width: 54%;
+  height: 94%;
+  object-fit: contain;
+  filter: grayscale(1) contrast(1.12) brightness(1.18);
+}
+.cena .retrato {
+  width: 48%;
+  height: 100%;
+  object-fit: cover;
+  mask-image: linear-gradient(90deg, transparent, #000 45%);
+}
+@media (width < 48rem) {
+  .cena .instrumento {
+    width: 108%;
+    max-width: none;
+    height: min(60%, 16rem);
+    right: -12%;
+  }
+  .cena .retrato {
+    width: 100%;
+    height: min(56%, 20rem);
+    mask-image: linear-gradient(#000 45%, transparent);
+  }
+}
+
+/* O canal da mesa de som */
+.trilho {
+  position: relative;
+  width: 6px;
+  height: 5.5rem;
+  margin: 1.1rem 0 1.25rem;
+  border-radius: 3px;
+  background: #0b0d0c;
+  box-shadow: inset 0 1px 3px #000, 0 0 0 1px var(--linha);
+}
+.trilho i {
+  position: absolute;
+  left: -13px;
+  width: 32px;
+  height: 17px;
+  margin-bottom: -8px;
+  border-radius: 3px;
+  background: linear-gradient(#f7f8f9, #b9bdc4 45%, #5d626b 46%, #5d626b 54%, #dfe2e6 55%, #aeb3bb);
+  box-shadow: 0 3px 6px #0007;
+  transition: bottom 0.4s cubic-bezier(0.2, 1, 0.3, 1);
+}
+
+.codigo-de-barras {
+  background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 5px, currentColor 5px 6px, transparent 6px 10px, currentColor 10px 13px, transparent 13px 15px);
+}
+
+/* Seções da Privacidade e dos Termos. Onde o navegador não sabe animar a altura, elas só abrem */
+@media (prefers-reduced-motion: no-preference) {
+  .secao { interpolate-size: allow-keywords; }
+  .secao::details-content {
+    height: 0;
+    overflow: clip;
+    transition: height 0.3s, content-visibility 0.3s allow-discrete;
+  }
+  .secao[open]::details-content { height: auto; }
 }

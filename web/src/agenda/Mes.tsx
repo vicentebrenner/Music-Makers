@@ -31,7 +31,7 @@ export function Mes({ mes, dias, hoje, escolhido, eventos, aoEscolher, aoMudar, 
   const [semana, semanaCurta] = (['narrow', 'short'] as const).map((weekday) => new Intl.DateTimeFormat(idioma, { weekday }))
 
   return (
-    <section className={`rounded-[32px] bg-aba p-4 sm:p-5 ${grande ? '' : 'lg:sticky lg:top-10'}`}>
+    <section className={`rounded-xl bg-aba p-4 sm:p-5 ${grande ? '' : 'lg:sticky lg:top-10'}`}>
       <div className="mb-3 flex flex-wrap items-center">
         <h2 className="min-w-min flex-1 pl-2 text-xl first-letter:uppercase max-[359px]:pl-0 max-[359px]:text-base">{nome}</h2>
         <div className="ml-auto flex">
@@ -58,7 +58,7 @@ export function Mes({ mes, dias, hoje, escolhido, eventos, aoEscolher, aoMudar, 
               aria-current={dia === hoje ? 'date' : undefined}
               aria-label={[diaPorExtenso(dia, idioma), feriado, ...doDia.map((e) => nomeDoEvento(e, t))].filter(Boolean).join(', ')}
               title={feriado || undefined}
-              className={`group mx-auto grid aspect-square w-full max-w-12 content-center justify-items-center gap-1 rounded-2xl ${grande ? 'lg:m-0.5 lg:aspect-auto lg:h-24 lg:w-auto lg:max-w-none lg:content-start lg:justify-items-stretch lg:p-2 lg:text-left' : ''} font-semibold transition-colors hover:bg-fundo aria-pressed:bg-botao aria-pressed:text-botao-tinta aria-[current=date]:ring-2 aria-[current=date]:ring-destaque aria-[current=date]:ring-inset ${d.getMonth() === mes.getMonth() ? '' : 'text-suave'}`}
+              className={`group mx-auto grid aspect-square w-full max-w-12 content-center justify-items-center gap-1 rounded-lg ${grande ? 'lg:m-0.5 lg:aspect-auto lg:h-24 lg:w-auto lg:max-w-none lg:content-start lg:justify-items-stretch lg:p-2 lg:text-left' : ''} font-semibold transition-colors hover:bg-fundo aria-pressed:bg-botao aria-pressed:text-botao-tinta aria-[current=date]:ring-2 aria-[current=date]:ring-marca aria-[current=date]:ring-inset ${d.getMonth() === mes.getMonth() ? '' : 'text-suave'}`}
               onClick={() => aoEscolher(dia)}
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => {
@@ -66,7 +66,7 @@ export function Mes({ mes, dias, hoje, escolhido, eventos, aoEscolher, aoMudar, 
                 aoSoltar(Number(e.dataTransfer.getData('text')), dia)
               }}
             >
-              <span className={`leading-none ${feriado ? 'font-[850] text-(--show) group-aria-pressed:text-inherit' : ''}`}>{d.getDate()}</span>
+              <span className={`leading-none ${feriado ? 'font-extrabold text-(--show) group-aria-pressed:text-inherit' : ''}`}>{d.getDate()}</span>
               {grande && (
                 <span className="grid gap-1 max-lg:hidden">
                   {doDia.slice(0, 2).map((e) => <span key={e.id} className={`truncate rounded-lg px-1.5 py-0.5 text-[13px] leading-tight font-bold ${nomes[e.tipo]}`}>{nomeDoEvento(e, t)}</span>)}

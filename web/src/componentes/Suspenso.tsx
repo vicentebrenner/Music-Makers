@@ -38,7 +38,7 @@ export function Suspenso({ ancora, rotulo, aoFechar, altura = ALTURA, semTitulo,
       aria-label={rotulo}
       onClose={(e) => e.target === e.currentTarget && aoFechar()}
       onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
-      className="suspenso m-0 max-w-[calc(100vw-1.5rem)] overflow-y-auto overscroll-contain rounded-3xl bg-fundo text-base font-medium text-tinta shadow-2xl ring-2 ring-aba backdrop:bg-transparent max-md:mt-auto max-md:max-h-[80svh] max-md:w-full max-md:max-w-full max-md:rounded-b-none max-md:backdrop:bg-black/40"
+      className="suspenso m-0 max-w-[calc(100vw-1.5rem)] overflow-y-auto overscroll-contain rounded-xl bg-fundo text-base font-medium text-tinta shadow-2xl ring-2 ring-aba backdrop:bg-transparent max-md:mt-auto max-md:max-h-[80svh] max-md:w-full max-md:max-w-full max-md:rounded-b-none max-md:backdrop:bg-black/40"
     >
       <div className="p-2 max-md:p-4 max-md:pb-[max(1rem,env(safe-area-inset-bottom))]">
         {!semTitulo && <p className="px-3 pt-1 pb-3 text-lg font-bold md:hidden" aria-hidden="true">{rotulo}</p>}

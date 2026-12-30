@@ -50,7 +50,7 @@ type Proporcao = { titulo: string; sobre: string; total: number; linhas: { nome:
 
 function Proporcoes({ titulo, sobre, total, linhas }: Proporcao) {
   return (
-    <section className="min-w-0 rounded-[28px] bg-aba p-5">
+    <section className="min-w-0 rounded-xl bg-aba p-5">
       <h2 className="text-2xl">{titulo}</h2>
       <p className="mt-2 text-[15px] text-wrap text-suave">{sobre}</p>
       <ul className="mt-5 grid gap-5">

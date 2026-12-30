@@ -15,7 +15,7 @@ import { usePreferencias } from '../preferencias/contexto'
 import { corDaCategoria } from './cores'
 import { leValor, mascara, paraCampo } from './dinheiro'
 
-const estiloCategoria = 'flex min-h-11 items-center gap-2 rounded-full bg-aba px-4 font-semibold transition-colors aria-pressed:bg-botao aria-pressed:text-botao-tinta'
+const estiloCategoria = 'flex min-h-11 items-center gap-2 rounded-lg bg-aba px-4 font-semibold transition-colors aria-pressed:bg-botao aria-pressed:text-botao-tinta'
 
 type Props = { bandaId: number; lancamento?: Lancamento; evento?: Lancamento['evento']; aoExcluir?: (lancamento: Lancamento) => void; aoFechar: () => void }
 
@@ -38,8 +38,8 @@ export function FormularioLancamento({ bandaId, lancamento, evento = lancamento?
   const nome = (e: NonNullable<Props['evento']>) => `${nomeDoEvento(e, t)}, ${diaPorExtenso(e.inicio, idioma)}`
 
   return (
-    <Janela titulo={lancamento ? t.agenda.editar : t.caixa.lancar} aoFechar={aoFechar}>
-      <Formulario
+    <Janela larga titulo={lancamento ? t.agenda.editar : t.caixa.lancar} aoFechar={aoFechar}>
+      <Formulario duas
         botao={t.agenda.salvar}
         enviar={async ({ eventoId, arquivo, ...dados }) => {
           const numero = leValor(valor)
@@ -56,16 +56,16 @@ export function FormularioLancamento({ bandaId, lancamento, evento = lancamento?
         }}
       >
         <Escolha rotulo={t.agenda.tipo} atual={tipo} opcoes={[['RECEITA', t.caixa.tipos.RECEITA], ['DESPESA', t.caixa.tipos.DESPESA]]} aoEscolher={setTipo} />
-        <Campo
+        <div className="md:row-span-2"><Campo
           data-foco
           rotulo={`${t.caixa.valor} (R$)`}
           inputMode="numeric"
           autoComplete="off"
           placeholder={paraCampo(0, idioma)}
-          className="!h-20 text-[2.25rem] font-[850] tracking-tight"
+          className="!h-20 text-[2.25rem] font-extrabold tracking-tight"
           value={valor}
           onChange={(e) => setValor(mascara(e.target.value, idioma))}
-        />
+        /></div>
         <Escolha
           rotulo={t.repertorio.situacao}
           atual={status}

@@ -31,7 +31,7 @@ export function Sino({ dados, ...acoes }: Props) {
       >
         <Bell key={naoLidos} size={20} className={naoLidos ? 'toca' : ''} />
         {naoLidos > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 grid h-6 min-w-6 place-items-center rounded-full bg-destaque px-1.5 text-[13px] font-[850] text-destaque-tinta">{naoLidos}</span>
+          <span className="absolute -top-0.5 -right-0.5 grid h-6 min-w-6 place-items-center rounded-full bg-destaque px-1.5 text-[13px] font-extrabold text-destaque-tinta">{naoLidos}</span>
         )}
       </button>
       {aberto && <Suspenso ancora={botao} rotulo={t.avisos.titulo} altura={640} semTitulo aoFechar={fecha}><Avisos avisos={dados?.avisos ?? []} {...acoes} /></Suspenso>}

@@ -13,7 +13,7 @@ export function Atalhos() {
 
   return (
     <>
-      <button ref={botao} className="flex min-h-11 shrink-0 items-center gap-0.5 rounded-full px-2.5 transition-colors hover:bg-aba" aria-haspopup="dialog" aria-expanded={aberto} aria-label={t.idiomaETema} title={t.idiomaETema} onClick={() => setAberto(true)}>
+      <button ref={botao} className="flex min-h-11 shrink-0 items-center gap-0.5 rounded-lg px-2.5 transition-colors hover:bg-aba" aria-haspopup="dialog" aria-expanded={aberto} aria-label={t.idiomaETema} title={t.idiomaETema} onClick={() => setAberto(true)}>
         <Globe size={21} /> <ChevronDown size={15} className="text-suave" />
       </button>
       {aberto && (

@@ -6,7 +6,7 @@ import { BotaoIcone } from './BotaoIcone'
 import { estiloBotao, estiloCampo, estiloLeve } from './estilos'
 import { Janela } from './Janela'
 
-const estiloOpcao = 'min-h-11 rounded-2xl bg-aba font-semibold tabular-nums transition-colors hover:bg-tinta/15 disabled:opacity-30 aria-pressed:bg-botao aria-pressed:text-botao-tinta'
+const estiloOpcao = 'min-h-11 rounded-lg bg-aba font-semibold tabular-nums transition-colors hover:bg-tinta/15 disabled:opacity-30 aria-pressed:bg-botao aria-pressed:text-botao-tinta'
 
 type CampoProps = { rotulo: string; name?: string; valor: string; texto: string; Icone: LucideIcon; aoAbrir: () => void }
 
@@ -80,7 +80,7 @@ function Calendario({ mes, dia, min, aoPassar, aoEscolher }: CalendarioProps) {
               disabled={valor < min}
               aria-pressed={valor === dia}
               aria-label={diaPorExtenso(valor, idioma)}
-              className={`${estiloOpcao} ${valor === hoje ? 'ring-2 ring-destaque ring-inset' : ''} ${d.getMonth() === mes.getMonth() ? '' : 'invisible'}`}
+              className={`${estiloOpcao} ${valor === hoje ? 'ring-2 ring-marca ring-inset' : ''} ${d.getMonth() === mes.getMonth() ? '' : 'invisible'}`}
               onClick={() => aoEscolher(valor)}
             >
               {d.getDate()}

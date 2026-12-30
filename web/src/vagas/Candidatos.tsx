@@ -42,7 +42,7 @@ export function Candidatos({ vaga }: { vaga: Vaga }) {
     <>
       <h2 className="mt-10 mb-5 text-3xl">{t.vagas.candidatos}{Boolean(candidatos?.length) && <span className="text-suave"> {candidatos!.length}</span>}</h2>
       <Erro texto={erro} />
-      {candidatos?.length === 0 && <p className="rounded-[28px] bg-aba p-6 text-suave">{t.vagas.semCandidatos}</p>}
+      {candidatos?.length === 0 && <p className="rounded-xl bg-aba p-6 text-suave">{t.vagas.semCandidatos}</p>}
       <ul className="grid grid-cols-1 gap-3">
         {candidatos?.map((c) => (
           <Musico key={c.id} perfil={c.perfil!} combina={c.combina!} destaque={c.usuarioId === apontado}>
@@ -117,11 +117,11 @@ const mostra = (li: HTMLLIElement | null) => void li?.scrollIntoView({ block: 'c
 function Musico({ perfil, combina, destaque, children }: { perfil: PerfilPublico; combina: DadosCombina; destaque?: boolean; children: ReactNode }) {
   const { idioma } = usePreferencias()
   return (
-    <li ref={destaque ? mostra : undefined} className={`surge flex flex-col rounded-[28px] bg-aba p-5 sm:p-6 ${destaque ? 'ring-3 ring-destaque' : ''}`}>
+    <li ref={destaque ? mostra : undefined} className={`surge flex flex-col rounded-xl bg-aba p-5 sm:p-6 ${destaque ? 'ring-3 ring-marca' : ''}`}>
       <div className="flex items-center gap-4">
         <Foto foto={perfil.foto} />
         <div className="min-w-0 flex-1">
-          <h3 className="text-2xl leading-tight font-[850] tracking-tight break-words">
+          <h3 className="text-2xl leading-tight font-extrabold tracking-tight break-words">
             {perfil.username ? <Link className="underline" to={`/m/${perfil.username}`}>{perfil.nome}</Link> : perfil.nome}
           </h3>
           <p className="mt-1 text-wrap text-suave">

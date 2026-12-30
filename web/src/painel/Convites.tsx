@@ -23,13 +23,13 @@ export function Convites() {
   return (
     <>
       {dados?.map(({ id, banda, usuarioGestor }) => (
-        <section key={id} className="surge mb-3 flex flex-wrap items-center gap-4 rounded-[32px] bg-destaque p-6 text-destaque-tinta">
+        <section key={id} className="surge mb-3 flex flex-wrap items-center gap-4 rounded-xl bg-destaque p-6 text-destaque-tinta">
           <div className="min-w-52 flex-1">
             <h2 className="text-2xl">{banda.nome}</h2>
             <p className="mt-1">{usuarioGestor.nome} {t.painel.convidou}</p>
           </div>
           <button className={`${estiloLeve} min-h-12 bg-black/20`} onClick={() => setRecusando(id)}>{t.painel.recusar}</button>
-          <button className={`${estiloBotao} !bg-white !text-destaque`} onClick={() => tenta(responde(id, 'aceitar'))}>{t.painel.aceitar}</button>
+          <button className={`${estiloBotao} !bg-white !text-[#14161a]`} onClick={() => tenta(responde(id, 'aceitar'))}>{t.painel.aceitar}</button>
           <div className="-mt-2 -mb-3 basis-full"><Bloquear origem="CONVITE" alvo={id} nome={banda.nome} className={`${estiloDiscreto} !px-0 !text-destaque-tinta`} depois={() => void atualiza()} /></div>
         </section>
       ))}

@@ -11,7 +11,7 @@ export function Dias({ titulo, explica, dias }: Props) {
   const { dia, valor } = dias[escolhido ?? dias.length - 1]
   const maior = Math.max(...dias.map((d) => d.valor))
   return (
-    <section className="min-w-0 rounded-[28px] bg-aba p-5">
+    <section className="min-w-0 rounded-xl bg-aba p-5">
       <h2 className="text-2xl">{titulo}</h2>
       <p className="mt-1 text-suave"><b className="text-tinta">{numero(valor)}</b> {escolhido === undefined ? 'hoje' : `em ${curto(dia)}`}</p>
       <p className="mt-1 text-[15px] text-wrap text-suave">{explica}</p>

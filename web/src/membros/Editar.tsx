@@ -42,7 +42,7 @@ export function Editar({ membro, aoFechar }: { membro: Integrante; aoFechar: () 
       >
         <Campo rotulo={t.membros.funcao} dica={t.membros.dicaFuncao} name="funcao" required={false} maxLength={100} defaultValue={membro.funcao ?? ''} />
         {mudaCargo && (
-          <div className="rounded-3xl bg-aba px-4 py-2">
+          <div className="rounded-xl bg-aba px-4 py-2">
             <Liga rotulo={t.membros.ehGestor} ligado={gestor} aoMudar={setGestor} />
             <p className="mb-2 text-[15px] text-wrap text-suave">{t.membros.gestorTexto}</p>
             {gestor && (souDono || !membro.gestor) && (

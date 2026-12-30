@@ -13,7 +13,7 @@ import { Opcoes } from './Opcoes'
 import { Janela } from './Janela'
 import { Player } from './Player'
 
-const estilo = 'flex min-h-11 max-w-full items-center gap-2 rounded-full px-4 text-[15px] font-semibold'
+const estilo = 'flex min-h-11 max-w-full items-center gap-2 rounded-lg px-4 text-[15px] font-semibold'
 
 // Cada um lê de um jeito: cifra para o violão, partitura para a gaita, letra para quem canta
 function TipoArquivo() {
@@ -37,7 +37,7 @@ export function CampoArquivo({ comprovante, aoEscolher, ...props }: Omit<Compone
         name="arquivo"
         type="file"
         accept={`application/pdf,image/jpeg,image/png,image/webp${comprovante ? '' : ',audio/mpeg,audio/mp4,audio/x-m4a,.mp3,.m4a'}`}
-        className="content-center file:mr-3 file:rounded-full file:bg-fundo file:px-3 file:py-1.5 file:font-bold"
+        className="content-center file:mr-3 file:rounded-lg file:bg-fundo file:px-3 file:py-1.5 file:font-bold"
         onChange={(e) => {
           setArquivo(e.target.files?.[0])
           aoEscolher?.(Boolean(e.target.files?.length))
@@ -106,10 +106,10 @@ export function Anexos({ arquivos, dono, alvo, comprovante, inteiro }: { arquivo
   const nome = quantos === 0 ? (comprovante ? t.arquivos.comprovante : t.arquivos.anexarCurto) : quantos === 1 ? t.arquivos.um : `${quantos} ${t.arquivos.varios}`
   return (
     <>
-      <button type="button" className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[15px] font-bold transition-colors hover:bg-fundo" aria-label={`${nome}: ${alvo}`} onClick={() => setAberto(true)}><Paperclip size={17} /> <span className={inteiro ? '' : 'max-md:sr-only'}>{nome}</span>{!inteiro && quantos > 0 && <span className="md:hidden" aria-hidden="true">{quantos}</span>}</button>
+      <button type="button" className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-[15px] font-bold transition-colors hover:bg-fundo" aria-label={`${nome}: ${alvo}`} onClick={() => setAberto(true)}><Paperclip size={17} /> <span className={inteiro ? '' : 'max-md:sr-only'}>{nome}</span>{!inteiro && quantos > 0 && <span className="md:hidden" aria-hidden="true">{quantos}</span>}</button>
       {aberto && (
         <Janela titulo={alvo} aoFechar={() => setAberto(false)}>
-          {quantos > 0 && <div className="mb-6 rounded-3xl bg-aba p-3"><Arquivos arquivos={arquivos} dono={dono} comprovante={comprovante} /></div>}
+          {quantos > 0 && <div className="mb-6 rounded-xl bg-aba p-3"><Arquivos arquivos={arquivos} dono={dono} comprovante={comprovante} /></div>}
           <Formulario
             key={envios}
             botao={t.arquivos.enviar}

@@ -31,7 +31,7 @@ export function Registros() {
       {falhou && <Falha tentar={() => void recarrega()} />}
       {!dados && !falhou && <Carregando className="" />}
       {dados && (
-        <ul className="rounded-[28px] bg-aba px-4 sm:px-5">
+        <ul className="rounded-xl bg-aba px-4 sm:px-5">
           {dados.map(({ id, email, acao, alvo, criadoEm }) => {
             const { texto, Icone } = ACOES[acao]
             return (

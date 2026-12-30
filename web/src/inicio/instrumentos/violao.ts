@@ -6,8 +6,8 @@ import { tocaCorda } from './som'
 import { madeira } from './texturas'
 
 const CORES = {
-  claro: { tampo: '#f3c684', lado: '#8e3f1d', roseta: '#c81f2a' },
-  escuro: { tampo: '#d8964f', lado: '#5a2413', roseta: '#7c4dff' },
+  claro: { tampo: '#f3c684', lado: '#8e3f1d', roseta: '#1f4e8c' },
+  escuro: { tampo: '#d8964f', lado: '#5a2413', roseta: '#3a3f49' },
 }
 const BOCA = -0.82
 const CAVALETE = -1.8

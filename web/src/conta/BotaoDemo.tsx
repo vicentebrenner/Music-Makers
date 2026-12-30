@@ -33,9 +33,9 @@ export function AvisoDemo() {
   const vai = useNavigate()
   if (!usuario?.demonstracao) return null
   return (
-    <div role="status" className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-3xl bg-botao p-4 text-[15px] font-semibold text-botao-tinta">
+    <div role="status" className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-(--t-selo) p-4 text-[15px] font-semibold text-(--t-selo-tinta)">
       <span className="min-w-0 flex-1">{t.demo.aviso}</span>
-      <button className="min-h-11 rounded-full bg-fundo px-5 font-bold text-tinta" onClick={() => void sai().then(() => vai('/cadastro'))}>{t.criarConta}</button>
+      <button className="min-h-11 rounded-lg bg-fundo px-5 font-bold text-tinta" onClick={() => void sai().then(() => vai('/cadastro'))}>{t.criarConta}</button>
     </div>
   )
 }

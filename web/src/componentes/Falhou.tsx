@@ -20,7 +20,7 @@ export function Falhou() {
   }, [t])
   return (
     <div role="alert" className="pointer-events-none fixed inset-x-4 bottom-24 z-20 grid justify-items-center md:bottom-8">
-      {texto && <p className="surge max-w-md rounded-3xl bg-erro px-6 py-3 font-bold text-erro-tinta">{texto}</p>}
+      {texto && <p className="surge max-w-md rounded-xl bg-erro px-6 py-3 font-bold text-erro-tinta">{texto}</p>}
     </div>
   )
 }

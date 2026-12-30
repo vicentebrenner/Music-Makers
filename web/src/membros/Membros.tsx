@@ -43,7 +43,7 @@ export function Membros() {
       {!dados && !falhou && <Carregando className="" />}
       <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {dados?.map((m) => (
-          <li key={m.id} ref={m.usuarioId === destaque ? mostra : undefined} className={`surge flex items-center gap-4 rounded-[28px] bg-aba p-5 ${m.usuarioId === destaque ? 'ring-3 ring-destaque' : ''}`}>
+          <li key={m.id} ref={m.usuarioId === destaque ? mostra : undefined} className={`surge flex items-center gap-4 rounded-xl bg-aba p-5 ${m.usuarioId === destaque ? 'ring-3 ring-marca' : ''}`}>
             <Foto foto={m.foto} className="size-12 max-[359px]:hidden" />
             <div className="min-w-0 flex-1">
               <h2 className="text-xl !leading-tight break-words">{m.nome}{m.eu && <span className="text-suave"> ({t.membros.voce})</span>}</h2>
@@ -62,7 +62,7 @@ export function Membros() {
           </li>
         ))}
         {convites?.filter((c) => c.status === 'PENDENTE').map((c) => (
-          <li key={`c${c.id}`} className="surge flex items-center gap-4 rounded-[28px] border-2 border-dashed border-suave/40 p-5">
+          <li key={`c${c.id}`} className="surge flex items-center gap-4 rounded-xl border-2 border-dashed border-suave/40 p-5">
             <div className="min-w-0 flex-1">
               <h2 className="text-xl !leading-tight break-words">{c.usuarioConvidado.nome}</h2>
               <p className="text-suave">{t.membros.esperando}</p>
@@ -122,7 +122,7 @@ function Convidar({ banda, aoFechar }: { banda: Banda; aoFechar: () => void }) {
         }}
       >
         <input type="search" aria-label={t.membros.quem} placeholder={t.membros.quem} className={`${estiloCampo} min-w-0`} value={termo} onChange={(e) => setTermo(e.target.value)} />
-        <button className="grid size-13 shrink-0 place-items-center rounded-2xl bg-botao text-botao-tinta" aria-label={t.membros.buscar}><Search size={20} /></button>
+        <button className="grid size-13 shrink-0 place-items-center rounded-lg bg-botao text-botao-tinta" aria-label={t.membros.buscar}><Search size={20} /></button>
       </form>
       <p className="mt-2 mb-4 text-[15px] text-wrap text-suave">{t.membros.precisaConta}</p>
       <Erro texto={erro} />

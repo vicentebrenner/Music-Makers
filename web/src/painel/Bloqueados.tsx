@@ -23,11 +23,11 @@ export function Bloqueados() {
     <>
       {falhou && <Falha tentar={() => void recarrega()} />}
       {!dados && !falhou && <Carregando quantos={1} className="" />}
-      {dados?.length === 0 && <p className="rounded-3xl bg-aba p-5 text-wrap">{t.bloqueio.ninguem}</p>}
+      {dados?.length === 0 && <p className="rounded-xl bg-aba p-5 text-wrap">{t.bloqueio.ninguem}</p>}
       <ul className="grid grid-cols-1 gap-1">
         {dados?.map(({ id, nome, foto, banda }) => (
           <li key={id} className="flex min-h-14 items-center gap-3">
-            <Foto banda={banda} foto={foto} className="size-11" />
+            <Foto foto={foto} className="size-11" />
             <span className="min-w-0 flex-1"><b className="block truncate">{nome}</b><span className="text-[15px] text-suave">{banda ? t.config.banda : t.conta.tipos.MUSICO}</span></span>
             <button className={`${estiloLeve} bg-aba`} disabled={ocupado} aria-label={`${t.bloqueio.desbloquear} ${nome}`} onClick={() => void desbloqueia(id)}>{t.bloqueio.desbloquear}</button>
           </li>

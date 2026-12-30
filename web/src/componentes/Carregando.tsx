@@ -4,7 +4,7 @@ export function Carregando({ quantos = 4, className = 'lg:grid-cols-2' }: { quan
   const { t } = usePreferencias()
   return (
     <div role="status" aria-label={t.carregando} className={`demora grid gap-3 ${className}`}>
-      {Array.from({ length: quantos }, (_, i) => <i key={i} className="h-32 animate-pulse rounded-[28px] bg-aba" />)}
+      {Array.from({ length: quantos }, (_, i) => <i key={i} className="h-32 animate-pulse rounded-xl bg-aba" />)}
     </div>
   )
 }

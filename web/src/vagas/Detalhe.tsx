@@ -23,12 +23,12 @@ import { prazoDa } from './prazo'
 export function DetalheVaga({ vaga, onde = 'pagina' }: { vaga: Vaga; onde?: 'pagina' | 'painel' | 'janela' }) {
   const { t, idioma } = usePreferencias()
   const { banda } = vaga
-  const daBanda = <><Foto banda foto={banda.foto} className="size-14" /><b className="min-w-0 text-xl leading-tight tracking-tight break-words">{banda.nome}</b></>
+  const daBanda = <><Foto foto={banda.foto} className="size-14" /><b className="min-w-0 text-xl leading-tight tracking-tight break-words">{banda.nome}</b></>
   const prazo = prazoDa(vaga, idioma)
   const naJanela = onde === 'janela'
 
   return (
-    <article className={naJanela ? '[&_.bg-fundo:not(article_dialog,article_dialog_*)]:bg-aba' : `surge rounded-[32px] bg-aba p-6 ${onde === 'pagina' ? 'sm:p-10' : ''}`}>
+    <article className={naJanela ? '[&_.bg-fundo:not(article_dialog,article_dialog_*)]:bg-aba' : `surge rounded-xl bg-aba p-6 ${onde === 'pagina' ? 'sm:p-10' : ''}`}>
       <div className="mb-6 flex items-center justify-between gap-3">
         {banda.endereco ? <Link className="flex min-w-0 items-center gap-3 hover:underline" to={`/b/${banda.endereco}`}>{daBanda}</Link> : <div className="flex min-w-0 items-center gap-3">{daBanda}</div>}
         {vaga.aberta && onde !== 'painel' && <Compartilhar className={`${estiloPequeno} max-sm:px-3.5 max-sm:[&>span]:sr-only ${naJanela ? 'bg-aba' : 'bg-fundo'}`} titulo={`${vaga.titulo} · ${banda.nome}`} caminho={`/v/${vaga.id}`} />}
@@ -99,7 +99,7 @@ function Candidatar({ vaga }: { vaga: Vaga }) {
           >
             <Texto rotulo={t.vagas.mensagem} placeholder={t.vagas.dicaMensagem} name="mensagem" rows={5} maxLength={1000} />
             <p className="text-[15px] text-wrap text-suave">{t.vagas.oQueVai}</p>
-            <p className="flex items-start gap-3 rounded-3xl bg-aba p-4 text-[15px] text-wrap"><Info size={20} className="mt-0.5 shrink-0" /> {t.vagas.avisoContato}</p>
+            <p className="flex items-start gap-3 rounded-xl bg-aba p-4 text-[15px] text-wrap"><Info size={20} className="mt-0.5 shrink-0" /> {t.vagas.avisoContato}</p>
           </Formulario>
         </Janela>
       )}

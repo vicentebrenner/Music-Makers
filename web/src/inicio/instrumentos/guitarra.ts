@@ -6,8 +6,8 @@ import { tocaGuitarra } from './som'
 import { letreiro, perolado } from './texturas'
 
 const CORES = {
-  claro: { corpo: '#d3121f', escudo: '#f6f3ee' },
-  escuro: { corpo: '#5a24ea', escudo: '#1b1a20' },
+  claro: { corpo: '#1f4e8c', escudo: '#f6f3ee' },
+  escuro: { corpo: '#8b929e', escudo: '#1b1a20' },
 }
 const CAVALETE = -1.86
 const PESTANA = 2.3
@@ -128,7 +128,7 @@ export function criaGuitarra(redesenha: () => void): Instrumento {
       corpo.color.set(cores.corpo)
       escudo.color.set(cores.escudo)
       letra.color.set('#2a1610')
-      preto.color.set(tema === 'claro' ? '#101012' : '#e9e6f2')
+      preto.color.set(tema === 'claro' ? '#101012' : '#e6e8ec')
     },
   }
 }

@@ -6,8 +6,9 @@ import { usePreferencias } from '../preferencias/contexto'
 export function NovaBanda({ titulo, escolhe, aoFechar }: { titulo: string; escolhe: (id: number) => void; aoFechar: () => void }) {
   const { t } = usePreferencias()
   return (
-    <Janela titulo={titulo} aoFechar={aoFechar}>
+    <Janela larga titulo={titulo} aoFechar={aoFechar}>
       <FormularioBanda
+        duas
         botao={t.perfil.comecoGestor.botao}
         aoSalvar={async (id) => {
           await memoria.invalidateQueries()

@@ -153,7 +153,7 @@ public class ConviteService {
     public ConviteAbertoResponse abrirLink(String token) {
         Banda b = bandaDoLink(token);
         boolean jaParticipa = autorizacao.usuarioOpcional().filter(u -> membroRepository.existsByBandaIdAndUsuarioId(b.getId(), u.getId())).isPresent();
-        return new ConviteAbertoResponse(b.getNome(), b.getGeneroMusical(), b.getCidade(), b.getEstado(), b.getFoto(),
+        return new ConviteAbertoResponse(b.getNome(), b.getGeneroMusical(), b.getCidade(), b.getEstado(), b.getFoto(), b.getCor(),
                 b.getConviteDe() == null ? null : b.getConviteDe().getNome(), b.getConviteExpira(), jaParticipa);
     }
 

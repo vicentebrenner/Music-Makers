@@ -6,7 +6,7 @@ import { BotaoLink } from './Botao'
 import { Logo } from './Logo'
 
 const ano = new Date().getFullYear()
-const estiloTopo = 'inline-flex min-h-11 items-center rounded-full px-4 font-semibold transition-colors hover:bg-aba max-sm:px-3 max-[359px]:px-2'
+const estiloTopo = 'inline-flex min-h-11 items-center rounded-lg px-4 font-semibold transition-colors hover:bg-aba max-sm:px-3 max-[359px]:px-2'
 
 export function Topo() {
   const { t } = usePreferencias()
@@ -37,8 +37,8 @@ export function Chamada() {
   return (
     <section className="m-3 rounded-secao bg-destaque px-5 py-[clamp(70px,11vw,160px)] text-center text-destaque-tinta transition-colors duration-500">
       <div className="rola">
-        <h2 className="mx-auto mb-8 max-w-[11ch] text-chamada">{volta ? t.inicio.chamadaVolta : t.inicio.chamada}</h2>
-        <BotaoLink className="!bg-white !text-destaque" to={volta ? '/entrar' : '/cadastro'}>{volta ? t.entrar : t.criarConta}</BotaoLink>
+        <h2 className="mx-auto mb-8 max-w-[13ch] text-chamada">{volta ? t.inicio.chamadaVolta : t.inicio.chamada}</h2>
+        <BotaoLink className="!bg-white !text-[#14161a]" to={volta ? '/entrar' : '/cadastro'}>{volta ? t.entrar : t.criarConta}</BotaoLink>
       </div>
     </section>
   )

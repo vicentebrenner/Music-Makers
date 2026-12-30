@@ -6,7 +6,7 @@ export type Usuario = Omit<Esquemas['StatusResponse'], 'idioma' | 'foto'> & {
   foto: string | null
   idioma: 'pt-BR' | 'en' | null
 }
-export type Banda = Omit<Esquemas['BandaResumo'], 'foto'> & { foto?: string | null }
+export type Banda = Omit<Esquemas['BandaResumo'], 'foto' | 'cor'> & { foto?: string | null; cor?: string | null }
 export type Convite = Esquemas['ConviteResponse']
 export type PerfilMusico = Partial<Esquemas['PerfilCompletoResponseDTO']>
 // Cada parte só vem para quem tem acesso a ela
@@ -73,7 +73,7 @@ export type Vaga = Pick<Esquemas['VagaResponse'], 'id' | 'titulo' | 'instrumento
   nivel: string | null
   dataLimite: string | null
   status: StatusVaga
-  banda: { id: number; nome: string; generoMusical: string | null; endereco: string | null; foto: string | null }
+  banda: { id: number; nome: string; generoMusical: string | null; endereco: string | null; cor: string | null; foto: string | null }
   combina: Combina | null
   candidatura: { id: number; status: StatusCandidatura } | null
   pendentes: number | null
@@ -103,6 +103,7 @@ export type Candidatura = {
 }
 export type BandaPublica = Pick<Esquemas['BandaPublicaResponse'], 'nome' | 'publica' | 'videos' | 'vagas'> & Local & {
   foto: string | null
+  cor: string | null
   generoMusical: string | null
   descricao: string | null
   contato: string | null

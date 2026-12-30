@@ -31,7 +31,7 @@ function Campos({ bandaId, aoSalvar, dados }: Props & { dados: PaginaDaBanda }) 
           aoSalvar()
         }}
       >
-        <div className="rounded-3xl bg-aba px-4 py-2">
+        <div className="rounded-xl bg-aba px-4 py-2">
           <Liga rotulo={t.publico.pagina} name="publica" ligado={publica} aoMudar={setPublica} />
           <p className="mb-2 text-[15px] text-wrap text-suave">{t.pagina.quemVe}</p>
         </div>

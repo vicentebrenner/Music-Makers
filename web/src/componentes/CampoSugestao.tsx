@@ -11,11 +11,15 @@ type Props<T> = Omit<ComponentProps<typeof Campo>, 'value' | 'onChange'> & {
   aoEscolher: (opcao: T) => void
 }
 
+// A lista cheia, com seis opções
+const ALTURA = 290
+
 export function CampoSugestao<T>({ opcoes, mostra, aoDigitar, aoEscolher, onBlur, ...props }: Props<T>) {
   const { t } = usePreferencias()
   const id = useId()
   const [aberta, setAberta] = useState(false)
   const [marcada, setMarcada] = useState(0)
+  const [sobe, setSobe] = useState(false)
   const visiveis = aberta ? opcoes : []
   const atual = Math.min(marcada, visiveis.length - 1)
 
@@ -39,6 +43,10 @@ export function CampoSugestao<T>({ opcoes, mostra, aoDigitar, aoEscolher, onBlur
           onBlur?.(e)
         }}
         onChange={(e) => {
+          // Sem espaço embaixo, a lista abre para cima, como a do Estado
+          const campo = e.target.getBoundingClientRect()
+          const fim = Math.min(innerHeight, e.target.closest('dialog')?.getBoundingClientRect().bottom ?? Infinity)
+          setSobe(fim - campo.bottom < ALTURA && campo.top > ALTURA)
           aoDigitar(e.target.value)
           setMarcada(0)
           setAberta(true)
@@ -53,7 +61,7 @@ export function CampoSugestao<T>({ opcoes, mostra, aoDigitar, aoEscolher, onBlur
           e.preventDefault()
         }}
       />
-      <ul id={`${id}-lista`} role="listbox" aria-label={t.perfil.sugestoes} hidden={visiveis.length === 0} className="absolute inset-x-0 top-[5.25rem] z-20 mt-1 rounded-2xl border-2 border-aba bg-fundo p-1 text-tinta shadow-xl">
+      <ul id={`${id}-lista`} role="listbox" aria-label={t.perfil.sugestoes} hidden={visiveis.length === 0} className={`absolute inset-x-0 z-20 rounded-lg border border-linha bg-fundo p-1 text-tinta shadow-xl ${sobe ? 'bottom-[3.5rem]' : 'top-[5.5rem]'}`}>
         {visiveis.map((opcao, i) => {
           const [texto, detalhe] = mostra(opcao)
           return (

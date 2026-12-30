@@ -93,7 +93,7 @@ export function Letra({ texto, duracao, topo, children }: { texto: string; durac
         {children}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <button className="inline-flex min-h-12 items-center gap-2 rounded-full bg-destaque px-3.5 font-bold text-destaque-tinta sm:px-4" aria-label={rolando ? t.palco.parar : t.palco.rolar} onClick={rola}>
+        <button className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-destaque px-3.5 font-bold text-destaque-tinta sm:px-4" aria-label={rolando ? t.palco.parar : t.palco.rolar} onClick={rola}>
           {rolando ? <Pause size={20} /> : <Play size={20} />} <span className="max-sm:hidden">{rolando ? t.palco.parar : t.palco.rolar}</span>
         </button>
         {ajuste(t.palco.devagar, t.palco.rapido, `${VELOCIDADES[velocidade].toLocaleString(idioma)}x`, velocidade, VELOCIDADES.length - 1, setVelocidade)}

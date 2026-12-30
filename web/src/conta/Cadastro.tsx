@@ -1,4 +1,3 @@
-import { Guitar, UsersRound } from 'lucide-react'
 import { useState } from 'react'
 import { api, ErroApi, type TipoConta } from '../api/cliente'
 import { Campo, Formulario } from '../componentes/Formulario'
@@ -7,43 +6,49 @@ import { MarcaTermos } from '../termos/Aceite'
 import { BotaoGoogle } from './BotaoGoogle'
 import { ConfiraEmail } from './ConfiraEmail'
 import { OutraPagina, PaginaConta } from './PaginaConta'
+import { QuemE } from './QuemE'
+import { usePassos } from './usePassos'
 
 export function Cadastro() {
   const { t, idioma } = usePreferencias()
   const [tipo, setTipo] = useState<TipoConta>()
+  const [email, setEmail] = useState('')
   const [enviadoPara, setEnviadoPara] = useState('')
+  const passos = usePassos(4)
+  const { atual, parte } = passos
 
   if (enviadoPara) return <ConfiraEmail acabouDeIr email={enviadoPara} titulo={t.conta.confiraEmail} texto={t.conta.enviamosPara} caminho="/conta/verificacao/reenviar" />
 
+  const canto = <OutraPagina pergunta={t.conta.jaTemConta} para="/entrar" nome={t.entrar} />
+  if (atual === 0 || !tipo) {
+    return (
+      <PaginaConta aberta titulo={t.conta.comoUsar} texto={t.inicio.chamada} passos={passos} canto={canto}>
+        <QuemE atual={tipo} aoEscolher={(novo) => { setTipo(novo); passos.segue() }} />
+      </PaginaConta>
+    )
+  }
   return (
-    <PaginaConta titulo={t.conta.cadastroTitulo} passo={1} canto={<OutraPagina pergunta={t.conta.jaTemConta} para="/entrar" nome={t.entrar} />}>
-      <BotaoGoogle antes />
+    <PaginaConta titulo={t.conta.cadastroPerguntas[atual - 1]} texto={atual === 1 && t.conta.promessas[tipo]} passos={passos} canto={canto}>
+      {atual === 1 && <BotaoGoogle antes />}
       <Formulario
-        botao={t.criarConta}
-        enviar={async ({ nome, email, senha, confirma }) => {
+        botao={atual < 3 ? t.termos.continuar : t.criarConta}
+        enviar={async ({ nome, senha, confirma }) => {
+          if (atual < 3) return passos.segue()
           if (senha !== confirma) throw new ErroApi(0, t.conta.senhasDiferentes)
           await api('POST', '/conta', { nome, email, senha, tipoUsuario: tipo, idioma, aceitaTermos: true })
           setEnviadoPara(email)
         }}
       >
-        <fieldset className="grid grid-cols-2 gap-3">
-          <legend className="mb-1.5 font-semibold">{t.conta.voceE}</legend>
-          {([['GESTOR', UsersRound], ['MUSICO', Guitar]] as const).map(([opcao, Icone]) => (
-            <label
-              key={opcao}
-              className="grid cursor-pointer justify-items-center gap-2 rounded-2xl border-2 border-transparent bg-aba p-3.5 text-center font-bold transition-colors group-data-tentou/form:has-invalid:border-erro-tinta has-checked:bg-botao has-checked:text-botao-tinta has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-[#3f8cff]"
-            >
-              <input className="sr-only" required type="radio" name="tipo" checked={tipo === opcao} onChange={() => setTipo(opcao)} />
-              <Icone size={26} />
-              {t.conta.tipos[opcao]}
-            </label>
-          ))}
-        </fieldset>
-        <Campo rotulo={t.conta.nome} name="nome" autoComplete="name" maxLength={255} />
-        <Campo rotulo={t.conta.email} name="email" type="email" autoComplete="email" />
-        <Campo rotulo={t.conta.senha} dica={t.conta.dicaSenha} name="senha" type="password" autoComplete="new-password" minLength={8} maxLength={72} />
-        <Campo rotulo={t.conta.repitaSenha} name="confirma" type="password" autoComplete="new-password" maxLength={72} />
-        <MarcaTermos />
+        {/* No passo da senha, o gerenciador de senhas ainda acha o e-mail na página */}
+        <div {...parte(1)}><Campo rotulo={t.conta.email} name="email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
+        <div {...parte(2)}><Campo rotulo={t.conta.nome} name="nome" autoComplete="name" maxLength={255} /></div>
+        <div {...parte(3)} className="grid gap-4">
+          <div className="grid gap-4 sm:grid-cols-2 sm:gap-3">
+            <Campo rotulo={t.conta.senha} dica={t.conta.dicaSenha} name="senha" type="password" autoComplete="new-password" minLength={8} maxLength={72} />
+            <Campo rotulo={t.conta.repitaSenha} name="confirma" type="password" autoComplete="new-password" maxLength={72} />
+          </div>
+          <MarcaTermos />
+        </div>
       </Formulario>
     </PaginaConta>
   )

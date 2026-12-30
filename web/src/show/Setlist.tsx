@@ -62,7 +62,7 @@ export function Setlist({ eventoId, bandaId, eHoje, inicio, nome }: { eventoId: 
   }
 
   return (
-    <section className="min-w-0 rounded-[32px] bg-aba p-4 sm:p-6">
+    <section className="min-w-0 rounded-xl bg-aba p-4 sm:p-6">
       <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
         <h2 className="mr-auto text-3xl">{t.show.setlist}</h2>
         {musicas.length > 0 && <Etiqueta Icone={ListMusic}>{musicas.length} {musicas.length === 1 ? t.show.musica : t.show.musicas}</Etiqueta>}
@@ -78,7 +78,7 @@ export function Setlist({ eventoId, bandaId, eHoje, inicio, nome }: { eventoId: 
       </div>
       <Erro texto={erro} />
       {tirada && !erro && (
-        <div role="status" className="mb-3 flex items-center gap-3 rounded-3xl bg-fundo py-2 pr-2 pl-5">
+        <div role="status" className="mb-3 flex items-center gap-3 rounded-xl bg-fundo py-2 pr-2 pl-5">
           <span className="min-w-0 flex-1 break-words">{tirada.texto}</span>
           <button className={`${estiloLeve} bg-aba`} onClick={() => muda(tirada.antes)}>{t.show.desfazer}</button>
         </div>
@@ -87,7 +87,7 @@ export function Setlist({ eventoId, bandaId, eHoje, inicio, nome }: { eventoId: 
       <Ordenavel itens={musicas} aoOrdenar={podeEditar ? muda : undefined} rotulo={(m) => `${t.show.mover} ${m.nome}`}>
         {(m, i) => (
           <>
-            <span className="w-7 shrink-0 text-center font-[850] text-suave tabular-nums">{i + 1}</span>
+            <span className="w-7 shrink-0 text-center font-extrabold text-suave tabular-nums">{i + 1}</span>
             <button className="grid h-full min-w-0 flex-1 grid-cols-1 content-center px-2 text-left" onClick={() => setAberta(m)}>
               <b className="line-clamp-2 leading-tight break-words">{m.nome}</b>
               <span className="truncate text-[15px] text-suave max-[359px]:text-xs">{detalhes(m) || m.origem}</span>
@@ -123,7 +123,7 @@ export function Setlist({ eventoId, bandaId, eHoje, inicio, nome }: { eventoId: 
               </a>
             )}
             {aberta.arquivos ? (
-              aberta.arquivos.length > 0 ? <div className="rounded-3xl bg-aba p-3"><Arquivos arquivos={aberta.arquivos} /></div> : <p className="text-suave">{t.show.semArquivo}</p>
+              aberta.arquivos.length > 0 ? <div className="rounded-xl bg-aba p-3"><Arquivos arquivos={aberta.arquivos} /></div> : <p className="text-suave">{t.show.semArquivo}</p>
             ) : (
               <p className="text-suave">{t.show.pecaAcesso}</p>
             )}

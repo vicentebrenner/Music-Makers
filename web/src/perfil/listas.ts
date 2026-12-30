@@ -9,7 +9,7 @@ export const instrumentos: Record<string, string> = {
   Baixo: 'Bass',
   Bateria: 'Drums',
   Teclado: 'Keyboard',
-  'Gaita (acordeon)': 'Accordion',
+  Acordeon: 'Accordion',
   Cavaquinho: 'Cavaquinho',
   'Backing Vocal': 'Backing vocals',
   Piano: 'Piano',

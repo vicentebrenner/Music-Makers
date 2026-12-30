@@ -48,8 +48,8 @@ export function Banda() {
   return (
     <>
       <Titulo texto={t.config.banda} />
-      <section className={`${gestor ? 'mb-3' : 'mb-10'} flex flex-wrap items-center gap-x-6 gap-y-5 rounded-[32px] bg-aba p-5 sm:p-6`}>
-        {gestor ? <TrocarFoto banda foto={banda.foto} caminho={`/fotos/banda/${banda.id}`} aoMudar={salvou} className="size-24 sm:size-32" /> : <Foto banda foto={banda.foto} className="size-24 sm:size-32" />}
+      <section className={`${gestor ? 'mb-3' : 'mb-10'} flex flex-wrap items-center gap-x-6 gap-y-5 rounded-xl bg-aba p-5 sm:p-6`}>
+        {gestor ? <TrocarFoto banda foto={banda.foto} caminho={`/fotos/banda/${banda.id}`} aoMudar={salvou} className="size-24 sm:size-32" /> : <Foto foto={banda.foto} className="size-24 sm:size-32" />}
         <h2 className="min-w-0 flex-1 basis-40 text-[clamp(1.75rem,4vw,3rem)] break-words">{banda.nome}</h2>
         <div className="basis-full">
           <Informacoes className="lg:grid-cols-3" itens={[[Music2, t.perfil.estilo, banda.generoMusical], [MapPin, t.perfil.cidade, lugar(banda)], [Phone, t.historico.campos.contato, banda.contato]]} />
@@ -69,8 +69,8 @@ export function Banda() {
       </div>
 
       {janela === 'dados' && (
-        <Janela titulo={t.membros.dados} aoFechar={fecha}>
-          <FormularioBanda banda={banda} botao={t.config.salvar} aoSalvar={salvou} />
+        <Janela larga titulo={t.membros.dados} aoFechar={fecha}>
+          <FormularioBanda duas banda={banda} botao={t.config.salvar} aoSalvar={salvou} />
         </Janela>
       )}
       {janela === 'pagina' && (

@@ -32,7 +32,7 @@ export function PaginaMusico() {
       {p && (
         <>
           <title>{`${p.nome} | Music Makers`}</title>
-          <Capa nome={p.nome} foto={p.foto} linha={toca.join(', ')} canto={p.publico && <Compartilhar className={estiloNaCapa} titulo={p.nome} caminho={pagina} />}>
+          <Capa nome={p.nome} foto={p.foto} estilo={p.estilos} linha={toca.join(', ')} canto={p.publico && <Compartilhar className={estiloNaCapa} titulo={p.nome} caminho={pagina} />}>
             {p.whatsapp && <a className={estiloChamar} href={linkDoWhatsApp(p.whatsapp)} target="_blank" rel="noreferrer"><MessageCircle size={20} /> {t.publico.contato}</a>}
             {p.email && <a className={p.whatsapp ? estiloNaCapa : estiloChamar} href={`mailto:${p.email}`}><Mail size={20} /> {p.whatsapp ? t.publico.mandarEmail : t.publico.contato}</a>}
             {p.temContato && usuario === null && <Link className={estiloChamar} to="/entrar" onClick={() => guardaVolta(pagina)}><MessageCircle size={20} /> {t.publico.contato}</Link>}
@@ -44,8 +44,8 @@ export function PaginaMusico() {
                 <ul className="grid grid-cols-1 gap-2">
                   {p.bandas.map((b) => (
                     <li key={b.endereco}>
-                      <Link className="flex items-center gap-4 rounded-3xl bg-white/10 p-3 transition-colors hover:bg-white/20" to={`/b/${b.endereco}`}>
-                        <Foto banda foto={b.foto} className="size-16" />
+                      <Link className="flex items-center gap-4 rounded-xl bg-white/10 p-3 transition-colors hover:bg-white/20" to={`/b/${b.endereco}`}>
+                        <Foto foto={b.foto} className="size-16" />
                         <span className="min-w-0">
                           <b className="block text-xl tracking-tight break-words">{b.nome}</b>
                           {b.funcao && <span className="block break-words opacity-80">{b.funcao}</span>}
@@ -60,7 +60,7 @@ export function PaginaMusico() {
               <Bloco titulo={t.publico.informacoes} cor={1}>
                 <Informacoes
                   itens={[
-                    [Music4, t.publico.instrumentos, toca.length > 0 && <span className="mt-1 flex flex-wrap gap-1.5">{toca.map((i) => <span key={i} className="rounded-full bg-fundo px-3 py-1 text-[15px] text-tinta">{i}</span>)}</span>],
+                    [Music4, t.publico.instrumentos, toca.length > 0 && <span className="mt-1 flex flex-wrap gap-1.5">{toca.map((i) => <span key={i} className="rounded-lg bg-fundo px-3 py-1 text-[15px] text-tinta">{i}</span>)}</span>],
                     [Gauge, t.perfil.nivel, p.nivel && noIdioma(p.nivel, niveis, idioma)],
                     [Music2, t.perfil.estilo, p.estilos],
                     [MapPin, t.perfil.cidade, lugar(p)],

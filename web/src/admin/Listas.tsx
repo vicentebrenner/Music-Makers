@@ -47,7 +47,7 @@ const data = (dia: string) => diaDe(dia).split('-').reverse().join('/')
 const dataDe = (instante: string) => data(agora(instante))
 const conta = (n: number, um: string, varios: string) => `${numero(n)} ${n === 1 ? um : varios}`
 
-const selo = 'mt-2 mr-2 inline-block rounded-full bg-erro px-3 py-0.5 text-[15px] font-semibold text-erro-tinta'
+const selo = 'mt-2 mr-2 inline-block rounded-lg bg-erro px-3 py-0.5 text-[15px] font-semibold text-erro-tinta'
 
 const COLUNAS = ['Nome', 'E-mail', 'Tipo', 'Bandas', 'Cadastro', 'Último acesso', 'E-mail confirmado', 'Suspensa']
 

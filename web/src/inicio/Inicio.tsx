@@ -91,11 +91,11 @@ function ParaQuem() {
   return (
     <section id="quem" className="mx-auto max-w-[1340px] px-[max(5vw,16px)] py-[clamp(60px,9vw,130px)]">
       <h2 className="rola max-w-[16ch] text-titulo">{t.inicio.quem}</h2>
-      <div className="my-8 inline-flex rounded-full bg-aba p-1.5">
+      <div className="my-8 inline-flex rounded-lg bg-aba p-1.5">
         {(['gestor', 'musico'] as const).map((opcao) => (
           <button
             key={opcao}
-            className="min-h-12 rounded-full px-5 font-bold transition-colors aria-pressed:bg-botao aria-pressed:text-botao-tinta"
+            className="min-h-12 rounded-lg px-5 font-bold transition-colors aria-pressed:bg-botao aria-pressed:text-botao-tinta"
             aria-pressed={perfil === opcao}
             onClick={() => setPerfil(opcao)}
           >
@@ -111,8 +111,8 @@ function ParaQuem() {
             style={{ '--n': i } as CSSProperties}
           >
             {/* Só o desenho muda de forma: a área do mouse fica fixa, senão ele "sairia" pela borda */}
-            <div className="flex min-h-48 flex-col rounded-[28px] p-5 transition-[border-radius] duration-400 group-hover:rounded-tl-[80px] group-hover:rounded-br-[80px] md:min-h-56 md:rounded-[36px] md:p-6" style={cores(i + 1)}>
-              <span className="mb-auto text-5xl leading-none font-[850] tracking-tighter opacity-40 md:text-6xl">{i + 1}</span>
+            <div className="flex min-h-48 flex-col rounded-xl p-5 transition-[border-radius] duration-400 group-hover:rounded-tl-[80px] group-hover:rounded-br-[80px] md:min-h-56 md:rounded-xl md:p-6" style={cores(i + 1)}>
+              <span className="mb-auto text-5xl leading-none font-extrabold tracking-tighter opacity-40 md:text-6xl">{i + 1}</span>
               <b className="mt-6 mb-2 text-xl leading-tight tracking-tight md:text-2xl">{titulo}</b>
               {texto}
             </div>

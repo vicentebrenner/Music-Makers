@@ -13,14 +13,16 @@ export function Entrar() {
   const { t } = usePreferencias()
   const { entra } = useSessao()
   const [semConfirmar, setSemConfirmar] = useState('')
+  const [email, setEmail] = useState('')
 
   if (semConfirmar) return <ConfiraEmail email={semConfirmar} titulo={t.conta.faltaConfirmar} texto={t.conta.linkNoCadastro} caminho="/conta/verificacao/reenviar" />
 
   return (
     <PaginaConta titulo={t.conta.entrarTitulo} texto={sessaoCaiu() && t.conta.sessaoCaiu} canto={<OutraPagina pergunta={t.conta.semConta} para="/cadastro" nome={t.criarConta} />}>
+      <BotaoGoogle antes />
       <Formulario
         botao={t.entrar}
-        enviar={async ({ email, senha }) => {
+        enviar={async ({ senha }) => {
           try {
             entra(await api<Usuario>('POST', '/sessao', { email, senha }))
           } catch (erro) {
@@ -29,16 +31,15 @@ export function Entrar() {
           }
         }}
       >
-        <Campo rotulo={t.conta.email} name="email" type="email" autoComplete="email" />
+        <Campo rotulo={t.conta.email} name="email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
         <Campo
           rotulo={t.conta.senha}
           name="senha"
           type="password"
           autoComplete="current-password"
-          aoLado={<Link className="text-[15px] font-semibold text-suave hover:underline" to="/esqueci">{t.conta.esqueci}</Link>}
+          aoLado={<Link className="text-[15px] font-semibold text-suave hover:underline" to="/esqueci" state={{ email }}>{t.conta.esqueci}</Link>}
         />
       </Formulario>
-      <BotaoGoogle />
     </PaginaConta>
   )
 }

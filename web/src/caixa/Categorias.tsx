@@ -11,7 +11,7 @@ export function Categorias({ lancamentos }: { lancamentos: Lancamento[] }) {
   const soma = ordem.reduce((total, [, valor]) => total + valor, 0)
 
   return (
-    <section className="min-w-0 rounded-[28px] bg-aba p-5">
+    <section className="min-w-0 rounded-xl bg-aba p-5">
       <h2 className="mb-4 text-2xl">{t.caixa.gastos}</h2>
       <ul className="grid grid-cols-1 gap-3.5">
         {ordem.map(([nome, valor]) => (

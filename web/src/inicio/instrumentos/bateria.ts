@@ -5,8 +5,8 @@ import { tocaBateria, type Peca } from './som'
 import { letreiro, purpurina, torneado } from './texturas'
 
 const CORES = {
-  claro: { casco: '#f01526', resposta: '#141416', letra: '#ffffff' },
-  escuro: { casco: '#7a45ff', resposta: '#f3f0fb', letra: '#4a1fc0' },
+  claro: { casco: '#1f4e8c', resposta: '#141416', letra: '#ffffff' },
+  escuro: { casco: '#8b929e', resposta: '#f3f4f6', letra: '#3a3f49' },
 }
 const CHAO = -2.3
 // Batida de rock em oito tempos, só visual, até a pessoa tocar

@@ -35,7 +35,7 @@ const Secao = ({ titulo, children }: { titulo: string; children: ReactNode }) =>
 )
 
 const Cartao = ({ titulo, children }: { titulo: string; children: ReactNode }) => (
-  <div className="rounded-[28px] bg-aba p-5">
+  <div className="rounded-xl bg-aba p-5">
     <h3 className="mb-3 text-lg !leading-snug !font-bold !tracking-normal">{titulo}</h3>
     {children}
   </div>
@@ -75,7 +75,7 @@ function ExcluirConta({ aoFechar }: { aoFechar: () => void }) {
     <Janela titulo={t.config.excluir} aoFechar={aoFechar}>
       <p className="mb-5 text-wrap">{t.config.excluirTexto}</p>
       {sozinhas.length > 0 && (
-        <div className="mb-5 rounded-2xl bg-aba p-4">
+        <div className="mb-5 rounded-lg bg-aba p-4">
           <p className="text-wrap">{t.config.excluirSozinhas}</p>
           <ul className="mt-2 font-bold break-words">{sozinhas.map((b) => <li key={b.id}>{b.nome}</li>)}</ul>
         </div>
@@ -115,7 +115,7 @@ export function Configuracoes() {
     <>
       <Titulo texto={t.painel.configuracoes} />
       <Secao titulo={t.config.conta}>
-        <div className="flex items-center gap-4 rounded-[28px] bg-aba p-5 lg:col-span-2">
+        <div className="flex items-center gap-4 rounded-xl bg-aba p-5 lg:col-span-2">
           <Foto foto={usuario.foto} className="size-14" />
           <div className="min-w-0 flex-1">
             <b className="block text-xl leading-tight break-words">{usuario.nome}</b>

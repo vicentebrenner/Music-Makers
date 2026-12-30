@@ -67,19 +67,19 @@ export function Admin() {
         <g.Icone size={20} aria-hidden="true" /> <span className="flex-1">{g.nome}</span> {numeroDe(g)}
       </a>
     ))
-  const estiloLinha = 'flex min-h-12 w-full items-center gap-3 rounded-full px-4 text-left font-semibold transition-colors hover:bg-aba aria-[current=page]:bg-botao aria-[current=page]:text-botao-tinta'
+  const estiloLinha = 'flex min-h-12 w-full items-center gap-3 rounded-lg px-4 text-left font-semibold transition-colors hover:bg-aba aria-[current=page]:bg-botao aria-[current=page]:text-botao-tinta'
   const saidas = (
     <>
       <a href="/painel" className={estiloLinha}><AppWindow size={20} aria-hidden="true" /> Abrir o app</a>
       <button className={estiloLinha} onClick={sai}><LogOut size={20} aria-hidden="true" /> Sair</button>
     </>
   )
-  const estiloAba = 'relative grid min-h-16 min-w-0 flex-1 place-content-center justify-items-center gap-0.5 text-[12px] font-semibold text-suave aria-[current=page]:text-tinta [&>span]:rounded-full [&>span]:px-4 [&>span]:py-1 aria-[current=page]:[&>span]:bg-aba'
+  const estiloAba = 'relative grid min-h-16 min-w-0 flex-1 place-content-center justify-items-center gap-0.5 text-[12px] font-semibold text-suave aria-[current=page]:text-tinta [&>span]:rounded-lg [&>span]:px-4 [&>span]:py-1 aria-[current=page]:[&>span]:bg-aba'
 
   return (
     <div className="min-h-svh md:grid md:grid-cols-[260px_1fr]">
       <aside className="sticky top-0 flex h-svh flex-col overflow-y-auto p-5 max-md:hidden">
-        <b className="flex items-center gap-2.5 text-[1.375rem] font-[850] tracking-tight"><Simbolo /> Admin</b>
+        <b className="flex items-center gap-2.5 text-[1.375rem] font-extrabold tracking-tight"><Simbolo /> Admin</b>
         <nav aria-label="Telas do admin" className="mt-7 grid gap-1">{linhas(GRUPOS, estiloLinha)}</nav>
         <div className="mt-auto grid gap-1 pt-6">
           <p className="px-4 pb-1 text-[15px] leading-snug break-words text-suave">{sessao.email.split('@')[0]}<wbr />@{sessao.email.split('@')[1]}</p>
@@ -89,9 +89,9 @@ export function Admin() {
 
       <main className="mx-auto w-full max-w-[1100px] px-4 pt-6 pb-32 md:px-10 md:py-10">
         {grupo.telas.length > 1 && (
-          <nav aria-label={grupo.nome} className="mb-7 flex rounded-full bg-aba p-1.5 md:w-fit">
+          <nav aria-label={grupo.nome} className="mb-7 flex rounded-lg bg-aba p-1.5 md:w-fit">
             {grupo.telas.map(([a, titulo]) => (
-              <a key={a} href={a} aria-current={titulo === nome ? 'page' : undefined} className="flex min-h-12 flex-1 items-center justify-center rounded-full px-5 font-bold whitespace-nowrap transition-colors aria-[current=page]:bg-botao aria-[current=page]:text-botao-tinta">{titulo}</a>
+              <a key={a} href={a} aria-current={titulo === nome ? 'page' : undefined} className="flex min-h-12 flex-1 items-center justify-center rounded-lg px-5 font-bold whitespace-nowrap transition-colors aria-[current=page]:bg-botao aria-[current=page]:text-botao-tinta">{titulo}</a>
             ))}
           </nav>
         )}

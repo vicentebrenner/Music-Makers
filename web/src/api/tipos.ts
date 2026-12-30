@@ -1591,6 +1591,7 @@ export interface components {
             publica: boolean;
             endereco: string;
             videos: string;
+            cor: string;
         };
         Banda: {
             /** Format: int64 */
@@ -1605,6 +1606,7 @@ export interface components {
             endereco: string;
             videos: string;
             foto: string;
+            cor: string;
         };
         IntegranteRequest: {
             funcao?: string;
@@ -1631,6 +1633,7 @@ export interface components {
             generoMusical: string;
             endereco: string;
             foto: string;
+            cor: string;
         };
         MinhaCandidatura: {
             /** Format: int64 */
@@ -1788,6 +1791,7 @@ export interface components {
             estado: string;
             contato: string;
             foto: string;
+            cor: string;
         };
         ConviteResponse: {
             /** Format: int64 */
@@ -1919,6 +1923,7 @@ export interface components {
             cidade: string;
             estado: string;
             foto: string;
+            cor: string;
             convidou: string;
             /** Format: date-time */
             expiraEm: string;
@@ -1927,6 +1932,7 @@ export interface components {
         BandaPublicaResponse: {
             nome: string;
             foto: string;
+            cor: string;
             endereco: string;
             publica: boolean;
             generoMusical: string;

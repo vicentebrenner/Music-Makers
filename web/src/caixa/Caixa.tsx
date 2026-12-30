@@ -16,6 +16,7 @@ import { Falha } from '../componentes/Falha'
 import { Janela } from '../componentes/Janela'
 import { Liga } from '../componentes/Liga'
 import { Opcoes } from '../componentes/Opcoes'
+import { Palco, palcoBaixo } from '../componentes/Palco'
 import { Titulo } from '../componentes/Titulo'
 import { Vazio } from '../componentes/Vazio'
 import { usePreferencias } from '../preferencias/contexto'
@@ -120,14 +121,14 @@ export function Caixa() {
       {falhou && <Falha tentar={recarrega} />}
 
       <section aria-label={t.caixa.resumo} className="mb-10 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="col-span-full rounded-[32px] bg-(--s2) p-5 text-(--i2) sm:p-6">
+        <div className="col-span-full"><Palco foto={banda?.banda.foto} estilo={banda?.banda.generoMusical} className={palcoBaixo}>
           <h2 className="text-base !leading-snug !font-semibold !tracking-normal">{t.caixa.saldo}</h2>
-          <strong className="mt-2 block text-[clamp(1.75rem,6vw,3.5rem)] leading-none font-[850] tracking-tight">{reais(entrou - saiu, idioma)}</strong>
-        </div>
+          <strong className="mt-2 block text-[clamp(1.75rem,6vw,3.5rem)] leading-none font-extrabold tracking-tight">{reais(entrou - saiu, idioma)}</strong>
+        </Palco></div>
         {numeros.map(([nome, valor, Icone, cor]) => (
-          <div key={nome} className="min-w-0 rounded-[28px] bg-aba p-4 sm:p-5">
+          <div key={nome} className="min-w-0 rounded-xl bg-aba p-4 sm:p-5">
             <h2 className="flex items-center gap-2 text-[15px] !leading-snug !font-semibold !tracking-normal text-suave"><Icone size={17} className="shrink-0" /> {nome}</h2>
-            <strong className={`mt-2 block font-[850] tracking-tight whitespace-nowrap lg:text-[clamp(1rem,1.6vw,1.375rem)] ${valor < 1e6 ? 'text-[clamp(0.85rem,4.4vw,1.375rem)]' : 'text-[clamp(0.75rem,4vw,1.375rem)]'} ${cor}`}>{reais(valor, idioma)}</strong>
+            <strong className={`mt-2 block font-extrabold tracking-tight whitespace-nowrap lg:text-[clamp(1rem,1.6vw,1.375rem)] ${valor < 1e6 ? 'text-[clamp(0.85rem,4.4vw,1.375rem)]' : 'text-[clamp(0.75rem,4vw,1.375rem)]'} ${cor}`}>{reais(valor, idioma)}</strong>
           </div>
         ))}
       </section>
@@ -137,12 +138,12 @@ export function Caixa() {
           <h2 className="mb-4 text-2xl">{t.caixa.aAcertar}</h2>
           <ul className="grid grid-cols-1 gap-2 lg:grid-cols-2">
             {pendentes.map((l) => (
-              <li key={l.id} className="surge flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[28px] bg-aba p-4">
+              <li key={l.id} className="surge flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl bg-aba p-4">
                 <div className="min-w-0 flex-1 basis-32">
                   <b className="block break-words">{nomeDo(l)}</b>
                   <span className="text-[15px] text-suave">{l.tipo === 'RECEITA' ? t.caixa.aReceber : t.caixa.aPagar}</span>
                 </div>
-                <strong className="font-[850] tracking-tight whitespace-nowrap">{reais(l.valor, idioma)}</strong>
+                <strong className="font-extrabold tracking-tight whitespace-nowrap">{reais(l.valor, idioma)}</strong>
                 <button className={`${estiloLeve} bg-fundo`} aria-label={`${l.tipo === 'RECEITA' ? t.caixa.recebi : t.caixa.paguei}: ${nomeDo(l)}`} onClick={() => void paga(l)}><Check size={18} /> {l.tipo === 'RECEITA' ? t.caixa.recebi : t.caixa.paguei}</button>
               </li>
             ))}
@@ -158,7 +159,7 @@ export function Caixa() {
         <div className="mb-5 grid grid-cols-[1fr_1fr_auto] items-end gap-3 max-lg:hidden">
           {campoPeriodo}
           {campoCategoria}
-          <button aria-pressed={soPendentes} className="min-h-13 rounded-2xl bg-aba px-5 font-bold transition-colors aria-pressed:bg-botao aria-pressed:text-botao-tinta" onClick={() => setSoPendentes(!soPendentes)}>{t.caixa.soPendentes}</button>
+          <button aria-pressed={soPendentes} className="min-h-13 rounded-lg bg-aba px-5 font-bold transition-colors aria-pressed:bg-botao aria-pressed:text-botao-tinta" onClick={() => setSoPendentes(!soPendentes)}>{t.caixa.soPendentes}</button>
           {campoDatas}
         </div>
         <p className="mb-4 text-[15px] text-suave lg:hidden">{t.caixa.periodos[periodo]}{escolhida !== 'todas' && ` · ${escolhida}`}</p>
@@ -167,7 +168,7 @@ export function Caixa() {
           {[...dias].map(([dia, doDia]) => (
             <section key={dia}>
               <h3 className="mb-2 pl-1 font-semibold text-suave">{diaPorExtenso(dia, idioma)}{!dia.startsWith(hoje.slice(0, 4)) && `, ${dia.slice(0, 4)}`}</h3>
-              <ul className="rounded-[28px] bg-aba px-4 sm:px-5">
+              <ul className="rounded-xl bg-aba px-4 sm:px-5">
                 {doDia.map((l) => (
                   <li key={l.id} className="relative grid grid-cols-[auto_1fr_auto] items-center gap-x-3.5 border-t-2 border-fundo py-3 first:border-0 lg:grid-cols-[auto_1fr_auto_8.5rem_auto]">
                     <span className={`grid size-10 place-items-center rounded-full ${l.tipo === 'RECEITA' ? 'bg-entrada text-fundo' : 'bg-erro text-erro-tinta'}`}>
@@ -184,7 +185,7 @@ export function Caixa() {
                       </span>
                     </div>
                     <div className="text-right lg:contents">
-                      <strong className={`block font-[850] tracking-tight whitespace-nowrap lg:order-2 lg:text-right ${l.tipo === 'RECEITA' ? 'text-entrada' : 'text-erro-tinta'}`}>
+                      <strong className={`block font-extrabold tracking-tight whitespace-nowrap lg:order-2 lg:text-right ${l.tipo === 'RECEITA' ? 'text-entrada' : 'text-erro-tinta'}`}>
                         {l.tipo === 'RECEITA' ? '+' : '−'} {reais(l.valor, idioma)}
                       </strong>
                       <span className="relative z-1 mt-1.5 inline-block lg:order-1 lg:mt-0"><Situacao lancamento={l} /></span>
@@ -263,7 +264,7 @@ function Situacao({ lancamento }: { lancamento: Lancamento }) {
   const pendente = lancamento.status === 'PENDENTE'
   return (
     <button
-      className={`min-h-9 rounded-full px-3.5 text-[15px] font-bold whitespace-nowrap transition-colors ${pendente ? 'bg-(--t-selo) text-(--t-selo-tinta)' : 'bg-fundo'}`}
+      className={`min-h-9 rounded-lg px-3.5 text-[15px] font-bold whitespace-nowrap transition-colors ${pendente ? 'bg-(--t-selo) text-(--t-selo-tinta)' : 'bg-fundo'}`}
       title={pendente ? t.caixa.marcarPago : t.caixa.marcarPendente}
       onClick={() => void paga(lancamento)}
     >

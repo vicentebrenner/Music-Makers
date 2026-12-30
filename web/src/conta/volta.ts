@@ -1,3 +1,5 @@
+import type { TipoConta } from '../api/cliente'
+
 // Quem veio por uma vaga, uma página, um convite ou um botão de e-mail passa por cadastro e login e volta para lá
 const chave = 'volta'
 
@@ -23,3 +25,8 @@ export const guardaSeDoEmail = (caminho: string) => {
 let caiu = false
 export const sessaoCaiu = () => caiu
 export const marcaQueda = (sim: boolean) => void (caiu = sim)
+
+// Quem disse se é gestor ou músico no cadastro e seguiu pelo Google não precisa responder de novo no primeiro acesso
+let escolhido: TipoConta | undefined
+export const tipoEscolhido = () => escolhido
+export const guardaTipo = (tipo: TipoConta) => void (escolhido = tipo)

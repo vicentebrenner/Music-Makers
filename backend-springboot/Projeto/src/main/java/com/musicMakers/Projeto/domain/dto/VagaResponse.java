@@ -15,7 +15,7 @@ public record VagaResponse(Long id, String titulo, String instrumento, String de
     public record Candidato(String nome, String foto) {
     }
 
-    public record DaBanda(Long id, String nome, String generoMusical, String endereco, String foto) {
+    public record DaBanda(Long id, String nome, String generoMusical, String endereco, String foto, String cor) {
     }
 
     public record MinhaCandidatura(Long id, String status) {
@@ -25,7 +25,7 @@ public record VagaResponse(Long id, String titulo, String instrumento, String de
         Banda b = v.getBanda();
         return new VagaResponse(v.getId(), v.getTitulo(), v.getInstrumento(), v.getDescricao(), v.getNivel(), v.getCidade(), v.getEstado(),
                 v.getQuantidade(), v.getDataLimite(), v.getStatus(), v.aceitaCandidaturas(),
-                new DaBanda(b.getId(), b.getNome(), b.getGeneroMusical(), b.isPublica() ? b.getEndereco() : null, b.getFoto()), combina, candidatura, pendentes, null);
+                new DaBanda(b.getId(), b.getNome(), b.getGeneroMusical(), b.isPublica() ? b.getEndereco() : null, b.getFoto(), b.getCor()), combina, candidatura, pendentes, null);
     }
 
     public VagaResponse com(List<Candidato> candidatos) {

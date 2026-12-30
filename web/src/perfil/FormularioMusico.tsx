@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react'
-import { useState, type CSSProperties } from 'react'
+import { useState, type CSSProperties, type ReactNode } from 'react'
 import { api, type PerfilMusico } from '../api/cliente'
 import { Ajuda } from '../componentes/Ajuda'
 import { CampoEndereco } from '../componentes/CampoEndereco'
@@ -11,6 +11,7 @@ import { Campo, Formulario, Texto } from '../componentes/Formulario'
 import { Liga } from '../componentes/Liga'
 import { Opcoes } from '../componentes/Opcoes'
 import { useSessao } from '../conta/contexto'
+import type { Passos } from '../conta/usePassos'
 import { usePreferencias } from '../preferencias/contexto'
 import { Estilos } from './Estilos'
 import { emItens, instrumentos, niveis, noIdioma } from './listas'
@@ -18,11 +19,12 @@ import { emItens, instrumentos, niveis, noIdioma } from './listas'
 const COMUNS = 8
 // Dentro do cartão cinza, os campos ficam com a cor do fundo da página
 const estiloCartao =
-  'grid min-w-0 gap-5 rounded-[28px] bg-aba p-5 sm:p-6 [&_[aria-pressed=false]]:bg-fundo [&_input]:bg-fundo [&_[aria-haspopup]]:bg-fundo [&_textarea]:bg-fundo'
+  'grid min-w-0 gap-5 rounded-xl bg-aba p-5 sm:p-6 [&_[aria-pressed=false]]:bg-fundo [&_input]:bg-fundo [&_[aria-haspopup]]:bg-fundo [&_textarea]:bg-fundo'
 
-type Props = { perfil?: PerfilMusico; completo?: boolean; botao: string; aoSalvar: () => Promise<void> | void }
+// No primeiro acesso, uma pergunta por vez: instrumentos, estilos, cidade com nível e o que vier em children
+type Props = { perfil?: PerfilMusico; completo?: boolean; passos?: Passos; children?: ReactNode; botao: string; aoSalvar: () => Promise<void> | void }
 
-export function FormularioMusico({ perfil, completo, botao, aoSalvar }: Props) {
+export function FormularioMusico({ perfil, completo, passos, children, botao, aoSalvar }: Props) {
   const { t, idioma } = usePreferencias()
   const { usuario } = useSessao()
   const [escolhidos, setEscolhidos] = useState(() => perfil?.instrumentosPrincipais?.split(', ').filter(Boolean) ?? [])
@@ -39,7 +41,7 @@ export function FormularioMusico({ perfil, completo, botao, aoSalvar }: Props) {
 
   const instrumentosQueToca = (
     <fieldset className="min-w-0">
-      <legend className={completo ? 'mb-4 text-2xl font-[850] tracking-tight' : 'mb-2 font-semibold'}>{completo ? t.perfil.oQueTocaVoce : t.perfil.oQueToca}</legend>
+      <legend className={completo ? 'mb-4 text-2xl font-extrabold tracking-tight' : 'mb-2 font-semibold'}>{completo ? t.perfil.oQueTocaVoce : t.perfil.oQueToca}</legend>
       <div className="flex flex-wrap gap-2">
         {lista.map((item, i) => (
           <button
@@ -61,14 +63,16 @@ export function FormularioMusico({ perfil, completo, botao, aoSalvar }: Props) {
       <input className="sr-only" tabIndex={-1} aria-hidden="true" required name="instrumentosPrincipais" value={escolhidos.join(', ')} onChange={() => {}} />
     </fieldset>
   )
+  const falta = passos && passos.atual < passos.total - 1
   const cidade = <CidadeEstado cidade={perfil?.cidade} estado={perfil?.estado} />
   const nivel = <Opcoes rotulo={t.perfil.nivel} name="nivelHabilidade" inicial={perfil?.nivelHabilidade ?? ''} itens={emItens(niveis, idioma)} />
 
   return (
     <Formulario
       fixo={completo}
-      botao={botao}
+      botao={falta ? t.termos.continuar : botao}
       enviar={async ({ publico, mostraWhatsapp, mostraEmail, ...campos }) => {
+        if (falta) return passos.segue()
         await api('POST', `/musicos/usuario/${usuario!.id}/completo`, {
           ...campos,
           ...(completo && { publico: Boolean(publico), mostraWhatsapp: Boolean(mostraWhatsapp), mostraEmail: Boolean(mostraEmail) }),
@@ -76,7 +80,15 @@ export function FormularioMusico({ perfil, completo, botao, aoSalvar }: Props) {
         await aoSalvar()
       }}
     >
-      {!completo && <>{instrumentosQueToca}{cidade}{nivel}</>}
+      {passos && (
+        <>
+          {/* O título da página já faz a pergunta */}
+          <div {...passos.parte(0)} className="[&_legend]:sr-only">{instrumentosQueToca}</div>
+          <div {...passos.parte(1)} className="[&_legend]:sr-only"><Estilos name="generosMusicais" maximo={255} /></div>
+          <div {...passos.parte(2)} className="grid gap-4">{cidade}{nivel}</div>
+          <div {...passos.parte(3)}>{children}</div>
+        </>
+      )}
       {completo && (
         <>
           <section className={estiloCartao}>

@@ -62,7 +62,7 @@ export function TrocarFoto({ banda, foto, caminho, aoMudar, className = 'size-24
   return (
     <div className="shrink-0">
       <button ref={botao} type="button" className="group relative block rounded-full" aria-label={nome} title={nome} aria-haspopup="listbox" aria-expanded={aberta} disabled={enviando} onClick={() => setAberta(true)}>
-        <Foto banda={banda} foto={foto} className={className} />
+        <Foto foto={foto} className={className} />
         <span className={`absolute inset-0 grid place-items-center rounded-full bg-black/50 text-white transition-opacity ${enviando ? '' : 'opacity-0 pointer-fine:group-hover:opacity-100'}`}>{enviando ? <LoaderCircle size={26} className="animate-spin" /> : <Camera size={26} />}</span>
         <span className="absolute -right-0.5 -bottom-0.5 grid size-9 place-items-center rounded-full bg-botao text-botao-tinta ring-4 ring-aba pointer-fine:hidden"><Pencil size={15} /></span>
       </button>

@@ -66,6 +66,7 @@ public class BandaService {
         Campos.seInformado(dados.estado(), banda::setEstado);
         Campos.seInformado(dados.contato(), banda::setContato);
         Campos.seInformado(dados.videos(), v -> banda.setVideos(Campos.videos(v)));
+        Campos.seInformado(dados.cor(), c -> banda.setCor(Campos.limpar(c)));
         Campos.seInformado(dados.publica(), banda::setPublica);
         if (dados.endereco() != null) {
             String endereco = Campos.endereco(dados.endereco());
@@ -81,7 +82,7 @@ public class BandaService {
 
     private static Map<String, String> campos(Banda b) {
         return HistoricoService.campos("nome", b.getNome(), "estilo", b.getGeneroMusical(), "descricao", b.getDescricao(), "cidade", b.getCidade(),
-                "estado", b.getEstado(), "contato", b.getContato(), "videos", b.getVideos(), "publica", b.isPublica(), "endereco", b.getEndereco());
+                "estado", b.getEstado(), "contato", b.getContato(), "videos", b.getVideos(), "cor", b.getCor(), "publica", b.isPublica(), "endereco", b.getEndereco());
     }
 
     @Transactional

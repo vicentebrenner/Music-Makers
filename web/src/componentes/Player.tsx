@@ -58,7 +58,7 @@ export function Player({ arquivo, nome, completo, className = 'size-11 bg-fundo'
             <button type="button" className={estiloPulo} aria-label={t.player.avanca} title={t.player.avanca} onClick={() => vai(agora + PULO)}><RotateCw size={24} /></button>
             <span className="text-suave tabular-nums">{tempo(Math.floor(agora))}{dura > 0 && ` / ${tempo(Math.floor(dura))}`}</span>
           </div>
-          <input type="range" className="h-8 w-full cursor-pointer accent-destaque" aria-label={t.player.posicao} aria-valuetext={tempo(Math.floor(agora))} min={0} max={dura || 1} step={1} value={Math.min(agora, dura || 1)} onChange={(e) => vai(Number(e.target.value))} />
+          <input type="range" className="h-8 w-full cursor-pointer accent-marca" aria-label={t.player.posicao} aria-valuetext={tempo(Math.floor(agora))} min={0} max={dura || 1} step={1} value={Math.min(agora, dura || 1)} onChange={(e) => vai(Number(e.target.value))} />
         </div>
       ) : botao}
       {falhou && <p role="alert" className="text-[15px] text-erro-tinta">{t.player.falhou}</p>}
@@ -66,4 +66,4 @@ export function Player({ arquivo, nome, completo, className = 'size-11 bg-fundo'
   )
 }
 
-const estiloPulo = 'grid size-13 shrink-0 place-items-center rounded-full bg-aba'
+const estiloPulo = 'grid size-13 shrink-0 place-items-center rounded-lg bg-aba'

@@ -49,7 +49,7 @@ export function Responde({ aviso, depois, escolheBanda }: Props) {
     <div className="px-3 pb-3">
       <div className="flex flex-wrap gap-1.5 pl-14">
         {botoes.map(([nome, faz], i) => (
-          <button key={nome} disabled={ocupado} className={`min-h-11 rounded-full px-4 text-[15px] font-bold transition-opacity hover:opacity-75 disabled:opacity-60 ${!convida ? (aviso.tipo === 'EVENTO_COBRADO' ? 'bg-fundo text-tinta' : 'bg-aba') : i === 0 ? 'bg-botao text-botao-tinta' : 'bg-fundo text-tinta'}`} onClick={() => void faz()}>{nome}</button>
+          <button key={nome} disabled={ocupado} className={`min-h-11 rounded-lg px-4 text-[15px] font-bold transition-opacity hover:opacity-75 disabled:opacity-60 ${!convida ? (aviso.tipo === 'EVENTO_COBRADO' ? 'bg-fundo text-tinta' : 'bg-aba') : i === 0 ? 'bg-botao text-botao-tinta' : 'bg-fundo text-tinta'}`} onClick={() => void faz()}>{nome}</button>
         ))}
       </div>
       <Erro texto={erro} />

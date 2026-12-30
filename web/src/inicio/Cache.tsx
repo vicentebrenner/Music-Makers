@@ -16,14 +16,14 @@ export function Cache() {
   const sobra = cache - gastos.reduce((soma, g) => soma + GASTOS[g], 0)
   const parte = Math.floor(sobra / pessoas)
   const maior = Math.max(...ANTES, parte)
-  const estiloPasso = 'grid size-11 place-items-center rounded-full bg-white/12 transition-colors hover:bg-white/20 disabled:opacity-40'
+  const estiloPasso = 'grid size-11 place-items-center rounded-lg bg-white/12 transition-colors hover:bg-white/20 disabled:opacity-40'
 
   return (
-    <div className="grid gap-5 rounded-[32px] bg-white/8 p-5 text-left text-white sm:p-7">
+    <div className="grid gap-5 rounded-xl bg-white/8 p-5 text-left text-white sm:p-7">
       <div className="flex items-end justify-between gap-4">
         <p aria-live="polite">
           <span className="block text-white/75">{t.inicio.cache.cada}</span>
-          <b className="block text-[clamp(3rem,6vw,4.5rem)] leading-none font-[850] tracking-tighter tabular-nums">{reais.format(parte)}</b>
+          <b className="block text-[clamp(3rem,6vw,4.5rem)] leading-none font-extrabold tracking-tighter tabular-nums">{reais.format(parte)}</b>
         </p>
         <div className="flex h-20 items-end gap-1.5" aria-hidden="true">
           {[...ANTES, parte].map((valor, i) => (
@@ -49,7 +49,7 @@ export function Cache() {
             <button
               key={g}
               aria-pressed={dentro}
-              className="flex min-h-11 items-center gap-2 rounded-full bg-white/12 px-4 font-bold transition-colors hover:bg-white/20 aria-pressed:bg-white aria-pressed:text-[#17181c]"
+              className="flex min-h-11 items-center gap-2 rounded-lg bg-white/12 px-4 font-bold transition-colors hover:bg-white/20 aria-pressed:bg-white aria-pressed:text-[#17181c]"
               onClick={() => setGastos(dentro ? gastos.filter((outro) => outro !== g) : [...gastos, g])}
             >
               {dentro ? <Check size={17} /> : <Plus size={17} />} {t.inicio.cache[g]} {reais.format(GASTOS[g])}

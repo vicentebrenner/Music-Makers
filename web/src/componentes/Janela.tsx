@@ -3,8 +3,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { usePreferencias } from '../preferencias/contexto'
 import { estiloBotao, estiloLeve } from './estilos'
 
-// No celular sobe de baixo; no computador fica no meio
-export function Janela({ titulo, aoFechar, children }: { titulo: string; aoFechar: () => void; children: ReactNode }) {
+// No celular sobe de baixo; no computador fica no meio. Larga: formulário comprido, em duas colunas
+export function Janela({ titulo, aoFechar, larga, children }: { titulo: string; aoFechar: () => void; larga?: boolean; children: ReactNode }) {
   const { t } = usePreferencias()
   const ref = useRef<HTMLDialogElement>(null)
   // Selecionar um texto e soltar o mouse fora não pode fechar
@@ -36,7 +36,7 @@ export function Janela({ titulo, aoFechar, children }: { titulo: string; aoFecha
       }}
       onPointerDown={(e) => { tocouFora.current = e.target === e.currentTarget }}
       onClick={(e) => tocouFora.current && e.target === e.currentTarget && fecha()}
-      className="janela m-auto max-h-[92svh] w-full max-w-lg overscroll-contain rounded-[32px] bg-fundo text-tinta backdrop:bg-black/40 backdrop:backdrop-blur-md max-md:mb-0 max-md:max-w-full max-md:rounded-b-none"
+      className={`janela m-auto max-h-[92svh] w-full ${larga ? 'max-w-4xl' : 'max-w-lg'} overscroll-contain rounded-xl bg-fundo text-tinta backdrop:bg-black/40 backdrop:backdrop-blur-md max-md:mb-0 max-md:max-w-full max-md:rounded-b-none`}
     >
       <div className="p-6 max-md:pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <div className="mb-5 flex items-center justify-between gap-4">

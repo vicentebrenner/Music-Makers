@@ -5,7 +5,7 @@ import type { NomeInstrumento, Palco } from './palco'
 
 const nomes: NomeInstrumento[] = ['gaita', 'violao', 'bateria', 'guitarra']
 const ARRASTO = 50
-const estiloSeta = 'grid size-13 shrink-0 place-items-center rounded-full bg-aba transition-colors hover:bg-[color-mix(in_srgb,var(--aba),var(--tinta)_12%)] md:absolute md:top-[42%]'
+const estiloSeta = 'grid size-13 shrink-0 place-items-center rounded-lg bg-aba transition-colors hover:bg-[color-mix(in_srgb,var(--aba),var(--tinta)_12%)] md:absolute md:top-[42%]'
 
 // Sem placa de vídeo o 3D travaria a página: melhor nem baixar e mostrar a foto. O three.js reaproveita este contexto
 function temPlaca(canvas: HTMLCanvasElement) {
@@ -117,7 +117,7 @@ export function Instrumentos() {
       <div className="flex items-center justify-center gap-3 px-3 pb-9">
         <button type="button" className={`${estiloSeta} md:left-[calc(50%-min(25vw,360px))]`} aria-label={t.inicio.anterior} title={t.inicio.anterior} onClick={() => escolhe(vizinho(-1))}><ChevronLeft size={26} /></button>
         <div className="w-[min(300px,60vw)]" aria-live="polite">
-          <b className="block text-2xl font-[850] tracking-tight">{nome}</b>
+          <b className="block text-2xl font-extrabold tracking-tight">{nome}</b>
           <p className="mt-0.5 min-h-11 text-[15px] leading-snug text-suave">{estado !== 'falhou' && dica}</p>
         </div>
         <button type="button" className={`${estiloSeta} md:right-[calc(50%-min(25vw,360px))]`} aria-label={t.inicio.proximo} title={t.inicio.proximo} onClick={() => escolhe(vizinho(1))}><ChevronRight size={26} /></button>

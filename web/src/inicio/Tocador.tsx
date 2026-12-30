@@ -54,17 +54,17 @@ export function Tocador() {
 
   const musica = musicas[atual]
   const passa = (passo: number) => toca((atual + passo + musicas.length) % musicas.length)
-  const estiloBotao = 'grid size-11 place-items-center rounded-full transition-colors hover:bg-aba'
+  const estiloBotao = 'grid size-11 place-items-center rounded-lg transition-colors hover:bg-aba'
 
   return (
-    <div className="overflow-hidden rounded-[32px] bg-fundo text-left text-tinta">
+    <div className="overflow-hidden rounded-xl bg-fundo text-left text-tinta">
       <ul className="grid grid-cols-1 gap-1 p-3 sm:p-4 lg:max-h-[396px] lg:overflow-y-auto">
         {musicas.map(({ nome, tom, bpm, situacao, capa }, i) => {
           const esta = i === atual && tocando
           return (
             <li key={nome}>
               <button
-                className={`group flex w-full items-center gap-3 rounded-2xl p-2 text-left transition-colors hover:bg-aba ${i === atual ? 'bg-aba' : ''}`}
+                className={`group flex w-full items-center gap-3 rounded-lg p-2 text-left transition-colors hover:bg-aba ${i === atual ? 'bg-aba' : ''}`}
                 onClick={() => (esta ? pausa() : toca(i))}
               >
                 <span className="relative grid place-items-center">
@@ -77,7 +77,7 @@ export function Tocador() {
                   <b className="block truncate">{nome}</b>
                   <span className="text-[15px] text-suave">{tom} · {bpm} BPM</span>
                 </span>
-                <span className={`rounded-full px-3 py-1 text-[13px] font-bold whitespace-nowrap ${situacao === 'pronta' ? 'bg-entrada text-fundo' : 'bg-(--t-selo) text-(--t-selo-tinta)'}`}>{t.telas[situacao]}</span>
+                <span className={`rounded-lg px-3 py-1 text-[13px] font-bold whitespace-nowrap ${situacao === 'pronta' ? 'bg-entrada text-fundo' : 'bg-(--t-selo) text-(--t-selo-tinta)'}`}>{t.telas[situacao]}</span>
                 <span className="sr-only">{esta ? t.inicio.tocador.pausar : t.inicio.tocador.tocar}</span>
               </button>
             </li>
@@ -95,7 +95,7 @@ export function Tocador() {
           <button className={estiloBotao} aria-label={t.inicio.tocador.proxima} onClick={() => passa(1)}><SkipForward size={19} fill="currentColor" /></button>
         </div>
         <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-aba" aria-hidden="true">
-          {tocando?.dura && <i key={tocando.vez} className="andamento block h-full rounded-full bg-destaque" style={{ '--dura': `${tocando.dura}s` } as CSSProperties} />}
+          {tocando?.dura && <i key={tocando.vez} className="andamento block h-full rounded-full bg-marca" style={{ '--dura': `${tocando.dura}s` } as CSSProperties} />}
         </div>
       </div>
     </div>

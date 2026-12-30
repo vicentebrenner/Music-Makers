@@ -54,7 +54,7 @@ export function Agenda() {
           }}
         />
       </div>
-      <div className="min-h-64 rounded-[32px] lg:self-start bg-fundo p-5 text-left text-tinta sm:p-6">
+      <div className="min-h-64 rounded-xl lg:self-start bg-fundo p-5 text-left text-tinta sm:p-6">
         <p className="font-bold text-suave">{diaPorExtenso(escolhido, idioma)}</p>
         {evento ? (
           <div
@@ -63,14 +63,14 @@ export function Agenda() {
             draggable
             onDragStart={(e) => e.dataTransfer.setData('text', String(evento.id))}
           >
-            <h3 className="mt-2 flex items-center gap-3 text-3xl font-[850] tracking-tight"><i className={`size-3.5 rounded-full ${cores[evento.tipo]}`} /> {nomeDoEvento(evento, t)}</h3>
+            <h3 className="mt-2 flex items-center gap-3 text-3xl font-extrabold tracking-tight"><i className={`size-3.5 rounded-full ${cores[evento.tipo]}`} /> {nomeDoEvento(evento, t)}</h3>
             <p className="mt-2 flex flex-wrap items-center gap-x-2">{hora(evento.inicio, idioma)} <MapPin size={17} className="text-suave" /> {evento.local}</p>
-            <div role="group" aria-label={t.agenda.responda} className="mt-5 flex rounded-full bg-aba p-1">
+            <div role="group" aria-label={t.agenda.responda} className="mt-5 flex rounded-lg bg-aba p-1">
               {(['VOU', 'TALVEZ', 'NAO_VOU'] satisfies Resposta[]).map((r) => (
                 <button
                   key={r}
                   aria-pressed={evento.minhaResposta === r}
-                  className="min-h-11 flex-1 rounded-full px-2 font-bold whitespace-nowrap transition-colors aria-pressed:bg-botao aria-pressed:text-botao-tinta"
+                  className="min-h-11 flex-1 rounded-lg px-2 font-bold whitespace-nowrap transition-colors aria-pressed:bg-botao aria-pressed:text-botao-tinta"
                   onClick={() => muda(evento.id, { minhaResposta: r })}
                 >
                   {t.agenda.respostas[r]}

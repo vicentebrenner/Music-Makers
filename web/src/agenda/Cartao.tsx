@@ -33,11 +33,11 @@ export function Cartao({ evento, passou, podeEditar, naPagina, aoEditar, aoExclu
   return (
     <article
       draggable={podeEditar && !naPagina}
-      className={`surge flex min-w-0 flex-col rounded-[28px] bg-aba p-5 ${podeEditar && !naPagina ? 'lg:cursor-grab' : ''}`}
+      className={`surge flex min-w-0 flex-col rounded-xl bg-aba p-5 ${podeEditar && !naPagina ? 'lg:cursor-grab' : ''}`}
       onDragStart={(e) => e.dataTransfer.setData('text', String(evento.id))}
     >
       <div className="flex items-start gap-4">
-        <DiaMes data={evento.inicio} className="bg-fundo" />
+        <DiaMes data={evento.inicio} />
         <div className="min-w-0 flex-1">
           <div className="flex items-start gap-2">
             <div className="min-w-0 flex-1">{naPagina ? quando : <h2 className="text-2xl break-words"><Link className="hover:underline" to={`/agenda/${evento.id}`}>{nome}</Link></h2>}</div>
@@ -79,7 +79,7 @@ export function Cartao({ evento, passou, podeEditar, naPagina, aoEditar, aoExclu
           ))}
         </ul>
       )}
-      {naPagina && podeEditar && !passou && <Cobrar evento={evento} />}
+      {naPagina && podeEditar && !passou && <div className="mt-4 empty:hidden"><Cobrar evento={evento} /></div>}
     </article>
   )
 }

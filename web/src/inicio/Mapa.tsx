@@ -75,17 +75,17 @@ export function Mapa() {
           ))}
         </div>
       </div>
-      <div key={escolhido} className="surge rounded-3xl bg-fundo p-4 text-left text-tinta sm:p-5" aria-live="polite">
+      <div key={escolhido} className="surge rounded-xl bg-fundo p-4 text-left text-tinta sm:p-5" aria-live="polite">
         <div className="flex items-center gap-4">
           <div className="min-w-0 flex-1">
             <b className="block text-xl tracking-tight">{musico.nome}</b>
             <span className="text-[15px] text-suave">{noIdioma(musico.instrumento, instrumentos, idioma)} · {cidade}</span>
           </div>
-          <b className="text-4xl font-[850] tracking-tighter sm:text-5xl">{nota(escolhido)}%</b>
+          <b className="text-4xl font-extrabold tracking-tighter sm:text-5xl">{nota(escolhido)}%</b>
         </div>
         <p className="mt-3 flex items-center gap-2 text-[15px] font-bold">{recomenda && <Simbolo className="size-6" />} {recomenda ? t.inicio.recomenda : `${t.inicio.combina} ${nota(escolhido)}%`}</p>
         <ul className="mt-3 flex flex-wrap gap-1.5">
-          {motivosDe(escolhido).map((motivo) => <li key={motivo} className="flex items-center gap-1 rounded-full bg-aba px-3 py-1 text-[13px] font-bold"><Check size={13} /> {t.vagas.motivos[motivo]}</li>)}
+          {motivosDe(escolhido).map((motivo) => <li key={motivo} className="flex items-center gap-1 rounded-lg bg-aba px-3 py-1 text-[13px] font-bold"><Check size={13} /> {t.vagas.motivos[motivo]}</li>)}
         </ul>
       </div>
     </div>

@@ -261,6 +261,18 @@ class MusicosEVagasTest extends ApiTest {
         chamar("PUT", "/bandas/" + banda, musico, "{\"publica\": false}").exige(403);
     }
 
+    @Test
+    void corDaBanda() {
+        String endereco = "cor-" + banda, caminho = "/bandas/" + banda;
+        chamar("PUT", caminho, gestor, "{\"endereco\": \"%s\", \"publica\": true, \"cor\": \"VERDE\"}".formatted(endereco)).exige(200);
+        assertThat(chamar("GET", "/publico/bandas/" + endereco, null, null).<String>get("$.cor")).isEqualTo("VERDE");
+        assertThat(chamar("GET", "/painel?banda=" + banda, gestor, null).<String>get("$.banda.cor")).isEqualTo("VERDE");
+        chamar("PUT", caminho, gestor, "{\"cor\": \"red;}\"}").exige(400);
+        chamar("PUT", caminho, musico, "{\"cor\": \"AZUL\"}").exige(403);
+        chamar("PUT", caminho, gestor, "{\"cor\": \"\"}").exige(200);
+        assertThat(chamar("GET", "/publico/bandas/" + endereco, null, null).<String>get("$.cor")).isNull();
+    }
+
     private void show(String titulo, boolean publico) {
         var inicio = LocalDateTime.now().plusDays(5).withNano(0);
         chamar("POST", "/eventos/banda/" + banda, gestor, """

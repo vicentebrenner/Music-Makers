@@ -18,7 +18,7 @@ export function AvisaVagas() {
   }
   const Icone = ligado ? BellRing : Bell
   return (
-    <button aria-pressed={ligado} className="flex min-h-13 items-center gap-2 rounded-2xl bg-aba px-4 font-bold whitespace-nowrap transition-colors aria-pressed:bg-botao aria-pressed:text-botao-tinta" onClick={troca}>
+    <button aria-pressed={ligado} className="flex min-h-13 items-center gap-2 rounded-lg bg-aba px-4 font-bold whitespace-nowrap transition-colors aria-pressed:bg-botao aria-pressed:text-botao-tinta" onClick={troca}>
       <Icone size={18} className="shrink-0" /> {t.vagas.meAvise}
     </button>
   )

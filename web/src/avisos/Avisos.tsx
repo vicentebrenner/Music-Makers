@@ -72,7 +72,7 @@ export function Avisos({ avisos, escolheBanda, abreConvite }: Props) {
       <header ref={topo} className="mb-2 flex min-h-11 items-center justify-between gap-3 pl-2">
         <h2 className="text-2xl">{t.avisos.titulo}</h2>
         <span className="flex items-center">
-          {avisos.length > 0 && <button className="min-h-11 rounded-full px-3 text-[15px] font-semibold text-suave hover:underline" onClick={() => setLimpando(true)}>{t.avisos.limpar}</button>}
+          {avisos.length > 0 && <button className="min-h-11 rounded-lg px-3 text-[15px] font-semibold text-suave hover:underline" onClick={() => setLimpando(true)}>{t.avisos.limpar}</button>}
           <button className="grid size-12 place-items-center rounded-full md:hidden" title={t.agenda.fechar} aria-label={t.agenda.fechar} onClick={() => topo.current!.closest('dialog')!.close()}><X size={28} /></button>
         </span>
       </header>
@@ -121,8 +121,8 @@ function Item({ aviso: a, aoAbrir, aoApagar, escolheBanda }: ItemProps) {
   const importante = IMPORTANTES.includes(a.tipo)
   const dia = data(a, t, idioma)
   return (
-    <li className={`relative rounded-3xl transition-colors ${importante ? 'bg-(--t-selo) text-(--t-selo-tinta)' : 'hover:bg-aba'}`}>
-      <button className="flex min-h-14 w-full items-start gap-3 rounded-3xl p-3 pr-12 text-left" onClick={aoAbrir}>
+    <li className={`relative rounded-xl transition-colors ${importante ? 'bg-(--t-selo) text-(--t-selo-tinta)' : 'hover:bg-aba'}`}>
+      <button className="flex min-h-14 w-full items-start gap-3 rounded-xl p-3 pr-12 text-left" onClick={aoAbrir}>
         {!a.bandaId ? <Simbolo className="size-11" /> : a.pessoaId ? (
           <span className="relative shrink-0">
             <Foto foto={a.foto} className="size-11" />
@@ -136,7 +136,7 @@ function Item({ aviso: a, aoAbrir, aoApagar, escolheBanda }: ItemProps) {
         </span>
         {!a.lido && <span className="sr-only">{t.avisos.novo}</span>}
       </button>
-      <button className="absolute top-1.5 right-1.5 grid size-11 place-items-center rounded-full opacity-75 hover:opacity-100" title={t.avisos.apagar} aria-label={`${t.avisos.apagar}: ${texto(a, t)}`} onClick={aoApagar}><X size={20} /></button>
+      <button className="absolute top-1.5 right-1.5 grid size-11 place-items-center rounded-lg opacity-75 hover:opacity-100" title={t.avisos.apagar} aria-label={`${t.avisos.apagar}: ${texto(a, t)}`} onClick={aoApagar}><X size={20} /></button>
       <Responde aviso={a} depois={aoApagar} escolheBanda={escolheBanda} />
     </li>
   )

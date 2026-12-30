@@ -14,7 +14,7 @@ test('o que se cria pela tela continua lá depois de recarregar', async ({ page,
   try {
     banco(`WITH u AS (INSERT INTO usuario (nome, email, senha, tipo_usuario, email_verificado, termos_aceitos_em) VALUES ('Lia Escrita', '${email}', '!', 'GESTOR', true, now()) RETURNING id),
       s AS (INSERT INTO sessao (usuario_id, token_hash, criada_em, expira_em) SELECT id, '${createHash('sha256').update(token).digest('base64')}', now(), now() + interval '1 hour' FROM u),
-      b AS (INSERT INTO banda (nome) VALUES ('Banda da Escrita') RETURNING id)
+      b AS (INSERT INTO banda (nome, cidade, estado) VALUES ('Banda da Escrita', 'Montenegro', 'RS') RETURNING id)
       INSERT INTO membro_banda (usuario_id, banda_id, funcao, gestor, dono) SELECT u.id, b.id, 'Fundador', true, true FROM u, b;`)
     await context.addCookies([{ name: 'sessao', value: token, url: info.project.use.baseURL }])
     const janela = page.getByRole('dialog')
@@ -48,6 +48,18 @@ test('o que se cria pela tela continua lá depois de recarregar', async ({ page,
     await page.reload()
     await expect(page.getByRole('button', { name: 'Editar: Equipamento' }).first()).toBeVisible()
     expect(banco(`SELECT count(*), sum(f.valor) FROM financeiro f JOIN banda b ON b.id = f.banda_id JOIN membro_banda m ON m.banda_id = b.id JOIN usuario u ON u.id = m.usuario_id WHERE u.email = '${email}'`)).toBe('1|150.00')
+
+    // A cor escolhida pinta o app e fica no histórico
+    await page.goto('/banda')
+    await page.getByRole('button', { name: 'Dados da banda' }).click()
+    await janela.getByRole('button', { name: 'Rock', exact: true }).click()
+    await janela.getByRole('button', { name: 'Vinho' }).click()
+    await janela.getByRole('button', { name: 'Salvar' }).click()
+    await expect(janela).toBeHidden()
+    await page.reload()
+    await expect(page.locator('html')).toHaveAttribute('data-cor', 'VINHO')
+    await page.goto('/historico')
+    await expect(page.getByText('Vinho').first()).toBeVisible()
   } finally {
     limpa()
   }

@@ -59,7 +59,7 @@ export function Procurar() {
         {(filtrado || isPlaceholderData || Boolean(vagas?.length)) && (
           <div role="search" className="contents">
             <div className="grid min-w-0 flex-1 basis-xl grid-cols-5 gap-3 max-lg:hidden">{todosOsCampos}</div>
-            <button className="flex min-h-13 items-center gap-2 rounded-2xl bg-aba px-4 font-bold whitespace-nowrap lg:hidden" onClick={() => setAberto(true)}><SlidersHorizontal size={18} /> {t.vagas.filtros}{quantos > 0 && ` (${quantos})`}</button>
+            <button className="flex min-h-13 items-center gap-2 rounded-lg bg-aba px-4 font-bold whitespace-nowrap lg:hidden" onClick={() => setAberto(true)}><SlidersHorizontal size={18} /> {t.vagas.filtros}{quantos > 0 && ` (${quantos})`}</button>
           </div>
         )}
         <AvisaVagas />

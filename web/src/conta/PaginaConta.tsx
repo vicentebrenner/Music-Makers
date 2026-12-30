@@ -3,47 +3,55 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Logo } from '../componentes/Logo'
 import { usePreferencias } from '../preferencias/contexto'
-import { Vitrine } from './Vitrine'
 
-// Com ícone, a página é um recado: tudo no meio. O canto é o que fica na linha do logo
-type Props = { titulo: string; texto?: ReactNode; Icone?: LucideIcon; passo?: 1 | 2; canto?: ReactNode; children?: ReactNode }
+type Props = {
+  titulo: string
+  texto?: ReactNode
+  // Com ícone, a página é um recado: tudo no meio
+  Icone?: LucideIcon
+  passos?: { atual: number; total: number; volta: () => void }
+  // Título e conteúdo direto no palco, sem o cartão
+  aberta?: boolean
+  // O que fica na linha do logo
+  canto?: ReactNode
+  children?: ReactNode
+}
 
-export function PaginaConta({ titulo, texto, Icone, passo, canto, children }: Props) {
+// Um palco escuro nos dois temas, com o formulário em um cartão no meio
+export function PaginaConta({ titulo, texto, Icone, passos, aberta, canto, children }: Props) {
   const { t } = usePreferencias()
   return (
-    <div className="grid min-h-svh items-start lg:grid-cols-2">
+    <div className="relative isolate flex min-h-svh flex-col">
       <title>{`${titulo} | Music Makers`}</title>
-      <div className="flex min-h-svh min-w-0 flex-col px-[max(5vw,20px)] py-4">
-        <header className="flex items-center justify-between gap-3">
-          <Logo soSimbolo={canto ? 'max-[389px]:hidden' : ''} />
-          {canto}
-        </header>
-        {/* 400 px é o máximo do botão do Google: assim tudo fica com a mesma largura */}
-        <main className={`surge mx-auto my-auto w-full max-w-[400px] py-8 ${Icone ? 'text-center' : ''}`}>
-          {Icone && <span className="mx-auto mb-8 grid size-24 place-items-center rounded-full bg-destaque text-destaque-tinta ring-[14px] ring-destaque/15"><Icone size={42} /></span>}
-          {passo && (
-            <div className="mb-5">
-              <div className="mb-2 flex gap-2" aria-hidden="true">
-                {[1, 2].map((n) => <i key={n} className={`h-1.5 flex-1 rounded-full ${n <= passo ? 'bg-destaque' : 'bg-aba'}`} />)}
-              </div>
-              <p className="text-[15px] font-semibold text-suave">{t.conta.passos[passo - 1]}</p>
+      <div className="cena !absolute inset-0 -z-10" aria-hidden="true"><div className="luz" /><div className="chao" /></div>
+      <header className="flex items-center justify-between gap-3 px-[max(5vw,16px)] py-3 text-white md:py-4">
+        <Logo soSimbolo={canto ? 'max-[389px]:hidden' : ''} />
+        {canto}
+      </header>
+      <main className={`surge m-auto w-full px-3 pt-1 pb-4 ${aberta ? 'max-w-3xl' : 'max-w-[464px]'}`}>
+        <div className={aberta ? 'px-2 text-center text-white' : `rounded-xl bg-fundo p-5 shadow-2xl ring-1 ring-linha sm:px-8 sm:py-6 ${Icone ? 'text-center' : ''}`}>
+          {passos && (
+            <div className={`mb-3 flex min-h-11 items-center gap-3 ${aberta ? 'mx-auto max-w-xs' : ''}`}>
+              {passos.atual > 0 && <button type="button" className="-ml-2 grid size-11 shrink-0 place-items-center rounded-lg transition-colors hover:bg-aba" aria-label={t.conta.voltar} title={t.conta.voltar} onClick={passos.volta}><ArrowLeft size={20} /></button>}
+              <p className="sr-only" role="status">{t.conta.passo} {passos.atual + 1} {t.agenda.de} {passos.total}</p>
+              {Array.from({ length: passos.total }, (_, n) => <i key={n} aria-hidden="true" className={`h-1.5 flex-1 rounded-full transition-colors ${n <= passos.atual ? (aberta ? 'bg-white' : 'bg-marca') : aberta ? 'bg-white/25' : 'bg-tinta/15'}`} />)}
             </div>
           )}
-          <h1 className={Icone ? 'text-[clamp(1.75rem,3vw,2.25rem)]' : 'text-[clamp(2.25rem,4vw,3.25rem)]'}>{titulo}</h1>
-          {texto && <div className="mt-3 text-wrap text-suave">{texto}</div>}
-          <div className="mt-7 grid gap-5">{children}</div>
-        </main>
-      </div>
-      <Vitrine />
+          {Icone && <span className="mx-auto mb-5 grid size-16 place-items-center rounded-xl bg-destaque text-destaque-tinta"><Icone size={30} /></span>}
+          <h1 className={aberta ? 'text-[clamp(2rem,5vw,3.75rem)]' : 'text-[clamp(1.625rem,3vw,2.125rem)]'}>{titulo}</h1>
+          {texto && <div className={`mt-2.5 text-wrap ${aberta ? 'text-white/80' : 'text-suave'}`}>{texto}</div>}
+          <div className={`grid gap-4 ${aberta ? 'mt-8' : 'mt-5'}`}>{children}</div>
+        </div>
+      </main>
     </div>
   )
 }
 
 export function OutraPagina({ pergunta, para, nome }: { pergunta: string; para: string; nome: string }) {
   return (
-    <p className="flex items-center gap-3 text-[15px] text-suave">
+    <p className="flex items-center gap-3 text-[15px] text-white/80">
       <span className="max-sm:hidden">{pergunta}</span>
-      <Link className="inline-flex min-h-11 items-center rounded-full border-2 border-tinta/25 px-5 font-bold whitespace-nowrap text-tinta transition-colors hover:border-tinta" to={para}>{nome}</Link>
+      <Link className="inline-flex min-h-11 items-center rounded-lg border border-white/40 px-5 font-bold whitespace-nowrap text-white transition-colors hover:border-white" to={para}>{nome}</Link>
     </p>
   )
 }

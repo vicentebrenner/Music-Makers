@@ -32,7 +32,7 @@ export function Combina({ dados }: { dados: Dados }) {
   const recomenda = dados.percentual >= RECOMENDA
   const frase = new Intl.ListFormat(idioma).format(motivos.map((m, i) => (i ? m.toLowerCase() : m)))
   return (
-    <div className="mt-5 flex items-center gap-3.5 rounded-3xl bg-fundo p-4">
+    <div className="mt-5 flex items-center gap-3.5 rounded-xl bg-fundo p-4">
       {recomenda && <Simbolo className="size-11" />}
       <p className="min-w-0 text-wrap">
         <b className="block">{recomenda ? `${t.inicio.recomenda} · ${dados.percentual}%` : `${t.inicio.combina} ${dados.percentual}%`}</b>

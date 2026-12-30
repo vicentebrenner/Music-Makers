@@ -37,7 +37,7 @@ export function Preferencias({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     raiz.dataset.tema = tema
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', tema === 'claro' ? '#ffffff' : '#111113')
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', tema === 'claro' ? '#f3f4f6' : '#0c0d10')
   }, [tema])
 
   useEffect(() => {

@@ -28,7 +28,7 @@ export function Meses({ bandaId, hoje, escolhido, aoEscolher }: Props) {
   const nomeLongo = new Intl.DateTimeFormat(idioma, { month: 'long', year: 'numeric' })
 
   return (
-    <section className="min-w-0 rounded-[28px] bg-aba p-5">
+    <section className="min-w-0 rounded-xl bg-aba p-5">
       <h2 className="mb-3 text-2xl">{t.caixa.porMes}</h2>
       <ul className="grid grid-cols-6">
         {meses.map(({ inicio, chave, saldo }) => {

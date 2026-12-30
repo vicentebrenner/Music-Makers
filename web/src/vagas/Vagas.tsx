@@ -36,12 +36,12 @@ export function Vagas() {
   return (
     <>
       <Titulo texto={t.vagas.titulo}>{publicar}</Titulo>
-      <div role="group" aria-label={t.vagas.titulo} className="mb-6 flex rounded-[28px] bg-aba p-1.5 lg:w-fit">
+      <div role="group" aria-label={t.vagas.titulo} className="mb-6 flex rounded-xl bg-aba p-1.5 lg:w-fit">
         {abas.map(([valor, nome, quantas]) => (
           <button
             key={valor}
             aria-pressed={aba === valor}
-            className="group flex min-h-12 flex-1 items-center justify-center gap-x-2 rounded-3xl px-2 py-1.5 leading-tight font-bold transition-colors aria-pressed:bg-botao aria-pressed:text-botao-tinta max-lg:flex-col max-lg:text-[15px] lg:px-5 lg:whitespace-nowrap"
+            className="group flex min-h-12 flex-1 items-center justify-center gap-x-2 rounded-xl px-2 py-1.5 leading-tight font-bold transition-colors aria-pressed:bg-botao aria-pressed:text-botao-tinta max-lg:flex-col max-lg:text-[15px] lg:px-5 lg:whitespace-nowrap"
             onClick={() => setBusca({ aba: valor }, { replace: true })}
           >
             {nome} <span className="opacity-75">{quantas ?? ' '}</span>

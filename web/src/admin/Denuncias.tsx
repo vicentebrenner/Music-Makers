@@ -37,12 +37,12 @@ export function Denuncias() {
       <OQueFaz itens={[['Tirar do ar', 'a página ou a vaga some para todo mundo, e quem cuida recebe um aviso. Dá para liberar depois, em Público.'], ['Suspender conta', 'aparece nas candidaturas. A pessoa sai do app na hora e não entra até você reativar. Nada é apagado.'], ['Arquivar', 'a denúncia sai da lista, e nada muda para quem foi denunciado.']]} />
       {dados?.length === 0 && <Vazio Icone={ShieldCheck} texto="Nenhuma denúncia para ver." />}
       {dados && dados.length > 0 && (
-        <ul className="rounded-[28px] bg-aba px-4 sm:px-5">
+        <ul className="rounded-xl bg-aba px-4 sm:px-5">
           {dados.map((d) => (
             <li key={d.id} className="border-t-2 border-fundo py-4 first:border-0">
               <p className="break-words"><b>{d.nome ?? 'Já foi excluído'}</b> <span className="text-suave">· {TIPOS[d.tipo]}</span></p>
               <p className="mt-1 font-semibold">{pt.denuncia.motivos[d.motivo]}</p>
-              {d.mensagem && <blockquote className="mt-2 rounded-2xl bg-fundo p-3 text-wrap break-words whitespace-pre-line">{d.mensagem}</blockquote>}
+              {d.mensagem && <blockquote className="mt-2 rounded-lg bg-fundo p-3 text-wrap break-words whitespace-pre-line">{d.mensagem}</blockquote>}
               {d.detalhe && <p className="mt-1 text-wrap break-words whitespace-pre-line">{d.detalhe}</p>}
               <p className="mt-1 text-[15px] break-words text-suave">{quando(d.criadaEm)}, por {d.quem ?? 'alguém sem conta'}</p>
               <div className="mt-3 flex flex-wrap gap-2">

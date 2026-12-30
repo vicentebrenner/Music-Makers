@@ -18,7 +18,7 @@ export function Cobrar({ evento }: { evento: Evento }) {
     setEnviando(false)
   }
   return (
-    <button className={`${estiloLeve} mt-4 bg-fundo`} disabled={enviando || evento.cobradoHoje} onClick={() => void cobra()}>
+    <button className={`${estiloLeve} bg-fundo`} disabled={enviando || evento.cobradoHoje} onClick={() => void cobra()}>
       {evento.cobradoHoje ? <><Check size={18} /> {t.agenda.cobrado}</> : <><BellRing size={18} /> {t.agenda.cobrar}</>}
     </button>
   )

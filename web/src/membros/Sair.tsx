@@ -44,7 +44,7 @@ export function Sair({ aoFechar, aoExcluir }: { aoFechar: () => void; aoExcluir:
               <legend className="mb-3 text-lg font-bold">{t.membros.quemFica}</legend>
               <div className="grid gap-1.5">
                 {outros.map((m) => (
-                  <label key={m.id} className="flex min-h-14 cursor-pointer items-center gap-3 rounded-3xl bg-aba p-2.5 transition-colors has-checked:bg-botao has-checked:text-botao-tinta has-focus-visible:outline-3 has-focus-visible:outline-[#3f8cff]">
+                  <label key={m.id} className="flex min-h-14 cursor-pointer items-center gap-3 rounded-xl bg-aba p-2.5 transition-colors has-checked:bg-botao has-checked:text-botao-tinta has-focus-visible:outline-3 has-focus-visible:outline-[#3f8cff]">
                     <input type="radio" name="dono" required className="sr-only" checked={novo === m.id} onChange={() => setNovo(m.id)} />
                     <Foto foto={m.foto} className="size-10" />
                     <span className="min-w-0"><b className="block truncate">{m.nome}</b><span className="block truncate text-[15px] opacity-80">{m.funcao || t.membros.semFuncao}</span></span>

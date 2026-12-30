@@ -6,6 +6,7 @@ import { useSessao } from '../conta/contexto'
 import { esqueceVolta, guardaVolta } from '../conta/volta'
 import { PeloLink, type ConviteAberto } from '../convite/PeloLink'
 import { usePreferencias } from '../preferencias/contexto'
+import { useCor } from '../preferencias/useCor'
 import { Pagina } from './Pagina'
 
 export function PaginaConvite() {
@@ -15,6 +16,7 @@ export function PaginaConvite() {
   const token = useParams().token!
   const busca = useBusca<ConviteAberto>(`/publico/convites/${encodeURIComponent(token)}`)
   useEffect(esqueceVolta, [])
+  useCor(busca.dados?.cor)
 
   const comConta = usuario && !usuario.demonstracao
   // Com a conta pronta, o convite abre por cima do painel. Conta nova entra na banda por aqui, sem precisar cadastrar outra
@@ -35,6 +37,7 @@ export function PaginaConvite() {
           <PeloLink token={token} convite={busca.dados} aoEntrar={() => void vai('/painel')}>
             {!comConta && (
               <div className="flex flex-wrap justify-center gap-2">
+                <p className="mb-2 basis-full text-suave">{t.convite.precisaConta}</p>
                 <button className={estiloBotao} onClick={() => void segue('/cadastro')}>{t.criarConta}</button>
                 <button className={`${estiloLeve} min-h-12 bg-fundo`} onClick={() => void segue('/entrar')}>{t.entrar}</button>
               </div>

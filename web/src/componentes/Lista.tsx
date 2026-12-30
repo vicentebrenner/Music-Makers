@@ -90,7 +90,7 @@ function Itens({ rotulo, itens, atual, aoEscolher }: Omit<Props, 'ancora' | 'aoF
             id={`${id}-${i}`}
             role="option"
             aria-selected={item.valor === atual}
-            className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl px-3 font-semibold max-md:min-h-13 ${i === marcado ? 'bg-aba' : ''} ${item.separa ? 'mt-1 rounded-t-none border-t-2 border-aba' : ''}`}
+            className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 font-semibold max-md:min-h-13 ${i === marcado ? 'bg-aba' : ''} ${item.separa ? 'mt-1 rounded-t-none border-t-2 border-aba' : ''}`}
             // A lista que abre embaixo do mouse parado também avisa: só vale se ele andou
             onPointerMove={(e) => i !== marcado && (e.movementX || e.movementY) && setMarcado(i)}
             onClick={() => escolhe(item)}

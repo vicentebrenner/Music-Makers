@@ -1,4 +1,4 @@
-import { MailCheck } from 'lucide-react'
+import { Mail, MailCheck } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { api } from '../api/cliente'
 import { Formulario } from '../componentes/Formulario'
@@ -7,6 +7,11 @@ import { PaginaConta, VoltarParaEntrar } from './PaginaConta'
 
 // O servidor manda no máximo um por minuto para cada pessoa
 const ESPERA = 60
+
+export function VejaSpam() {
+  const { t } = usePreferencias()
+  return <p className="mt-3 flex items-center gap-2.5 rounded-lg bg-aba px-4 py-3 text-left text-[15px] leading-snug font-bold text-tinta"><Mail size={20} className="shrink-0" aria-hidden="true" /> {t.conta.vejaSpam}</p>
+}
 
 type Props = { email: string; titulo: string; texto: string; caminho: string; acabouDeIr?: boolean }
 
@@ -31,7 +36,7 @@ export function ConfiraEmail({ email, titulo, texto, caminho, acabouDeIr }: Prop
         <>
           <b className="block text-lg break-words text-tinta">{email}</b>
           <p className="mt-2">{texto}</p>
-          <p className="mt-2 text-[15px]">{t.conta.vejaSpam}</p>
+          <VejaSpam />
         </>
       }
     >

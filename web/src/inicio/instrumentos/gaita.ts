@@ -7,8 +7,8 @@ import { tocaNota } from './som'
 import { letreiro, perolado } from './texturas'
 
 const CORES = {
-  claro: { corpo: '#f4f2ee', metal: '#e4e4ea', pano: '#1a1b20', branca: '#f3f0ea', preta: '#121215', couro: '#1b1a1a', botao: '#ffffff', letra: '#17181c', fole: '#1b1c21', aresta: '#d8232e' },
-  escuro: { corpo: '#17171a', metal: '#e6e4e2', pano: '#4a1fc0', branca: '#efeae0', preta: '#0c0c0e', couro: '#161414', botao: '#f3ece2', letra: '#4a1fc0', fole: '#4a1fc0', aresta: '#141416' },
+  claro: { corpo: '#f4f2ee', metal: '#e4e4ea', pano: '#1a1b20', branca: '#f3f0ea', preta: '#121215', couro: '#1b1a1a', botao: '#ffffff', letra: '#17181c', fole: '#1b1c21', aresta: '#1f4e8c' },
+  escuro: { corpo: '#17171a', metal: '#e6e4e2', pano: '#3a3f49', branca: '#efeae0', preta: '#0c0c0e', couro: '#161414', botao: '#f3ece2', letra: '#3a3f49', fole: '#5c6370', aresta: '#141416' },
 }
 const PECAS = ['corpo', 'metal', 'pano', 'branca', 'preta', 'couro', 'botao', 'letra'] as const
 

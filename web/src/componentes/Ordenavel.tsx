@@ -66,7 +66,7 @@ export function Ordenavel<T extends { id: number }>({ itens, aoOrdenar, rotulo, 
         return (
           <li
             key={item.id}
-            className={`relative flex items-center gap-1 rounded-3xl select-none ${i === de ? 'z-10 bg-fundo shadow-(--sombra)' : arrastando ? 'transition-[translate] duration-200' : ''}`}
+            className={`relative flex items-center gap-1 rounded-xl select-none ${i === de ? 'z-10 bg-fundo shadow-(--sombra)' : arrastando ? 'transition-[translate] duration-200' : ''}`}
             style={{ height: ALTURA, translate: `0 ${i === de ? y : afasta}px` }}
           >
             {aoOrdenar && (

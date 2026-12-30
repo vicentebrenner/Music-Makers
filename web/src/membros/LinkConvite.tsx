@@ -18,12 +18,12 @@ export function LinkConvite({ bandaId, nome }: { bandaId: number; nome: string }
   const token = dados?.token
 
   return (
-    <section className="mb-6 rounded-[28px] bg-aba p-5">
+    <section className="mb-6 rounded-xl bg-aba p-5">
       <h3 className="flex items-center gap-2 text-xl font-bold"><Link2 size={20} /> {t.convite.link}</h3>
       <p className="mt-1 mb-4 text-[15px] text-wrap text-suave">{t.convite.linkTexto}</p>
       {token && dados.expiraEm ? (
         <>
-          <p className="mb-3 truncate rounded-2xl bg-fundo px-4 py-3 select-all">{`${location.host}/c/${token}`}</p>
+          <p className="mb-3 truncate rounded-lg bg-fundo px-4 py-3 select-all">{`${location.host}/c/${token}`}</p>
           <div className="flex flex-wrap gap-2">
             <Compartilhar className={`${estiloPequeno} bg-botao text-botao-tinta`} titulo={`${nome} ${t.convite.chamou}`} caminho={`/c/${token}`} />
             <button className={`${estiloLeve} min-h-12 bg-fundo`} onClick={() => setDesligando(true)}>{t.config.desligar}</button>

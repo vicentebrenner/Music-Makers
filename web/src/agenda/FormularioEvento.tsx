@@ -40,8 +40,8 @@ export function FormularioEvento({ bandaId, evento, diaInicial, ultimo, aoFechar
   }
 
   return (
-    <Janela titulo={evento ? t.agenda.editar : t.agenda.novo} aoFechar={aoFechar}>
-      <Formulario botao={t.agenda.salvar} enviar={salva}>
+    <Janela larga titulo={evento ? t.agenda.editar : t.agenda.novo} aoFechar={aoFechar}>
+      <Formulario duas botao={t.agenda.salvar} enviar={salva}>
         <Escolha rotulo={t.agenda.tipo} atual={tipo} opcoes={Object.entries(t.agenda.tipos) as [Evento['tipo'], string][]} aoEscolher={setTipo} />
         {/* Escondido, o campo continua no formulário e não perde o que foi escrito */}
         <div hidden={tipo === 'ENSAIO' && !mais}>
@@ -54,7 +54,7 @@ export function FormularioEvento({ bandaId, evento, diaInicial, ultimo, aoFechar
         </div>
         {viraODia && <p className="text-[15px] text-suave">{t.agenda.diaSeguinte}</p>}
         {conflito && (conflito.mesmaBanda || conflito.ocupados.length > 0) && (
-          <div role="status" className="grid gap-1 rounded-2xl bg-(--t-selo) px-4 py-3 text-(--t-selo-tinta)">
+          <div role="status" className="grid gap-1 rounded-lg bg-(--t-selo) px-4 py-3 text-(--t-selo-tinta)">
             {conflito.mesmaBanda && <p>{t.agenda.mesmaBanda}</p>}
             {conflito.ocupados.length > 0 && <p>{t.agenda.ocupados} {conflito.ocupados.join(', ')}.</p>}
           </div>

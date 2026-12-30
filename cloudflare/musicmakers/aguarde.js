@@ -7,12 +7,12 @@ export default `<!doctype html>
 <meta name="robots" content="noindex">
 <title>Music Makers</title>
 <style>
-  :root { color-scheme: light; --fundo: #fff; --tinta: #17181c; --suave: #5b5e68; --trilho: #eef0f4; --cor: #d02832; --a: #ef4550; --b: #a3121d }
-  [data-tema=escuro] { color-scheme: dark; --fundo: #111113; --tinta: #f4f3f8; --suave: #aeabb8; --trilho: #232327; --cor: #7c4dff; --a: #7c4dff; --b: #3a12b8 }
+  :root { color-scheme: light; --fundo: #f3f4f6; --tinta: #14161a; --suave: #575c66; --trilho: #dfe2e7; --cor: #1f4e8c; --a: #2a64ad; --b: #163a6b }
+  [data-tema=escuro] { color-scheme: dark; --fundo: #0c0d10; --tinta: #f3f4f6; --suave: #a5aab5; --trilho: #22252b; --cor: #e6e8ec; --a: #4a505c; --b: #2a2e36 }
   * { box-sizing: border-box; margin: 0 }
   body { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; gap: 24px; padding: 28px 24px 20px; background: var(--fundo); color: var(--tinta); font: 500 18px/1.5 Figtree, system-ui, sans-serif; text-align: center }
-  header { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 850; letter-spacing: -.025em }
-  header svg { width: 40px; border-radius: 12px }
+  header { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800; letter-spacing: -.025em }
+  header svg { width: 40px; border-radius: 8px }
   main { align-self: center; display: grid; justify-items: center; width: 100% }
   .palco { position: relative; width: min(340px, 78vw); height: 210px; margin-bottom: 28px }
   .palco img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 1.2s }
@@ -23,7 +23,7 @@ export default `<!doctype html>
   .trilho.cheio i { animation: none; transform: none; transition: transform .3s }
   .frase { min-height: 1.5em; margin-top: 14px; font-weight: 700 }
   .texto { margin-top: 4px; color: var(--suave); font-size: 16px; text-wrap: balance }
-  button { min-height: 48px; margin-top: 24px; padding: 0 24px; border: 0; border-radius: 99px; background: var(--trilho); color: var(--tinta); font: inherit; font-weight: 700; cursor: pointer }
+  button { min-height: 48px; margin-top: 24px; padding: 0 24px; border: 0; border-radius: 10px; background: var(--trilho); color: var(--tinta); font: inherit; font-weight: 700; cursor: pointer }
   button:focus-visible, a:focus-visible { outline: 3px solid var(--cor); outline-offset: 3px }
   small { justify-self: end; color: var(--suave); font-size: 12px }
   small a { color: inherit }

@@ -6,7 +6,7 @@ import { Opcoes } from '../componentes/Opcoes'
 import { Janela } from '../componentes/Janela'
 import { usePreferencias } from '../preferencias/contexto'
 
-export const estiloDiscreto = 'inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[15px] font-semibold text-suave hover:underline'
+export const estiloDiscreto = 'inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-[15px] font-semibold text-suave hover:underline'
 
 export function Denunciar({ tipo, alvo, className = 'mt-3 text-center', children }: { tipo: 'MUSICO' | 'BANDA' | 'VAGA' | 'CANDIDATURA'; alvo: string; className?: string; children?: ReactNode }) {
   const { t } = usePreferencias()

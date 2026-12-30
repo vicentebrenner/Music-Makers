@@ -11,7 +11,7 @@ import { usePreferencias } from '../preferencias/contexto'
 import { Motivos, SeloCombina } from './Combina'
 import { prazoDa } from './prazo'
 
-const cobre = 'after:absolute after:inset-0 after:rounded-[28px]'
+const cobre = 'after:absolute after:inset-0 after:rounded-xl'
 const destaque = 'bg-(--t-selo) text-(--t-selo-tinta)'
 
 export function CartaoVaga({ vaga, daBanda }: { vaga: Vaga; daBanda?: boolean }) {
@@ -19,9 +19,9 @@ export function CartaoVaga({ vaga, daBanda }: { vaga: Vaga; daBanda?: boolean })
   const [busca] = useSearchParams()
   const { banda, candidatura, candidatos, combina } = vaga
   return (
-    <li className="surge relative flex flex-col gap-5 rounded-[28px] bg-aba p-5 transition-[filter] has-[a:hover]:brightness-95 dark:has-[a:hover]:brightness-125 sm:p-6">
+    <li className="surge relative flex flex-col gap-5 rounded-xl bg-aba p-5 transition-[filter] has-[a:hover]:brightness-95 dark:has-[a:hover]:brightness-125 sm:p-6">
       <div className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-2">
-        <Foto banda foto={banda.foto} className="size-11" />
+        <Foto foto={banda.foto} className="size-11" />
         <b className="min-w-0 flex-1 basis-24 break-words">{banda.nome}</b>
         {daBanda && <Etiqueta className={vaga.aberta ? destaque : 'bg-fundo'}>{vaga.status === 'ABERTA' && !vaga.aberta ? t.vagas.venceu : t.vagas.status[vaga.status]}</Etiqueta>}
         {candidatura ? <Etiqueta className={destaque}>{t.vagas.situacoes[candidatura.status]}</Etiqueta> : combina && <SeloCombina dados={combina} />}

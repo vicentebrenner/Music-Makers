@@ -12,5 +12,10 @@ public record BandaUpdateDTO(
         @Size(max = 255, message = "Contato muito longo.") String contato,
         Boolean publica,
         String endereco,
-        String videos) {
+        String videos,
+        @Pattern(regexp = CORES, message = "Valor inválido.") String cor) {
+
+    // Vazio volta para a cor do tema. As cores ficam em web/src/index.css
+    static final String CORES = "|VERMELHO|VINHO|ROSA|ROXO|AZUL|PETROLEO|VERDE|GRAFITE";
+
 }

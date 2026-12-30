@@ -36,11 +36,11 @@ export function Cache({ evento, bandaId }: { evento: Evento; bandaId: number }) 
     )
   }
   return (
-    <section className="rounded-[28px] bg-(--s2) p-5 text-(--i2)">
+    <section className="rounded-xl bg-(--s2) p-5 text-(--i2)">
       <h2 className="text-3xl">{podeEditar ? t.show.cache : t.show.minhaParte}</h2>
       {podeEditar && (
         <>
-          <strong className="mt-3 block text-[clamp(1.5rem,9vw,2.75rem)] leading-none font-[850] tracking-tight">{reais(dados.entrou!, idioma)}</strong>
+          <strong className="mt-3 block text-[clamp(1.5rem,9vw,2.75rem)] leading-none font-extrabold tracking-tight">{reais(dados.entrou!, idioma)}</strong>
           <p className="mt-2 opacity-80">{t.show.gastos} {reais(dados.gastos!, idioma)}</p>
         </>
       )}
@@ -55,7 +55,7 @@ export function Cache({ evento, bandaId }: { evento: Evento; bandaId: number }) 
               <button
                 aria-pressed={p.pago}
                 aria-label={`${p.pago ? t.caixa.situacoes.PAGO : t.caixa.aPagar}: ${p.nome}`}
-                className="flex min-h-11 items-center gap-2 rounded-full bg-white/15 px-4 font-bold transition-colors aria-pressed:bg-white aria-pressed:text-[#17181c]"
+                className="flex min-h-11 items-center gap-2 rounded-lg bg-white/15 px-4 font-bold transition-colors aria-pressed:bg-white aria-pressed:text-[#17181c]"
                 onClick={() => paga(p.lancamentoId, !p.pago)}
               >
                 {p.pago && <Check size={18} />} {p.pago ? t.caixa.situacoes.PAGO : t.caixa.aPagar}
@@ -152,7 +152,7 @@ function Dividir({ caminho, dados, aoFechar }: { caminho: string; dados: DadosCa
           })}
         </ul>
         {diferenca !== 0 && !Number.isNaN(diferenca) && (
-          <p role="status" className="rounded-2xl bg-(--t-selo) px-4 py-3 text-(--t-selo-tinta)">
+          <p role="status" className="rounded-lg bg-(--t-selo) px-4 py-3 text-(--t-selo-tinta)">
             {diferenca > 0 ? t.show.sobra : t.show.passa} {reais(Math.abs(diferenca), idioma)}.
           </p>
         )}

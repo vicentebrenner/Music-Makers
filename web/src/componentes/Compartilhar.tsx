@@ -2,7 +2,7 @@ import { Check, Share2 } from 'lucide-react'
 import { useState } from 'react'
 import { usePreferencias } from '../preferencias/contexto'
 
-export const estiloPequeno = 'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-[15px] font-bold transition-opacity hover:opacity-75'
+export const estiloPequeno = 'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-4 text-[15px] font-bold transition-opacity hover:opacity-75'
 
 // Compartilha um endereço do site ou, com "texto", só o texto
 type Props = { titulo: string; nome?: string; className?: string } & ({ caminho: string; texto?: undefined } | { texto: string; caminho?: undefined })

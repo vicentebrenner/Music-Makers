@@ -34,7 +34,7 @@ export function MeuPerfil() {
       {!dados && !falhou && <Carregando />}
       {dados && (
         <>
-          <section className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-4 rounded-[28px] bg-aba p-5 sm:p-6">
+          <section className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-4 rounded-xl bg-aba p-5 sm:p-6">
             <TrocarFoto foto={usuario!.foto} caminho="/fotos/minha" aoMudar={salvou} />
             <div className="flex min-w-0 flex-1 basis-40 items-center gap-1">
               <h2 className="min-w-0 text-3xl break-words">{usuario!.nome}</h2>

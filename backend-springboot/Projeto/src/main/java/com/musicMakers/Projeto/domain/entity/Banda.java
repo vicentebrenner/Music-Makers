@@ -36,6 +36,7 @@ public class Banda {
     private String endereco;
     private String videos;
     private String foto;
+    private String cor;
 
     @JsonIgnore
     @Column(name = "convite_token")

@@ -11,6 +11,7 @@ import { Informacoes } from '../componentes/Informacoes'
 import { esqueceVolta } from '../conta/volta'
 import { lugar } from '../perfil/listas'
 import { usePreferencias } from '../preferencias/contexto'
+import { useCor } from '../preferencias/useCor'
 import { Bloquear } from './Bloquear'
 import { Denunciar, estiloDiscreto } from './Denunciar'
 import { linkDoContato } from './linkContato'
@@ -25,13 +26,14 @@ export function PaginaBanda() {
   const pagina = `/b/${endereco}`
   const b = busca.dados
   useEffect(esqueceVolta, [])
+  useCor(b?.cor)
   const chamar = b?.contato && linkDoContato(b.contato)
   return (
     <Pagina busca={busca} semPagina={t.publico.semBanda} rascunho={b && !b.publica}>
       {b && (
         <>
           <title>{`${b.nome} | Music Makers`}</title>
-          <Capa banda nome={b.nome} foto={b.foto} canto={b.publica && <Compartilhar className={estiloNaCapa} titulo={b.nome} caminho={pagina} />}>
+          <Capa nome={b.nome} foto={b.foto} estilo={b.generoMusical} canto={b.publica && <Compartilhar className={estiloNaCapa} titulo={b.nome} caminho={pagina} />}>
             <div className="basis-full"><Informacoes className="sm:grid-cols-[auto_1fr] sm:gap-x-10" itens={[[Music2, t.perfil.estilo, b.generoMusical], [MapPin, t.publico.local, lugar(b)]]} /></div>
             {chamar && <a className={estiloChamar} href={chamar} target="_blank" rel="noreferrer"><Send size={20} /> {t.publico.chamar}</a>}
             {b.contato && <b className="text-xl break-all">{b.contato}</b>}
@@ -43,7 +45,7 @@ export function PaginaBanda() {
                 <ul className="grid grid-cols-1 gap-5">
                   {b.shows.map((s) => (
                     <li key={s.inicio} className="flex items-center gap-4">
-                      <DiaMes data={s.inicio} className="bg-white text-[#17181c]" />
+                      <DiaMes data={s.inicio} />
                       <div className="min-w-0">
                         <b className="block text-xl tracking-tight break-words">{s.titulo ?? t.agenda.tipos.SHOW}</b>
                         {s.local && <p className="break-words">{s.local}</p>}

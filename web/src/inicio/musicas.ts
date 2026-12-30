@@ -44,8 +44,8 @@ export const musicas: Faixa[] = [
     ],
   },
   { nome: 'Hall of the Mountain King', tom: 'Bm', bpm: 130, gravacao: reiDaMontanha, situacao: 'pronta', capa: ['#00b894', '#0b4f6c'] },
-  { nome: 'Korobeiniki', tom: 'Am', bpm: 144, partes: 2, dedilhado: [0, 2, 1, 2], situacao: 'emEstudo', capa: ['#9b7bff', '#17181c'], compassos: [...korobeiniki, ...korobeiniki] },
+  { nome: 'Korobeiniki', tom: 'Am', bpm: 144, partes: 2, dedilhado: [0, 2, 1, 2], situacao: 'emEstudo', capa: ['#8db9f2', '#17181c'], compassos: [...korobeiniki, ...korobeiniki] },
   { nome: 'Morning Mood', tom: 'E', bpm: 60, gravacao: amanhecer, situacao: 'pronta', capa: ['#ffb84d', '#e0567a'] },
-  { nome: 'The Blue Danube', tom: 'Eb', bpm: 196, gravacao: danubioAzul, situacao: 'nova', capa: ['#257de0', '#2f1478'] },
+  { nome: 'The Blue Danube', tom: 'Eb', bpm: 196, gravacao: danubioAzul, situacao: 'nova', capa: ['#257de0', '#12305a'] },
   { nome: 'William Tell Overture', tom: 'E', bpm: 152, gravacao: guilhermeTell, situacao: 'pronta', capa: ['#f2a600', '#c81f2a'] },
 ]

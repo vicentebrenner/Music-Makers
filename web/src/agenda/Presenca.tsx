@@ -27,12 +27,12 @@ export function Presenca({ evento, className }: { evento: Pick<Evento, 'id' | 'm
 
   return (
     <>
-      <div role="group" aria-label={t.agenda.responda} className={`flex rounded-full p-1 ${className}`}>
+      <div role="group" aria-label={t.agenda.responda} className={`flex rounded-lg p-1 ${className}`}>
         {respostas.map((r) => (
           <button
             key={r}
             aria-pressed={marcada === r}
-            className="min-h-11 flex-1 rounded-full px-3 font-bold whitespace-nowrap transition-colors aria-pressed:bg-botao aria-pressed:text-botao-tinta"
+            className="min-h-11 flex-1 rounded-lg px-3 font-bold whitespace-nowrap transition-colors aria-pressed:bg-botao aria-pressed:text-botao-tinta"
             onClick={() => responde(r)}
           >
             {t.agenda.respostas[r]}

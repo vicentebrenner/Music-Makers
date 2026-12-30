@@ -12,6 +12,7 @@ export type ConviteAberto = {
   cidade: string | null
   estado: string | null
   foto: string | null
+  cor: string | null
   convidou: string | null
   expiraEm: string
   jaParticipa: boolean

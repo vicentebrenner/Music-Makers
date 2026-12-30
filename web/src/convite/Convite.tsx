@@ -12,13 +12,13 @@ export function Convite({ banda, texto, children }: { banda: DadosBanda; texto: 
   const { t } = usePreferencias()
   return (
     <div className="grid justify-items-center gap-5 text-center">
-      <Foto banda foto={banda.foto} className="size-28" />
+      <Foto foto={banda.foto} className="size-28" />
       <div>
         <h1 className="text-[clamp(2rem,5vw,3rem)] break-words">{banda.nome}</h1>
         <p className="mt-3 text-apoio">{texto}</p>
       </div>
       <div className="text-left">
-        <Informacoes className="grid-cols-[auto_auto]" itens={[[Music2, t.perfil.estilo, banda.generoMusical], [MapPin, t.perfil.cidade, lugar(banda)]]} />
+        <Informacoes className="!grid-cols-[auto_auto]" itens={[[Music2, t.perfil.estilo, banda.generoMusical], [MapPin, t.perfil.cidade, lugar(banda)]]} />
       </div>
       {children}
     </div>

@@ -17,7 +17,7 @@ export function Comunicado() {
   return (
     <>
       <Titulo texto="Aviso para todos" descricao={`Um recado do Music Makers para todo mundo${pessoas ? `, hoje ${pessoas}` : ''}. Aparece no sininho e como notificação para quem ligou. Não sai e-mail. Use pouco: novidade grande ou parada do app.`} />
-      <div className="max-w-xl rounded-[28px] bg-aba p-5 [&_textarea]:bg-fundo">
+      <div className="max-w-xl rounded-xl bg-aba p-5 [&_textarea]:bg-fundo">
         <Formulario botao="Revisar e enviar" desligado={!texto.trim() || !ingles.trim()} enviar={async () => setConfirmando(true)}>
           <Texto rotulo="Em português" conta maxLength={LIMITE} rows={4} value={texto} onChange={(e) => {
             setTexto(e.target.value)

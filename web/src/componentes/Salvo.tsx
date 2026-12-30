@@ -13,7 +13,7 @@ export function Salvo({ vezes }: { vezes: number }) {
   return (
     <p
       role="status"
-      className={`fixed bottom-24 left-1/2 z-20 -translate-x-1/2 rounded-full bg-tinta px-6 py-3 font-bold text-fundo transition-[opacity,translate] duration-300 md:bottom-8 ${visivel ? '' : 'pointer-events-none translate-y-6 opacity-0'}`}
+      className={`fixed bottom-24 left-1/2 z-20 -translate-x-1/2 rounded-lg bg-tinta px-6 py-3 font-bold text-fundo transition-[opacity,translate] duration-300 md:bottom-8 ${visivel ? '' : 'pointer-events-none translate-y-6 opacity-0'}`}
     >
       {visivel && t.config.salvo}
     </p>

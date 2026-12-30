@@ -74,7 +74,7 @@ export function Historico() {
         {[...dias].map(([dia, doDia]) => (
           <section key={dia}>
             <h2 className="mb-2 pl-1 text-base !leading-snug !font-semibold !tracking-normal text-suave">{dia === hoje ? t.agenda.hoje : diaPorExtenso(dia, idioma)}</h2>
-            <ul className="rounded-[28px] bg-aba px-4 sm:px-5">
+            <ul className="rounded-xl bg-aba px-4 sm:px-5">
               {doDia.map((r) => <Linha key={r.id} registro={r} />)}
             </ul>
           </section>
@@ -90,7 +90,7 @@ export function Historico() {
 
 const CRIOU = [Plus, 'bg-entrada text-fundo'] as const
 const EXCLUIU = [Trash2, 'bg-perigo text-white'] as const
-const MUDOU = [Pencil, 'bg-[#1b63b5] text-white'] as const
+const MUDOU = [Pencil, 'bg-destaque text-destaque-tinta'] as const
 const seloDe = (tipo: string) => (/CRIAD[OA]|ENVIADO|ENTROU|APROVADA/.test(tipo) ? CRIOU : /EXCLUID|REMOVIDO|SAIU|CANCELADO|RECUSAD|DESLIGADO/.test(tipo) ? EXCLUIU : MUDOU)
 
 function Linha({ registro: r }: { registro: Registro }) {

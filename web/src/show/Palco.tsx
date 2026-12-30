@@ -81,7 +81,7 @@ export function Palco({ musicas, inicio, aoFechar }: { musicas: Musica[]; inicio
 
   const dados: [Parte, string, string | number | null | 0][] = [['TOM', t.repertorio.tom, atual.tom], ['BATIDA', t.repertorio.batida, atual.bpm], ['DURACAO', t.repertorio.duracao, atual.duracao && tempo(atual.duracao)]]
   const letra = mostra('LETRA') && atual.letra
-  const estiloSeta = 'flex h-[clamp(52px,10vh,64px)] flex-1 items-center justify-center gap-2 rounded-[24px] bg-aba text-xl font-bold transition-opacity disabled:opacity-25'
+  const estiloSeta = 'flex h-[clamp(52px,10vh,64px)] flex-1 items-center justify-center gap-2 rounded-xl bg-aba text-xl font-bold transition-opacity disabled:opacity-25'
 
   const musica = (
     <>
@@ -90,7 +90,7 @@ export function Palco({ musicas, inicio, aoFechar }: { musicas: Musica[]; inicio
         {dados.filter(([parte, , valor]) => valor && mostra(parte)).map(([parte, nome, valor]) => (
           <div key={parte}>
             <dt className="text-lg text-suave">{nome}</dt>
-            <dd className="flex items-center gap-3 text-[clamp(1.5rem,min(5vw,9vh),3rem)] leading-tight font-[850] tabular-nums">
+            <dd className="flex items-center gap-3 text-[clamp(1.5rem,min(5vw,9vh),3rem)] leading-tight font-extrabold tabular-nums">
               {parte === 'BATIDA' && <i className="batida size-4 rounded-full bg-entrada" style={{ animationDuration: `${60 / Number(valor)}s` }} />} {valor}
             </dd>
           </div>
@@ -127,7 +127,7 @@ export function Palco({ musicas, inicio, aoFechar }: { musicas: Musica[]; inicio
           <span className="text-[15px] font-bold text-suave max-sm:hidden">Music Makers</span>
           <b className="text-lg text-suave tabular-nums">{posicao + 1} {t.agenda.de} {musicas.length}</b>
           <span className="mx-auto">{mostra('RELOGIO') && <Relogio inicio={inicio} />}</span>
-          <button className="inline-flex min-h-12 items-center gap-2 rounded-full px-3 font-bold text-suave" aria-label={t.palco.editar} onClick={() => setEditando(true)}><SlidersHorizontal size={20} /> <span className="max-sm:hidden">{t.palco.editar}</span></button>
+          <button className="inline-flex min-h-12 items-center gap-2 rounded-lg px-3 font-bold text-suave" aria-label={t.palco.editar} onClick={() => setEditando(true)}><SlidersHorizontal size={20} /> <span className="max-sm:hidden">{t.palco.editar}</span></button>
           <button className="-mr-2 grid size-14 shrink-0 place-items-center" aria-label={t.show.sairDoPalco} title={t.show.sairDoPalco} onClick={() => janela.current?.close()}><X size={34} /></button>
         </div>
         {letra

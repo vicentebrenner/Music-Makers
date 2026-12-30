@@ -36,7 +36,7 @@ export function ModoTeste() {
   }
 
   return (
-    <div className="rounded-[28px] bg-aba p-5 lg:col-span-2">
+    <div className="rounded-xl bg-aba p-5 lg:col-span-2">
       <div className="max-w-xl"><Escolha className="bg-fundo" rotulo={t.teste.titulo} atual={dados.papel ?? 'DESLIGADO'} opcoes={[['DESLIGADO', t.teste.desligado], ['GESTOR', t.membros.gestor], ['MUSICO', t.conta.tipos.MUSICO]]} aoEscolher={(papel) => void troca(papel)} /></div>
       <p className="mt-3 text-[15px] text-wrap text-suave">{t.teste.texto}</p>
       {dados.papel && <button className={`${estiloPequeno} mt-3 bg-fundo`} onClick={() => setPergunta('recomecar')}><RotateCcw size={17} /> {t.teste.recomecar}</button>}

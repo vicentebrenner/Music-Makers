@@ -17,8 +17,9 @@ const QUALQUER = 'QUALQUER'
 export function FormularioVaga({ banda, vaga, aoFechar, aoSalvar }: Props) {
   const { t, idioma } = usePreferencias()
   return (
-    <Janela titulo={vaga ? t.vagas.editar : t.vagas.publicar} aoFechar={aoFechar}>
+    <Janela larga titulo={vaga ? t.vagas.editar : t.vagas.publicar} aoFechar={aoFechar}>
       <Formulario
+        duas
         botao={vaga ? t.agenda.salvar : t.vagas.publicar}
         enviar={async ({ nivel, dataLimite, quantidade, ...dados }) => {
           const corpo = { ...dados, nivel: nivel === QUALQUER ? null : nivel, dataLimite: dataLimite || null, quantidade: Number(quantidade) }

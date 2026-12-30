@@ -15,11 +15,13 @@ type FormularioProps = {
   limpa?: boolean
   // O botão fica preso embaixo da tela e só aparece quando algo muda
   fixo?: boolean
+  // Em duas colunas no computador, para caber na Janela larga sem rolar
+  duas?: boolean
 }
 
 const retrato = (form: HTMLFormElement) => new URLSearchParams([...new FormData(form)] as [string, string][]).toString()
 
-export function Formulario({ botao, perigo, enviar, children, limpa, desligado, fixo }: FormularioProps) {
+export function Formulario({ botao, perigo, enviar, children, limpa, desligado, fixo, duas }: FormularioProps) {
   const { t } = usePreferencias()
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
@@ -34,10 +36,12 @@ export function Formulario({ botao, perigo, enviar, children, limpa, desligado, 
 
   // A validação do navegador fala o idioma dele, não o escolhido no site
   const problema = (form: HTMLFormElement) => {
-    const campo = form.querySelector<HTMLInputElement>('input:invalid')
+    // Em formulário por passos, o que ainda não apareceu fica para depois
+    const invalidos = [...form.querySelectorAll<HTMLInputElement>('input:invalid')].filter((c) => !c.closest('[data-passo][hidden]'))
+    const [campo] = invalidos
     if (!campo) return ''
     campo.focus()
-    if (campo.validity.valueMissing) return new Set([...form.querySelectorAll<HTMLInputElement>('input:invalid')].map((c) => c.name || c)).size > 1 ? t.formulario.vazios : t.formulario.vazio
+    if (campo.validity.valueMissing) return new Set(invalidos.map((c) => c.name || c)).size > 1 ? t.formulario.vazios : t.formulario.vazio
     if (campo.validity.customError) return campo.validationMessage
     if (campo.type === 'email') return t.formulario.email
     if (campo.type === 'tel') return t.formulario.telefone
@@ -76,17 +80,17 @@ export function Formulario({ botao, perigo, enviar, children, limpa, desligado, 
     mexeu()
   }
   const enviarBotao = (
-    <button className={`${estiloBotao} justify-center disabled:opacity-60 ${perigo ? '!bg-perigo !text-white' : ''}`} disabled={enviando || desligado}>
+    <button className={`${estiloBotao} ${duas ? 'md:col-span-full' : ''} justify-center disabled:opacity-60 ${perigo ? '!bg-perigo !text-white' : ''}`} disabled={enviando || desligado}>
       {enviando && <LoaderCircle size={20} className="animate-spin" />}
       {botao}
     </button>
   )
 
   return (
-    <form ref={formulario} noValidate className="group/form grid gap-4" onSubmit={aoEnviar} onInput={escreveu} onClick={mexeu} onBlur={confere}>
+    <form ref={formulario} noValidate className={`group/form grid gap-4 ${duas ? 'md:grid-cols-2 md:items-start md:gap-x-6' : ''}`} onSubmit={aoEnviar} onInput={escreveu} onClick={mexeu} onBlur={confere}>
       {children}
-      {!fixo && <><Erro texto={erro} />{enviarBotao}</>}
-      {fixo && mudou && <div className="surge sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-10 grid gap-2 rounded-[32px] bg-fundo/90 p-2 shadow-2xl backdrop-blur md:bottom-6"><Erro texto={erro} />{enviarBotao}</div>}
+      {!fixo && <><div className={duas ? 'empty:hidden md:col-span-full' : 'contents'}><Erro texto={erro} /></div>{enviarBotao}</>}
+      {fixo && mudou && <div className="surge sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-10 grid gap-2 rounded-xl bg-fundo/90 p-2 shadow-2xl backdrop-blur md:bottom-6"><Erro texto={erro} />{enviarBotao}</div>}
     </form>
   )
 }
@@ -128,7 +132,7 @@ export function Campo({ rotulo, dica, type = 'text', className = '', mascara, ao
             type="button"
             aria-label={rotuloOlho}
             title={rotuloOlho}
-            className="absolute inset-y-0 right-0 grid w-13 place-items-center rounded-2xl text-suave"
+            className="absolute inset-y-0 right-0 grid w-13 place-items-center rounded-lg text-suave"
             onClick={() => setVisivel(!visivel)}
           >
             {visivel ? <EyeOff size={20} /> : <Eye size={20} />}

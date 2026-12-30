@@ -20,6 +20,7 @@ import { Etiqueta } from '../componentes/Etiqueta'
 import { Lista } from '../componentes/Lista'
 import { duracao, inteiro } from '../componentes/mascaras'
 import { Opcoes } from '../componentes/Opcoes'
+import { Palco, palcoBaixo } from '../componentes/Palco'
 import { Player } from '../componentes/Player'
 import { Titulo } from '../componentes/Titulo'
 import { Vazio } from '../componentes/Vazio'
@@ -97,15 +98,15 @@ export function Repertorio() {
 }
 
 const cores: Record<StatusMusica, string> = { NOVA: 'bg-fundo', EM_ESTUDO: 'bg-(--t-selo) text-(--t-selo-tinta)', PRONTA: 'bg-entrada text-fundo' }
-const bolinhas: Record<StatusMusica, string> = { NOVA: 'bg-suave', EM_ESTUDO: 'bg-destaque', PRONTA: 'bg-entrada' }
+const bolinhas: Record<StatusMusica, string> = { NOVA: 'bg-suave', EM_ESTUDO: 'bg-marca', PRONTA: 'bg-entrada' }
 
 function Cartao({ musica, aoEditar, aoExcluir }: { musica: Musica; aoEditar: () => void; aoExcluir: () => void }) {
   const { t } = usePreferencias()
   const audio = musica.arquivos?.find((a) => a.tipo === 'AUDIO')
   return (
-    <li className="surge flex min-w-0 flex-col gap-3 rounded-[28px] bg-aba p-4 sm:p-5">
+    <li className="surge flex min-w-0 flex-col gap-3 rounded-xl bg-aba p-4 sm:p-5">
       <div className="flex items-start gap-4">
-        <Capa capa={musica.capa} />
+        <Capa capa={musica.capa} nome={musica.nome} />
         <div className="min-w-0 flex-1">
           <h2 className="text-xl !leading-tight break-words">{musica.nome}</h2>
           {musica.origem && <p className="mt-0.5 break-words text-suave">{musica.origem}</p>}
@@ -144,7 +145,7 @@ function Situacao({ musica }: { musica: Musica }) {
   }
   return (
     <>
-      <button ref={botao} aria-haspopup="listbox" aria-expanded={aberta} className={`flex min-h-11 items-center gap-1.5 rounded-full pr-3 pl-4 font-bold ${cores[musica.status]}`} aria-label={`${t.repertorio.situacao}: ${musica.nome}, ${t.repertorio.situacoes[musica.status]}`} onClick={() => setAberta(true)}>
+      <button ref={botao} aria-haspopup="listbox" aria-expanded={aberta} className={`flex min-h-11 items-center gap-1.5 rounded-lg pr-3 pl-4 font-bold ${cores[musica.status]}`} aria-label={`${t.repertorio.situacao}: ${musica.nome}, ${t.repertorio.situacoes[musica.status]}`} onClick={() => setAberta(true)}>
         {t.repertorio.situacoes[musica.status]} <ChevronDown size={16} />
       </button>
       {aberta && (
@@ -163,16 +164,17 @@ function Situacao({ musica }: { musica: Musica }) {
 
 function Andamento({ musicas }: { musicas: Musica[] }) {
   const { t } = usePreferencias()
+  const { banda } = useBanda()
   const prontas = musicas.filter((m) => m.status === 'PRONTA').length
   const total = musicas.reduce((soma, m) => soma + (m.duracao ?? 0), 0)
   return (
-    <section className="mb-3 rounded-[28px] bg-aba p-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+    <div className="mb-3"><Palco foto={banda?.banda.foto} estilo={banda?.banda.generoMusical} className={palcoBaixo}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 md:w-1/2">
         <h2 className="text-2xl">{prontas} {t.agenda.de} {musicas.length} {t.repertorio.prontas}</h2>
         {total > 0 && <p className="text-suave">{t.repertorio.tempoTotal}: {tempo(total)}</p>}
       </div>
-      <div className="mt-4 h-3 overflow-hidden rounded-full bg-fundo"><i className="block h-full rounded-full bg-entrada transition-[width] duration-500" style={{ width: `${(prontas / musicas.length) * 100}%` }} /></div>
-    </section>
+      <div className="mt-4 h-3 overflow-hidden rounded-full bg-white/20 md:w-1/2"><i className="block h-full rounded-full bg-brilho transition-[width] duration-500" style={{ width: `${(prontas / musicas.length) * 100}%` }} /></div>
+    </Palco></div>
   )
 }
 
@@ -217,8 +219,9 @@ function FormularioMusica({ bandaId, musica, aoFechar }: { bandaId: number; musi
     )
   }
   return (
-    <Janela titulo={musica ? t.agenda.editar : t.repertorio.nova} aoFechar={aoFechar}>
+    <Janela larga titulo={musica ? t.agenda.editar : t.repertorio.nova} aoFechar={aoFechar}>
       <Formulario
+        duas
         botao={t.agenda.salvar}
         enviar={async ({ tipo, instrumento, arquivo, ...dados }) => {
           const segundos = leTempo(dados.duracao)
@@ -248,7 +251,7 @@ function FormularioMusica({ bandaId, musica, aoFechar }: { bandaId: number; musi
           }}
           aoEscolher={preenche}
         />
-        {campos.capa && <div className="surge flex items-center gap-3 rounded-3xl bg-aba p-2.5"><Capa capa={campos.capa} className="size-14" /> <b className="min-w-0 break-words">{campos.nome}</b></div>}
+        {campos.capa && <div className="surge flex items-center gap-3 rounded-xl bg-aba p-2.5"><Capa capa={campos.capa} nome={campos.nome} className="size-14" /> <b className="min-w-0 break-words">{campos.nome}</b></div>}
         <Campo rotulo={t.repertorio.artista} {...liga('origem')} required={false} maxLength={100} />
         <Opcoes rotulo={t.repertorio.situacao} name="status" inicial={musica?.status ?? 'NOVA'} itens={situacoes.map((s) => ({ valor: s, nome: t.repertorio.situacoes[s] }))} />
         <div className="grid grid-cols-3 gap-3">
