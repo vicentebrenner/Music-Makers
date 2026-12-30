@@ -131,11 +131,11 @@ export function Palco({ musicas, inicio, aoFechar }: { musicas: Musica[]; inicio
           <button className="-mr-2 grid size-14 shrink-0 place-items-center" aria-label={t.show.sairDoPalco} title={t.show.sairDoPalco} onClick={() => janela.current?.close()}><X size={34} /></button>
         </div>
         {letra
-          ? <Letra key={atual.id} texto={letra} duracao={atual.duracao} topo={<div className="grid grid-cols-1 justify-items-start gap-4">{musica}</div>}>{arquivos}</Letra>
+          ? <Letra key={atual.id} musicaId={atual.id} texto={letra} duracao={atual.duracao} topo={<div className="grid grid-cols-1 justify-items-start gap-4 lg:auto-cols-max lg:grid-flow-col lg:grid-cols-none lg:items-center lg:gap-12">{musica}</div>}>{arquivos}</Letra>
           : <div key={atual.id} className="surge my-auto grid grid-cols-1 justify-items-start gap-[min(1.75rem,3vh)]">{musica}{arquivos}</div>}
-        <div>
-          {mostra('SEGUIR') && <p className="mb-[min(1rem,2vh)] truncate text-xl text-suave">{seguinte ? <>{t.show.aSeguir} <b className="text-tinta">{seguinte.nome}</b></> : t.show.ultima}</p>}
-          <div className="flex gap-3">
+        <div className="lg:flex lg:items-center lg:gap-6">
+          {mostra('SEGUIR') && <p className="mb-[min(1rem,2vh)] truncate text-xl text-suave lg:mb-0 lg:w-1/3">{seguinte ? <>{t.show.aSeguir} <b className="text-tinta">{seguinte.nome}</b></> : t.show.ultima}</p>}
+          <div className="flex flex-1 gap-3">
             <button className={estiloSeta} aria-label={t.show.anterior} disabled={posicao === 0} onClick={() => anda(-1)}><ChevronLeft size={28} /> {t.palco.anterior}</button>
             <button className={estiloSeta} aria-label={t.show.proxima} disabled={!seguinte} onClick={() => anda(1)}>{t.palco.proxima} <ChevronRight size={28} /></button>
           </div>

@@ -1,57 +1,48 @@
-import { Minus, Pause, Play, Plus } from 'lucide-react'
-import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
+import { AArrowDown, AArrowUp, Pause, Play } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { usePreferencias } from '../preferencias/contexto'
-
-const ACORDE = /^\(?[A-G][#b]?(?:maj|min|dim|aug|sus|add|m|M|[º°+#b\d(),-]|\/[A-G]?)*$/
-const ENFEITE = /^(?:[|()%.-]+|\(?\d+x\)?|x\d+|\[[^\]]*\]|\S+:)$/
-
-function deAcordes(linha = '') {
-  const partes = linha.trim().split(/\s+/)
-  return partes.some((p) => ACORDE.test(p)) && partes.every((p) => ACORDE.test(p) || ENFEITE.test(p))
-}
-
-// Cada acorde anda junto com o pedaço da letra embaixo dele, mesmo quando a linha quebra
-function Verso({ acordes, letra }: { acordes: string; letra: string }) {
-  const nomes = new Map([...acordes.matchAll(/\S+/g)].map((a) => [a.index, a[0]]))
-  const pedacos = [...letra.padEnd(acordes.length).matchAll(/\S+ ?| +/g)].map(({ 0: palavra, index }) => {
-    const cortes = [0, ...[...nomes.keys()].map((n) => n - index).filter((n) => n > 0 && n < palavra.length), palavra.length]
-    const partes = cortes.slice(0, -1).map((corte, i) => (
-      <span key={corte} className="inline-block whitespace-pre">
-        <b className="block pr-[0.3em] text-entrada">{nomes.get(index + corte) ?? ' '}</b>
-        {palavra.slice(corte, cortes[i + 1])}
-      </span>
-    ))
-    return palavra.trim() ? <span key={index} className="inline-block whitespace-nowrap">{partes}</span> : <Fragment key={index}>{partes}</Fragment>
-  })
-  return <p>{pedacos}</p>
-}
-
-function versos(texto: string) {
-  const linhas = texto.split(/\r?\n/).map((l) => l.replaceAll('\t', '    '))
-  const prontos: ReactNode[] = []
-  for (let i = 0; i < linhas.length; i++) {
-    const [linha, seguinte] = [linhas[i], linhas[i + 1]]
-    if (!deAcordes(linha)) prontos.push(<p key={i} className={`min-h-[1em] whitespace-pre-wrap ${/^\s*\[[^\]]*\]\s*$/.test(linha) ? 'font-bold text-suave' : ''}`}>{linha}</p>)
-    else if (seguinte?.trim() && !deAcordes(seguinte)) prontos.push(<Verso key={i++} acordes={linha} letra={seguinte} />)
-    else prontos.push(<p key={i} className="font-bold whitespace-pre-wrap text-entrada">{linha}</p>)
-  }
-  return prontos
-}
+import { Versos } from './Versos'
 
 const TAMANHOS = [1.125, 1.375, 1.75, 2.25, 3]
-const VELOCIDADES = [0.5, 0.75, 1, 1.25, 1.5, 2, 3]
+// Mais estreita que isto, a coluna quebra os versos
+const COLUNA = 400
+
+// A velocidade de cada música fica no aparelho, para já abrir certa no próximo show
+const velocidades = (): Record<number, number> => JSON.parse(localStorage.getItem('velocidades') ?? '{}')
+
+type Props = { musicaId: number; texto: string; duracao: number | null; topo: ReactNode; children?: ReactNode }
 
 // Rola no tempo da música. Sem a duração, em um passo de leitura
-export function Letra({ texto, duracao, topo, children }: { texto: string; duracao: number | null; topo: ReactNode; children?: ReactNode }) {
+export function Letra({ musicaId, texto, duracao, topo, children }: Props) {
   const { t, idioma } = usePreferencias()
   const area = useRef<HTMLDivElement>(null)
+  const corpo = useRef<HTMLDivElement>(null)
   const [rolando, setRolando] = useState(false)
-  const [velocidade, setVelocidade] = useState(2)
-  const [tamanho, setTamanho] = useState(() => Number(localStorage.getItem('letra') ?? (innerWidth < 640 ? 1 : 2)))
-  const mudaTamanho = (novo: number) => {
-    setTamanho(novo)
-    localStorage.setItem('letra', String(novo))
-  }
+  const [velocidade, setVelocidade] = useState(() => velocidades()[musicaId] ?? 1)
+  // Sem escolha da pessoa, o app acha o tamanho
+  const [escolhido, setEscolhido] = useState(() => (localStorage.getItem('letra') ? Number(localStorage.getItem('letra')) : undefined))
+  const [forma, setForma] = useState({ tamanho: escolhido ?? 1, colunas: 1, cabe: false })
+
+  // Em tela larga, a letra vai em duas ou três colunas se assim a música inteira aparecer sem rolar
+  useLayoutEffect(() => {
+    const el = area.current!
+    const letra = corpo.current!
+    const arruma = () => {
+      const poe = (tamanho: number, colunas: number) => {
+        letra.style.fontSize = `${TAMANHOS[tamanho]}rem`
+        letra.style.columnCount = String(colunas)
+        return { tamanho, colunas, cabe: letra.offsetTop - el.offsetTop + letra.offsetHeight <= el.clientHeight }
+      }
+      const tamanhos = escolhido === undefined ? (el.clientWidth < COLUNA * 2 ? [1] : [2, 1, 0]) : [escolhido]
+      const formas = tamanhos.flatMap((tamanho) => [1, 2, 3].filter((n) => n === 1 || el.clientWidth / n >= COLUNA).map((colunas) => [tamanho, colunas] as const))
+      const certa = formas.find(([tamanho, colunas]) => poe(tamanho, colunas).cabe) ?? formas[0]
+      setForma(poe(...certa))
+    }
+    const olho = new ResizeObserver(arruma)
+    olho.observe(el)
+    olho.observe(el.firstElementChild!)
+    return () => olho.disconnect()
+  }, [escolhido, texto])
 
   useEffect(() => {
     if (!rolando) return
@@ -62,7 +53,7 @@ export function Letra({ texto, duracao, topo, children }: { texto: string; durac
     let quadro = requestAnimationFrame(function passo(agora) {
       const fim = el.scrollHeight - el.clientHeight
       // A tela arredonda a posição; a diferença é o que o dedo rolou
-      onde += el.scrollTop - posto + (Math.max(0, agora - antes) / 1000) * VELOCIDADES[velocidade] * (duracao ? fim / duracao : 20)
+      onde += el.scrollTop - posto + (Math.max(0, agora - antes) / 1000) * velocidade * (duracao ? fim / duracao : 20)
       antes = agora
       el.scrollTop = onde
       posto = el.scrollTop
@@ -77,27 +68,49 @@ export function Letra({ texto, duracao, topo, children }: { texto: string; durac
     if (!rolando && el.scrollTop >= el.scrollHeight - el.clientHeight - 1) el.scrollTop = 0
     setRolando(!rolando)
   }
-  const ajuste = (menos: string, mais: string, valor: ReactNode, atual: number, ultimo: number, aoMudar: (novo: number) => void) => (
-    <div className="flex items-center rounded-full bg-aba">
-      <button className="grid h-12 w-11 place-items-center disabled:opacity-25" aria-label={menos} title={menos} disabled={atual === 0} onClick={() => aoMudar(atual - 1)}><Minus size={20} /></button>
-      <span className="min-w-7 text-center font-bold tabular-nums">{valor}</span>
-      <button className="grid h-12 w-11 place-items-center disabled:opacity-25" aria-label={mais} title={mais} disabled={atual === ultimo} onClick={() => aoMudar(atual + 1)}><Plus size={20} /></button>
-    </div>
-  )
+  const mudaVelocidade = (nova: number) => {
+    setVelocidade(nova)
+    localStorage.setItem('velocidades', JSON.stringify({ ...velocidades(), [musicaId]: nova }))
+  }
+  const mudaTamanho = (novo: number) => {
+    setEscolhido(novo)
+    localStorage.setItem('letra', String(novo))
+  }
+  const estiloTamanho = 'grid size-12 place-items-center disabled:opacity-25'
 
   return (
     <>
       <div ref={area} role="region" aria-label={t.palco.partes.LETRA} tabIndex={0} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        {topo}
-        <div className="my-6 leading-snug font-medium break-words" style={{ fontSize: `${TAMANHOS[tamanho]}rem` }}>{versos(texto)}</div>
+        <div>{topo}</div>
+        <div ref={corpo} className="my-6 gap-x-10 leading-snug font-medium break-words *:break-inside-avoid"><Versos texto={texto} /></div>
         {children}
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <button className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-destaque px-3.5 font-bold text-destaque-tinta sm:px-4" aria-label={rolando ? t.palco.parar : t.palco.rolar} onClick={rola}>
-          {rolando ? <Pause size={20} /> : <Play size={20} />} <span className="max-sm:hidden">{rolando ? t.palco.parar : t.palco.rolar}</span>
-        </button>
-        {ajuste(t.palco.devagar, t.palco.rapido, `${VELOCIDADES[velocidade].toLocaleString(idioma)}x`, velocidade, VELOCIDADES.length - 1, setVelocidade)}
-        {ajuste(t.palco.menor, t.palco.maior, 'A', tamanho, TAMANHOS.length - 1, mudaTamanho)}
+      <div className="flex items-center gap-3">
+        {!forma.cabe && (
+          <>
+            <button className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-lg bg-destaque px-3.5 font-bold text-destaque-tinta sm:px-4" aria-label={rolando ? t.palco.parar : t.palco.rolar} onClick={rola}>
+              {rolando ? <Pause size={20} /> : <Play size={20} />} <span className="max-sm:hidden">{rolando ? t.palco.parar : t.palco.rolar}</span>
+            </button>
+            <input
+              type="range"
+              className="h-12 min-w-0 flex-1 cursor-pointer touch-none accent-(--entrada)"
+              aria-label={t.palco.velocidade}
+              aria-valuetext={`${velocidade.toLocaleString(idioma)}x`}
+              title={t.palco.dicaVelocidade}
+              min={0.25}
+              max={4}
+              step={0.05}
+              value={velocidade}
+              onChange={(e) => mudaVelocidade(Number(e.target.value))}
+              onDoubleClick={() => mudaVelocidade(1)}
+            />
+            <span className="w-13 shrink-0 text-center font-bold tabular-nums" aria-hidden="true">{velocidade.toLocaleString(idioma)}x</span>
+          </>
+        )}
+        <div className="ml-auto flex shrink-0 rounded-lg bg-aba">
+          <button className={estiloTamanho} aria-label={t.palco.menor} title={t.palco.menor} disabled={forma.tamanho === 0} onClick={() => mudaTamanho(forma.tamanho - 1)}><AArrowDown size={22} /></button>
+          <button className={estiloTamanho} aria-label={t.palco.maior} title={t.palco.maior} disabled={forma.tamanho === TAMANHOS.length - 1} onClick={() => mudaTamanho(forma.tamanho + 1)}><AArrowUp size={22} /></button>
+        </div>
       </div>
     </>
   )

@@ -1,4 +1,4 @@
-import { ChevronDown, ExternalLink, Music, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ChevronDown, ExternalLink, FileText, Music, Pencil, Plus, Trash2 } from 'lucide-react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { enviaDaMusica } from '../api/arquivos'
@@ -6,17 +6,15 @@ import { api, tenta, ErroApi, type Musica, type MusicaAchada, type StatusMusica 
 import { memoria, useBusca } from '../api/useBusca'
 import { useNovo } from '../api/useNovo'
 import { useBanda } from '../banda/contexto'
-import { Anexos, CampoArquivo } from '../componentes/Arquivos'
-import { Acoes } from '../componentes/Acoes'
+import { CampoArquivo } from '../componentes/Arquivos'
+import { Menu, type AcaoDoItem } from '../componentes/Acoes'
 import { CampoSugestao } from '../componentes/CampoSugestao'
 import { Carregando } from '../componentes/Carregando'
-import { Escolha } from '../componentes/Escolha'
-import { estiloBotao, estiloCampo, estiloIcone } from '../componentes/estilos'
+import { estiloBotao, estiloCampo } from '../componentes/estilos'
 import { Excluir } from '../componentes/Excluir'
 import { Falha } from '../componentes/Falha'
 import { Campo, Formulario, Texto } from '../componentes/Formulario'
 import { Janela } from '../componentes/Janela'
-import { Etiqueta } from '../componentes/Etiqueta'
 import { Lista } from '../componentes/Lista'
 import { duracao, inteiro } from '../componentes/mascaras'
 import { Opcoes } from '../componentes/Opcoes'
@@ -26,9 +24,12 @@ import { Titulo } from '../componentes/Titulo'
 import { Vazio } from '../componentes/Vazio'
 import { usePreferencias } from '../preferencias/contexto'
 import { Capa } from './Capa'
-import { leTempo, semAcento, tempo } from './tempo'
+import { Ficha } from './Ficha'
+import { detalhes, leTempo, semAcento, tempo } from './tempo'
 
 const situacoes: StatusMusica[] = ['NOVA', 'EM_ESTUDO', 'PRONTA']
+// Letra digitada ou um arquivo de letra ou cifra
+const temLetra = (m: Musica) => Boolean(m.letra) || m.arquivos?.some((a) => a.tipo === 'LETRA' || a.tipo === 'CIFRA') === true
 type Ordem = 'nome' | 'artista' | 'situacao' | 'duracao'
 // Sem artista ou sem duração, a música vai para o fim
 const compara: Record<Ordem, (a: Musica, b: Musica) => number> = {
@@ -43,14 +44,16 @@ export function Repertorio() {
   const { banda } = useBanda()
   const { dados, falhou, recarrega } = useBusca<Musica[]>(banda ? `/musicas/banda/${banda.banda.id}` : null)
   const [busca, setBusca] = useState('')
-  const [situacao, setSituacao] = useState<StatusMusica | 'TODAS'>('TODAS')
+  const [situacao, setSituacao] = useState<StatusMusica | 'TODAS' | 'SEM_LETRA'>('TODAS')
   const [editando, setEditando] = useState<Musica | 'nova'>()
   const [excluindo, setExcluindo] = useState<Musica>()
+  const [aberta, setAberta] = useState<number>()
   const [ordem, setOrdem] = useState<Ordem>('nome')
   const [novo, fechaNovo] = useNovo()
   const lista = dados
-    ?.filter((m) => (situacao === 'TODAS' || m.status === situacao) && semAcento(`${m.nome} ${m.origem ?? ''}`).includes(semAcento(busca)))
+    ?.filter((m) => (situacao === 'TODAS' || (situacao === 'SEM_LETRA' ? !temLetra(m) : m.status === situacao)) && semAcento(`${m.nome} ${m.origem ?? ''}`).includes(semAcento(busca)))
     .sort((a, b) => compara[ordem](a, b) || a.nome.localeCompare(b.nome))
+  const daFicha = dados?.find((m) => m.id === aberta)
   const nova = <button className={estiloBotao} onClick={() => setEditando('nova')}><Plus size={20} /> {t.repertorio.nova}</button>
 
   return (
@@ -61,25 +64,32 @@ export function Repertorio() {
       {falhou && <Falha tentar={recarrega} />}
       {dados && dados.length > 0 && <Andamento musicas={dados} />}
       {dados && dados.length > 0 && (
-        <div className="mb-6 grid items-end gap-3 lg:grid-cols-[1fr_auto_200px]">
-          <input type="search" aria-label={t.repertorio.buscar} placeholder={t.repertorio.buscar} className={estiloCampo} value={busca} onChange={(e) => setBusca(e.target.value)} />
-          <Escolha
+        <div className="mb-5 grid grid-cols-2 items-end gap-3 lg:grid-cols-[1fr_15rem_12rem]">
+          <input type="search" aria-label={t.repertorio.buscar} placeholder={t.repertorio.buscar} className={`${estiloCampo} max-lg:col-span-full`} value={busca} onChange={(e) => setBusca(e.target.value)} />
+          <Opcoes
             rotulo={t.repertorio.situacao}
-            atual={situacao}
-            opcoes={[['TODAS', t.repertorio.todas], ...situacoes.map((s): [StatusMusica, string] => [s, t.repertorio.situacoes[s]])]}
-            aoEscolher={setSituacao}
-            className="bg-aba max-sm:text-[15px]"
+            valor={situacao}
+            aoMudar={(outra) => setSituacao(outra as typeof situacao)}
+            itens={[{ valor: 'TODAS', nome: t.repertorio.todas }, ...situacoes.map((s) => ({ valor: s, nome: t.repertorio.situacoes[s] })), { valor: 'SEM_LETRA', nome: t.repertorio.filtroSemLetra, separa: true }]}
           />
           <Opcoes rotulo={t.repertorio.ordenar} valor={ordem} aoMudar={(nova) => setOrdem(nova as Ordem)} itens={Object.entries(t.repertorio.ordens).map(([valor, nome]) => ({ valor, nome }))} />
         </div>
       )}
       {!dados && !falhou && <Carregando />}
-      <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-        {lista?.map((musica) => (
-          <Cartao key={musica.id} musica={musica} aoEditar={() => setEditando(musica)} aoExcluir={() => setExcluindo(musica)} />
-        ))}
-      </ul>
+      {lista && lista.length > 0 && (
+        <div className="@container">
+          <div aria-hidden="true" className={`${colunas} mb-1.5 text-[13px] font-semibold text-suave @max-3xl:hidden`}>
+            <span className="col-start-3">{t.repertorio.tom}</span><span>{t.repertorio.batida}</span><span>{t.repertorio.duracao}</span>
+          </div>
+          <ul className="rounded-xl bg-aba">
+            {lista.map((musica) => (
+              <Linha key={musica.id} musica={musica} aoAbrir={() => setAberta(musica.id)} aoEditar={() => setEditando(musica)} aoExcluir={() => setExcluindo(musica)} />
+            ))}
+          </ul>
+        </div>
+      )}
       {lista?.length === 0 && <Vazio Icone={Music} texto={dados?.length ? t.repertorio.nada : t.repertorio.vazio}>{!dados?.length && nova}</Vazio>}
+      {daFicha && <Ficha musica={daFicha} aoEditar={() => setEditando(daFicha)} aoFechar={() => setAberta(undefined)} />}
       {(editando || novo) && banda && (
         <FormularioMusica
           bandaId={banda.banda.id}
@@ -100,35 +110,39 @@ export function Repertorio() {
 const cores: Record<StatusMusica, string> = { NOVA: 'bg-fundo', EM_ESTUDO: 'bg-(--t-selo) text-(--t-selo-tinta)', PRONTA: 'bg-entrada text-fundo' }
 const bolinhas: Record<StatusMusica, string> = { NOVA: 'bg-suave', EM_ESTUDO: 'bg-marca', PRONTA: 'bg-entrada' }
 
-function Cartao({ musica, aoEditar, aoExcluir }: { musica: Musica; aoEditar: () => void; aoExcluir: () => void }) {
+// Pela largura da lista, e não da tela: no iPad deitado o menu lateral toma o espaço das colunas
+const colunas = 'grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-x-4 px-3 @3xl:grid-cols-[3rem_minmax(0,1fr)_3.5rem_4rem_4rem_1.25rem_12rem_6.5rem] @3xl:px-4'
+
+// O nome abre a música. O resto das ações fica no menu do fim
+function Linha({ musica, aoAbrir, aoEditar, aoExcluir }: { musica: Musica; aoAbrir: () => void; aoEditar: () => void; aoExcluir: () => void }) {
   const { t } = usePreferencias()
   const audio = musica.arquivos?.find((a) => a.tipo === 'AUDIO')
+  const { link } = musica
+  const letra = temLetra(musica) && <FileText size={17} role="img" aria-label={t.repertorio.temLetra} className="shrink-0 text-suave" />
   return (
-    <li className="surge flex min-w-0 flex-col gap-3 rounded-xl bg-aba p-4 sm:p-5">
-      <div className="flex items-start gap-4">
-        <Capa capa={musica.capa} nome={musica.nome} />
-        <div className="min-w-0 flex-1">
-          <h2 className="text-xl !leading-tight break-words">{musica.nome}</h2>
-          {musica.origem && <p className="mt-0.5 break-words text-suave">{musica.origem}</p>}
-        </div>
-        {audio && <Player arquivo={audio} nome={musica.nome} className="size-12 bg-destaque text-destaque-tinta" />}
+    <li className={`surge relative border-t border-linha py-2.5 transition-colors first:border-0 hover:bg-tinta/4 ${colunas}`}>
+      <Capa capa={musica.capa} nome={musica.nome} className="size-12" />
+      <div className="min-w-0">
+        <h2 className="text-base !leading-snug !tracking-normal"><button className="text-left break-words after:absolute after:inset-0" onClick={aoAbrir}>{musica.nome}</button></h2>
+        {musica.origem && <p className="text-[15px] break-words text-suave">{musica.origem}</p>}
+        <p className="flex items-center gap-2 text-[15px] text-suave empty:hidden @3xl:hidden">{detalhes(musica)}{letra}</p>
       </div>
-      <div className="flex flex-wrap gap-1.5 empty:hidden">
-        {musica.tom && <Etiqueta nome={t.repertorio.tom}>{musica.tom}</Etiqueta>}
-        {musica.bpm && <Etiqueta nome={t.repertorio.batida}>{musica.bpm}</Etiqueta>}
-        {musica.duracao && <Etiqueta nome={t.repertorio.duracao}>{tempo(musica.duracao)}</Etiqueta>}
-      </div>
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
-        <Situacao musica={musica} />
-        <div className="-mr-2 flex items-center">
-          <Anexos arquivos={musica.arquivos ?? []} dono={musica.id} alvo={musica.nome} />
-          {musica.link && (
-            <a className={estiloIcone} href={musica.link} target="_blank" rel="noopener noreferrer" aria-label={`${t.repertorio.ouvir}: ${musica.nome}`} title={t.repertorio.ouvir}>
-              <ExternalLink size={18} />
-            </a>
-          )}
-          <Acoes alvo={musica.nome} itens={[[t.agenda.editar, Pencil, aoEditar], [t.agenda.excluir, Trash2, aoExcluir]]} />
-        </div>
+      <span className="font-semibold @max-3xl:hidden">{musica.tom}</span>
+      <span className="text-suave tabular-nums @max-3xl:hidden">{musica.bpm}</span>
+      <span className="text-suave tabular-nums @max-3xl:hidden">{musica.duracao && tempo(musica.duracao)}</span>
+      <span className="@max-3xl:hidden">{letra}</span>
+      <div className="relative z-1 justify-self-start @max-3xl:col-start-2 @max-3xl:row-start-2 @max-3xl:mt-1.5"><Situacao musica={musica} /></div>
+      <div className="relative z-1 -mr-2 flex items-center justify-end @max-3xl:col-start-3 @max-3xl:row-start-1">
+        {audio && <Player arquivo={audio} nome={musica.nome} className="size-10 bg-destaque text-destaque-tinta" />}
+        <Menu
+          alvo={musica.nome}
+          className=""
+          itens={[
+            [t.agenda.editar, Pencil, aoEditar],
+            ...(link ? [[t.repertorio.ouvir, ExternalLink, () => void open(link, '_blank', 'noopener')] as AcaoDoItem] : []),
+            [t.agenda.excluir, Trash2, aoExcluir],
+          ]}
+        />
       </div>
     </li>
   )
@@ -145,7 +159,7 @@ function Situacao({ musica }: { musica: Musica }) {
   }
   return (
     <>
-      <button ref={botao} aria-haspopup="listbox" aria-expanded={aberta} className={`flex min-h-11 items-center gap-1.5 rounded-lg pr-3 pl-4 font-bold ${cores[musica.status]}`} aria-label={`${t.repertorio.situacao}: ${musica.nome}, ${t.repertorio.situacoes[musica.status]}`} onClick={() => setAberta(true)}>
+      <button ref={botao} aria-haspopup="listbox" aria-expanded={aberta} className={`flex min-h-10 items-center gap-1.5 rounded-lg pr-2.5 pl-3.5 text-[15px] font-bold ${cores[musica.status]}`} aria-label={`${t.repertorio.situacao}: ${musica.nome}, ${t.repertorio.situacoes[musica.status]}`} onClick={() => setAberta(true)}>
         {t.repertorio.situacoes[musica.status]} <ChevronDown size={16} />
       </button>
       {aberta && (
@@ -230,7 +244,7 @@ function FormularioMusica({ bandaId, musica, aoFechar }: { bandaId: number; musi
           const nova = await (salva ? api<Musica>('PUT', `/musicas/${salva.id}`, corpo) : api<Musica>('POST', `/musicas/banda/${bandaId}`, corpo))
           setSalva(nova)
           try {
-            if (temArquivo) await enviaDaMusica(nova.id, { tipo, instrumento, arquivo })
+            if (temArquivo) await enviaDaMusica(nova.id, { tipo, instrumento, arquivo }, t.foto.naoAbriu)
           } finally {
             void memoria.invalidateQueries()
           }

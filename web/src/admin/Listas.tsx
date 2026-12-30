@@ -89,7 +89,7 @@ export function Usuarios() {
               <div className="mt-3 flex flex-wrap gap-2 max-md:hidden">
                 {acoes(c).map(([nome, , faz]) => <button key={nome} className={botao} onClick={faz}>{nome}</button>)}
               </div>
-              <Menu className="absolute top-2 -right-2" alvo={c.nome} itens={acoes(c)} />
+              <Menu className="absolute top-2 -right-2 md:hidden" alvo={c.nome} itens={acoes(c)} />
             </div>
             <Datas>
               <p>{c.ultimoAcesso ? <>Último acesso em <b className="text-tinta">{data(c.ultimoAcesso)}</b></> : 'Nenhum acesso contado'}</p>

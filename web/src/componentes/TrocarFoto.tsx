@@ -1,6 +1,7 @@
 import { Camera, Image, LoaderCircle, Pencil, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { api, ErroApi } from '../api/cliente'
+import { abreImagem, paraJpeg } from '../api/imagem'
 import { usePreferencias } from '../preferencias/contexto'
 import { Erro } from './Aviso'
 import { Excluir } from './Excluir'
@@ -11,7 +12,7 @@ const LADO = 512
 
 // Corta o meio e diminui aqui mesmo: o envio fica leve e a foto perde o local e a data em que foi tirada
 async function corta(arquivo: File) {
-  const imagem = await createImageBitmap(arquivo)
+  const imagem = await abreImagem(arquivo)
   const lado = Math.min(imagem.width, imagem.height)
   const tela = document.createElement('canvas')
   tela.width = tela.height = LADO
@@ -19,7 +20,7 @@ async function corta(arquivo: File) {
   pincel.fillStyle = '#fff'
   pincel.fillRect(0, 0, LADO, LADO)
   pincel.drawImage(imagem, (imagem.width - lado) / 2, (imagem.height - lado) / 2, lado, lado, 0, 0, LADO, LADO)
-  return new Promise<Blob>((pronto, falhou) => tela.toBlob((foto) => (foto ? pronto(foto) : falhou(new Error('Sem imagem'))), 'image/jpeg', 0.85))
+  return paraJpeg(tela, 0.85)
 }
 
 type Props = { banda?: boolean; foto?: string | null; caminho: string; aoMudar: () => Promise<void> | void; className?: string }
@@ -69,7 +70,7 @@ export function TrocarFoto({ banda, foto, caminho, aoMudar, className = 'size-24
       <input
         ref={campo}
         type="file"
-        accept="image/*"
+        accept="image/*,.heic,.heif,.tif,.tiff"
         className="hidden"
         onChange={(e) => {
           const arquivo = e.target.files?.[0]

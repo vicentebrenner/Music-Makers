@@ -47,7 +47,7 @@ export function Show() {
               <Cartao evento={evento} passou={evento.fim <= momento} podeEditar={dados.podeEditar} aoEditar={() => setEditando(true)} aoExcluir={() => setExcluindo(true)} />
               {evento.tipo === 'SHOW' && <Cache evento={evento} bandaId={evento.bandaId} />}
             </div>
-            <Setlist eventoId={evento.id} bandaId={evento.bandaId} eHoje={diaDe(evento.inicio) === diaDe(momento)} inicio={evento.inicio} nome={nomeDoEvento(evento, t)} />
+            <Setlist evento={evento} eHoje={diaDe(evento.inicio) === diaDe(momento)} />
           </div>
           {resposta && evento.fim > momento && (
             <Confirma

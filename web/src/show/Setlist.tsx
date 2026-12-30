@@ -1,28 +1,35 @@
-import { Clock, Copy, ExternalLink, FileText, ListMusic, Maximize, Plus, X } from 'lucide-react'
+import { Check, Clock, Copy, EllipsisVertical, FileDown, FileText, ListMusic, Maximize, Plus, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
-import { api, ErroApi, type DadosSetlist, type Musica } from '../api/cliente'
+import { api, ErroApi, tenta, type DadosSetlist, type Evento, type Musica } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
-import { diaPorExtenso } from '../agenda/datas'
-import { Arquivos } from '../componentes/Arquivos'
+import { diaPorExtenso, diaDe, hora, horario, nomeDoEvento } from '../agenda/datas'
+import { useBanda } from '../banda/contexto'
+import { Menu, type AcaoDoItem } from '../componentes/Acoes'
 import { Erro } from '../componentes/Aviso'
 import { BotaoIcone } from '../componentes/BotaoIcone'
-import { Compartilhar, estiloPequeno } from '../componentes/Compartilhar'
 import { estiloBotao, estiloCaixinha, estiloCampo, estiloLeve } from '../componentes/estilos'
 import { Etiqueta } from '../componentes/Etiqueta'
 import { Janela } from '../componentes/Janela'
 import { Ordenavel } from '../componentes/Ordenavel'
+import { useCompartilha } from '../componentes/useCompartilha'
 import { usePreferencias } from '../preferencias/contexto'
+import { corDoPapel } from '../preferencias/useCor'
+import { Ficha } from '../repertorio/Ficha'
 import { detalhes, semAcento } from '../repertorio/tempo'
 import { CopiaSetlist } from './CopiaSetlist'
+import { entrega } from './entrega'
 import { Palco } from './Palco'
 
 // No dia do show, o destaque é o modo palco
 const destaque = `${estiloBotao} justify-center !px-3`
 const comum = `${estiloLeve} min-h-12 bg-fundo !px-3`
 
-export function Setlist({ eventoId, bandaId, eHoje, inicio, nome }: { eventoId: number; bandaId: number; eHoje: boolean; inicio: string; nome: string }) {
+export function Setlist({ evento, eHoje }: { evento: Evento; eHoje: boolean }) {
   const { t, idioma } = usePreferencias()
+  const { bandas } = useBanda()
+  const { id: eventoId, bandaId, inicio } = evento
+  const nome = nomeDoEvento(evento, t)
   const caminho = `/eventos/${eventoId}/setlist`
   const { dados, recarrega } = useBusca<DadosSetlist>(caminho)
   const [escolhendo, setEscolhendo] = useState(false)
@@ -37,6 +44,8 @@ export function Setlist({ eventoId, bandaId, eHoje, inicio, nome }: { eventoId: 
   const navega = useNavigate()
   const saiDoPalco = () => (key === 'default' ? setParametros({}, { replace: true }) : navega(-1))
   const fila = useRef(Promise.resolve())
+  const lista = dados?.musicas.map((m) => [m.nome, detalhes(m)].filter(Boolean).join(' · ')) ?? []
+  const { itens: jeitos, copiado } = useCompartilha({ titulo: nome, texto: [`${nome}, ${diaPorExtenso(inicio, idioma).toLowerCase()}`, '', ...lista.map((m, i) => `${i + 1}. ${m}`)].join('\n') })
   if (!dados) return null
   const { musicas, podeEditar } = dados
   const total = musicas.reduce((soma, m) => soma + (m.duracao ?? 0), 0)
@@ -61,6 +70,33 @@ export function Setlist({ eventoId, bandaId, eHoje, inicio, nome }: { eventoId: 
     setTirada({ texto: `${m.nome} ${t.show.saiu}`, antes: musicas })
   }
 
+  // Para levar impresso: a ordem, com letra grande, e os horários do dia
+  const emPdf = async () => {
+    const { banda } = bandas.find((b) => b.banda.id === bandaId)!
+    const { fazPdf } = await import('./pdf')
+    const bytes = await fazPdf({
+      banda: { nome: banda.nome, detalhe: diaPorExtenso(inicio, idioma), contato: '', foto: banda.foto },
+      cor: corDoPapel(banda.cor),
+      tipo: t.show.setlist,
+      canto: [`${musicas.length} ${musicas.length === 1 ? t.show.musica : t.show.musicas}`, ...(total > 0 ? [`${Math.round(total / 60)} min`] : [])],
+      titulo: nome,
+      linhas: ([
+        [t.agenda.chegada, evento.chegada && horario(evento.chegada, idioma)],
+        [t.agenda.passagem, evento.passagem && horario(evento.passagem, idioma)],
+        [t.agenda.comeca, hora(inicio, idioma)],
+        [t.proposta.local, evento.local],
+      ] as [string, string | null][]).filter((l): l is [string, string] => Boolean(l[1])),
+      textos: [[t.show.setlist, lista.join('\n')]],
+      letra: 15,
+      pagina: t.proposta.pagina,
+    })
+    await entrega(new File([bytes as BlobPart], `${t.show.setlist} - ${nome} - ${diaDe(inicio)}.pdf`.replace(/[\\/:*?"<>|]/g, ''), { type: 'application/pdf' }))
+  }
+  const mais: AcaoDoItem[] = [
+    ...(musicas.length > 0 ? [...jeitos, [t.show.emPdf, FileDown, () => void tenta(emPdf())] as AcaoDoItem] : []),
+    ...(podeEditar ? [[t.show.copiar, Copy, () => setCopiando(true)] as AcaoDoItem] : []),
+  ]
+
   return (
     <section className="min-w-0 rounded-xl bg-aba p-4 sm:p-6">
       <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -68,13 +104,10 @@ export function Setlist({ eventoId, bandaId, eHoje, inicio, nome }: { eventoId: 
         {musicas.length > 0 && <Etiqueta Icone={ListMusic}>{musicas.length} {musicas.length === 1 ? t.show.musica : t.show.musicas}</Etiqueta>}
         {total > 0 && <Etiqueta Icone={Clock}>{Math.round(total / 60)} min{semTempo > 0 && ` (${semTempo} ${t.show.semTempo})`}</Etiqueta>}
       </div>
-      <div className="mb-4 grid auto-cols-fr grid-flow-col gap-2 empty:hidden max-[359px]:grid-flow-row max-[429px]:[&_svg]:hidden">
+      <div className="mb-4 flex flex-wrap gap-2 empty:hidden *:flex-auto">
         {musicas.length > 0 && <button className={eHoje || !podeEditar ? destaque : comum} onClick={() => setParametros({ palco: '1' })}><Maximize size={18} /> {t.show.palco}</button>}
         {podeEditar && <button className={eHoje && musicas.length > 0 ? comum : destaque} onClick={() => setEscolhendo(true)}><Plus size={20} /> {t.show.escolher}</button>}
-      </div>
-      <div className="mb-4 flex flex-wrap gap-2 empty:hidden">
-        {podeEditar && <button className={`${estiloPequeno} bg-fundo`} onClick={() => setCopiando(true)}><Copy size={17} /> {t.show.copiar}</button>}
-        {musicas.length > 0 && <Compartilhar className={`${estiloPequeno} bg-fundo`} titulo={nome} nome={t.show.mandar} texto={[`${nome}, ${diaPorExtenso(inicio, idioma).toLowerCase()}`, '', ...musicas.map((m, i) => [`${i + 1}. ${m.nome}`, detalhes(m)].filter(Boolean).join(' · '))].join('\n')} />}
+        {mais.length > 0 && <Menu alvo={t.show.mais} itens={mais} className={`${comum} !flex-none`} conteudo={<>{copiado ? <Check size={18} /> : <EllipsisVertical size={18} />} <span aria-live="polite">{copiado || t.show.mais}</span></>} />}
       </div>
       <Erro texto={erro} />
       {tirada && !erro && (
@@ -113,23 +146,7 @@ export function Setlist({ eventoId, bandaId, eHoje, inicio, nome }: { eventoId: 
           aoFechar={() => setCopiando(false)}
         />
       )}
-      {aberta && (
-        <Janela titulo={aberta.nome} aoFechar={() => setAberta(undefined)}>
-          <div className="grid gap-4">
-            <p>{[aberta.origem, detalhes(aberta)].filter(Boolean).join(' · ')}</p>
-            {aberta.link && (
-              <a className="inline-flex min-h-11 items-center gap-2 font-bold underline" href={aberta.link} target="_blank" rel="noopener noreferrer">
-                <ExternalLink size={18} /> {t.repertorio.ouvir}
-              </a>
-            )}
-            {aberta.arquivos ? (
-              aberta.arquivos.length > 0 ? <div className="rounded-xl bg-aba p-3"><Arquivos arquivos={aberta.arquivos} /></div> : <p className="text-suave">{t.show.semArquivo}</p>
-            ) : (
-              <p className="text-suave">{t.show.pecaAcesso}</p>
-            )}
-          </div>
-        </Janela>
-      )}
+      {aberta && <Ficha musica={aberta} aoFechar={() => setAberta(undefined)} />}
     </section>
   )
 }

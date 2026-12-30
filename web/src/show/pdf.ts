@@ -14,11 +14,13 @@ export type Papel = {
   // No recibo, a frase que declara o pagamento
   declaracao?: string
   linhas: [rotulo: string, valor: string][]
-  valor: [rotulo: string, valor: string]
-  aoLado: [rotulo: string, valor: string][]
+  valor?: [rotulo: string, valor: string]
+  aoLado?: [rotulo: string, valor: string][]
   textos: [titulo: string, texto: string][]
   // Uma lista de linhas para cada assinatura
-  assinam: string[][]
+  assinam?: string[][]
+  // Letra dos itens. O setlist é lido de longe
+  letra?: number
   pagina: string
 }
 
@@ -149,21 +151,25 @@ export async function fazPdf(papel: Papel) {
     risco(0.75)
   }
 
-  const alto = Math.max(84, papel.aoLado.length * 18 + 32)
-  y -= 22
-  cabe(alto)
-  y -= alto
-  pagina.drawRectangle({ x: MARGEM, y, width: UTIL, height: alto, color: CLARO })
-  pagina.drawRectangle({ x: MARGEM, y, width: 3, height: alto, color: COR })
-  pagina.drawText(limpa(papel.valor[0]), { x: MARGEM + 22, y: y + alto / 2 + 14, size: 11, font: normal, color: SUAVE })
-  pagina.drawText(limpa(papel.valor[1]), { x: MARGEM + 22, y: y + alto / 2 - 18, size: 26, font: forte, color: ESCURO })
-  papel.aoLado.forEach(([rotulo, valor], i) => {
-    const altura = y + alto / 2 + (papel.aoLado.length / 2 - i) * 18 - 13
-    const fim = LARGURA - MARGEM - 18
-    direita(valor, altura, { fonte: forte, cor: ESCURO, fim })
-    direita(rotulo, altura, { fim: fim - forte.widthOfTextAtSize(valor, 11) - 6 })
-  })
+  if (papel.valor) {
+    const { valor, aoLado = [] } = papel
+    const alto = Math.max(84, aoLado.length * 18 + 32)
+    y -= 22
+    cabe(alto)
+    y -= alto
+    pagina.drawRectangle({ x: MARGEM, y, width: UTIL, height: alto, color: CLARO })
+    pagina.drawRectangle({ x: MARGEM, y, width: 3, height: alto, color: COR })
+    pagina.drawText(limpa(valor[0]), { x: MARGEM + 22, y: y + alto / 2 + 14, size: 11, font: normal, color: SUAVE })
+    pagina.drawText(limpa(valor[1]), { x: MARGEM + 22, y: y + alto / 2 - 18, size: 26, font: forte, color: ESCURO })
+    aoLado.forEach(([rotulo, valor], i) => {
+      const altura = y + alto / 2 + (aoLado.length / 2 - i) * 18 - 13
+      const fim = LARGURA - MARGEM - 18
+      direita(valor, altura, { fonte: forte, cor: ESCURO, fim })
+      direita(rotulo, altura, { fim: fim - forte.widthOfTextAtSize(valor, 11) - 6 })
+    })
+  }
 
+  const tamanho = papel.letra ?? 12
   for (const [titulo, texto] of papel.textos) {
     y -= 18
     cabe(50)
@@ -171,27 +177,30 @@ export async function fazPdf(papel: Papel) {
     y -= 3
     const itens = texto.split(/\r?\n/).filter((l) => l.trim())
     itens.forEach((item, i) => {
-      if (itens.length === 1) return escreve(item)
-      cabe(36)
-      pagina.drawText(`${i + 1}.`, { x: MARGEM, y: y - 17.4, size: 12, font: forte, color: COR })
-      escreve(item, { x: MARGEM + 22, largura: UTIL - 22 })
-      y -= 2
+      if (itens.length === 1) return escreve(item, { tamanho })
+      cabe(tamanho * 3)
+      pagina.drawText(`${i + 1}.`, { x: MARGEM, y: y - tamanho * 1.45, size: tamanho, font: forte, color: COR })
+      escreve(item, { x: MARGEM + tamanho * 1.85, largura: UTIL - tamanho * 1.85, tamanho })
+      y -= tamanho / 6
     })
   }
 
   // As assinaturas ficam no pé da folha
-  const metade = (UTIL - 36) / 2
-  cabe(85)
-  y = Math.min(y - 50, 150)
-  papel.assinam.forEach((linhas, i) => {
-    const inicio = MARGEM + i * (metade + 36)
-    risco(1, ESCURO, inicio, metade)
-    let baixo = y - 1
-    linhas.forEach((texto, n) => {
-      const fonte = n ? normal : forte
-      for (const linha of quebra(texto, fonte, 11, metade)) pagina.drawText(linha, { x: inicio, y: (baixo -= 15), size: 11, font: fonte, color: n ? SUAVE : ESCURO })
+  if (papel.assinam) {
+    const { assinam } = papel
+    const metade = (UTIL - 36) / 2
+    cabe(85)
+    y = Math.min(y - 50, 150)
+    assinam.forEach((linhas, i) => {
+      const inicio = MARGEM + i * (metade + 36)
+      risco(1, ESCURO, inicio, metade)
+      let baixo = y - 1
+      linhas.forEach((texto, n) => {
+        const fonte = n ? normal : forte
+        for (const linha of quebra(texto, fonte, 11, metade)) pagina.drawText(linha, { x: inicio, y: (baixo -= 15), size: 11, font: fonte, color: n ? SUAVE : ESCURO })
+      })
     })
-  })
+  }
   const paginas = pdf.getPages()
   paginas.forEach((p, i) => {
     p.drawText('musicmakers.vicentebrenner.com', { x: MARGEM, y: 34, size: 9, font: normal, color: SUAVE })

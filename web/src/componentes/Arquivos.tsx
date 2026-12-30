@@ -7,6 +7,7 @@ import { emItens, instrumentos, noIdioma } from '../perfil/listas'
 import { usePreferencias } from '../preferencias/contexto'
 import { Erro } from './Aviso'
 import { BotaoIcone } from './BotaoIcone'
+import { estiloLeve } from './estilos'
 import { Excluir } from './Excluir'
 import { Campo, Formulario } from './Formulario'
 import { Opcoes } from './Opcoes'
@@ -36,7 +37,7 @@ export function CampoArquivo({ comprovante, aoEscolher, ...props }: Omit<Compone
         dica={comprovante ? t.arquivos.dica : t.arquivos.dicaMusica}
         name="arquivo"
         type="file"
-        accept={`application/pdf,image/jpeg,image/png,image/webp${comprovante ? '' : ',audio/mpeg,audio/mp4,audio/x-m4a,.mp3,.m4a'}`}
+        accept={`application/pdf,image/*,.heic,.heif,.tif,.tiff${comprovante ? '' : ',audio/*,.mp3,.m4a,.wav,.ogg,.opus,.flac,.aac'}`}
         className="content-center file:mr-3 file:rounded-lg file:bg-fundo file:px-3 file:py-1.5 file:font-bold"
         onChange={(e) => {
           setArquivo(e.target.files?.[0])
@@ -96,8 +97,8 @@ export function Arquivos({ arquivos, dono, comprovante }: { arquivos: Arquivo[];
   )
 }
 
-// "Anexar" ou a quantidade. No celular só o clipe e o número, a não ser que venha "inteiro". No toque, a lista e o envio
-export function Anexos({ arquivos, dono, alvo, comprovante, inteiro }: { arquivos: Arquivo[]; dono: number; alvo: string; comprovante?: boolean; inteiro?: boolean }) {
+// "Anexar" ou a quantidade. Com "novo", um botão que só envia. No celular só o clipe e o número, a não ser que venha "inteiro". No toque, a lista e o envio
+export function Anexos({ arquivos, dono, alvo, comprovante, inteiro, novo }: { arquivos: Arquivo[]; dono: number; alvo: string; comprovante?: boolean; inteiro?: boolean; novo?: boolean }) {
   const { t } = usePreferencias()
   const [aberto, setAberto] = useState(false)
   // Volta o formulário ao começo depois de cada envio
@@ -106,7 +107,7 @@ export function Anexos({ arquivos, dono, alvo, comprovante, inteiro }: { arquivo
   const nome = quantos === 0 ? (comprovante ? t.arquivos.comprovante : t.arquivos.anexarCurto) : quantos === 1 ? t.arquivos.um : `${quantos} ${t.arquivos.varios}`
   return (
     <>
-      <button type="button" className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-[15px] font-bold transition-colors hover:bg-fundo" aria-label={`${nome}: ${alvo}`} onClick={() => setAberto(true)}><Paperclip size={17} /> <span className={inteiro ? '' : 'max-md:sr-only'}>{nome}</span>{!inteiro && quantos > 0 && <span className="md:hidden" aria-hidden="true">{quantos}</span>}</button>
+      <button type="button" className={novo ? `${estiloLeve} bg-aba` : 'inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-[15px] font-bold transition-colors hover:bg-fundo'} aria-label={`${nome}: ${alvo}`} onClick={() => setAberto(true)}><Paperclip size={17} /> <span className={inteiro || novo ? '' : 'max-md:sr-only'}>{nome}</span>{!inteiro && quantos > 0 && <span className="md:hidden" aria-hidden="true">{quantos}</span>}</button>
       {aberto && (
         <Janela titulo={alvo} aoFechar={() => setAberto(false)}>
           {quantos > 0 && <div className="mb-6 rounded-xl bg-aba p-3"><Arquivos arquivos={arquivos} dono={dono} comprovante={comprovante} /></div>}
@@ -114,8 +115,9 @@ export function Anexos({ arquivos, dono, alvo, comprovante, inteiro }: { arquivo
             key={envios}
             botao={t.arquivos.enviar}
             enviar={async (dados) => {
-              await (comprovante ? enviaArquivo('COMPROVANTE', dono, dados.arquivo as unknown as File) : enviaDaMusica(dono, dados))
+              await (comprovante ? enviaArquivo('COMPROVANTE', dono, dados.arquivo as unknown as File, t.foto.naoAbriu) : enviaDaMusica(dono, dados, t.foto.naoAbriu))
               await memoria.invalidateQueries()
+              if (novo) return setAberto(false)
               setEnvios(envios + 1)
             }}
           >

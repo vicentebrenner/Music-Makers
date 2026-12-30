@@ -11,7 +11,7 @@ const semFalhasDeAcessibilidade = async (page: Page) => {
 }
 
 const escolhe = async (page: Page, campo: string, opcao: string) => {
-  await page.getByRole('button', { name: new RegExp(`^${campo}: `) }).click()
+  await page.getByRole('button', { name: new RegExp(`^${campo}: `) }).first().click()
   await page.getByRole('option', { name: opcao, exact: true }).click()
 }
 
@@ -344,7 +344,7 @@ test.describe('sem conta', () => {
     test('repertório toca o áudio, mostra a capa e ordena', async ({ page }) => {
       const base = { status: 'NOVA', tom: null, bpm: null, link: null, arquivos: [] }
       const musicas = [
-        { ...base, id: 1, nome: 'Aquarela', origem: 'Zeca', duracao: 300, capa: '0123456789abcdef0123456789abcdef' },
+        { ...base, id: 1, nome: 'Aquarela', origem: 'Zeca', duracao: 300, letra: 'La la la', capa: '0123456789abcdef0123456789abcdef' },
         { ...base, id: 2, nome: 'Bolero', origem: 'Ana', duracao: 100, capa: null, status: 'PRONTA', arquivos: [{ id: 9, tipo: 'AUDIO', nome: 'bolero.mp3', tamanho: 10, instrumento: null, meu: true }] },
       ]
       // Um segundo de silêncio
@@ -364,6 +364,9 @@ test.describe('sem conta', () => {
       await expect(page.locator('main li img')).toHaveAttribute('src', /cover\/0123456789abcdef/)
       await escolhe(page, 'Ordenar por', 'Duração')
       await expect(nomes).toHaveText(['Bolero', 'Aquarela'])
+      await escolhe(page, 'Situação', 'Sem letra ou cifra')
+      await expect(nomes).toHaveText(['Bolero'])
+      await escolhe(page, 'Situação', 'Todas')
       await page.getByRole('button', { name: 'Tocar: Bolero' }).click()
       await expect(page.getByRole('button', { name: 'Pausar: Bolero' })).toBeVisible()
       await expect(page.getByRole('button', { name: 'Tocar: Bolero' })).toBeVisible()
@@ -373,6 +376,29 @@ test.describe('sem conta', () => {
       await expect(page.getByRole('dialog', { name: 'Nova música' })).toBeVisible()
       await page.keyboard.press('Escape')
       await expect(page).toHaveURL(/repertorio$/)
+    })
+
+    test('foto do iPhone e TIFF viram JPG no aparelho antes de enviar', async ({ page }) => {
+      const pedidos: { nome: string; formato: string }[] = []
+      await page.route('**/api/**', (rota) => rota.fulfill({ json: [] }))
+      await page.route('**/api/avisos', (rota) => rota.fulfill({ json: { naoLidos: 0, avisos: [] } }))
+      await page.route('**/api/sessao', (rota) => rota.fulfill({ json: { ...conta, aceitouTermos: true, senhaPropria: true } }))
+      await page.route('**/api/bandas', (rota) => rota.fulfill({ json: [{ banda, gestor: true, funcao: null, modulos: ['repertorio'] }] }))
+      await page.route('**/api/musicas/banda/7', (rota) => rota.fulfill({ json: [{ id: 1, nome: 'Aquarela', origem: null, status: 'NOVA', tom: null, bpm: null, duracao: null, link: null, letra: null, capa: null, arquivos: [] }] }))
+      await page.route('**/api/arquivos', (rota) => {
+        pedidos.push(rota.request().postDataJSON())
+        return rota.fulfill({ status: 400, json: { status: 400, message: 'Teste.' } })
+      })
+      await page.goto('/repertorio')
+      await page.getByRole('button', { name: 'Aquarela', exact: true }).click()
+      await page.getByRole('button', { name: 'Anexar: Aquarela' }).click()
+      const janela = page.getByRole('dialog').last()
+      for (const [i, foto] of ['foto.heic', 'foto.tif'].entries()) {
+        await janela.locator('input[type=file]').setInputFiles(`e2e/fotos/${foto}`)
+        await janela.getByRole('button', { name: 'Enviar' }).click()
+        await expect.poll(() => pedidos.length).toBe(i + 1)
+        expect(pedidos[i]).toMatchObject({ nome: 'foto.jpg', formato: 'image/jpeg' })
+      }
     })
 
     test('convite do sininho abre por cima da tela e entra na banda', async ({ page }) => {
@@ -594,7 +620,7 @@ test('demonstração mostra a banda e não deixa mudar nada', async ({ page }) =
   await expect(page.getByText('Paradise City')).toBeVisible()
   await semFalhasDeAcessibilidade(page)
   // Quem canta vê a letra e o que é de todos; o resto fica a um toque
-  await page.getByRole('button', { name: '5 arquivos: Paradise City' }).click()
+  await page.getByRole('button', { name: 'Paradise City', exact: true }).click()
   const arquivos = page.getByRole('dialog', { name: 'Paradise City' })
   await expect(arquivos.getByText('Tablatura · Guitarra')).toBeHidden()
   await semFalhasDeAcessibilidade(page)
@@ -671,7 +697,8 @@ test('modo palco passa as músicas e volta com o botão do navegador', async ({ 
   await expect(page).toHaveURL(/\/agenda$/)
 })
 
-test('modo palco mostra a letra com os acordes e rola sozinho', async ({ page }) => {
+test('modo palco mostra a letra com os acordes e rola sozinho', async ({ page }, info) => {
+  if (info.project.name === 'computador') await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/agenda')
   await mostraFestival(page)
   await page.getByRole('link', { name: 'Festival de Verão', exact: true }).click()
@@ -682,9 +709,20 @@ test('modo palco mostra a letra com os acordes e rola sozinho', async ({ page })
   await expect(letra).toContainText('amigos')
   await expect(letra.getByText('Em', { exact: true }).first()).toBeVisible()
   await semFalhasDeAcessibilidade(page)
-  for (let i = 0; i < 4; i++) await palco.getByRole('button', { name: 'Rolar mais rápido' }).click()
-  await expect(palco.getByRole('button', { name: 'Rolar mais rápido' })).toBeDisabled()
-  await palco.getByRole('button', { name: 'Aumentar a letra' }).click()
+  // Na tela larga a música inteira aparece em colunas, sem rolar. Com a letra maior, volta a rolar
+  if (info.project.name === 'computador') await expect(palco.getByRole('button', { name: 'Rolar', exact: true })).toHaveCount(0)
+  for (let i = 0; i < 4; i++) await palco.getByRole('button', { name: 'Aumentar a letra' }).evaluate((b: HTMLButtonElement) => b.click())
+  const barra = palco.getByRole('slider', { name: 'Velocidade da letra' })
+  await barra.press('End')
+  await expect(barra).toHaveAttribute('aria-valuetext', '4x')
+  await barra.dblclick()
+  await expect(barra).toHaveAttribute('aria-valuetext', '1x')
+  await barra.press('End')
+  // Setas na barra mudam a velocidade, não a música. E cada música lembra a sua
+  await expect(palco.getByRole('heading')).toHaveText('Luz do Porto')
+  await palco.getByRole('button', { name: 'Próxima música' }).click()
+  await palco.getByRole('button', { name: 'Música anterior' }).click()
+  await expect(barra).toHaveAttribute('aria-valuetext', '4x')
   await palco.getByRole('button', { name: 'Rolar', exact: true }).click()
   await expect.poll(() => letra.evaluate((e) => e.scrollTop)).toBeGreaterThan(5)
   await palco.getByRole('button', { name: 'Parar' }).click()
@@ -1292,13 +1330,20 @@ test.describe('com respostas de mentira', () => {
     await page.goto(show!)
     if (info.project.name === 'computador') {
       await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-      await page.getByRole('button', { name: 'Mandar setlist' }).click()
+      const mais = page.getByRole('main').getByRole('button', { name: 'Mais', exact: true })
+      await mais.click()
+      await page.getByRole('option', { name: 'Copiar texto' }).click()
       await expect(page.getByRole('button', { name: 'Copiado' })).toBeVisible()
       expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^Festival de Verão, .+\r?\n\r?\n1\. Welcome to the Jungle · /)
+      await expect(mais).toBeVisible()
+      await mais.click()
+      const [pdf] = await Promise.all([page.waitForEvent('download'), page.getByRole('option', { name: 'Baixar em PDF' }).click()])
+      expect(pdf.suggestedFilename()).toMatch(/^Setlist - Festival de Verão - .+\.pdf$/)
     }
     await page.goto(outro!)
     await expect(page.getByText('Nenhuma música escolhida ainda.')).toBeVisible()
-    await page.getByRole('button', { name: 'Copiar de outro show' }).click()
+    await page.getByRole('main').getByRole('button', { name: 'Mais', exact: true }).click()
+    await page.getByRole('option', { name: 'Copiar de outro show' }).click()
     const janela = page.getByRole('dialog', { name: 'Copiar de outro show' })
     await janela.getByRole('button', { name: /Festival de Verão.*5 músicas/ }).click()
     await expect(janela).toBeHidden()

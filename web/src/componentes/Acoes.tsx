@@ -1,5 +1,5 @@
 import { EllipsisVertical, type LucideIcon } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { usePreferencias } from '../preferencias/contexto'
 import { BotaoIcone } from './BotaoIcone'
 import { estiloIcone } from './estilos'
@@ -14,19 +14,20 @@ export function Acoes({ alvo, itens, className = '' }: { alvo: string; itens: Ac
       <div className={`flex max-md:hidden ${className}`}>
         {itens.map(([nome, Icone, aoClicar]) => <BotaoIcone key={nome} nome={nome} alvo={alvo} Icone={Icone} aoClicar={aoClicar} />)}
       </div>
-      <Menu alvo={alvo} itens={itens} className={className} />
+      <Menu alvo={alvo} itens={itens} className={`md:hidden ${className}`} />
     </>
   )
 }
 
-export function Menu({ alvo, itens, className = '' }: { alvo: string; itens: AcaoDoItem[]; className?: string }) {
+// Com "conteudo", o botão tem texto e o estilo de quem chamou; sem ele, são os três pontos
+export function Menu({ alvo, itens, className = 'md:hidden', conteudo }: { alvo: string; itens: AcaoDoItem[]; className?: string; conteudo?: ReactNode }) {
   const { t } = usePreferencias()
   const botao = useRef<HTMLButtonElement>(null)
   const [aberto, setAberto] = useState(false)
   return (
     <>
-      <button ref={botao} type="button" className={`${estiloIcone} md:hidden ${className}`} aria-haspopup="listbox" aria-expanded={aberto} aria-label={`${t.opcoes}: ${alvo}`} title={t.opcoes} onClick={() => setAberto(true)}>
-        <EllipsisVertical size={20} />
+      <button ref={botao} type="button" className={conteudo ? className : `${estiloIcone} ${className}`} aria-haspopup="listbox" aria-expanded={aberto} aria-label={conteudo ? undefined : `${t.opcoes}: ${alvo}`} title={conteudo ? undefined : t.opcoes} onClick={() => setAberto(true)}>
+        {conteudo ?? <EllipsisVertical size={20} />}
       </button>
       {aberto && (
         <Lista

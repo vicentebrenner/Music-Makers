@@ -89,7 +89,9 @@ class ArquivoTest extends ApiTest {
         criar(gestor, "AUDIO", musica, "video/mp4", 20).exige(400);
         criar(gestor, "AUDIO", musica, "application/pdf", 20).exige(400);
         criar(gestor, "CIFRA", musica, "audio/mpeg", 20).exige(400);
-        for (String[] caso : new String[][]{{"audio/mpeg", "ID3 audio de teste", "200"}, {"audio/mp4", "0000ftypM4A teste", "200"}, {"audio/mpeg", "<html>audio falso", "400"}, {"audio/mp4", "<html>audio falso", "400"}}) {
+        for (String[] caso : new String[][]{{"audio/mpeg", "ID3 audio de teste", "200"}, {"audio/mp4", "0000ftypM4A teste", "200"}, {"audio/mpeg", "<html>audio falso", "400"}, {"audio/mp4", "<html>audio falso", "400"},
+                {"audio/wav", "RIFF0000WAVEfmt ", "200"}, {"audio/ogg", "OggS0000000000", "200"}, {"audio/flac", "fLaC0000000000", "200"}, {"audio/aac", "ADIF0000000000", "200"},
+                {"audio/wav", "RIFF0000WEBPVP8 ", "400"}, {"audio/ogg", "<html>audio falso", "400"}, {"audio/flac", "<html>audio falso", "400"}, {"audio/aac", "<html>audio falso", "400"}}) {
             var novo = criar(gestor, "AUDIO", musica, caso[0], caso[1].length()).exige(201);
             assertThat(enviar(novo.get("$.url"), caso[0], caso[1])).isEqualTo(200);
             chamar("PUT", "/arquivos/" + novo.id("$.id") + "/pronto", gestor, null).exige(Integer.parseInt(caso[2]));

@@ -48,7 +48,7 @@ export function FormularioLancamento({ bandaId, lancamento, evento = lancamento?
           const novo = await (salvo ? api<Lancamento>('PUT', `/financeiro/${salvo.id}`, corpo) : api<Lancamento>('POST', `/financeiro/banda/${bandaId}`, { ...corpo, pedido }))
           setSalvo(novo)
           try {
-            if (temArquivo) await enviaArquivo('COMPROVANTE', novo.id, arquivo as unknown as File)
+            if (temArquivo) await enviaArquivo('COMPROVANTE', novo.id, arquivo as unknown as File, t.foto.naoAbriu)
           } finally {
             void memoria.invalidateQueries()
           }

@@ -29,7 +29,8 @@ import java.util.UUID;
 public class ArquivoService {
 
     private static final Map<String, String> EXTENSOES = Map.of("application/pdf", "pdf", "image/jpeg", "jpg", "image/png", "png", "image/webp", "webp");
-    private static final Map<String, String> AUDIOS = Map.of("audio/mpeg", "mp3", "audio/mp4", "m4a");
+    private static final Map<String, String> AUDIOS = Map.of("audio/mpeg", "mp3", "audio/mp4", "m4a", "audio/wav", "wav",
+            "audio/ogg", "ogg", "audio/flac", "flac", "audio/aac", "aac");
     // Áudio vai até 15 MB; o resto, até 10
     private static final long MAXIMO = 10L * 1024 * 1024;
     // Os exemplos da demonstração já vêm com o site, fora do armazenamento.
@@ -49,7 +50,7 @@ public class ArquivoService {
     public LinkArquivoResponse criar(ArquivoRequest dados) {
         boolean audio = dados.tipo() == Arquivo.Tipo.AUDIO;
         String extensao = (audio ? AUDIOS : EXTENSOES).get(dados.formato());
-        if (extensao == null) throw ApiException.invalido(audio ? "Envie um áudio em MP3 ou M4A." : "Envie um PDF ou uma imagem.");
+        if (extensao == null) throw ApiException.invalido(audio ? "Envie um áudio em MP3, M4A, WAV, OGG, FLAC ou AAC." : "Envie um PDF ou uma imagem.");
         if (!audio && dados.tamanho() > MAXIMO) throw ApiException.invalido("O arquivo pode ter até 10 MB.");
         Arquivo arquivo = new Arquivo();
         if (dados.tipo() == Arquivo.Tipo.COMPROVANTE) {
@@ -139,6 +140,10 @@ public class ArquivoService {
             case "application/pdf" -> texto.startsWith("%PDF-");
             case "image/jpeg" -> texto.startsWith("\u00ff\u00d8\u00ff");
             case "audio/mpeg" -> texto.startsWith("ID3") || inicio.length > 1 && (inicio[0] & 0xFF) == 0xFF && (inicio[1] & 0xE0) == 0xE0;
+            case "audio/wav" -> texto.startsWith("RIFF") && texto.startsWith("WAVE", 8);
+            case "audio/ogg" -> texto.startsWith("OggS");
+            case "audio/flac" -> texto.startsWith("fLaC") || texto.startsWith("ID3");
+            case "audio/aac" -> texto.startsWith("ADIF") || texto.startsWith("ID3") || inicio.length > 1 && (inicio[0] & 0xFF) == 0xFF && (inicio[1] & 0xF6) == 0xF0;
             case "audio/mp4" -> texto.startsWith("ftyp", 4);
             case "image/png" -> texto.startsWith("\u0089PNG");
             default -> texto.startsWith("RIFF") && texto.endsWith("WEBP");

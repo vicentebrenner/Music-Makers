@@ -3,7 +3,7 @@ import { agora, chave, diaDe, diaPorExtenso, hora, horario, nomeDoEvento, somaDi
 import { ErroApi, type Agenda, type DadosCache, type Evento } from '../api/cliente'
 import { useBusca } from '../api/useBusca'
 import { useBanda } from '../banda/contexto'
-import { baixa, leValor, mascara, paraCampo, reais } from '../caixa/dinheiro'
+import { leValor, mascara, paraCampo, reais } from '../caixa/dinheiro'
 import { CampoData, CampoHora } from '../componentes/DataHora'
 import { Escolha } from '../componentes/Escolha'
 import { Campo, Formulario, Texto } from '../componentes/Formulario'
@@ -12,21 +12,8 @@ import { Opcoes } from '../componentes/Opcoes'
 import { useSessao } from '../conta/contexto'
 import { usePreferencias } from '../preferencias/contexto'
 import { corDoPapel } from '../preferencias/useCor'
+import { entrega } from './entrega'
 import { extenso } from './extenso'
-
-async function entrega(arquivo: File) {
-  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [arquivo] })) {
-    try {
-      await navigator.share({ files: [arquivo] })
-      return true
-    } catch (e) {
-      // Desistiu de mandar: a janela continua aberta. Outro erro: baixa
-      if ((e as Error).name === 'AbortError') return false
-    }
-  }
-  baixa(arquivo.name, arquivo)
-  return true
-}
 
 // Só para quem cuida do dinheiro da banda. No Financeiro abre sem show: dá para escolher um ou preencher à mão
 export function JanelaProposta({ evento: doShow, aoFechar }: { evento?: Evento; aoFechar: () => void }) {

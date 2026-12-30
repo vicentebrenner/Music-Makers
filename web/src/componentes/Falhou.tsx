@@ -10,7 +10,7 @@ export function Falhou() {
     const mostra = (e: Event) => {
       clearTimeout(espera)
       setTexto((e as CustomEvent<string>).detail || t.formulario.semConexao)
-      espera = setTimeout(() => setTexto(''), 6000)
+      espera = window.setTimeout(() => setTexto(''), 6000)
     }
     addEventListener('falhou', mostra)
     return () => {
