@@ -18,6 +18,9 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 // Agenda no formato iCalendar (RFC 5545), que Google, iPhone e Outlook sabem ler.
 @Service
@@ -70,7 +73,8 @@ public class CalendarioService {
             linha(ics, "DTEND:" + utc(evento.getFim()));
             linha(ics, "SUMMARY:" + texto(evento.getBanda().getNome() + ": " + AvisoAgenda.nome(evento, ingles)));
             if (evento.getLocal() != null) linha(ics, "LOCATION:" + texto(evento.getLocal()));
-            if (evento.getDescricao() != null) linha(ics, "DESCRIPTION:" + texto(evento.getDescricao()));
+            String detalhes = Stream.of(AvisoAgenda.chegada(evento, ingles), Objects.requireNonNullElse(evento.getDescricao(), "")).filter(s -> !s.isEmpty()).collect(Collectors.joining("\n"));
+            if (!detalhes.isEmpty()) linha(ics, "DESCRIPTION:" + texto(detalhes));
             linha(ics, "END:VEVENT");
         }
         linha(ics, "END:VCALENDAR");

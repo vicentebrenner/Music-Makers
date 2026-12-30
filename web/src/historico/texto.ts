@@ -1,3 +1,4 @@
+import { horario } from '../agenda/datas'
 import type { Registro } from '../api/cliente'
 import { reais } from '../caixa/dinheiro'
 import type { Idioma } from '../preferencias/contexto'
@@ -27,6 +28,8 @@ function mostra(campo: string, valor: string, t: Textos, idioma: Idioma): string
     case 'duracao': return tempo(Number(valor))
     case 'inicio':
     case 'fim': return data(valor, idioma)
+    case 'chegada':
+    case 'passagem': return horario(valor, idioma)
     case 'gestorAte':
     case 'data':
     case 'prazo': return data(valor, idioma, false)

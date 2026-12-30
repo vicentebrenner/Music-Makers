@@ -1,6 +1,6 @@
 import { CalendarDays, ChevronLeft, ChevronRight, Clock, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
-import { agora, chave, diaDe, diaPorExtenso, diasDoMes, hora } from '../agenda/datas'
+import { agora, chave, diaDe, diaPorExtenso, diasDoMes, horario } from '../agenda/datas'
 import { usePreferencias } from '../preferencias/contexto'
 import { BotaoIcone } from './BotaoIcone'
 import { estiloBotao, estiloCampo, estiloLeve } from './estilos'
@@ -92,29 +92,30 @@ function Calendario({ mes, dia, min, aoPassar, aoEscolher }: CalendarioProps) {
   )
 }
 
-type HoraProps = { rotulo: string; valor: string; aoMudar: (hora: string) => void }
+type HoraProps = { rotulo: string; valor: string; opcional?: boolean; aoMudar: (hora: string) => void }
 
-export function CampoHora({ rotulo, valor, aoMudar }: HoraProps) {
+export function CampoHora({ rotulo, valor, opcional, aoMudar }: HoraProps) {
   const { t, idioma } = usePreferencias()
   const [aberto, setAberto] = useState(false)
-  const [h, m] = valor.split(':')
-  const mostra = (horario: string) => hora(`2000-01-01T${horario}`, idioma)
+  // Vazio, o primeiro toque já forma uma hora inteira
+  const [h, m] = (valor || ':').split(':')
   const numeros = (ate: number, passo: number) => Array.from({ length: ate / passo }, (_, i) => String(i * passo).padStart(2, '0'))
 
   return (
     <>
-      <CampoQueAbre rotulo={rotulo} valor={valor} texto={mostra(valor)} Icone={Clock} aoAbrir={() => setAberto(true)} />
+      <CampoQueAbre rotulo={rotulo} valor={valor} texto={valor ? horario(valor, idioma) : t.dataHora.opcional} Icone={Clock} aoAbrir={() => setAberto(true)} />
       {aberto && (
-        <Janela titulo={`${rotulo} ${mostra(valor)}`} aoFechar={() => setAberto(false)}>
+        <Janela titulo={`${rotulo.replace(/ \(.*/, '')} ${valor && horario(valor, idioma)}`} aoFechar={() => setAberto(false)}>
           <p className="mb-2 font-semibold">{t.dataHora.hora}</p>
           <div className="grid grid-cols-6 gap-1.5">
-            {numeros(24, 1).map((n) => <button key={n} type="button" aria-pressed={n === h} className={estiloOpcao} onClick={() => aoMudar(`${n}:${m}`)}>{n}</button>)}
+            {numeros(24, 1).map((n) => <button key={n} type="button" aria-pressed={n === h} className={estiloOpcao} onClick={() => aoMudar(`${n}:${m || '00'}`)}>{n}</button>)}
           </div>
           <p className="mt-5 mb-2 font-semibold">{t.dataHora.minutos}</p>
           <div className="grid grid-cols-6 gap-1.5">
-            {numeros(60, 5).map((n) => <button key={n} type="button" aria-pressed={n === m} className={estiloOpcao} onClick={() => aoMudar(`${h}:${n}`)}>{n}</button>)}
+            {numeros(60, 5).map((n) => <button key={n} type="button" aria-pressed={n === m} className={estiloOpcao} onClick={() => aoMudar(`${h || '18'}:${n}`)}>{n}</button>)}
           </div>
           <button type="button" className={`${estiloBotao} mt-5 w-full justify-center`} onClick={() => setAberto(false)}>{t.show.pronto}</button>
+          {opcional && valor && <button type="button" className={`${estiloLeve} mt-2 w-full bg-aba`} onClick={() => { aoMudar(''); setAberto(false) }}>{t.dataHora.semHora}</button>}
         </Janela>
       )}
     </>

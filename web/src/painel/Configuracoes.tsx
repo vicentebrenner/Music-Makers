@@ -22,7 +22,7 @@ import { useSessao } from '../conta/contexto'
 import { usePreferencias } from '../preferencias/contexto'
 import { Bloqueados } from './Bloqueados'
 import { EscolheEmails } from './EscolheEmails'
-import { LinkCalendario } from './LinkCalendario'
+import { JanelaCalendario } from './LinkCalendario'
 import { ModoTeste } from './ModoTeste'
 import { Notificacoes } from './Notificacoes'
 import { religaNotificacoes } from './push'
@@ -151,12 +151,7 @@ export function Configuracoes() {
         </Janela>
       )}
       {janela === 'emails' && <Janela titulo={t.config.emails} aoFechar={fecha}><EscolheEmails /></Janela>}
-      {janela === 'calendario' && (
-        <Janela titulo={t.config.calendario} aoFechar={fecha}>
-          <p className="mb-5 text-wrap text-suave">{t.config.calendarioTexto}</p>
-          <LinkCalendario />
-        </Janela>
-      )}
+      {janela === 'calendario' && <JanelaCalendario aoFechar={fecha} />}
       {janela === 'senha' && (
         <Janela titulo={nomeSenha} aoFechar={fecha}>
           <p className="mb-5 text-wrap text-suave">{t.config.senhaTexto}</p>

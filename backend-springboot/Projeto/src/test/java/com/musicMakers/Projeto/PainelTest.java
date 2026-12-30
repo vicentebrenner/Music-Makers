@@ -1,5 +1,6 @@
 package com.musicMakers.Projeto;
 
+import com.musicMakers.Projeto.service.EventoService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
@@ -10,6 +11,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -45,15 +47,15 @@ class PainelTest extends ApiTest {
         assertThat(tudo.id("$.caixa.pendentes")).isEqualTo(1);
         assertThat(tudo.id("$.repertorio.novas")).isEqualTo(1);
         assertThat(tudo.id("$.membros")).isEqualTo(2);
-        assertThat(tudo.<List<?>>get("$.vagas")).hasSize(1);
-        assertThat(tudo.id("$.vagas[0].pendentes")).isZero();
-        assertThat(tudo.<List<?>>get("$.integrantes")).hasSize(2);
+        assertThat(tudo.id("$.candidaturas")).isZero();
+        assertThat(tudo.<Number>get("$.aReceber").doubleValue()).isZero();
+        assertThat(tudo.<Object>get("$.semSetlist")).isNull();
 
         var nada = chamar("GET", "/painel", musico, null).exige(200);
         assertThat(nada.<Object>get("$.caixa")).isNull();
         assertThat(nada.<Object>get("$.repertorio")).isNull();
-        assertThat(nada.<Object>get("$.vagas")).isNull();
-        assertThat(nada.<List<?>>get("$.integrantes")).hasSize(2);
+        assertThat(nada.<Object>get("$.candidaturas")).isNull();
+        assertThat(nada.<Object>get("$.aReceber")).isNull();
         var todos = chamar("GET", "/bandas/" + banda + "/membros", musico, null).exige(200);
         assertThat(todos.<List<?>>get("$")).hasSize(2);
         assertThat(todos.<List<Object>>get("$[*].permissoes")).containsOnlyNulls();
@@ -61,6 +63,22 @@ class PainelTest extends ApiTest {
         var parte = chamar("GET", "/painel", musico, null).exige(200);
         assertThat(parte.<Object>get("$.caixa")).isNull();
         assertThat(parte.id("$.repertorio.novas")).isEqualTo(1);
+    }
+
+    @Test
+    void painelLembraDoQuePrecisaDoGestor() {
+        var gestor = conta("GESTOR");
+        long banda = banda(gestor);
+        var hoje = LocalDate.now(EventoService.FUSO);
+        for (var dia : List.of(hoje.minusDays(40), hoje.plusDays(3))) chamar("POST", "/financeiro/banda/" + banda, gestor, """
+                {"tipo": "RECEITA", "valor": 800, "status": "PENDENTE", "dataTransacao": "%s"}""".formatted(dia)).exige(200);
+        for (int i = 1; i <= 5; i++) chamar("POST", "/eventos/banda/" + banda, gestor, """
+                {"tipo": "%s", "inicio": "%2$sT20:00", "fim": "%2$sT22:00"}""".formatted(i == 2 ? "SHOW" : "ENSAIO", hoje.plusDays(i))).exige(201);
+        var painel = chamar("GET", "/painel", gestor, null).exige(200);
+        // Só o que já venceu
+        assertThat(painel.<Number>get("$.aReceber").doubleValue()).isEqualTo(800);
+        assertThat(painel.<String>get("$.semSetlist.inicio")).isEqualTo(hoje.plusDays(2) + "T20:00:00");
+        assertThat(painel.<List<?>>get("$.depois")).hasSize(3);
     }
 
     @Test

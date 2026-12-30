@@ -253,6 +253,7 @@ public class Demonstracao {
         long showPassado = evento(banda, marina, "SHOW", "Aniversário do Clube", hoje.minusDays(5).withHour(21), 3, "Clube Náutico", false);
         evento(banda, marina, "ENSAIO", null, hoje.plusDays(2).withHour(19), 3, "Estúdio Garagem", false);
         long show = evento(banda, marina, "SHOW", "Festival de Verão", hoje.plusDays(6).withHour(21), 2, "Bar do Porto", true);
+        banco.update("UPDATE evento SET chegada = '18:30', passagem = '19:30' WHERE id = ?", show);
         evento(banda, marina, "ENSAIO", null, hoje.plusDays(9).withHour(19), 3, "Estúdio Garagem", false);
         evento(banda, marina, "SHOW", "Encontro de Motos", hoje.plusDays(13).withHour(20), 4, "Parque da Harmonia", false);
         for (int i = 0; i < 5; i++) banco.update("INSERT INTO agenda_musica (evento_id, musica_id, ordem_execucao) VALUES (?, ?, ?)", show, ids[i], i);

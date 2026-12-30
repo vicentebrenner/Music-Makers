@@ -1,20 +1,21 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
-import { api, type Conflito, type Evento } from '../api/cliente'
+import { api, ErroApi, type Conflito, type Evento } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
 import { CampoData, CampoHora } from '../componentes/DataHora'
 import { Escolha } from '../componentes/Escolha'
-import { estiloLeve } from '../componentes/estilos'
+import { estiloEscolha, estiloLeve } from '../componentes/estilos'
 import { Campo, Formulario, Marca, Texto } from '../componentes/Formulario'
 import { Opcoes } from '../componentes/Opcoes'
 import { Janela } from '../componentes/Janela'
 import { usePreferencias } from '../preferencias/contexto'
-import { chave, somaDias } from './datas'
+import { chave, diaDoAno, somaDias } from './datas'
+import { datasDe, regraEscrita, type Repeticao } from './repete'
 
 type Props = { bandaId: number; evento?: Evento; diaInicial: string; ultimo?: Evento; aoFechar: () => void }
 
 export function FormularioEvento({ bandaId, evento, diaInicial, ultimo, aoFechar }: Props) {
-  const { t } = usePreferencias()
+  const { t, idioma } = usePreferencias()
   // Compromisso novo já vem com a hora e o lugar do último ensaio
   const base = evento ?? ultimo
   const [mais, setMais] = useState(evento !== undefined)
@@ -22,7 +23,25 @@ export function FormularioEvento({ bandaId, evento, diaInicial, ultimo, aoFechar
   const [comeca, setComeca] = useState(base?.inicio.slice(11, 16) ?? '19:00')
   const [termina, setTermina] = useState(base?.fim.slice(11, 16) ?? '21:00')
   const [tipo, setTipo] = useState(evento?.tipo ?? 'ENSAIO')
-  const [repete, setRepete] = useState('0')
+  const [chegada, setChegada] = useState(evento?.chegada?.slice(0, 5) ?? '')
+  const [passagem, setPassagem] = useState(evento?.passagem?.slice(0, 5) ?? '')
+  const [repete, setRepete] = useState<keyof typeof t.agenda.repeteOpcoes>('nao')
+  const [ateEscolhido, setAte] = useState<string>()
+  const [semanas, setSemanas] = useState('1')
+  const [diasEscolhidos, setDias] = useState<number[]>()
+  const [peloDia, setPeloDia] = useState(true)
+
+  const daSemana = new Date(`${dia}T12:00`).getDay()
+  const dias = diasEscolhidos ?? [daSemana]
+  const ate = ateEscolhido ?? chave(somaDias(new Date(`${dia}T12:00`), 90))
+  const regras: Record<Exclude<typeof repete, 'nao'>, Repeticao> = {
+    semana: { cada: 'semana', semanas: 1, dias: [daSemana] },
+    quinzena: { cada: 'semana', semanas: 2, dias: [daSemana] },
+    mes: { cada: 'mes', peloDia },
+    outra: { cada: 'semana', semanas: Number(semanas), dias },
+  }
+  const regra = repete === 'nao' ? undefined : regras[repete]
+  const datas = regra && datasDe(dia, ate, regra)
 
   const viraODia = termina <= comeca
   const inicio = `${dia}T${comeca}`
@@ -31,10 +50,11 @@ export function FormularioEvento({ bandaId, evento, diaInicial, ultimo, aoFechar
     `/eventos/banda/${bandaId}/conflitos?inicio=${inicio}&fim=${fim}${evento ? `&ignorar=${evento.id}` : ''}`,
   )
 
-  const salva = async ({ titulo, local, descricao, repeteAte, avisar, publico, alcance }: Record<string, string>) => {
-    const corpo = { tipo, titulo, inicio, fim, local, descricao, avisar: Boolean(avisar), publico: Boolean(publico) }
+  const salva = async ({ titulo, local, descricao, avisar, publico, alcance }: Record<string, string>) => {
+    const corpo = { tipo, titulo, inicio, fim, local, descricao, chegada: chegada || null, passagem: passagem || null, avisar: Boolean(avisar), publico: Boolean(publico) }
+    if (datas?.length === 0) throw new ErroApi(0, t.agenda.semDatas)
     if (evento) await api('PUT', `/eventos/${evento.id}?alcance=${alcance ?? 'UM'}`, corpo)
-    else await api('POST', `/eventos/banda/${bandaId}`, repete === '0' ? corpo : { ...corpo, repeteSemanas: Number(repete), repeteAte })
+    else await api('POST', `/eventos/banda/${bandaId}`, { ...corpo, datas })
     void memoria.invalidateQueries()
     aoFechar()
   }
@@ -59,21 +79,61 @@ export function FormularioEvento({ bandaId, evento, diaInicial, ultimo, aoFechar
             {conflito.ocupados.length > 0 && <p>{t.agenda.ocupados} {conflito.ocupados.join(', ')}.</p>}
           </div>
         )}
+        {tipo === 'SHOW' && (
+          <div className="grid grid-cols-2 gap-3">
+            <CampoHora opcional rotulo={t.agenda.chegada} valor={chegada} aoMudar={setChegada} />
+            <CampoHora opcional rotulo={t.agenda.passagem} valor={passagem} aoMudar={setPassagem} />
+          </div>
+        )}
         <Campo rotulo={t.agenda.local} name="local" required={false} maxLength={255} defaultValue={base?.local ?? ''} />
-        <div className="grid gap-4" hidden={!mais}>
+        <div className="grid gap-4 md:contents" hidden={!mais}>
           <Texto rotulo={t.agenda.observacao} name="descricao" maxLength={2000} defaultValue={evento?.descricao ?? ''} />
           {!evento && (
-            <Opcoes rotulo={t.agenda.repete} valor={repete} aoMudar={setRepete} itens={t.agenda.repeteOpcoes.map((nome, i) => ({ valor: String(i), nome }))} />
+            <Opcoes rotulo={t.agenda.repete} valor={repete} aoMudar={(v) => setRepete(v as typeof repete)} itens={Object.entries(t.agenda.repeteOpcoes).map(([valor, nome]) => ({ valor, nome }))} />
           )}
-          {repete !== '0' && <CampoData rotulo={t.agenda.ate} name="repeteAte" min={dia} inicial={chave(somaDias(new Date(`${dia}T12:00`), 90))} />}
+          {repete === 'mes' && <Opcoes rotulo={t.agenda.quando} valor={peloDia ? 'dia' : 'semana'} aoMudar={(v) => setPeloDia(v === 'dia')} itens={[true, false].map((pelo) => ({ valor: pelo ? 'dia' : 'semana', nome: regraEscrita(dia, { cada: 'mes', peloDia: pelo }, idioma) }))} />}
+          {repete === 'outra' && (
+            <>
+              <DiasDaSemana dias={dias} aoMudar={setDias} />
+              <Opcoes rotulo={t.agenda.aCada} valor={semanas} aoMudar={setSemanas} itens={t.agenda.semanas.map((nome, i) => ({ valor: String(i + 1), nome }))} />
+            </>
+          )}
+          {regra && <CampoData key={ate} rotulo={t.agenda.ate} min={dia} inicial={ate} aoMudar={setAte} />}
+          {regra && datas && <p role="status" className="text-[15px] font-semibold">{datas.length ? `${regraEscrita(dia, regra, idioma)} ${t.agenda.ateDia} ${diaDoAno(ate, idioma)}, ${datas.length} ${datas.length === 1 ? t.agenda.data : t.agenda.datas}.` : t.agenda.semDatas}</p>}
         </div>
         {!mais && <button type="button" className={`${estiloLeve} justify-self-start bg-aba`} onClick={() => setMais(true)}><Plus size={18} /> {t.agenda.maisOpcoes}</button>}
         {evento?.repete && <Alcance />}
         {evento && <p className="text-[15px] text-suave">{t.agenda.mudaResposta}</p>}
         {tipo === 'SHOW' && <Marca rotulo={t.agenda.publico} name="publico" defaultChecked={evento?.publico} />}
-        <Marca rotulo={t.agenda.avisar} name="avisar" defaultChecked />
+        <Avisar sempre={!evento} />
       </Formulario>
     </Janela>
+  )
+}
+
+function DiasDaSemana({ dias, aoMudar }: { dias: number[]; aoMudar: (dias: number[]) => void }) {
+  const { t, idioma } = usePreferencias()
+  const nome = (dia: number, weekday: 'narrow' | 'long') => new Intl.DateTimeFormat(idioma, { weekday }).format(new Date(2023, 0, dia + 1))
+  return (
+    <fieldset>
+      <legend className="mb-1.5 font-semibold">{t.agenda.dias}</legend>
+      <div className="grid grid-cols-7 gap-1.5">
+        {Array.from({ length: 7 }, (_, dia) => (
+          <button key={dia} type="button" className={`${estiloEscolha} !px-0`} aria-pressed={dias.includes(dia)} aria-label={nome(dia, 'long')} onClick={() => aoMudar(dias.includes(dia) ? dias.filter((d) => d !== dia) : [...dias, dia])}>{nome(dia, 'narrow')}</button>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
+// O aviso no app sai sempre. O e-mail, só se marcar
+function Avisar({ sempre }: { sempre: boolean }) {
+  const { t } = usePreferencias()
+  return (
+    <div>
+      <Marca rotulo={t.agenda.avisar} name="avisar" defaultChecked />
+      {sempre && <p className="text-[15px] text-suave">{t.agenda.avisoSempre}</p>}
+    </div>
   )
 }
 
@@ -93,7 +153,7 @@ export function ExcluirEvento({ evento, aoFechar, depois }: { evento: Evento; ao
         }}
       >
         {evento.repete && <Alcance />}
-        <Marca rotulo={t.agenda.avisar} name="avisar" defaultChecked />
+        <Avisar sempre />
       </Formulario>
     </Janela>
   )

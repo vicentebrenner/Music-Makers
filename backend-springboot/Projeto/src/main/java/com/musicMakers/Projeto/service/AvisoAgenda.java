@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -47,12 +48,9 @@ public class AvisoAgenda {
     @Value("${app.frontend-url}")
     private String frontendUrl;
 
-    void novo(Evento evento, int semanas, LocalDate ultima) {
-        paraOsOutros(evento, "EVENTO_NOVO", "NOVO", "/agenda/" + evento.getId(), ingles -> switch (semanas) {
-            case 0 -> "";
-            case 1 -> ingles ? "Every week until " + dia(ultima, true) + "." : "Toda semana até " + dia(ultima, false) + ".";
-            default -> ingles ? "Every two weeks until " + dia(ultima, true) + "." : "A cada duas semanas até " + dia(ultima, false) + ".";
-        });
+    void novo(Evento evento, int datas, LocalDate ultima) {
+        paraOsOutros(evento, "EVENTO_NOVO", "NOVO", "/agenda/" + evento.getId(), ingles -> datas == 1 ? ""
+                : ingles ? "It repeats: " + datas + " dates until " + dia(ultima, true) + "." : "Repete: são " + datas + " datas até " + dia(ultima, false) + ".");
     }
 
     // Mudou o dia ou a hora: as respostas zeraram, e o e-mail pede outra
@@ -106,7 +104,7 @@ public class AvisoAgenda {
                             "evento", nome(evento, ingles),
                             "dia", daquiA(evento, ingles),
                             "data", comeco(dia(evento.getInicio().toLocalDate(), ingles)),
-                            "horario", horario(evento.getInicio(), evento.getFim(), ingles),
+                            "horario", horario(evento.getInicio(), evento.getFim(), ingles) + entreParenteses(chegada(evento, ingles)),
                             "local", evento.getLocal() == null ? "" : evento.getLocal(),
                             "extra", extra.apply(ingles)));
                     return new EmailService.Mensagem(usuario, modelo, frontendUrl + pagina, dados);
@@ -151,8 +149,24 @@ public class AvisoAgenda {
     }
 
     private static String horario(LocalDateTime inicio, LocalDateTime fim, boolean ingles) {
-        var hora = DateTimeFormatter.ofPattern(ingles ? "h:mm a" : "HH:mm", ingles ? Locale.ENGLISH : PT);
+        var hora = hora(ingles);
         return hora.format(inicio) + (ingles ? " to " : " às ") + hora.format(fim);
+    }
+
+    // "Chegada às 18:00, passagem de som às 19:00", só com o que foi preenchido
+    static String chegada(Evento evento, boolean ingles) {
+        var partes = new ArrayList<String>();
+        if (evento.getChegada() != null) partes.add((ingles ? "arrive at " : "chegada às ") + hora(ingles).format(evento.getChegada()));
+        if (evento.getPassagem() != null) partes.add((ingles ? "soundcheck at " : "passagem de som às ") + hora(ingles).format(evento.getPassagem()));
+        return partes.isEmpty() ? "" : comeco(String.join(", ", partes));
+    }
+
+    private static String entreParenteses(String texto) {
+        return texto.isEmpty() ? "" : " (" + texto + ")";
+    }
+
+    private static DateTimeFormatter hora(boolean ingles) {
+        return DateTimeFormatter.ofPattern(ingles ? "h:mm a" : "HH:mm", ingles ? Locale.ENGLISH : PT);
     }
 
     private static String comeco(String texto) {

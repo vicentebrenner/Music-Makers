@@ -17,12 +17,6 @@ public interface CandidaturaRepository extends JpaRepository<Candidatura, Long> 
     String VISIVEL = " AND NOT EXISTS (SELECT 1 FROM Bloqueio x, MembroBanda m WHERE m.banda = c.vaga.banda AND m.gestor = true"
             + " AND x.usuario = m.usuario AND x.pessoa = c.perfilMusico.usuario)";
 
-    interface Contagem {
-        Long getVagaId();
-
-        Long getTotal();
-    }
-
     @EntityGraph(attributePaths = "perfilMusico.usuario")
     @Query("SELECT c FROM Candidatura c WHERE c.vaga.id = :vagaId" + VISIVEL + " ORDER BY c.id")
     List<Candidatura> daVaga(Long vagaId);
@@ -31,9 +25,6 @@ public interface CandidaturaRepository extends JpaRepository<Candidatura, Long> 
     List<Candidatura> findByPerfilMusico_UsuarioIdOrderByIdDesc(Long usuarioId);
 
     List<Candidatura> findByPerfilMusico_UsuarioIdAndVagaIdIn(Long usuarioId, Collection<Long> vagas);
-
-    @Query("SELECT c.vaga.id AS vagaId, COUNT(c) AS total FROM Candidatura c WHERE c.vaga.banda.id = :bandaId AND c.status = 'PENDENTE'" + VISIVEL + " GROUP BY c.vaga.id")
-    List<Contagem> contarPendentes(Long bandaId);
 
     @EntityGraph(attributePaths = "perfilMusico.usuario")
     @Query("SELECT c FROM Candidatura c WHERE c.vaga.banda.id = :bandaId AND c.status = 'PENDENTE'" + VISIVEL + " ORDER BY c.id")

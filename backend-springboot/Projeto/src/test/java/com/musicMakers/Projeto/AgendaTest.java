@@ -12,6 +12,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyList;
@@ -82,7 +84,7 @@ class AgendaTest extends ApiTest {
     void repeteMudaEExcluiAsSeguintes() {
         var gestor = conta("GESTOR");
         long banda = banda(gestor);
-        criar(gestor, banda, "ENSAIO", DIA, "19:00", "21:00", ", \"repeteSemanas\": 1, \"repeteAte\": \"%s\"".formatted(DIA.plusWeeks(3))).exige(201);
+        criar(gestor, banda, "ENSAIO", DIA, "19:00", "21:00", datas(DIA, DIA.plusWeeks(1), DIA.plusWeeks(2), DIA.plusWeeks(3))).exige(201);
         var agenda = listar(gestor, banda);
         assertThat(agenda.<List<?>>get("$.eventos")).hasSize(4);
         long primeiro = agenda.id("$.eventos[0].id"), segundo = agenda.id("$.eventos[1].id");
@@ -104,7 +106,7 @@ class AgendaTest extends ApiTest {
     void mudarSoONomeDaSerieNaoMexeNoHorarioDeQuemFoiRemarcado() {
         var gestor = conta("GESTOR");
         long banda = banda(gestor);
-        criar(gestor, banda, "ENSAIO", DIA, "19:00", "21:00", ", \"repeteSemanas\": 1, \"repeteAte\": \"%s\"".formatted(DIA.plusWeeks(1))).exige(201);
+        criar(gestor, banda, "ENSAIO", DIA, "19:00", "21:00", datas(DIA, DIA.plusWeeks(1))).exige(201);
         var agenda = listar(gestor, banda);
         chamar("PUT", "/eventos/" + agenda.id("$.eventos[1].id"), gestor, corpo("ENSAIO", DIA.plusWeeks(1), "15:00", "16:00", "")).exige(200);
 
@@ -120,9 +122,11 @@ class AgendaTest extends ApiTest {
         long banda = banda(gestor);
         criar(gestor, banda, "SHOW", DIA, "20:00", "19:00", "").exige(400);
         criar(gestor, banda, "FESTA", DIA, "20:00", "22:00", "").exige(400);
-        criar(gestor, banda, "SHOW", DIA, "20:00", "22:00", ", \"repeteSemanas\": 0").exige(400);
-        criar(gestor, banda, "SHOW", DIA, "20:00", "22:00", ", \"repeteSemanas\": 1").exige(400);
-        criar(gestor, banda, "SHOW", DIA, "20:00", "22:00", ", \"repeteSemanas\": 1, \"repeteAte\": \"%s\"".formatted(DIA.plusYears(3))).exige(400);
+        criar(gestor, banda, "SHOW", DIA, "20:00", "22:00", ", \"datas\": [null]").exige(400);
+        criar(gestor, banda, "SHOW", DIA, "20:00", "22:00", datas(DIA.minusDays(1), DIA)).exige(400);
+        criar(gestor, banda, "SHOW", DIA, "20:00", "22:00", datas(DIA, DIA.plusYears(3))).exige(400);
+        criar(gestor, banda, "SHOW", DIA, "20:00", "22:00", datas(DIA.datesUntil(DIA.plusDays(161)).toArray(LocalDate[]::new))).exige(400);
+        criar(gestor, banda, "SHOW", DIA, "20:00", "22:00", ", \"chegada\": \"tarde\"").exige(400);
         chamar("GET", "/eventos/banda/" + banda + "?de=2020-01-01&ate=2029-01-01", gestor, null).exige(400);
         chamar("GET", "/eventos/banda/" + banda + "?de=ontem&ate=hoje", gestor, null).exige(400);
 
@@ -260,6 +264,47 @@ class AgendaTest extends ApiTest {
         chamar("DELETE", "/calendario", gestor, null).exige(204);
         chamar("GET", novo, null, null).exige(404);
         chamar("GET", "/calendario", null, null).exige(401);
+    }
+
+    @Test
+    void repeteNosDiasEscolhidosEAvisaQuantasSao() {
+        var gestor = conta("GESTOR");
+        long banda = banda(gestor);
+        entrarNaBanda(gestor, banda, conta("MUSICO"));
+        // Fora de ordem e repetida: entra uma vez só, na ordem certa
+        criar(gestor, banda, "ENSAIO", DIA, "23:00", "23:30", datas(DIA.plusDays(9), DIA.plusDays(2), DIA.plusDays(2)) + ", \"avisar\": true").exige(201);
+        assertThat(listar(gestor, banda).<List<String>>get("$.eventos[*].inicio")).containsExactly(DIA.plusDays(2) + "T23:00:00", DIA.plusDays(9) + "T23:00:00");
+        assertThat(enviadas().getFirst().dados().get("extra")).startsWith("Repete: são 2 datas até ");
+    }
+
+    @Test
+    void horariosDoShowVaoParaOAvisoEOCalendario() {
+        var gestor = conta("GESTOR");
+        long banda = banda(gestor);
+        var musico = conta("MUSICO");
+        entrarNaBanda(gestor, banda, musico);
+        criar(gestor, banda, "SHOW", DIA, "21:00", "23:00", ", \"chegada\": \"18:00\", \"passagem\": \"19:30\", \"avisar\": true").exige(201);
+        var agenda = listar(musico, banda);
+        assertThat(agenda.<String>get("$.eventos[0].chegada")).isEqualTo("18:00:00");
+        assertThat(enviadas().getFirst().dados()).containsEntry("horario", "21:00 às 23:00 (Chegada às 18:00, passagem de som às 19:30)");
+        // A linha do calendário quebra em 73 bytes
+        assertThat(chamar("GET", novoEndereco(musico), null, null).corpo().replace("\r\n ", "")).contains("DESCRIPTION:Chegada às 18:00\\, passagem de som às 19:30\r\n");
+
+        long show = agenda.id("$.eventos[0].id");
+        int antes = avisos(musico);
+        chamar("PUT", "/eventos/" + show, gestor, corpo("SHOW", DIA, "21:00", "23:00", ", \"chegada\": \"17:00\"")).exige(200);
+        assertThat(avisos(musico)).isEqualTo(antes + 1);
+        // Ensaio não tem chegada
+        chamar("PUT", "/eventos/" + show, gestor, corpo("ENSAIO", DIA, "21:00", "23:00", ", \"chegada\": \"17:00\"")).exige(200);
+        assertThat(listar(musico, banda).<Object>get("$.eventos[0].chegada")).isNull();
+    }
+
+    private int avisos(Conta conta) {
+        return banco.queryForObject("SELECT count(*) FROM aviso WHERE usuario_id = ?", Integer.class, conta.id());
+    }
+
+    private static String datas(LocalDate... dias) {
+        return Stream.of(dias).map(d -> "\"" + d + "\"").collect(Collectors.joining(", ", ", \"datas\": [", "]"));
     }
 
     private String novoEndereco(Conta conta) {

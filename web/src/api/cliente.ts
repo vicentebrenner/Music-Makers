@@ -11,15 +11,17 @@ export type Convite = Esquemas['ConviteResponse']
 export type PerfilMusico = Partial<Esquemas['PerfilCompletoResponseDTO']>
 // Cada parte só vem para quem tem acesso a ela
 export type Painel = {
-  [Parte in keyof Omit<Esquemas['PainelResponse'], 'vagas' | 'integrantes' | 'depois'>]: (Parte extends 'proximo' ? Evento : Esquemas['PainelResponse'][Parte]) | null
+  [Parte in keyof Omit<Esquemas['PainelResponse'], 'depois' | 'semSetlist'>]: (Parte extends 'proximo' ? Evento : Esquemas['PainelResponse'][Parte]) | null
 } & {
   depois: Evento[] | null
-  integrantes: { nome: string; foto: string | null }[] | null
-  vagas: { id: number; titulo: string; pendentes: number }[] | null
+  semSetlist: { id: number; titulo: string | null; inicio: string } | null
 }
 export type Resposta = Esquemas['PresencaRequest']['resposta']
-export type Evento = Omit<Esquemas['EventoResponse'], 'titulo' | 'local' | 'descricao' | 'minhaResposta' | 'pessoas'> & {
+export type Evento = Omit<Esquemas['EventoResponse'], 'titulo' | 'local' | 'descricao' | 'minhaResposta' | 'pessoas' | 'chegada' | 'passagem'> & {
   titulo: string | null
+  // Hora do relógio da banda: 18:00:00
+  chegada: string | null
+  passagem: string | null
   local: string | null
   descricao: string | null
   musicas: number

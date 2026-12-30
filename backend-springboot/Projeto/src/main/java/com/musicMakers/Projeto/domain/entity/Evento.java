@@ -8,6 +8,7 @@ import lombok.Setter;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.UUID;
 
 // Data e hora são as do relógio da banda (ver EventoService.FUSO).
@@ -37,6 +38,8 @@ public class Evento {
     private String titulo;
     private LocalDateTime inicio;
     private LocalDateTime fim;
+    private LocalTime chegada;
+    private LocalTime passagem;
     private String local;
     private String descricao;
 

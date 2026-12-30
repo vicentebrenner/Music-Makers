@@ -1547,10 +1547,11 @@ export interface components {
             fim: string;
             local?: string;
             descricao?: string;
-            /** Format: int32 */
-            repeteSemanas?: number;
-            /** Format: date */
-            repeteAte?: string;
+            /** Format: time-local */
+            chegada?: string;
+            /** Format: time-local */
+            passagem?: string;
+            datas?: string[];
             avisar?: boolean;
             publico?: boolean;
         };
@@ -1992,6 +1993,10 @@ export interface components {
             musicas: number;
             pessoas: components["schemas"]["Pessoa"][];
             cobradoHoje: boolean;
+            /** Format: time-local */
+            chegada: string;
+            /** Format: time-local */
+            passagem: string;
         };
         MeuCache: {
             aReceber: number;
@@ -2006,10 +2011,10 @@ export interface components {
             repertorio: components["schemas"]["Repertorio"];
             /** Format: int64 */
             membros: number;
-            integrantes: components["schemas"]["Integrante"][];
-            vagas: components["schemas"]["VagaAberta"][];
             /** Format: int64 */
             candidaturas: number;
+            aReceber: number;
+            semSetlist: components["schemas"]["SemSetlist"];
         };
         Pessoa: {
             nome: string;
@@ -2024,6 +2029,13 @@ export interface components {
             emEstudo: number;
             /** Format: int64 */
             prontas: number;
+        };
+        SemSetlist: {
+            /** Format: int64 */
+            id: number;
+            titulo: string;
+            /** Format: date-time */
+            inicio: string;
         };
         MusicaAchadaResponse: {
             /** Format: int64 */

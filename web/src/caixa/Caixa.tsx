@@ -1,6 +1,6 @@
 import { ArrowDownLeft, ArrowUpRight, Check, Download, Paperclip, Pencil, Plus, SlidersHorizontal, Trash2, TrendingDown, TrendingUp, Wallet } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { agora, chave, diaDe, diaPorExtenso, somaDias } from '../agenda/datas'
 import { api, tenta, type Lancamento } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
@@ -25,6 +25,7 @@ import { Categorias } from './Categorias'
 import { baixaCsv, paraCampo, reais } from './dinheiro'
 import { FormularioLancamento } from './FormularioLancamento'
 import { Meses } from './Meses'
+import { useEscondido } from './useEscondido'
 
 type Periodo = 'mes' | 'passado' | 'ano' | 'tudo' | 'datas'
 
@@ -46,10 +47,13 @@ export function Caixa() {
   const { t, idioma } = usePreferencias()
   const { banda } = useBanda()
   const [hoje] = useState(() => diaDe(agora()))
-  const [periodo, setPeriodo] = useState<Periodo>('mes')
-  const [[de, ate], setDatas] = useState(() => limites('mes', hoje))
+  const { escondido, esconde, olho } = useEscondido()
+  // Do início, o que está atrasado pode ser de qualquer mês
+  const comeco = useSearchParams()[0].has('pendentes') ? 'tudo' : 'mes'
+  const [periodo, setPeriodo] = useState<Periodo>(comeco)
+  const [[de, ate], setDatas] = useState(() => limites(comeco, hoje))
   const [categoria, setCategoria] = useState('todas')
-  const [soPendentes, setSoPendentes] = useState(false)
+  const [soPendentes, setSoPendentes] = useState(comeco === 'tudo')
   const [filtrando, setFiltrando] = useState(false)
   const [editando, setEditando] = useState<Lancamento | 'novo'>()
   const [excluindo, setExcluindo] = useState<Lancamento>()
@@ -122,13 +126,13 @@ export function Caixa() {
 
       <section aria-label={t.caixa.resumo} className="mb-10 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="col-span-full"><Palco foto={banda?.banda.foto} estilo={banda?.banda.generoMusical} className={palcoBaixo}>
-          <h2 className="text-base !leading-snug !font-semibold !tracking-normal">{t.caixa.saldo}</h2>
-          <strong className="mt-2 block text-[clamp(1.75rem,6vw,3.5rem)] leading-none font-extrabold tracking-tight">{reais(entrou - saiu, idioma)}</strong>
+          <h2 className="flex items-center gap-1 text-base !leading-snug !font-semibold !tracking-normal">{t.caixa.saldo} {olho}</h2>
+          <strong className="mt-2 block text-[clamp(1.75rem,6vw,3.5rem)] leading-none font-extrabold tracking-tight">{esconde(reais(entrou - saiu, idioma))}</strong>
         </Palco></div>
         {numeros.map(([nome, valor, Icone, cor]) => (
           <div key={nome} className="min-w-0 rounded-xl bg-aba p-4 sm:p-5">
             <h2 className="flex items-center gap-2 text-[15px] !leading-snug !font-semibold !tracking-normal text-suave"><Icone size={17} className="shrink-0" /> {nome}</h2>
-            <strong className={`mt-2 block font-extrabold tracking-tight whitespace-nowrap lg:text-[clamp(1rem,1.6vw,1.375rem)] ${valor < 1e6 ? 'text-[clamp(0.85rem,4.4vw,1.375rem)]' : 'text-[clamp(0.75rem,4vw,1.375rem)]'} ${cor}`}>{reais(valor, idioma)}</strong>
+            <strong className={`mt-2 block font-extrabold tracking-tight whitespace-nowrap lg:text-[clamp(1rem,1.6vw,1.375rem)] ${valor < 1e6 ? 'text-[clamp(0.85rem,4.4vw,1.375rem)]' : 'text-[clamp(0.75rem,4vw,1.375rem)]'} ${cor}`}>{esconde(reais(valor, idioma))}</strong>
           </div>
         ))}
       </section>
@@ -209,6 +213,7 @@ export function Caixa() {
           <Meses
             bandaId={banda.banda.id}
             hoje={hoje}
+            escondido={escondido}
             escolhido={de.endsWith('-01') && ate === doMes(new Date(`${de}T12:00`))[1] ? de.slice(0, 7) : undefined}
             aoEscolher={(mes) => {
               setPeriodo(mes === hoje.slice(0, 7) ? 'mes' : 'datas')

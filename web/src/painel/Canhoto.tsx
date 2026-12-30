@@ -1,5 +1,5 @@
-import { Clock, MapPin, Users } from 'lucide-react'
-import { hora } from '../agenda/datas'
+import { Clock, DoorOpen, MapPin, Users } from 'lucide-react'
+import { hora, horario } from '../agenda/datas'
 import type { Evento } from '../api/cliente'
 import { usePreferencias } from '../preferencias/contexto'
 
@@ -17,7 +17,7 @@ export function Canhoto({ evento }: { evento: Evento }) {
         <span className="block text-xl font-bold">{nome({ month: 'long' })}</span>
       </p>
       <ul className="grid min-w-0 content-end gap-1.5 font-bold">
-        {([[Clock, hora(evento.inicio, idioma)], [MapPin, evento.local], [Users, vao]] as const).map(([Icone, texto], i) => texto && (
+        {([[Clock, hora(evento.inicio, idioma)], [DoorOpen, evento.chegada && `${t.agenda.chegada} ${horario(evento.chegada, idioma)}`], [MapPin, evento.local], [Users, vao]] as const).map(([Icone, texto], i) => texto && (
           <li key={i} className="flex items-start gap-2"><Icone size={17} className="mt-1 shrink-0" aria-hidden="true" /><span className="min-w-0 break-words">{texto}</span></li>
         ))}
       </ul>

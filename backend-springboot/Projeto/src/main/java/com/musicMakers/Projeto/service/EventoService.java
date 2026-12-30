@@ -25,10 +25,10 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.TreeSet;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -83,30 +83,24 @@ public class EventoService {
         autorizacao.exigirModulo(bandaId, MODULO);
         exigirPeriodo(dados.inicio(), dados.fim());
         MembroBanda autor = autorizacao.exigirMembro(bandaId);
-        int semanas = dados.repeteSemanas() == null ? 0 : dados.repeteSemanas();
-        LocalDate primeira = dados.inicio().toLocalDate();
-        LocalDate ultima = semanas == 0 ? primeira : dados.repeteAte();
-        if (ultima == null || ultima.isBefore(primeira) || ultima.isAfter(primeira.plusYears(1))) {
-            throw ApiException.invalido("Escolha até quando repete, em no máximo um ano.");
-        }
-        UUID serie = semanas == 0 ? null : UUID.randomUUID();
-        List<Evento> eventos = new ArrayList<>();
-        LocalDateTime inicio = dados.inicio();
-        do {
+        LocalDate dia = dados.inicio().toLocalDate();
+        var datas = new TreeSet<>(dados.datas() == null || dados.datas().isEmpty() ? List.of(dia) : dados.datas());
+        if (datas.first().isBefore(dia) || datas.last().isAfter(dia.plusYears(1))) throw ApiException.invalido("Escolha até quando repete, em no máximo um ano.");
+        UUID serie = datas.size() == 1 ? null : UUID.randomUUID();
+        List<Evento> eventos = datas.stream().map(data -> {
             Evento evento = new Evento();
             evento.setBanda(autor.getBanda());
             evento.setCriadoPor(autor.getUsuario());
             evento.setSerie(serie);
             preencher(evento, dados);
-            evento.setInicio(inicio);
-            evento.setFim(inicio.plus(Duration.between(dados.inicio(), dados.fim())));
-            eventos.add(evento);
-            inicio = inicio.plusWeeks(semanas);
-        } while (semanas > 0 && !inicio.toLocalDate().isAfter(ultima));
+            evento.setInicio(data.atTime(dados.inicio().toLocalTime()));
+            evento.setFim(evento.getInicio().plus(Duration.between(dados.inicio(), dados.fim())));
+            return evento;
+        }).toList();
         eventoRepository.saveAll(eventos);
         historico.doEvento(Tipo.EVENTO_CRIADO, eventos.getFirst(), null, Map.of(), campos(eventos.getFirst(), eventos.size()));
         avisos.evento(Aviso.Tipo.EVENTO_NOVO, eventos.getFirst());
-        if (Boolean.TRUE.equals(dados.avisar())) aviso.novo(eventos.getFirst(), semanas, ultima);
+        if (Boolean.TRUE.equals(dados.avisar())) aviso.novo(eventos.getFirst(), eventos.size(), datas.last());
     }
 
     @Transactional
@@ -122,6 +116,7 @@ public class EventoService {
         Duration duracao = Duration.between(dados.inicio(), dados.fim());
 
         boolean mudouLocal = !Objects.equals(alvo.getLocal(), Campos.limpar(dados.local()));
+        LocalTime chegadaAntes = alvo.getChegada(), passagemAntes = alvo.getPassagem();
         List<Evento> eventos = noAlcance(alvo, alcance);
         for (Evento evento : eventos) {
             preencher(evento, dados);
@@ -135,7 +130,8 @@ public class EventoService {
         historico.doEvento(Tipo.EVENTO_MUDADO, alvo, null, camposAntes, campos(alvo, camposAntes.equals(campos(alvo, 1)) ? 1 : eventos.size()));
         // Quem disse "vou" em um horário precisa responder de novo no outro.
         if (mudouHorario) presencaRepository.apagarDosEventos(eventos.stream().map(Evento::getId).toList());
-        if (mudouHorario || mudouLocal) avisos.evento(Aviso.Tipo.EVENTO_MUDOU, alvo);
+        boolean mudouChegada = !Objects.equals(chegadaAntes, alvo.getChegada()) || !Objects.equals(passagemAntes, alvo.getPassagem());
+        if (mudouHorario || mudouLocal || mudouChegada) avisos.evento(Aviso.Tipo.EVENTO_MUDOU, alvo);
         if (Boolean.TRUE.equals(dados.avisar())) aviso.mudou(alvo, eventos.size() > 1, antes, fimAntes, localAntes);
     }
 
@@ -176,7 +172,7 @@ public class EventoService {
 
     // Datas só aparece quando a mudança valeu para mais de uma.
     private static Map<String, String> campos(Evento e, int datas) {
-        return HistoricoService.campos("tipoEvento", e.getTipo(), "nome", e.getTitulo(), "inicio", e.getInicio(), "fim", e.getFim(), "local", e.getLocal(),
+        return HistoricoService.campos("tipoEvento", e.getTipo(), "nome", e.getTitulo(), "inicio", e.getInicio(), "fim", e.getFim(), "chegada", e.getChegada(), "passagem", e.getPassagem(), "local", e.getLocal(),
                 "observacao", e.getDescricao(), "publico", e.isPublico(), "datas", datas > 1 ? datas : null);
     }
 
@@ -198,7 +194,7 @@ public class EventoService {
                     e.getSerie() != null, e.isPublico(), doEvento.get(eu.getId()), doEvento.values().stream().filter(Presenca.Resposta.VOU::equals).count(),
                     musicas.getOrDefault(e.getId(), 0L),
                     cuida ? membros.stream().map(m -> new EventoResponse.Pessoa(m.getUsuario().getNome(), m.getUsuario().getFoto(), doEvento.get(m.getId()))).toList() : null,
-                    agora().toLocalDate().equals(e.getCobradoEm()));
+                    agora().toLocalDate().equals(e.getCobradoEm()), e.getChegada(), e.getPassagem());
         }).toList();
     }
 
@@ -212,6 +208,9 @@ public class EventoService {
         evento.setTitulo(Campos.limpar(dados.titulo()));
         evento.setLocal(Campos.limpar(dados.local()));
         evento.setDescricao(Campos.limpar(dados.descricao()));
+        boolean show = dados.tipo() == Evento.Tipo.SHOW;
+        evento.setChegada(show ? dados.chegada() : null);
+        evento.setPassagem(show ? dados.passagem() : null);
         Campos.seInformado(dados.publico(), evento::setPublico);
     }
 

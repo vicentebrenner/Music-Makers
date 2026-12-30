@@ -4,9 +4,20 @@ import { useBusca } from '../api/useBusca'
 import { Confirma } from '../componentes/Confirma'
 import { estiloBotao, estiloLeve } from '../componentes/estilos'
 import { Campo, Formulario } from '../componentes/Formulario'
+import { Janela } from '../componentes/Janela'
 import { usePreferencias } from '../preferencias/contexto'
 
-export function LinkCalendario() {
+export function JanelaCalendario({ aoFechar }: { aoFechar: () => void }) {
+  const { t } = usePreferencias()
+  return (
+    <Janela titulo={t.config.calendario} aoFechar={aoFechar}>
+      <p className="mb-5 text-wrap text-suave">{t.config.calendarioTexto}</p>
+      <LinkCalendario />
+    </Janela>
+  )
+}
+
+function LinkCalendario() {
   const { t } = usePreferencias()
   const { dados, recarrega } = useBusca<Calendario>('/calendario')
   const [endereco, setEndereco] = useState('')

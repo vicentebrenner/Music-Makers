@@ -6,6 +6,7 @@ import com.musicMakers.Projeto.domain.dto.PainelResponse;
 import com.musicMakers.Projeto.domain.entity.Financeiro;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -35,6 +36,10 @@ public interface FinanceiroRepository extends JpaRepository<Financeiro, Long> {
                 COALESCE(SUM(CASE WHEN f.status <> 'PENDENTE' AND f.dataTransacao >= :ano THEN f.valor END), 0))
             FROM Financeiro f WHERE f.banda.id = :bandaId AND f.pessoa.id = :usuarioId AND f.tipo = 'DESPESA'""")
     PainelResponse.MeuCache meuCache(Long bandaId, Long usuarioId, LocalDate ano);
+
+    // O que já devia ter entrado
+    @Query("SELECT COALESCE(SUM(f.valor), 0) FROM Financeiro f WHERE f.banda.id = :bandaId AND f.tipo = 'RECEITA' AND f.status = 'PENDENTE' AND f.dataTransacao <= :hoje")
+    BigDecimal aReceber(Long bandaId, LocalDate hoje);
 
     @Query(nativeQuery = true, value = """
             SELECT to_char(data_transacao, 'YYYY-MM') AS mes, SUM(CASE WHEN tipo = 'RECEITA' THEN valor ELSE -valor END) AS saldo

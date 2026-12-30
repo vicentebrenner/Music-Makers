@@ -45,7 +45,7 @@ export function Show() {
         <>
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[380px_1fr]">
             <div className="grid min-w-0 gap-6">
-              <Cartao evento={evento} passou={evento.fim <= momento} podeEditar={dados.podeEditar} naPagina aoEditar={() => setEditando(true)} aoExcluir={() => setExcluindo(true)} />
+              <Cartao evento={evento} passou={evento.fim <= momento} podeEditar={dados.podeEditar} aoEditar={() => setEditando(true)} aoExcluir={() => setExcluindo(true)} />
               {evento.tipo === 'SHOW' && <Cache evento={evento} bandaId={evento.bandaId} />}
               {evento.tipo === 'SHOW' && <Proposta evento={evento} />}
             </div>

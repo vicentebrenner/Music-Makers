@@ -6,9 +6,9 @@ const QUANTOS = 6
 const ALTURA = 88
 const ROTULO = 24
 
-type Props = { bandaId: number; hoje: string; escolhido?: string; aoEscolher: (mes: string) => void }
+type Props = { bandaId: number; hoje: string; escolhido?: string; escondido: boolean; aoEscolher: (mes: string) => void }
 
-export function Meses({ bandaId, hoje, escolhido, aoEscolher }: Props) {
+export function Meses({ bandaId, hoje, escolhido, escondido, aoEscolher }: Props) {
   const { t, idioma } = usePreferencias()
   const { dados } = useBusca<{ mes: string; saldo: number }[]>(`/financeiro/banda/${bandaId}/meses`)
   // Um mês só não mostra evolução
@@ -32,16 +32,16 @@ export function Meses({ bandaId, hoje, escolhido, aoEscolher }: Props) {
       <h2 className="mb-3 text-2xl">{t.caixa.porMes}</h2>
       <ul className="grid grid-cols-6">
         {meses.map(({ inicio, chave, saldo }) => {
-          const rotulo = saldo !== 0 && <span className="text-[13px] leading-6 font-bold whitespace-nowrap tabular-nums">{curto.format(saldo)}</span>
+          const rotulo = saldo !== 0 && !escondido && <span className="text-[13px] leading-6 font-bold whitespace-nowrap tabular-nums">{curto.format(saldo)}</span>
           const altura = Math.max(Math.abs(saldo) * escala, 3)
           const mes = nomeCurto.format(inicio).replace('.', '')
-          const descricao = `${nomeLongo.format(inicio)}: ${reais(saldo, idioma)}`
+          const descricao = escondido ? nomeLongo.format(inicio) : `${nomeLongo.format(inicio)}: ${reais(saldo, idioma)}`
           return (
             <li key={chave}>
               <button
                 className="group block w-full rounded-xl transition-colors hover:bg-fundo aria-pressed:bg-fundo"
                 aria-pressed={chave === escolhido}
-                aria-label={`${saldo ? `${curto.format(saldo)} ` : ''}${mes}, ${descricao}`}
+                aria-label={`${saldo && !escondido ? `${curto.format(saldo)} ` : ''}${mes}, ${descricao}`}
                 title={descricao}
                 onClick={() => aoEscolher(chave)}
               >

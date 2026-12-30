@@ -14,9 +14,18 @@ export const agora = (instante?: string) => (instante ? new Date(instante) : new
 export const hora = (texto: string, idioma: Idioma) =>
   new Intl.DateTimeFormat(idioma, { hour: idioma === 'en' ? 'numeric' : '2-digit', minute: '2-digit' }).format(new Date(texto))
 
+// Só a hora, sem o dia: "18:00:00"
+export const horario = (valor: string, idioma: Idioma) => hora(`2000-01-01T${valor}`, idioma)
+
 export function diaPorExtenso(texto: string, idioma: Idioma) {
   const nome = new Intl.DateTimeFormat(idioma, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${diaDe(texto)}T12:00`))
   return nome[0].toUpperCase() + nome.slice(1)
+}
+
+// "30 de março", com o ano só quando não é este
+export function diaDoAno(dia: string, idioma: Idioma) {
+  const data = new Date(`${dia}T12:00`)
+  return new Intl.DateTimeFormat(idioma, { day: 'numeric', month: 'long', ...(data.getFullYear() !== new Date().getFullYear() && { year: 'numeric' }) }).format(data)
 }
 
 export function diaDaSemana(texto: string, idioma: Idioma) {

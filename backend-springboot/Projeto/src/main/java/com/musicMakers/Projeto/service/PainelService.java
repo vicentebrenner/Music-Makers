@@ -1,18 +1,16 @@
 package com.musicMakers.Projeto.service;
 
-import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors;
 import com.musicMakers.Projeto.domain.dto.BandaResumo;
 import com.musicMakers.Projeto.domain.dto.PainelResponse;
 import com.musicMakers.Projeto.repository.CandidaturaRepository;
+import com.musicMakers.Projeto.repository.EventoRepository;
 import com.musicMakers.Projeto.repository.FinanceiroRepository;
 import com.musicMakers.Projeto.repository.MembroBandaRepository;
 import com.musicMakers.Projeto.repository.MusicaRepository;
-import com.musicMakers.Projeto.repository.VagaRepository;
 import com.musicMakers.Projeto.security.AutorizacaoService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,13 +20,14 @@ import java.time.LocalDate;
 @RequiredArgsConstructor
 public class PainelService {
 
-    private static final int FOTOS = 6;
-    private static final int PROXIMOS = 3;
+    // O próximo e mais três
+    private static final int PROXIMOS = 4;
+    private static final int DIAS_DO_SETLIST = 30;
 
     private final MembroBandaRepository membroRepository;
     private final FinanceiroRepository financeiroRepository;
     private final MusicaRepository musicaRepository;
-    private final VagaRepository vagaRepository;
+    private final EventoRepository eventoRepository;
     private final CandidaturaRepository candidaturaRepository;
     private final EventoService eventoService;
     private final AutorizacaoService autorizacao;
@@ -38,7 +37,7 @@ public class PainelService {
         Long usuarioId = autorizacao.usuarioAtual().getId();
         var membro = bandaId == null ? membroRepository.findFirstByUsuarioIdOrderById(usuarioId) : Optional.of(autorizacao.exigirMembro(bandaId));
         if (membro.isEmpty()) {
-            return new PainelResponse(null, null, null, null, null, null, null, null, null, candidaturaRepository.countByPerfilMusico_UsuarioIdAndStatus(usuarioId, "PENDENTE"));
+            return new PainelResponse(null, null, null, null, null, null, null, candidaturaRepository.countByPerfilMusico_UsuarioIdAndStatus(usuarioId, "PENDENTE"), null, null);
         }
         var banda = membro.get().getBanda();
         boolean gestor = membro.get().ehGestor();
@@ -49,20 +48,13 @@ public class PainelService {
                 autorizacao.podeVer(membro.get(), "financeiro") ? financeiroRepository.resumir(banda.getId(), mes, mes.plusMonths(1)) : null,
                 autorizacao.podeVer(membro.get(), "repertorio") ? musicaRepository.resumir(banda.getId()) : null,
                 membroRepository.countByBandaId(banda.getId()),
-                integrantes(banda.getId()),
-                gestor ? vagas(banda.getId()) : null,
-                gestor ? candidaturaRepository.pendentesDaBanda(banda.getId()) : null);
+                gestor ? candidaturaRepository.pendentesDaBanda(banda.getId()) : null,
+                autorizacao.podeVer(membro.get(), "financeiro") ? financeiroRepository.aReceber(banda.getId(), LocalDate.now(EventoService.FUSO)) : null,
+                autorizacao.podeVer(membro.get(), "repertorio") ? semSetlist(banda.getId()) : null);
     }
 
-    private List<PainelResponse.Integrante> integrantes(Long bandaId) {
-        return membroRepository.findByBandaIdOrderById(bandaId).stream().limit(FOTOS)
-                .map(m -> new PainelResponse.Integrante(m.getUsuario().getNome(), m.getUsuario().getFoto())).toList();
-    }
-
-    private List<PainelResponse.VagaAberta> vagas(Long bandaId) {
-        Map<Long, Long> pendentes = candidaturaRepository.contarPendentes(bandaId).stream()
-                .collect(Collectors.toMap(CandidaturaRepository.Contagem::getVagaId, CandidaturaRepository.Contagem::getTotal));
-        return vagaRepository.abertasDaBanda(bandaId, LocalDate.now()).stream()
-                .map(v -> new PainelResponse.VagaAberta(v.getId(), v.getTitulo(), pendentes.getOrDefault(v.getId(), 0L))).toList();
+    private PainelResponse.SemSetlist semSetlist(Long bandaId) {
+        return eventoRepository.showsSemSetlist(bandaId, EventoService.agora(), EventoService.agora().plusDays(DIAS_DO_SETLIST), Limit.of(1)).stream()
+                .map(e -> new PainelResponse.SemSetlist(e.getId(), e.getTitulo(), e.getInicio())).findFirst().orElse(null);
     }
 }
