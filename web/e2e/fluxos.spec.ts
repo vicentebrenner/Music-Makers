@@ -2,6 +2,11 @@ import { readFile } from 'node:fs/promises'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { PDFDocument } from 'pdf-lib'
+import { quantosVao } from '../src/agenda/datas'
+import { texto } from '../src/avisos/texto'
+import { categoriaNoIdioma } from '../src/caixa/cores'
+import { funcaoNoIdioma } from '../src/perfil/listas'
+import { pt } from '../src/preferencias/pt'
 import { extenso } from '../src/show/extenso'
 
 const semFalhasDeAcessibilidade = async (page: Page) => {
@@ -17,6 +22,16 @@ const escolhe = async (page: Page, campo: string, opcao: string) => {
 
 // O show da demonstração é daqui a 6 dias, então está sempre nos próximos
 const mostraFestival = (page: Page) => expect(page.getByRole('heading', { name: 'Festival de Verão' })).toBeVisible()
+
+test('textos do app saem no singular, sem repetir e no idioma escolhido', () => {
+  const evento = { confirmados: 1, pessoas: null } as unknown as Parameters<typeof quantosVao>[0]
+  expect([quantosVao(evento, pt), quantosVao({ ...evento, confirmados: 2 }, pt)]).toEqual(['1 confirmado', '2 confirmados'])
+  const aviso = { tipo: 'EVENTO_NOVO', banda: 'Banda Aurora', pessoa: 'Lia', assunto: 'SHOW' } as Parameters<typeof texto>[0]
+  expect(texto(aviso, pt)).toBe('Lia marcou Show na agenda da Banda Aurora')
+  expect(texto({ ...aviso, banda: 'Bandana' }, pt)).toBe('Lia marcou Show na agenda da banda Bandana')
+  expect([categoriaNoIdioma('Transporte', 'en'), categoriaNoIdioma('Transport', 'pt-BR'), categoriaNoIdioma('Van', 'en')]).toEqual(['Transport', 'Transporte', 'Van'])
+  expect(funcaoNoIdioma('Voz, Guitarra', 'en')).toBe('Vocals, Electric guitar')
+})
 
 test.describe('sem conta', () => {
   test.use({ storageState: { cookies: [], origins: [] } })
@@ -416,7 +431,7 @@ test.describe('sem conta', () => {
       await page.goto('/configuracoes')
       await page.getByRole('button', { name: /^Avisos/ }).first().click()
       await semFalhasDeAcessibilidade(page)
-      await page.getByRole('dialog').getByRole('button', { name: /^Alguém convidou você para entrar na banda Banda Teste/ }).click()
+      await page.getByRole('dialog').getByRole('button', { name: /^Alguém convidou você para entrar na Banda Teste/ }).click()
       const janela = page.getByRole('dialog', { name: 'Convite para a banda' })
       await expect(janela.getByText('Marina Costa convidou você para a banda')).toBeVisible()
       await expect(page).toHaveURL(/configuracoes/)
@@ -990,6 +1005,8 @@ test('valor por extenso', () => {
 
 test('agenda mostra os feriados e vagas oferecem aviso', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2027-02-10T12:00:00-03:00'))
+  // A reserva da demonstração anda com a data de hoje e pode cair nos dias deste teste
+  await page.route('**/api/negociacoes/**', (rota) => rota.fulfill({ json: [] }))
   await page.goto('/agenda')
   await expect(page.getByRole('list', { name: 'Feriados do mês' }).getByRole('listitem')).toHaveText(['8, Carnaval', '9, Carnaval'])
   await page.getByRole('button', { name: /9 de fevereiro, Carnaval/ }).click()

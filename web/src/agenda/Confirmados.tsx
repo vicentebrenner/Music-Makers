@@ -1,6 +1,7 @@
 import type { Evento } from '../api/cliente'
 import { Foto } from '../componentes/Foto'
 import { usePreferencias } from '../preferencias/contexto'
+import { quantosVao } from './datas'
 
 const MOSTRA = 5
 
@@ -12,7 +13,7 @@ export function Confirmados({ evento: { confirmados, pessoas }, className = '', 
     <div className={`flex items-center gap-2 sm:gap-3 ${className}`}>
       {vao.length > 0 && <span className="flex -space-x-2">{vao.slice(0, MOSTRA).map((p, i) => <Foto key={i} foto={p.foto} className="size-8" />)}</span>}
       <div className="min-w-0">
-        <p className="text-[15px] font-semibold">{confirmados}{pessoas && ` ${t.agenda.de} ${pessoas.length}`} {t.agenda.confirmados}</p>
+        <p className="text-[15px] font-semibold">{quantosVao({ confirmados, pessoas }, t)}</p>
         {pessoas && <div className={`mt-1 h-1.5 w-full overflow-hidden rounded-full ${trilho}`}><i className={`block h-full rounded-full transition-[width] duration-500 ${barra}`} style={{ width: `${(confirmados / Math.max(1, pessoas.length)) * 100}%` }} /></div>}
       </div>
     </div>

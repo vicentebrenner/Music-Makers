@@ -60,6 +60,11 @@ test('a negociação vai do contato ao show na agenda', async ({ page, context }
     await page.getByRole('link', { name: 'Ver o show na agenda' }).click()
     await expect(page.getByRole('heading', { level: 1, name: 'Bar do Porto' })).toBeVisible()
 
+    // Na lista da agenda, o contratante e o cachê vêm da negociação
+    await page.goto('/agenda')
+    await page.getByRole('button', { name: 'Lista', exact: true }).click()
+    await expect(page.getByRole('listitem').filter({ hasText: 'Bar do Porto' }).getByText(/Jonas Reis · R\$\s1\.500,00/)).toBeVisible()
+
     // Não fechou pede o motivo e sai das colunas
     await page.goto('/negociacoes')
     if (!largo) await page.getByRole('button', { name: /^Fechado/ }).click()

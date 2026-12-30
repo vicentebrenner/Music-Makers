@@ -231,6 +231,24 @@ class AgendaTest extends ApiTest {
     }
 
     @Test
+    void excluirTiraOsAvisosQueAbririamOCompromisso() {
+        var gestor = conta("GESTOR");
+        var musico = conta("MUSICO");
+        long banda = banda(gestor);
+        entrarNaBanda(gestor, banda, musico);
+        criar(gestor, banda, "SHOW", DIA, "20:00", "23:00", "").exige(201);
+        criar(gestor, banda, "ENSAIO", DIA.plusDays(1), "20:00", "23:00", "").exige(201);
+        long show = listar(gestor, banda).id("$.eventos[0].id");
+        responder(musico, show, "VOU").exige(200);
+        assertThat(tipos(gestor)).contains("PRESENCA");
+        assertThat(tipos(musico)).filteredOn("EVENTO_NOVO"::equals).hasSize(2);
+
+        chamar("DELETE", "/eventos/" + show + "?alcance=UM&avisar=false", gestor, null).exige(204);
+        assertThat(tipos(gestor)).doesNotContain("PRESENCA");
+        assertThat(tipos(musico)).filteredOn(t -> t.startsWith("EVENTO")).containsExactly("EVENTO_CANCELADO", "EVENTO_NOVO");
+    }
+
+    @Test
     void lembreteSaiUmaVezSo() {
         var gestor = conta("GESTOR");
         long banda = banda(gestor);

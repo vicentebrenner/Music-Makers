@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
@@ -134,6 +135,18 @@ public class AvisoService {
         Aviso aviso = doEvento(Tipo.PRESENCA, evento);
         aviso.setResposta(resposta);
         enviar(membros(evento.getBanda(), m -> m.getUsuario().getId().equals(autor)), aviso);
+    }
+
+    void eventosExcluidos(Banda banda, List<Long> ids) {
+        avisoRepository.apagarDosAlvos(banda.getId(), Set.of(Tipo.EVENTO_NOVO, Tipo.EVENTO_MUDOU, Tipo.EVENTO_LEMBRETE, Tipo.EVENTO_COBRADO, Tipo.PRESENCA), ids);
+    }
+
+    void vagaExcluida(Vaga vaga) {
+        avisoRepository.apagarDosAlvos(vaga.getBanda().getId(), Set.of(Tipo.VAGA, Tipo.CANDIDATURA), List.of(vaga.getId()));
+    }
+
+    void negociacaoExcluida(Negociacao negociacao) {
+        avisoRepository.apagarDosAlvos(negociacao.getBanda().getId(), Set.of(Tipo.NEGOCIACAO_PASSO, Tipo.NEGOCIACAO_PARADA), List.of(negociacao.getId()));
     }
 
     @Scheduled(fixedDelayString = "P1D", initialDelayString = "PT5M")

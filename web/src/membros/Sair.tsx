@@ -8,11 +8,12 @@ import { Formulario } from '../componentes/Formulario'
 import { Foto } from '../componentes/Foto'
 import { Janela } from '../componentes/Janela'
 import { useSessao } from '../conta/contexto'
+import { funcaoNoIdioma } from '../perfil/listas'
 import { usePreferencias } from '../preferencias/contexto'
 
 // O dono só sai deixando alguém no lugar. Sozinho na banda, o caminho é excluir
 export function Sair({ aoFechar, aoExcluir }: { aoFechar: () => void; aoExcluir: () => void }) {
-  const { t } = usePreferencias()
+  const { t, idioma } = usePreferencias()
   const { banda, dono } = useBanda().banda!
   const { atualiza } = useSessao()
   const vai = useNavigate()
@@ -47,7 +48,7 @@ export function Sair({ aoFechar, aoExcluir }: { aoFechar: () => void; aoExcluir:
                   <label key={m.id} className="flex min-h-14 cursor-pointer items-center gap-3 rounded-xl bg-aba p-2.5 transition-colors has-checked:bg-botao has-checked:text-botao-tinta has-focus-visible:outline-3 has-focus-visible:outline-[#3f8cff]">
                     <input type="radio" name="dono" required className="sr-only" checked={novo === m.id} onChange={() => setNovo(m.id)} />
                     <Foto foto={m.foto} className="size-10" />
-                    <span className="min-w-0"><b className="block truncate">{m.nome}</b><span className="block truncate text-[15px] opacity-80">{m.funcao || t.membros.semFuncao}</span></span>
+                    <span className="min-w-0"><b className="block truncate">{m.nome}</b><span className="block truncate text-[15px] opacity-80">{m.funcao ? funcaoNoIdioma(m.funcao, idioma) : t.membros.semFuncao}</span></span>
                   </label>
                 ))}
               </div>

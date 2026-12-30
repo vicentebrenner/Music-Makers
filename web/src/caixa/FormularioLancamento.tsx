@@ -12,7 +12,7 @@ import { Campo, Formulario } from '../componentes/Formulario'
 import { Opcoes } from '../componentes/Opcoes'
 import { Janela } from '../componentes/Janela'
 import { usePreferencias } from '../preferencias/contexto'
-import { corDaCategoria } from './cores'
+import { categoriaNoIdioma, categoriaOriginal, corDaCategoria, doFormulario } from './cores'
 import { leValor, mascara, paraCampo } from './dinheiro'
 
 const estiloCategoria = 'flex min-h-11 items-center gap-2 rounded-lg bg-aba px-4 font-semibold transition-colors aria-pressed:bg-botao aria-pressed:text-botao-tinta'
@@ -28,8 +28,12 @@ export function FormularioLancamento({ bandaId, lancamento, evento = lancamento?
   const [temArquivo, setTemArquivo] = useState(false)
   const [valor, setValor] = useState(lancamento ? mascara(lancamento.valor.toFixed(2), idioma) : '')
   const [status, setStatus] = useState(lancamento?.status ?? 'PAGO')
-  const [categoria, setCategoria] = useState(lancamento?.categoria ?? (evento ? t.caixa.categorias[0] : ''))
-  const [outra, setOutra] = useState(categoria !== '' && !t.caixa.categorias.includes(categoria))
+  const [categoria, setCategoria] = useState(() => {
+    if (!lancamento) return evento ? doFormulario[0] : ''
+    const original = categoriaOriginal(lancamento.categoria)
+    return doFormulario.includes(original) ? original : lancamento.categoria
+  })
+  const [outra, setOutra] = useState(categoria !== '' && !doFormulario.includes(categoria))
   const [tipo, setTipo] = useState(lancamento?.tipo ?? 'RECEITA')
   const [hoje] = useState(() => diaDe(agora()))
   const perto = (dias: number) => chave(somaDias(new Date(`${hoje}T12:00`), dias))
@@ -44,7 +48,7 @@ export function FormularioLancamento({ bandaId, lancamento, evento = lancamento?
         enviar={async ({ eventoId, arquivo, ...dados }) => {
           const numero = leValor(valor)
           if (!(numero > 0)) throw new ErroApi(0, t.caixa.valorErrado)
-          const corpo = { ...dados, tipo, valor: numero, status, eventoId: Number(eventoId) }
+          const corpo = { ...dados, categoria: categoriaOriginal(categoria.trim()), tipo, valor: numero, status, eventoId: Number(eventoId) }
           const novo = await (salvo ? api<Lancamento>('PUT', `/financeiro/${salvo.id}`, corpo) : api<Lancamento>('POST', `/financeiro/banda/${bandaId}`, { ...corpo, pedido }))
           setSalvo(novo)
           try {
@@ -85,7 +89,7 @@ export function FormularioLancamento({ bandaId, lancamento, evento = lancamento?
         <fieldset className="min-w-0">
           <legend className="mb-2 font-semibold">{t.caixa.categoria}</legend>
           <div className="flex flex-wrap gap-2">
-            {t.caixa.categorias.map((c) => (
+            {doFormulario.map((c) => (
               <button
                 key={c}
                 type="button"
@@ -96,7 +100,7 @@ export function FormularioLancamento({ bandaId, lancamento, evento = lancamento?
                   setOutra(false)
                 }}
               >
-                <i className="size-3 rounded-full" style={{ background: corDaCategoria(c, t) }} /> {c}
+                <i className="size-3 rounded-full" style={{ background: corDaCategoria(c) }} /> {categoriaNoIdioma(c, idioma)}
               </button>
             ))}
             <button

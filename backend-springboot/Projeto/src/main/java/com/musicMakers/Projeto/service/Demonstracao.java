@@ -166,12 +166,7 @@ public class Demonstracao {
         lancamento(banda, null, null, "DESPESA", "Lanche do ensaio", "86.50", hoje.minusDays(9), "Alimentação", "PAGO");
         lancamento(banda, null, null, "DESPESA", "Revisão do amplificador", "280.00", hoje, "Equipamento", "PENDENTE");
 
-        negociacao(banda, marina, "Festa de fim de ano da empresa", "Carla Nunes", hoje.plusDays(48), "2800.00", "Perguntar o tamanho do palco", hoje.plusDays(1), "CONTATO", 1);
-        negociacao(banda, marina, "Bar do Farol", "Jonas Reis", null, null, null, null, "CONTATO", 9);
-        negociacao(banda, marina, "Formatura no Clube União", "Comissão da turma", hoje.plusDays(55), "3500.00", "Ligar para saber da proposta", hoje, "PROPOSTA", 3);
-        negociacao(banda, marina, "Encontro de motos", "Paulo Vidal", hoje.plusDays(20), "2200.00", "Combinar o som", hoje.plusDays(2), "NEGOCIANDO", 2);
-        negociacao(banda, marina, "Aniversário de 50 anos", "Helena Prates", hoje.plusDays(41), "1900.00", "Cobrar o sinal", hoje.plusDays(3), "RESERVADA", 4);
-        negociacao(banda, marina, "Casamento na Serra", "Família Duarte", hoje.plusDays(34), "4000.00", null, null, "FECHADO", 6);
+        negociacao(banda, marina, "Casamento na Serra", "Família Duarte", hoje.plusDays(34), "4000.00", null, null, "FECHADO", 6, casamento);
 
         long teclado = vaga(banda, "Tecladista para shows de verão", "Teclado", "Ensaios às terças e shows nos fins de semana. Precisa ter teclado próprio", "Intermediário", "ABERTA");
         long apoio = vaga(banda, "Segunda voz", "Vocal", "Para as harmonias dos refrões e as músicas acústicas", "Iniciante", "ABERTA");
@@ -190,10 +185,10 @@ public class Demonstracao {
                 banda, titulo, instrumento, descricao, nivel, status);
     }
 
-    private void negociacao(long banda, long quem, String titulo, String contratante, LocalDateTime dia, String valor, String passo, LocalDateTime em, String etapa, int parado) {
+    private void negociacao(long banda, long quem, String titulo, String contratante, LocalDateTime dia, String valor, String passo, LocalDateTime em, String etapa, int parado, Long evento) {
         Timestamp mudou = Timestamp.valueOf(LocalDateTime.now().minusDays(parado));
-        long id = id("INSERT INTO negociacao (banda_id, titulo, contratante, telefone, dia, valor, proximo_passo, proximo_em, etapa, mudou_em, fechou_em, avisado_em) VALUES (?, ?, ?, '(00) 00000-0000', ?::date, ?::numeric, ?, ?::date, ?, ?, CASE WHEN ? = 'FECHADO' THEN current_date END, current_date) RETURNING id",
-                banda, titulo, contratante, dia == null ? null : dia.toLocalDate().toString(), valor, passo, em == null ? null : em.toLocalDate().toString(), etapa, mudou, etapa);
+        long id = id("INSERT INTO negociacao (banda_id, evento_id, titulo, contratante, telefone, dia, valor, proximo_passo, proximo_em, etapa, mudou_em, fechou_em, avisado_em) VALUES (?, ?, ?, ?, '(00) 00000-0000', ?::date, ?::numeric, ?, ?::date, ?, ?, CASE WHEN ? = 'FECHADO' THEN current_date END, current_date) RETURNING id",
+                banda, evento, titulo, contratante, dia == null ? null : dia.toLocalDate().toString(), valor, passo, em == null ? null : em.toLocalDate().toString(), etapa, mudou, etapa);
         banco.update("INSERT INTO negociacao_etapa (negociacao_id, pessoa_id, etapa, criado_em) VALUES (?, ?, ?, ?)", id, quem, etapa, mudou);
     }
 
@@ -288,6 +283,13 @@ public class Demonstracao {
             if (i != 1) lancamento(banda, null, null, "RECEITA", "Cachê", antes[i][0], dia, "Show", "PAGO");
             lancamento(banda, null, null, "DESPESA", "Aluguel do estúdio", antes[i][1], dia.plusDays(3), "Estúdio", "PAGO");
         }
+
+        negociacao(banda, marina, "Festa de fim de ano da empresa", "Carla Nunes", hoje.plusDays(48), "2800.00", "Perguntar o tamanho do palco", hoje.plusDays(1), "CONTATO", 1, null);
+        negociacao(banda, marina, "Bar do Farol", "Jonas Reis", null, null, null, null, "CONTATO", 9, null);
+        negociacao(banda, marina, "Formatura no Clube União", "Comissão da turma", hoje.plusDays(55), "3500.00", "Ligar para saber da proposta", hoje, "PROPOSTA", 3, null);
+        negociacao(banda, marina, "Festa do motoclube", "Paulo Vidal", hoje.plusDays(27), "2200.00", "Combinar o som", hoje.plusDays(2), "NEGOCIANDO", 2, null);
+        negociacao(banda, marina, "Aniversário de 50 anos", "Helena Prates", hoje.plusDays(41), "1900.00", "Cobrar o sinal", hoje.plusDays(3), "RESERVADA", 4, null);
+        negociacao(banda, marina, "Festival de Verão", "Prefeitura", hoje.plusDays(6), "2000.00", null, null, "FECHADO", 6, show);
 
         historico(banda, marina, null, "EVENTO_CRIADO", "Encontro de Motos", hoje.plusDays(13).withHour(20), 74, "local", null, "Parque da Harmonia");
         historico(banda, marina, caio, "INTEGRANTE_MUDADO", null, null, 52, "acessoRepertorio", null, "true");

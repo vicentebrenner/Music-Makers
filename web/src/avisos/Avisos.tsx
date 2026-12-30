@@ -131,7 +131,7 @@ function Item({ aviso: a, aoAbrir, aoApagar, escolheBanda }: ItemProps) {
           </span>
         ) : <span className="grid size-11 shrink-0 place-items-center rounded-full bg-destaque text-destaque-tinta">{icone(20)}</span>}
         <span className="min-w-0">
-          <span className={`line-clamp-3 break-words ${a.lido ? '' : 'font-bold'}`}>{texto(a, t)}</span>
+          <span className={`block break-words ${a.bandaId ? '' : 'line-clamp-3'} ${a.lido ? '' : 'font-bold'}`}>{texto(a, t)}</span>
           {dia && <span className="mt-0.5 block text-[15px]">{dia}</span>}
           <span className={`block text-[15px] ${importante ? 'opacity-85' : 'text-suave'}`}>{haQuanto(a.criadoEm, idioma)}</span>
         </span>

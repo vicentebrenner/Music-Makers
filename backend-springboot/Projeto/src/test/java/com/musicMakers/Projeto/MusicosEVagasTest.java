@@ -118,6 +118,8 @@ class MusicosEVagasTest extends ApiTest {
         entrarNaBanda(gestor, outra, musico);
         vaga(gestor, outra, "");
         assertThat(avisos(musico)).containsExactly("CONVITE", "VAGA");
+        chamar("DELETE", "/vagas/" + vaga, gestor, null).exige(204);
+        assertThat(avisos(musico)).containsExactly("CONVITE");
     }
 
     @Test

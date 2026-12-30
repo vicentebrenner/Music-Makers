@@ -97,6 +97,7 @@ public class NegociacaoService {
     public void excluir(Long id) {
         Negociacao negociacao = carregar(id);
         historico.registrar(Tipo.NEGOCIACAO_EXCLUIDA, negociacao.getBanda(), negociacao.getTitulo(), campos(negociacao), Map.of());
+        avisos.negociacaoExcluida(negociacao);
         negociacaoRepository.delete(negociacao);
     }
 

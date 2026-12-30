@@ -20,6 +20,7 @@ import { Opcao } from '../componentes/Opcao'
 import { Palco } from '../componentes/Palco'
 import { Vazio } from '../componentes/Vazio'
 import { useSessao } from '../conta/contexto'
+import { funcaoNoIdioma } from '../perfil/listas'
 import { usePreferencias } from '../preferencias/contexto'
 import { Canhoto } from './Canhoto'
 import { Convites } from './Convites'
@@ -62,7 +63,7 @@ export function Resumo() {
       {/* O nome da banda já está no menu, no alto ou ao lado */}
       <div className="mb-7 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h1 className="text-[clamp(2.25rem,5vw,3.75rem)]">{saudacao}, {usuario?.nome.split(' ')[0]}</h1>
-        {atual && <Etiqueta className="bg-(--t-selo) text-(--t-selo-tinta)">{atual.gestor ? t.painel.gestao : atual.funcao || t.conta.tipos.MUSICO}</Etiqueta>}
+        {atual && <Etiqueta className="bg-(--t-selo) text-(--t-selo-tinta)">{atual.gestor ? t.painel.gestao : atual.funcao ? funcaoNoIdioma(atual.funcao, idioma) : t.conta.tipos.MUSICO}</Etiqueta>}
       </div>
       {falhou && <Falha tentar={recarrega} />}
       <Convites />

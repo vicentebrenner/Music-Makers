@@ -9,7 +9,7 @@ import { DiaMes } from '../componentes/DiaMes'
 import { Foto } from '../componentes/Foto'
 import { Informacoes } from '../componentes/Informacoes'
 import { esqueceVolta } from '../conta/volta'
-import { lugar } from '../perfil/listas'
+import { funcaoNoIdioma, lugar } from '../perfil/listas'
 import { usePreferencias } from '../preferencias/contexto'
 import { useCor } from '../preferencias/useCor'
 import { Bloquear } from './Bloquear'
@@ -69,7 +69,7 @@ export function PaginaBanda() {
                     <Foto foto={i.foto} />
                     <div className="min-w-0">
                     <b className="block truncate text-xl tracking-tight">{i.username ? <Link className="underline" to={`/m/${i.username}`}>{i.nome}</Link> : i.nome}</b>
-                    {i.funcao && <span className="block truncate opacity-80">{i.funcao}</span>}
+                    {i.funcao && <span className="block truncate opacity-80">{funcaoNoIdioma(i.funcao, idioma)}</span>}
                     </div>
                   </li>
                 ))}

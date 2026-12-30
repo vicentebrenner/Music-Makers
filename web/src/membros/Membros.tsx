@@ -10,6 +10,7 @@ import { estiloBotao, estiloLeve } from '../componentes/estilos'
 import { Excluir } from '../componentes/Excluir'
 import { Falha } from '../componentes/Falha'
 import { Foto } from '../componentes/Foto'
+import { funcaoNoIdioma } from '../perfil/listas'
 import { usePreferencias } from '../preferencias/contexto'
 import { Cargo } from './Cargo'
 import { Convidar } from './Convidar'
@@ -19,7 +20,7 @@ import { Editar } from './Editar'
 const mostra = (li: HTMLLIElement | null) => void li?.scrollIntoView({ block: 'center' })
 
 export function Membros() {
-  const { t } = usePreferencias()
+  const { t, idioma } = usePreferencias()
   const { banda, pode } = useBanda()
   const id = banda?.banda.id
   const { dados, falhou, recarrega } = useBusca<Integrante[]>(id ? `/bandas/${id}/membros` : null)
@@ -54,7 +55,7 @@ export function Membros() {
               <Foto foto={m.foto} className="size-12 max-[359px]:hidden" />
               <div className="min-w-0 flex-1">
                 <h3 className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-lg !leading-snug !tracking-normal"><span className="min-w-0 break-words">{m.nome}{m.eu && <span className="text-suave"> ({t.membros.voce})</span>}</span> <Cargo membro={m} /></h3>
-                <p className="break-words text-suave">{m.funcao || t.membros.semFuncao}</p>
+                <p className="break-words text-suave">{m.funcao ? funcaoNoIdioma(m.funcao, idioma) : t.membros.semFuncao}</p>
                 <p className="text-[15px] text-suave lg:hidden">{acessos(m)}</p>
               </div>
               <p className="w-2/5 text-suave max-lg:hidden">{acessos(m)}</p>

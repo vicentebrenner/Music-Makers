@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 
 public interface AvisoRepository extends JpaRepository<Aviso, Long> {
@@ -32,6 +33,11 @@ public interface AvisoRepository extends JpaRepository<Aviso, Long> {
               AND (:pessoaId IS NULL OR a.pessoa.id = :pessoaId)
               AND (:alvoId IS NULL OR a.alvoId = :alvoId)""")
     void apagarNaoLidos(Aviso.Tipo tipo, Long bandaId, Long usuarioId, Long pessoaId, Long alvoId);
+
+    // O que o aviso abria não existe mais
+    @Modifying
+    @Query("DELETE FROM Aviso a WHERE a.banda.id = :bandaId AND a.tipo IN :tipos AND a.alvoId IN :alvos")
+    void apagarDosAlvos(Long bandaId, Collection<Aviso.Tipo> tipos, Collection<Long> alvos);
 
     @Modifying
     @Query("DELETE FROM Aviso a WHERE a.criadoEm < :antes")

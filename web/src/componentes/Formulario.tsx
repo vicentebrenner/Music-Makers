@@ -95,9 +95,9 @@ export function Formulario({ botao, perigo, enviar, children, limpa, desligado, 
   )
 }
 
-type CampoProps = ComponentProps<'input'> & { rotulo: string; dica?: string; mascara?: (texto: string) => string; aoLado?: ReactNode }
+type CampoProps = ComponentProps<'input'> & { rotulo: string; dica?: string; mascara?: (texto: string) => string; aoLado?: ReactNode; porCima?: ReactNode }
 
-export function Campo({ rotulo, dica, type = 'text', className = '', mascara, aoLado, onChange, ...props }: CampoProps) {
+export function Campo({ rotulo, dica, type = 'text', className = '', mascara, aoLado, porCima, onChange, ...props }: CampoProps) {
   const { t } = usePreferencias()
   const id = useId()
   const [visivel, setVisivel] = useState(false)
@@ -127,6 +127,7 @@ export function Campo({ rotulo, dica, type = 'text', className = '', mascara, ao
           }}
           {...props}
         />
+        {porCima}
         {senha && (
           <button
             type="button"

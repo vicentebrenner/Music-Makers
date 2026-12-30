@@ -33,12 +33,19 @@ export function CampoArquivo({ comprovante, aoEscolher, ...props }: Omit<Compone
   const [arquivo, setArquivo] = useState<File>()
   return (
     <>
+      {/* O campo do navegador fala o idioma dele: fica invisível por cima do nosso */}
       <Campo
         dica={comprovante ? t.arquivos.dica : t.arquivos.dicaMusica}
         name="arquivo"
         type="file"
         accept={`application/pdf,image/*,.heic,.heif,.tif,.tiff${comprovante ? '' : ',audio/*,.mp3,.m4a,.wav,.ogg,.opus,.flac,.aac'}`}
-        className="content-center file:mr-3 file:rounded-lg file:bg-fundo file:px-3 file:py-1.5 file:font-bold"
+        className="cursor-pointer text-transparent file:invisible"
+        porCima={
+          <span className="pointer-events-none absolute inset-y-0 left-2 right-4 flex items-center gap-3" aria-hidden="true">
+            <span className="shrink-0 rounded-lg bg-fundo px-3 py-1.5 font-bold">{t.arquivos.escolher}</span>
+            <span className={`truncate ${arquivo ? '' : 'text-suave'}`}>{arquivo?.name ?? t.arquivos.nenhum}</span>
+          </span>
+        }
         onChange={(e) => {
           setArquivo(e.target.files?.[0])
           aoEscolher?.(Boolean(e.target.files?.length))

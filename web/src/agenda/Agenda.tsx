@@ -6,6 +6,8 @@ import { useBusca } from '../api/useBusca'
 import { useNovo } from '../api/useNovo'
 import { useBanda } from '../banda/contexto'
 import { SemBanda } from '../banda/SemBanda'
+import { reais } from '../caixa/dinheiro'
+import { useEscondido } from '../caixa/useEscondido'
 import { Carregando } from '../componentes/Carregando'
 import { Escolha } from '../componentes/Escolha'
 import { estiloBotao, estiloContorno, estiloLeve } from '../componentes/estilos'
@@ -58,6 +60,12 @@ function AgendaDaBanda({ bandaId }: { bandaId: number }) {
   const { pode } = useBanda()
   const { dados: negociacoes } = useBusca<Negociacao[]>(pode('negociacoes') ? `/negociacoes/banda/${bandaId}` : null)
   const reservas = negociacoes?.filter(seguraData) ?? []
+  // O contratante e o cachê vêm da negociação que virou o show. Só para quem também vê o financeiro
+  const { esconde } = useEscondido()
+  const negocioDo = (evento: Evento) => {
+    const n = pode('financeiro') && negociacoes?.find((x) => x.eventoId === evento.id)
+    return n ? [n.contratante, n.valor !== null && esconde(reais(n.valor, idioma))].filter(Boolean).join(' · ') : undefined
+  }
 
   const lista = vista === 'lista'
   const dia = lista ? '' : escolhido
@@ -146,7 +154,7 @@ function AgendaDaBanda({ bandaId }: { bandaId: number }) {
           <section key={nome}>
             {nome && <h3 className="mb-2 pl-1 text-base !font-semibold !tracking-normal text-suave first-letter:uppercase">{nome}</h3>}
             <ul className="divide-y divide-linha overflow-hidden rounded-xl bg-aba">
-              {doGrupo.map((e) => <Linha key={e.id} evento={e} passou={e.fim <= momento} />)}
+              {doGrupo.map((e) => <Linha key={e.id} evento={e} passou={e.fim <= momento} negocio={negocioDo(e)} />)}
             </ul>
           </section>
         ))}

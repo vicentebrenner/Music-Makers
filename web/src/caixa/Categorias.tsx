@@ -16,7 +16,7 @@ export function Categorias({ totais, escondido }: { totais: [nome: string, valor
               <span className="min-w-0 truncate">{nome}</span>
               {!escondido && <b className="tabular-nums">{reais(valor, idioma)}</b>}
             </div>
-            <i className="mt-1.5 block h-2.5 min-w-1 rounded-r transition-[width] duration-500" style={{ width: `${(valor / totais[0][1]) * 100}%`, background: corDaCategoria(nome, t) }} />
+            <i className="mt-1.5 block h-2.5 min-w-1 rounded-r transition-[width] duration-500" style={{ width: `${(valor / totais[0][1]) * 100}%`, background: corDaCategoria(nome) }} />
           </li>
         ))}
       </ul>

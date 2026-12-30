@@ -35,6 +35,10 @@ export function diaDaSemana(texto: string, idioma: Idioma) {
 
 export const nomeDoEvento = (evento: Pick<Evento, 'tipo' | 'titulo'>, t: Textos) => evento.titulo ?? t.agenda.tipos[evento.tipo]
 
+// Só quem cuida da agenda recebe a lista de pessoas, e com ela o total
+export const quantosVao = ({ confirmados, pessoas }: Pick<Evento, 'confirmados' | 'pessoas'>, t: Textos) =>
+  pessoas ? `${confirmados} ${t.agenda.de} ${pessoas.length} ${t.agenda.confirmados}` : `${confirmados} ${confirmados === 1 ? t.agenda.confirmado : t.agenda.confirmados}`
+
 // As semanas inteiras que cobrem o mês, começando no domingo. Recebe o dia 1º
 export function diasDoMes(mes: Date) {
   const inicio = somaDias(mes, -mes.getDay())

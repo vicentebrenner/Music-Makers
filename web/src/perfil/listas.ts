@@ -37,6 +37,10 @@ export const niveis: Record<string, string> = {
 
 export const noIdioma = (texto: string, em: Record<string, string>, idioma: Idioma) => (idioma === 'en' ? (em[texto] ?? texto) : texto)
 
+// A função é livre, mas quem entra na banda já vem com os instrumentos do perfil
+const funcoes: Record<string, string> = { ...instrumentos, Voz: 'Vocals', Fundador: 'Founder', Músico: 'Musician' }
+export const funcaoNoIdioma = (funcao: string, idioma: Idioma) => funcao.split(', ').map((f) => noIdioma(f, funcoes, idioma)).join(', ')
+
 // Para as listas de escolha
 export const emItens = (opcoes: Record<string, string>, idioma: Idioma) => Object.keys(opcoes).map((valor) => ({ valor, nome: noIdioma(valor, opcoes, idioma) }))
 

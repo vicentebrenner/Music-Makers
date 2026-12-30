@@ -43,7 +43,9 @@ export function texto({ tipo, resposta, banda, pessoa, assunto, quando }: Aviso,
   // Evento sem nome chega com o tipo no lugar
   const partes: Record<string, string | null> = { banda, pessoa: pessoa ?? t.avisos.alguem, assunto: t.agenda.tipos[assunto as keyof Textos['agenda']['tipos']] ?? assunto }
   const frase = tipo === 'PRESENCA' ? t.avisos.respostas[resposta!] : tipo === 'EVENTO_LEMBRETE' ? lembrete(quando!, t) : t.avisos.tipos[tipo]
-  return frase.replace(/\{(\w+)\}/g, (_, nome) => partes[nome] ?? '')
+  // "da banda Banda Aurora" fica "da Banda Aurora"
+  const semRepetir = /^banda\s/i.test(banda ?? '') ? frase.replace('banda {banda}', '{banda}') : frase
+  return semRepetir.replace(/\{(\w+)\}/g, (_, nome) => partes[nome] ?? '')
 }
 
 export const data = ({ tipo, quando }: Aviso, t: Textos, idioma: Idioma) =>

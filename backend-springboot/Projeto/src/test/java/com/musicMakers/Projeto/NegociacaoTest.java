@@ -110,7 +110,10 @@ class NegociacaoTest extends ApiTest {
         if (hora) assertThat(doGestor).containsExactlyInAnyOrder("NEGOCIACAO_PASSO", "NEGOCIACAO_PARADA");
         else assertThat(doGestor).isEmpty();
         assertThat(avisos(musico)).hasSize(antes);
-        assertThat(passo).isPositive();
+        // Excluir leva junto o aviso que abriria o cartão, e só ele
+        chamar("DELETE", "/negociacoes/" + passo, gestor, null).exige(204);
+        List<String> restantes = avisos(gestor).stream().filter(t -> t.startsWith("NEGOCIACAO")).toList();
+        assertThat(restantes).isEqualTo(hora ? List.of("NEGOCIACAO_PARADA") : List.of());
     }
 
     @Test

@@ -97,6 +97,7 @@ public class VagaService {
     public void excluir(Long id) {
         Vaga vaga = carregarComoGestor(id);
         historico.registrar(Tipo.VAGA_EXCLUIDA, vaga.getBanda(), vaga.getTitulo(), campos(vaga), Map.of());
+        avisos.vagaExcluida(vaga);
         vagaRepository.delete(vaga);
     }
 

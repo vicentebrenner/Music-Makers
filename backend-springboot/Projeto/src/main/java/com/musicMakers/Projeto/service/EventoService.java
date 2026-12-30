@@ -141,6 +141,7 @@ public class EventoService {
         Evento alvo = carregarParaEditar(id);
         List<Evento> eventos = noAlcance(alvo, alcance);
         historico.doEvento(Tipo.EVENTO_EXCLUIDO, alvo, null, campos(alvo, eventos.size()), Map.of());
+        avisos.eventosExcluidos(alvo.getBanda(), eventos.stream().map(Evento::getId).toList());
         avisos.evento(Aviso.Tipo.EVENTO_CANCELADO, alvo);
         if (avisar) aviso.cancelado(alvo, eventos.size() > 1);
         eventoRepository.deleteAllInBatch(eventos);

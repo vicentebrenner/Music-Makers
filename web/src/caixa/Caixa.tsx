@@ -22,6 +22,7 @@ import { corDoPapel } from '../preferencias/useCor'
 import { JanelaProposta } from '../show/Proposta'
 import { Categorias } from './Categorias'
 import { baixa, reais } from './dinheiro'
+import { categoriaNoIdioma } from './cores'
 import { FormularioLancamento } from './FormularioLancamento'
 import { Grafico } from './Grafico'
 import { doMes, mesDo, nomeDoPeriodo, seisMeses } from './meses'
@@ -63,7 +64,8 @@ export function Caixa() {
   const [excluindo, setExcluindo] = useState<Lancamento>()
   const [novo, fechaNovo] = useNovo()
   const filtro = new URLSearchParams({ ...(de && { de }), ...(ate && { ate }) })
-  const { dados, falhou, recarrega } = useBusca<Lancamento[]>(banda ? `/financeiro/banda/${banda.banda.id}?${filtro}` : null)
+  const { dados: brutos, falhou, recarrega } = useBusca<Lancamento[]>(banda ? `/financeiro/banda/${banda.banda.id}?${filtro}` : null)
+  const dados = brutos?.map((l) => ({ ...l, categoria: categoriaNoIdioma(l.categoria, idioma) }))
   const { dados: porMes } = useBusca<{ mes: string; entrou: number; saiu: number }[]>(banda ? `/financeiro/banda/${banda.banda.id}/meses` : null)
   const acertar = useRef<HTMLElement>(null)
   const chegou = Boolean(dados)

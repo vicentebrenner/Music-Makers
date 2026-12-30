@@ -1,6 +1,8 @@
 import { horario } from '../agenda/datas'
 import type { Registro } from '../api/cliente'
+import { categoriaNoIdioma } from '../caixa/cores'
 import { reais } from '../caixa/dinheiro'
+import { funcaoNoIdioma } from '../perfil/listas'
 import type { Idioma } from '../preferencias/contexto'
 import type { Textos } from '../preferencias/pt'
 import { tempo } from '../repertorio/tempo'
@@ -35,6 +37,8 @@ function mostra(campo: string, valor: string, t: Textos, idioma: Idioma): string
     case 'proximoEm':
     case 'prazo': return data(valor, idioma, false)
     case 'evento':
+    case 'categoria': return categoriaNoIdioma(valor, idioma)
+    case 'funcao': return funcaoNoIdioma(valor, idioma)
     case 'tipoEvento': return doEvento(valor, t)
     case 'tipoLancamento': return t.caixa.tipos[valor as keyof Textos['caixa']['tipos']] ?? valor
     case 'cor': return t.perfil.cores[valor as keyof Textos['perfil']['cores']] ?? valor

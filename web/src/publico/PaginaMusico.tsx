@@ -8,7 +8,7 @@ import { Foto } from '../componentes/Foto'
 import { Informacoes } from '../componentes/Informacoes'
 import { useSessao } from '../conta/contexto'
 import { esqueceVolta, guardaVolta } from '../conta/volta'
-import { instrumentos, lugar, niveis, noIdioma } from '../perfil/listas'
+import { funcaoNoIdioma, instrumentos, lugar, niveis, noIdioma } from '../perfil/listas'
 import { usePreferencias } from '../preferencias/contexto'
 import { useCor } from '../preferencias/useCor'
 import { Bloquear } from './Bloquear'
@@ -50,7 +50,7 @@ export function PaginaMusico() {
                         <Foto foto={b.foto} className="size-16" />
                         <span className="min-w-0">
                           <b className="block text-xl tracking-tight break-words">{b.nome}</b>
-                          {b.funcao && <span className="block break-words opacity-80">{b.funcao}</span>}
+                          {b.funcao && <span className="block break-words opacity-80">{funcaoNoIdioma(b.funcao, idioma)}</span>}
                         </span>
                       </Link>
                     </li>
