@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { PDFDocument } from 'pdf-lib'
+import { extenso } from '../src/show/extenso'
 
 const semFalhasDeAcessibilidade = async (page: Page) => {
   // A gaita 3D é decorativa e fica fora da conta
@@ -754,8 +756,6 @@ test('cidade sugere pela lista e já preenche o estado', async ({ page }) => {
 test('lista abre pelo teclado e fecha sem mudar nada', async ({ page }) => {
   await page.goto('/caixa')
   await expect(page.getByRole('heading', { name: 'Lançamentos' })).toBeVisible()
-  const filtros = page.getByRole('button', { name: 'Filtros' })
-  if (await filtros.isVisible()) await filtros.click()
   const periodo = page.getByRole('button', { name: /^Período: / })
   await periodo.press('Enter')
   await expect(page.getByRole('listbox', { name: 'Período' })).toBeFocused()
@@ -880,13 +880,74 @@ test('nome da música sugere e preenche o resto', async ({ page }) => {
 
 test('caixa mostra o saldo de cada mês e filtra pelo toque', async ({ page }) => {
   await page.goto('/caixa')
-  const meses = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Saldo por mês' }) }).getByRole('button')
+  const meses = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Entradas e saídas' }) }).getByRole('button')
   await expect(meses).toHaveCount(6)
   await expect(meses.last()).toHaveAttribute('aria-pressed', 'true')
   await meses.nth(1).click()
   await expect(meses.nth(1)).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByText('Aluguel do estúdio')).toHaveCount(1)
+  await expect(meses.nth(1)).toHaveAccessibleName(/Entrou R\$\s0,00, Saiu R\$\s240,00, Saldo -R\$\s240,00/)
+  await expect(page.getByRole('heading', { name: /^Saldo de / })).toBeVisible()
+  await page.getByRole('button', { name: 'Esconder os valores' }).click()
+  await expect(meses.nth(1)).not.toHaveAccessibleName(/240/)
   await semFalhasDeAcessibilidade(page)
+})
+
+test('financeiro separa o que falta acertar e baixa a planilha', async ({ page }) => {
+  await page.goto('/caixa')
+  await escolhe(page, 'Período', 'Tudo')
+  await expect(page.getByRole('heading', { name: 'Saldo geral' })).toBeVisible()
+  const lista = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Lançamentos' }) })
+  const sinal = lista.getByRole('button', { name: 'Editar: Sinal do Festival de Verão' }).first()
+  await expect(lista.getByText('Cordas e baquetas')).toBeVisible()
+  await expect(sinal).toBeHidden()
+  await expect(page.getByRole('button', { name: '2 a acertar' })).toBeVisible()
+  await escolhe(page, 'Situação', 'Pendentes')
+  await expect(sinal).toBeVisible()
+  await expect(lista.getByText('Cordas e baquetas')).toBeHidden()
+  const integrantes = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Pago para cada integrante' }) })
+  await expect(integrantes.getByRole('listitem')).toHaveText([/Rafael Lima.*400,00/, /Bia Souza.*A pagar.*400,00/])
+  const [planilha] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Baixar Excel' }).click()])
+  expect(planilha.suggestedFilename()).toBe('Financeiro - Paradise Cover - Tudo.xlsx')
+  expect((await readFile(await planilha.path())).subarray(0, 2).toString()).toBe('PK')
+})
+
+test('proposta sai sem show, e o sinal não passa do valor', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'canShare', { value: undefined }))
+  await page.goto('/caixa')
+  await page.getByRole('button', { name: 'Proposta ou recibo' }).click()
+  const janela = page.getByRole('dialog', { name: 'Proposta ou recibo' })
+  await janela.getByLabel('Nome do evento').fill('Baile')
+  await janela.getByLabel('Valor').fill('100000')
+  await janela.getByLabel('Sinal').fill('200000')
+  await semFalhasDeAcessibilidade(page)
+  await janela.getByRole('button', { name: 'Gerar PDF' }).click()
+  await expect(janela.getByText('O sinal precisa ser menor')).toBeVisible()
+  await janela.getByLabel('Sinal').fill('30000')
+  await janela.getByLabel('Local').fill('Clube')
+  await janela.getByLabel('Forma de pagamento').fill('Pix')
+  await janela.getByLabel('Condições').fill('Som e luz por conta da banda.\nAlimentação por conta do contratante.\nMontagem a partir das 18:00.\nEstacionamento para dois carros.')
+  const [baixado] = await Promise.all([page.waitForEvent('download'), janela.getByRole('button', { name: 'Gerar PDF' }).click()])
+  expect(baixado.suggestedFilename()).toMatch(/^Proposta - Paradise Cover - /)
+  // As assinaturas não podem ir sozinhas para outra folha
+  expect((await PDFDocument.load(await readFile(await baixado.path()))).getPageCount()).toBe(1)
+})
+
+test('valor por extenso', () => {
+  const casos: [number, string, string][] = [
+    [1, 'um real', 'one Brazilian real'],
+    [0.5, 'cinquenta centavos', 'fifty centavos'],
+    [100, 'cem reais', 'one hundred Brazilian reais'],
+    [1200, 'mil e duzentos reais', 'one thousand two hundred Brazilian reais'],
+    [1234.56, 'mil duzentos e trinta e quatro reais e cinquenta e seis centavos', 'one thousand two hundred thirty-four Brazilian reais and fifty-six centavos'],
+    [21005.01, 'vinte e um mil e cinco reais e um centavo', 'twenty-one thousand five Brazilian reais and one centavo'],
+    [2000000, 'dois milhões de reais', 'two million Brazilian reais'],
+    [1100000, 'um milhão e cem mil reais', 'one million one hundred thousand Brazilian reais'],
+  ]
+  for (const [valor, pt, en] of casos) {
+    expect(extenso(valor, 'pt-BR')).toBe(pt)
+    expect(extenso(valor, 'en')).toBe(en)
+  }
 })
 
 test('agenda mostra os feriados e vagas oferecem aviso', async ({ page }) => {
@@ -1318,7 +1379,7 @@ test('celular junta as ações em um menu e abre o lançamento no toque', async 
   await expect(page.getByRole('dialog', { name: 'Editar' }).getByLabel('Nome (opcional)')).toHaveValue('Festival de Verão')
 
   await page.goto('/caixa')
-  await page.locator('section').filter({ has: page.getByRole('heading', { name: 'Saldo por mês' }) }).getByRole('button').nth(1).click()
+  await page.locator('section').filter({ has: page.getByRole('heading', { name: 'Entradas e saídas' }) }).getByRole('button').nth(1).click()
   await page.getByRole('button', { name: 'Editar: Aluguel do estúdio' }).first().click()
   const janela = page.getByRole('dialog', { name: 'Editar' })
   await expect(janela.getByLabel('Descrição (opcional)')).toHaveValue('Aluguel do estúdio')

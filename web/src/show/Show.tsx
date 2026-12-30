@@ -14,7 +14,6 @@ import { Vazio } from '../componentes/Vazio'
 import { Voltar } from '../componentes/Voltar'
 import { usePreferencias } from '../preferencias/contexto'
 import { Cache } from './Cache'
-import { Proposta } from './Proposta'
 import { Setlist } from './Setlist'
 
 const RESPOSTAS: Resposta[] = ['VOU', 'TALVEZ', 'NAO_VOU']
@@ -47,7 +46,6 @@ export function Show() {
             <div className="grid min-w-0 gap-6">
               <Cartao evento={evento} passou={evento.fim <= momento} podeEditar={dados.podeEditar} aoEditar={() => setEditando(true)} aoExcluir={() => setExcluindo(true)} />
               {evento.tipo === 'SHOW' && <Cache evento={evento} bandaId={evento.bandaId} />}
-              {evento.tipo === 'SHOW' && <Proposta evento={evento} />}
             </div>
             <Setlist eventoId={evento.id} bandaId={evento.bandaId} eHoje={diaDe(evento.inicio) === diaDe(momento)} inicio={evento.inicio} nome={nomeDoEvento(evento, t)} />
           </div>

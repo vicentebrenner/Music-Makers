@@ -14,7 +14,7 @@ import java.util.UUID;
 
 public interface FinanceiroRepository extends JpaRepository<Financeiro, Long> {
 
-    @EntityGraph(attributePaths = "evento")
+    @EntityGraph(attributePaths = {"evento", "pessoa"})
     List<Financeiro> findByBandaIdAndDataTransacaoBetweenOrderByDataTransacaoDescIdDesc(Long bandaId, LocalDate de, LocalDate ate);
 
     @EntityGraph(attributePaths = "pessoa")
@@ -42,7 +42,8 @@ public interface FinanceiroRepository extends JpaRepository<Financeiro, Long> {
     BigDecimal aReceber(Long bandaId, LocalDate hoje);
 
     @Query(nativeQuery = true, value = """
-            SELECT to_char(data_transacao, 'YYYY-MM') AS mes, SUM(CASE WHEN tipo = 'RECEITA' THEN valor ELSE -valor END) AS saldo
+            SELECT to_char(data_transacao, 'YYYY-MM') AS mes, COALESCE(SUM(valor) FILTER (WHERE tipo = 'RECEITA'), 0) AS entrou,
+                   COALESCE(SUM(valor) FILTER (WHERE tipo = 'DESPESA'), 0) AS saiu
             FROM financeiro WHERE banda_id = :bandaId AND status <> 'PENDENTE' AND data_transacao >= :inicio AND data_transacao < :fim
             GROUP BY 1 ORDER BY 1""")
     List<MesCaixaResponse> porMes(Long bandaId, LocalDate inicio, LocalDate fim);

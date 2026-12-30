@@ -1,4 +1,4 @@
-import { Check, Wallet } from 'lucide-react'
+import { Check, FileText, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { api, ErroApi, type DadosCache, type Evento } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
@@ -9,6 +9,7 @@ import { estiloBotao, estiloCaixinha, estiloCampo, estiloLeve } from '../compone
 import { Campo, Formulario } from '../componentes/Formulario'
 import { Janela } from '../componentes/Janela'
 import { usePreferencias } from '../preferencias/contexto'
+import { JanelaProposta } from './Proposta'
 
 export function Cache({ evento, bandaId }: { evento: Evento; bandaId: number }) {
   const { t, idioma } = usePreferencias()
@@ -16,6 +17,7 @@ export function Cache({ evento, bandaId }: { evento: Evento; bandaId: number }) 
   const { dados } = useBusca<DadosCache>(caminho)
   const [dividindo, setDividindo] = useState(false)
   const [lancando, setLancando] = useState(false)
+  const [propondo, setPropondo] = useState(false)
   const [erro, setErro] = useState('')
   if (!dados || (!dados.podeEditar && dados.partes.length === 0)) return null
   const { podeEditar, partes } = dados
@@ -27,24 +29,17 @@ export function Cache({ evento, bandaId }: { evento: Evento; bandaId: number }) 
   }
 
   // Sem nada lançado, um R$ 0,00 grande só confunde
-  if (podeEditar && !dados.entrou && !dados.gastos && partes.length === 0) {
-    return (
-      <>
-        <button className={`${estiloLeve} min-h-14 w-full bg-aba`} onClick={() => setLancando(true)}><Wallet size={19} /> {t.show.lancarCache}</button>
-        {lancando && <FormularioLancamento bandaId={bandaId} evento={evento} aoFechar={() => setLancando(false)} />}
-      </>
-    )
-  }
+  const vazio = !dados.entrou && !dados.gastos && partes.length === 0
   return (
-    <section className="rounded-xl bg-(--s2) p-5 text-(--i2)">
-      <h2 className="text-3xl">{podeEditar ? t.show.cache : t.show.minhaParte}</h2>
-      {podeEditar && (
+    <section className="rounded-xl bg-aba p-5">
+      <h2 className="text-2xl">{podeEditar ? t.show.contratante : t.show.minhaParte}</h2>
+      {podeEditar && !vazio && (
         <>
-          <strong className="mt-3 block text-[clamp(1.5rem,9vw,2.75rem)] leading-none font-extrabold tracking-tight">{reais(dados.entrou!, idioma)}</strong>
-          <p className="mt-2 opacity-80">{t.show.gastos} {reais(dados.gastos!, idioma)}</p>
+          <strong className="mt-3 block text-[clamp(1.5rem,9vw,2.25rem)] leading-none font-extrabold tracking-tight">{reais(dados.entrou!, idioma)}</strong>
+          <p className="mt-2 text-[15px] text-suave">{t.show.gastos} {reais(dados.gastos!, idioma)}</p>
         </>
       )}
-      <ul className="mt-3 grid">
+      <ul className="mt-3 grid empty:hidden">
         {partes.map((p) => (
           <li key={p.lancamentoId} className="flex min-h-14 items-center gap-3">
             <span className="min-w-0 flex-1">
@@ -55,7 +50,7 @@ export function Cache({ evento, bandaId }: { evento: Evento; bandaId: number }) 
               <button
                 aria-pressed={p.pago}
                 aria-label={`${p.pago ? t.caixa.situacoes.PAGO : t.caixa.aPagar}: ${p.nome}`}
-                className="flex min-h-11 items-center gap-2 rounded-lg bg-white/15 px-4 font-bold transition-colors aria-pressed:bg-white aria-pressed:text-[#17181c]"
+                className="flex min-h-11 items-center gap-2 rounded-lg bg-fundo px-4 font-bold transition-colors aria-pressed:bg-(--t-selo) aria-pressed:text-(--t-selo-tinta)"
                 onClick={() => paga(p.lancamentoId, !p.pago)}
               >
                 {p.pago && <Check size={18} />} {p.pago ? t.caixa.situacoes.PAGO : t.caixa.aPagar}
@@ -68,12 +63,14 @@ export function Cache({ evento, bandaId }: { evento: Evento; bandaId: number }) 
       </ul>
       <Erro texto={erro} />
       {podeEditar && (
-        <div className="mt-4 flex flex-wrap gap-3">
-          <button className={`${estiloBotao} !bg-white !text-[#17181c]`} onClick={() => setDividindo(true)}>{partes.length ? t.show.refazer : t.show.dividir}</button>
-          <button className={`${estiloLeve} min-h-12 bg-white/15`} onClick={() => setLancando(true)}>{t.show.lancar}</button>
+        <div className="mt-4 grid gap-2">
+          {!vazio && <button className={`${estiloBotao} justify-center`} onClick={() => setDividindo(true)}>{partes.length ? t.show.refazer : t.show.dividir}</button>}
+          <button className={`${estiloLeve} min-h-12 bg-fundo`} onClick={() => setLancando(true)}><Wallet size={18} /> {vazio ? t.show.lancarCache : t.show.lancar}</button>
+          <button className={`${estiloLeve} min-h-12 bg-fundo`} onClick={() => setPropondo(true)}><FileText size={18} /> {t.proposta.abrir}</button>
         </div>
       )}
       {lancando && <FormularioLancamento bandaId={bandaId} evento={evento} aoFechar={() => setLancando(false)} />}
+      {propondo && <JanelaProposta evento={evento} aoFechar={() => setPropondo(false)} />}
       {dividindo && <Dividir caminho={caminho} dados={dados} aoFechar={() => setDividindo(false)} />}
     </section>
   )

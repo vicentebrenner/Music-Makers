@@ -1535,7 +1535,14 @@ export interface components {
             categoria: string;
             status: string;
             evento: components["schemas"]["Compromisso"];
+            pessoa: components["schemas"]["Pessoa"];
             arquivos: components["schemas"]["ArquivoResponse"][];
+        };
+        Pessoa: {
+            /** Format: int64 */
+            id: number;
+            nome: string;
+            foto: string;
         };
         EventoRequest: {
             /** @enum {string} */
@@ -2016,12 +2023,6 @@ export interface components {
             aReceber: number;
             semSetlist: components["schemas"]["SemSetlist"];
         };
-        Pessoa: {
-            nome: string;
-            foto: string;
-            /** @enum {string} */
-            resposta: "VOU" | "TALVEZ" | "NAO_VOU";
-        };
         Repertorio: {
             /** Format: int64 */
             novas: number;
@@ -2049,7 +2050,8 @@ export interface components {
         };
         MesCaixaResponse: {
             mes: string;
-            saldo: number;
+            entrou: number;
+            saiu: number;
         };
         AgendaResponse: {
             podeEditar: boolean;

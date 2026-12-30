@@ -75,7 +75,8 @@ class BandaCompletaTest extends ApiTest {
         }
         var meses = chamar("GET", "/financeiro/banda/" + banda + "/meses", gestor, null).exige(200);
         assertThat(meses.<List<String>>get("$[*].mes")).containsExactly(hoje.minusMonths(5).toString().substring(0, 7), hoje.toString().substring(0, 7));
-        assertThat(meses.<List<Number>>get("$[*].saldo")).extracting(Number::doubleValue).containsExactly(-80.0, 70.5);
+        assertThat(meses.<List<Number>>get("$[*].entrou")).extracting(Number::doubleValue).containsExactly(0.0, 100.5);
+        assertThat(meses.<List<Number>>get("$[*].saiu")).extracting(Number::doubleValue).containsExactly(80.0, 30.0);
         chamar("GET", "/financeiro/banda/" + banda + "/meses", conta("GESTOR"), null).exige(403);
         chamar("GET", "/musicas/busca?nome=abc", null, null).exige(401);
         assertThat(chamar("GET", "/musicas/busca?nome=ab", gestor, null).exige(200).<List<?>>get("$")).isEmpty();

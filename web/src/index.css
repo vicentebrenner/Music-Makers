@@ -77,6 +77,8 @@
   --entrada: #11693a;
   --show: var(--marca);
   --c1: #257de0; --c2: #00b894; --c3: #f2a600; --c4: #ee7fac; --c5: #008a17; --c6: #6a4ce2;
+  /* Gráfico: entrou e saiu, conferidas para daltônicos */
+  --g-entrou: #11693a; --g-saiu: #e2702a;
   --s1: var(--aba); --i1: var(--tinta); --f1: var(--cor);
   --s2: #14161a; --i2: #fff; --f2: var(--brilho);
   --s3: var(--aba); --i3: var(--tinta);
@@ -103,6 +105,7 @@
   --erro-tinta: #ffd0d0;
   --entrada: #8fe3b0;
   --c1: #338ced; --c2: #00a888; --c3: #d28e05; --c4: #e24d8b; --c5: #0aac23; --c6: #9887ef;
+  --g-entrou: #178048; --g-saiu: #e87d3e;
   --s2: #1e2127;
   --t-selo: color-mix(in srgb, var(--cor) 45%, #16181c); --t-selo-tinta: color-mix(in srgb, var(--brilho) 60%, #fff);
   --casco: #3b3b42;

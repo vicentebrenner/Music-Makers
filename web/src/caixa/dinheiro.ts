@@ -34,8 +34,11 @@ export function baixaCsv(nome: string, cabecalho: string[], linhas: string[][], 
   // Aspas em volta e apóstrofo no começo: a planilha não pode ler o texto como fórmula
   const celula = (texto: string) => `"${texto.replace(/^(?=[=+\-@\t\r])/, "'").replaceAll('"', '""')}"`
   const texto = [cabecalho, ...linhas].map((l) => l.map(celula).join(separador)).join('\r\n')
-  const url = URL.createObjectURL(new Blob(['\uFEFF', texto], { type: 'text/csv;charset=utf-8' }))
-  const a = Object.assign(document.createElement('a'), { href: url, download: nome })
-  a.click()
+  baixa(nome, new Blob(['\uFEFF', texto], { type: 'text/csv;charset=utf-8' }))
+}
+
+export function baixa(nome: string, arquivo: Blob) {
+  const url = URL.createObjectURL(arquivo)
+  Object.assign(document.createElement('a'), { href: url, download: nome.replace(/[\\/:*?"<>|]/g, '') }).click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

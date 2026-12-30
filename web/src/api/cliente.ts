@@ -51,11 +51,13 @@ export type Musica = Pick<Esquemas['MusicaResponse'], 'id' | 'nome'> & {
   arquivos: Arquivo[] | null
 }
 export type DadosSetlist = { podeEditar: boolean; musicas: Musica[] }
-export type Lancamento = Omit<Esquemas['FinanceiroResponse'], 'tipo' | 'status' | 'descricao' | 'evento'> & {
+export type Lancamento = Omit<Esquemas['FinanceiroResponse'], 'tipo' | 'status' | 'descricao' | 'evento' | 'pessoa'> & {
   tipo: 'RECEITA' | 'DESPESA'
   status: 'PAGO' | 'PENDENTE'
   descricao: string | null
   evento: Pick<Evento, 'id' | 'tipo' | 'titulo' | 'inicio'> | null
+  // Quem recebeu a parte do cachê
+  pessoa: { id: number; nome: string; foto: string | null } | null
 }
 // Sem acesso ao caixa, só vem a parte da própria pessoa
 export type DadosCache = {
