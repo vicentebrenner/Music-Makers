@@ -557,6 +557,7 @@ test.describe('sem conta', () => {
     await page.goBack()
     await expect(page.getByLabel('E-mail')).toHaveValue('ana@exemplo.invalid')
     await continuar.click()
+    await expect(page.getByLabel('Nome')).toBeFocused()
     await expect(page.getByLabel('Nome')).toHaveValue('Ana Teste')
     await page.keyboard.press('Enter')
     const senha = page.getByLabel('Senha', { exact: true })
@@ -662,6 +663,8 @@ test('modo palco passa as músicas e volta com o botão do navegador', async ({ 
   await page.getByRole('button', { name: 'Modo palco' }).click()
   await palco.getByRole('button', { name: 'Sair do modo palco' }).click()
   await expect(palco).toBeHidden()
+  // A janela some um instante antes de o endereço mudar
+  await expect(page).not.toHaveURL(/palco/)
   await page.goBack()
   await expect(page).toHaveURL(/\/agenda$/)
 })
