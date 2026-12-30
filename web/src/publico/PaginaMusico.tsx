@@ -10,6 +10,7 @@ import { useSessao } from '../conta/contexto'
 import { esqueceVolta, guardaVolta } from '../conta/volta'
 import { instrumentos, lugar, niveis, noIdioma } from '../perfil/listas'
 import { usePreferencias } from '../preferencias/contexto'
+import { useCor } from '../preferencias/useCor'
 import { Bloquear } from './Bloquear'
 import { Denunciar, estiloDiscreto } from './Denunciar'
 import { linkDoWhatsApp } from './linkContato'
@@ -25,6 +26,7 @@ export function PaginaMusico() {
   const busca = useBusca<PerfilPublico>(`/publico/musicos/${username}`)
   const p = busca.dados
   useEffect(esqueceVolta, [])
+  useCor(p && (p.cor ?? 'GRAFITE'))
   const toca = p?.instrumentos.map((i) => noIdioma(i, instrumentos, idioma)) ?? []
 
   return (
@@ -38,13 +40,13 @@ export function PaginaMusico() {
             {p.temContato && usuario === null && <Link className={estiloChamar} to="/entrar" onClick={() => guardaVolta(pagina)}><MessageCircle size={20} /> {t.publico.contato}</Link>}
           </Capa>
           <Blocos>
-            {p.biografia && <Bloco titulo={t.publico.sobre} cor={3}><p className="max-w-[65ch] text-wrap break-words whitespace-pre-line">{p.biografia}</p></Bloco>}
+            {p.biografia && <div className="!basis-full"><Bloco titulo={t.publico.sobre}><p className="max-w-[75ch] text-wrap break-words whitespace-pre-line">{p.biografia}</p></Bloco></div>}
             {p.bandas.length > 0 && (
-              <Bloco titulo={p.bandas.length > 1 ? t.publico.membroDasBandas : t.publico.membroDaBanda} cor={2}>
+              <Bloco titulo={p.bandas.length > 1 ? t.publico.membroDasBandas : t.publico.membroDaBanda}>
                 <ul className="grid grid-cols-1 gap-2">
                   {p.bandas.map((b) => (
                     <li key={b.endereco}>
-                      <Link className="flex items-center gap-4 rounded-xl bg-white/10 p-3 transition-colors hover:bg-white/20" to={`/b/${b.endereco}`}>
+                      <Link className="flex items-center gap-4 rounded-xl bg-fundo p-3 transition-opacity hover:opacity-75" to={`/b/${b.endereco}`}>
                         <Foto foto={b.foto} className="size-16" />
                         <span className="min-w-0">
                           <b className="block text-xl tracking-tight break-words">{b.nome}</b>
@@ -57,7 +59,7 @@ export function PaginaMusico() {
               </Bloco>
             )}
             <div className="!basis-full">
-              <Bloco titulo={t.publico.informacoes} cor={1}>
+              <Bloco titulo={t.publico.informacoes}>
                 <Informacoes
                   itens={[
                     [Music4, t.publico.instrumentos, toca.length > 0 && <span className="mt-1 flex flex-wrap gap-1.5">{toca.map((i) => <span key={i} className="rounded-lg bg-fundo px-3 py-1 text-[15px] text-tinta">{i}</span>)}</span>],
@@ -68,7 +70,7 @@ export function PaginaMusico() {
                 />
               </Bloco>
             </div>
-            {p.videos.length > 0 && <div className="!basis-full"><Bloco titulo={t.publico.videos} cor={1}><Videos links={p.videos} /></Bloco></div>}
+            {p.videos.length > 0 && <div className="!basis-full"><Bloco titulo={t.publico.videos}><Videos links={p.videos} /></Bloco></div>}
           </Blocos>
           {p.publico && usuario?.username !== p.username && (
             <Denunciar tipo="MUSICO" alvo={p.username!}>

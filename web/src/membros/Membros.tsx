@@ -1,22 +1,20 @@
-import { Pencil, Search, Trash2, UserPlus } from 'lucide-react'
+import { Pencil, Trash2, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { api, ErroApi, type Banda, type Convite, type Integrante, type Modulo } from '../api/cliente'
-import { memoria, useBusca } from '../api/useBusca'
+import type { Convite, Integrante, Modulo } from '../api/cliente'
+import { useBusca } from '../api/useBusca'
 import { useBanda } from '../banda/contexto'
-import { Erro } from '../componentes/Aviso'
-import { BotaoIcone } from '../componentes/BotaoIcone'
+import { Menu, type AcaoDoItem } from '../componentes/Acoes'
 import { Carregando } from '../componentes/Carregando'
-import { estiloBotao, estiloCampo, estiloLeve } from '../componentes/estilos'
+import { estiloBotao, estiloLeve } from '../componentes/estilos'
 import { Excluir } from '../componentes/Excluir'
 import { Falha } from '../componentes/Falha'
-import { Etiqueta } from '../componentes/Etiqueta'
 import { Foto } from '../componentes/Foto'
-import { Janela } from '../componentes/Janela'
 import { usePreferencias } from '../preferencias/contexto'
 import { Cargo } from './Cargo'
+import { Convidar } from './Convidar'
 import { Editar } from './Editar'
-import { LinkConvite } from './LinkConvite'
+
 
 const mostra = (li: HTMLLIElement | null) => void li?.scrollIntoView({ block: 'center' })
 
@@ -33,44 +31,57 @@ export function Membros() {
   // Quem o aviso apontou
   const destaque = Number(useSearchParams()[0].get('pessoa')) || undefined
 
+  // Quem não manda na lista não recebe os acessos dos outros
+  const acessos = (m: Integrante) => {
+    if (m.gestor) return t.membros.veTudo
+    if (!m.permissoes) return false
+    const liberados = (Object.keys(t.membros.modulos) as Modulo[]).filter((modulo) => m.permissoes?.[modulo]).map((modulo) => t.membros.modulos[modulo])
+    return liberados.length > 0 ? `${t.membros.ve}: ${liberados.join(', ')}` : t.membros.soAgenda
+  }
+
   return (
-    <section className="min-w-0">
+    <section className="mt-10 min-w-0">
       <div className="mb-4 flex min-h-12 flex-wrap items-center justify-between gap-3">
         <h2 className="text-3xl">{t.membros.titulo}{dados && <span className="text-suave"> {dados.length}</span>}</h2>
         {banda?.gestor && <button className={estiloBotao} onClick={() => setConvidando(true)}><UserPlus size={20} /> {t.membros.convidar}</button>}
       </div>
       {falhou && <Falha tentar={recarrega} />}
       {!dados && !falhou && <Carregando className="" />}
-      <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-        {dados?.map((m) => (
-          <li key={m.id} ref={m.usuarioId === destaque ? mostra : undefined} className={`surge flex items-center gap-4 rounded-xl bg-aba p-5 ${m.usuarioId === destaque ? 'ring-3 ring-marca' : ''}`}>
-            <Foto foto={m.foto} className="size-12 max-[359px]:hidden" />
-            <div className="min-w-0 flex-1">
-              <h2 className="text-xl !leading-tight break-words">{m.nome}{m.eu && <span className="text-suave"> ({t.membros.voce})</span>}</h2>
-              <p className="truncate text-suave">{m.funcao || t.membros.semFuncao}</p>
-              <div className="mt-2 flex flex-wrap gap-1.5 empty:hidden">
-                <Cargo membro={m} />
-                {!m.gestor && liberados(m, t.membros.modulos).map((nome) => <Etiqueta key={nome}>{nome}</Etiqueta>)}
+      {dados && (
+        <ul className="rounded-xl bg-aba">
+          {dados.map((m) => (
+            <li key={m.id} ref={m.usuarioId === destaque ? mostra : undefined} className={`surge flex items-center gap-4 border-t border-linha px-4 py-3 first:border-0 sm:px-5 ${m.usuarioId === destaque ? 'rounded-xl ring-3 ring-marca' : ''}`}>
+              <Foto foto={m.foto} className="size-12 max-[359px]:hidden" />
+              <div className="min-w-0 flex-1">
+                <h3 className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-lg !leading-snug !tracking-normal"><span className="min-w-0 break-words">{m.nome}{m.eu && <span className="text-suave"> ({t.membros.voce})</span>}</span> <Cargo membro={m} /></h3>
+                <p className="break-words text-suave">{m.funcao || t.membros.semFuncao}</p>
+                <p className="text-[15px] text-suave lg:hidden">{acessos(m)}</p>
               </div>
-            </div>
-            {banda?.gestor && (
-              <div className="flex">
-                <BotaoIcone nome={t.agenda.editar} alvo={m.nome} Icone={Pencil} aoClicar={() => setEditando(m)} />
-                {!m.gestor && <BotaoIcone nome={t.membros.remover} alvo={m.nome} Icone={Trash2} aoClicar={() => setRemovendo(m)} />}
+              <p className="w-2/5 text-suave max-lg:hidden">{acessos(m)}</p>
+              {banda?.gestor && (
+                <Menu
+                  alvo={m.nome}
+                  className=""
+                  itens={[
+                    [t.membros.editar, Pencil, () => setEditando(m)],
+                    ...(m.gestor ? [] : [[t.membros.remover, Trash2, () => setRemovendo(m)] as AcaoDoItem]),
+                  ]}
+                />
+              )}
+            </li>
+          ))}
+          {convites?.filter((c) => c.status === 'PENDENTE').map((c) => (
+            <li key={`c${c.id}`} className="surge flex items-center gap-4 border-t border-linha px-4 py-3 sm:px-5">
+              <Foto className="size-12 opacity-50 max-[359px]:hidden" />
+              <div className="min-w-0 flex-1">
+                <h3 className="text-lg !leading-snug !tracking-normal break-words">{c.usuarioConvidado.nome}</h3>
+                <p className="text-suave">{t.membros.esperando}</p>
               </div>
-            )}
-          </li>
-        ))}
-        {convites?.filter((c) => c.status === 'PENDENTE').map((c) => (
-          <li key={`c${c.id}`} className="surge flex items-center gap-4 rounded-xl border-2 border-dashed border-suave/40 p-5">
-            <div className="min-w-0 flex-1">
-              <h2 className="text-xl !leading-tight break-words">{c.usuarioConvidado.nome}</h2>
-              <p className="text-suave">{t.membros.esperando}</p>
-            </div>
-            {banda?.gestor && <button className={`${estiloLeve} bg-aba`} onClick={() => setCancelando(c)}>{t.config.cancelar}</button>}
-          </li>
-        ))}
-      </ul>
+              {banda?.gestor && <button className={`${estiloLeve} bg-fundo`} onClick={() => setCancelando(c)}>{t.config.cancelar}</button>}
+            </li>
+          ))}
+        </ul>
+      )}
       {editando && <Editar membro={editando} aoFechar={() => setEditando(undefined)} />}
       {convidando && banda && <Convidar banda={banda.banda} aoFechar={() => setConvidando(false)} />}
       {removendo && (
@@ -86,60 +97,5 @@ export function Membros() {
         />
       )}
     </section>
-  )
-}
-
-const liberados = (m: Integrante, nomes: Record<Modulo, string>) => (Object.keys(nomes) as Modulo[]).filter((modulo) => m.permissoes?.[modulo]).map((modulo) => nomes[modulo])
-
-function Convidar({ banda, aoFechar }: { banda: Banda; aoFechar: () => void }) {
-  const { t } = usePreferencias()
-  const [termo, setTermo] = useState('')
-  const [busca, setBusca] = useState('')
-  const [erro, setErro] = useState('')
-  const [enviados, setEnviados] = useState<number[]>([])
-  const { dados } = useBusca<{ id: number; nome: string; username: string | null }[]>(busca ? `/usuarios/buscar?nome=${encodeURIComponent(busca)}` : null)
-
-  const convida = async (usuarioConvidadoId: number) => {
-    setErro('')
-    try {
-      await api('POST', '/convites', { bandaId: banda.id, usuarioConvidadoId, busca })
-      setEnviados([...enviados, usuarioConvidadoId])
-      void memoria.invalidateQueries()
-    } catch (e) {
-      setErro((e instanceof ErroApi && e.message) || t.formulario.semConexao)
-    }
-  }
-
-  return (
-    <Janela titulo={t.membros.convidar} aoFechar={aoFechar}>
-      <LinkConvite bandaId={banda.id} nome={banda.nome} />
-      <h3 className="mb-3 text-xl font-bold">{t.convite.quemTemConta}</h3>
-      <form
-        className="flex gap-2"
-        onSubmit={(e) => {
-          e.preventDefault()
-          setBusca(termo.trim())
-        }}
-      >
-        <input type="search" aria-label={t.membros.quem} placeholder={t.membros.quem} className={`${estiloCampo} min-w-0`} value={termo} onChange={(e) => setTermo(e.target.value)} />
-        <button className="grid size-13 shrink-0 place-items-center rounded-lg bg-botao text-botao-tinta" aria-label={t.membros.buscar}><Search size={20} /></button>
-      </form>
-      <p className="mt-2 mb-4 text-[15px] text-wrap text-suave">{t.membros.precisaConta}</p>
-      <Erro texto={erro} />
-      <ul className="grid grid-cols-1 gap-1">
-        {dados?.map(({ id, nome, username }) => (
-          <li key={id} className="flex min-h-14 items-center gap-3">
-            <Foto />
-            <span className="min-w-0 flex-1 truncate"><b>{nome}</b>{username && <span className="text-suave"> @{username}</span>}</span>
-            {enviados.includes(id) ? (
-              <span className="font-semibold text-suave">{t.membros.convidado}</span>
-            ) : (
-              <button className={`${estiloLeve} bg-aba`} onClick={() => convida(id)}>{t.membros.chamar}</button>
-            )}
-          </li>
-        ))}
-      </ul>
-      {dados?.length === 0 && <p className="text-suave">{t.membros.ninguem}</p>}
-    </Janela>
   )
 }

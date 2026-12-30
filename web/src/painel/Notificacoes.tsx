@@ -1,44 +1,38 @@
-import { useEffect, useState } from 'react'
-import { api } from '../api/cliente'
-import { estiloBotao } from '../componentes/estilos'
+import { Smartphone } from 'lucide-react'
+import { estiloBotao, estiloLeve } from '../componentes/estilos'
+import { Janela } from '../componentes/Janela'
+import { Liga } from '../componentes/Liga'
 import { usePreferencias } from '../preferencias/contexto'
-import { desligaNotificacoes, inscricao, suporta } from './push'
+import { suporta } from './push'
+import { useNotificacoes } from './useNotificacoes'
 
+// A chave deste aparelho, nas configurações
 export function Notificacoes() {
   const { t } = usePreferencias()
-  const [ligada, setLigada] = useState<boolean>()
-  const [erro, setErro] = useState('')
-
-  useEffect(() => {
-    if (suporta()) void inscricao().then((atual) => setLigada(atual !== null), () => setLigada(false))
-  }, [])
-
-  if (!suporta()) return <p className="text-suave">{t.config.notificacoesSemSuporte}</p>
-  if (ligada === undefined) return null
-
-  const liga = async () => {
-    setErro('')
-    try {
-      if ((await Notification.requestPermission()) !== 'granted') return setErro(t.config.notificacoesNegadas)
-      const { chave } = await api<{ chave: string }>('GET', '/push/chave')
-      const registro = await navigator.serviceWorker.ready
-      const bytes = Uint8Array.from(atob(chave.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))
-      const nova = await registro.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes })
-      await api('POST', '/push', nova.toJSON())
-      setLigada(true)
-    } catch {
-      setErro(t.formulario.semConexao)
-    }
-  }
-  const desliga = async () => {
-    await desligaNotificacoes()
-    setLigada(false)
-  }
-
+  const { ligada, erro, liga, desliga } = useNotificacoes()
   return (
-    <>
-      <button className={estiloBotao} onClick={ligada ? desliga : liga}>{ligada ? t.config.desligarNotificacoes : t.config.ligarNotificacoes}</button>
-      {erro && <p role="alert" className="mt-3 text-[15px] text-suave">{erro}</p>}
-    </>
+    <div className="px-5 py-2">
+      {suporta()
+        ? <Liga Icone={Smartphone} rotulo={t.config.noAparelho} ligado={Boolean(ligada)} aoMudar={(nova) => void (nova ? liga() : desliga())} />
+        : <p className="flex min-h-13 items-center gap-4 font-semibold"><Smartphone size={20} /> {t.config.noAparelho}</p>}
+      <p className="pb-1 pl-9 text-[15px] text-wrap text-suave">{suporta() ? t.config.notificacoesTexto : t.config.notificacoesSemSuporte}</p>
+      {erro && <p role="alert" className="pb-1 pl-9 text-[15px] text-erro-tinta">{erro}</p>}
+    </div>
+  )
+}
+
+// Abre sozinha uma vez por aparelho, no primeiro toque no sininho
+export function OferecaNotificacoes({ aoFechar }: { aoFechar: () => void }) {
+  const { t } = usePreferencias()
+  const { erro, liga } = useNotificacoes()
+  return (
+    <Janela titulo={t.config.notificacoes} aoFechar={aoFechar}>
+      <p className="mb-5 text-wrap">{t.config.notificacoesTexto}</p>
+      {erro && <p role="alert" className="mb-4 text-erro-tinta">{erro}</p>}
+      <div className="flex flex-wrap gap-2">
+        <button className={estiloBotao} onClick={() => void liga().then((deu) => deu && aoFechar())}>{t.config.ligar}</button>
+        <button className={`${estiloLeve} min-h-12 bg-aba`} onClick={aoFechar}>{t.config.agoraNao}</button>
+      </div>
+    </Janela>
   )
 }

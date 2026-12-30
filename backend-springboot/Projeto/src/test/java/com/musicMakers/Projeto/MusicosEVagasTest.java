@@ -47,6 +47,28 @@ class MusicosEVagasTest extends ApiTest {
     }
 
     @Test
+    void vagaDizSePagaEQuandoEnsaia() {
+        long comCache = vaga(gestor, banda, ", \"pagamento\": \"CACHE\", \"ensaios\": \"Terças à noite\""), semDizer = vaga(gestor, banda, "");
+        var aberta = chamar("GET", "/publico/vagas/" + comCache, musico, null).exige(200);
+        assertThat(aberta.<String>get("$.pagamento")).isEqualTo("CACHE");
+        assertThat(aberta.<String>get("$.ensaios")).isEqualTo("Terças à noite");
+        assertThat(chamar("GET", "/publico/vagas/" + semDizer, musico, null).exige(200).<String>get("$.pagamento")).isNull();
+        List<Integer> achadas = chamar("GET", "/vagas?pagamento=CACHE", musico, null).exige(200).get("$.vagas[*].id");
+        assertThat(achadas).contains((int) comCache).doesNotContain((int) semDizer);
+        chamar("POST", "/vagas/banda/" + banda, gestor, "{\"titulo\": \"Vaga\", \"instrumento\": \"Baixo\", \"pagamento\": \"PIX\"}").exige(400);
+    }
+
+    @Test
+    void musicoEscolheACorDaPagina() {
+        perfil(musico, "{\"username\": \"cor%d\", \"publico\": true, \"cor\": \"VINHO\"}".formatted(musico.id()));
+        String pagina = "/publico/musicos/cor" + musico.id();
+        assertThat(chamar("GET", pagina, null, null).exige(200).<String>get("$.cor")).isEqualTo("VINHO");
+        chamar("POST", "/musicos/usuario/" + musico.id() + "/completo", musico, "{\"cor\": \"#ff0000\"}").exige(400);
+        perfil(musico, "{\"cor\": \"\"}");
+        assertThat(chamar("GET", pagina, null, null).exige(200).<String>get("$.cor")).isNull();
+    }
+
+    @Test
     void daVagaAteEntrarNaBanda() {
         long vaga = vaga(gestor, banda, "");
         var aberta = chamar("GET", "/publico/vagas/" + vaga, musico, null).exige(200);

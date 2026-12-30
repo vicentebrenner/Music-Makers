@@ -7,6 +7,7 @@ import com.musicMakers.Projeto.domain.entity.Usuario;
 import com.musicMakers.Projeto.exception.ApiException;
 import com.musicMakers.Projeto.repository.BandaRepository;
 import com.musicMakers.Projeto.repository.MembroBandaRepository;
+import com.musicMakers.Projeto.repository.PerfilMusicoRepository;
 import com.musicMakers.Projeto.repository.UsuarioRepository;
 import com.musicMakers.Projeto.security.AutorizacaoService;
 import com.musicMakers.Projeto.security.GoogleLogin;
@@ -26,6 +27,7 @@ public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final MembroBandaRepository membroRepository;
+    private final PerfilMusicoRepository perfilRepository;
     private final BandaRepository bandaRepository;
     private final PasswordEncoder passwordEncoder;
     private final AutorizacaoService autorizacao;
@@ -36,7 +38,9 @@ public class UsuarioService {
 
     public List<UsuarioResumo> buscarMusicos(String termo) {
         autorizacao.exigirQueOrganize();
-        return achar(termo).stream().map(UsuarioResumo::de).toList();
+        var achados = achar(termo);
+        var abertos = perfilRepository.comPaginaAberta(achados.stream().map(Usuario::getId).toList());
+        return achados.stream().map(u -> UsuarioResumo.de(u, abertos.contains(u.getId()))).toList();
     }
 
     List<Usuario> achar(String termo) {

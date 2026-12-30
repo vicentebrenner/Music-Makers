@@ -42,13 +42,13 @@ export function Capa({ nome, foto, estilo, linha, canto, children }: CapaProps) 
 export const estiloNaCapa = 'inline-flex min-h-11 items-center gap-2 rounded-lg bg-black/45 px-4 text-[15px] font-bold transition-colors hover:bg-black/70'
 
 // Lado a lado na tela grande. Bloco sozinho na linha ocupa a largura toda
-export const Blocos = ({ children }: { children: ReactNode }) => <div className="mt-3 flex flex-wrap gap-3 *:grow *:basis-full lg:*:basis-[45%]">{children}</div>
+export const Blocos = ({ children }: { children: ReactNode }) => <div className="mt-3 flex flex-wrap gap-3 *:grow *:basis-full lg:items-start lg:*:basis-[45%]">{children}</div>
 
 export const estiloChamar = 'inline-flex min-h-13 items-center gap-2 rounded-lg bg-white px-7 text-lg font-bold text-[#14161a] transition-opacity hover:opacity-85'
 
-export function Bloco({ titulo, cor, children }: { titulo: string; cor: 1 | 2 | 3; children: ReactNode }) {
+export function Bloco({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
-    <section className="rola min-w-0 rounded-xl p-[clamp(24px,2.8vw,40px)]" style={{ background: `var(--s${cor})`, color: `var(--i${cor})` }}>
+    <section className="rola min-w-0 rounded-xl bg-aba p-[clamp(24px,2.8vw,40px)]">
       <h2 className="mb-5 text-[clamp(1.75rem,2.8vw,2.5rem)]">{titulo}</h2>
       {children}
     </section>

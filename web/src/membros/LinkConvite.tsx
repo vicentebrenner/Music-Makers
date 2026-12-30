@@ -1,46 +1,49 @@
-import { Link2 } from 'lucide-react'
 import { useState } from 'react'
 import { api } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
-import { Compartilhar, estiloPequeno } from '../componentes/Compartilhar'
 import { estiloLeve } from '../componentes/estilos'
 import { Excluir } from '../componentes/Excluir'
 import { Formulario } from '../componentes/Formulario'
+import { useCompartilha } from '../componentes/useCompartilha'
 import { usePreferencias } from '../preferencias/contexto'
 
 type Link = { token: string | null; expiraEm: string | null }
 
 export function LinkConvite({ bandaId, nome }: { bandaId: number; nome: string }) {
-  const { t, idioma } = usePreferencias()
+  const { t } = usePreferencias()
   const caminho = `/convites/link/${bandaId}`
   const { dados } = useBusca<Link>(caminho)
-  const [desligando, setDesligando] = useState(false)
-  const token = dados?.token
-
+  if (!dados) return null
+  if (dados.token && dados.expiraEm) return <Pronto caminho={caminho} nome={nome} token={dados.token} expiraEm={dados.expiraEm} />
   return (
-    <section className="mb-6 rounded-xl bg-aba p-5">
-      <h3 className="flex items-center gap-2 text-xl font-bold"><Link2 size={20} /> {t.convite.link}</h3>
-      <p className="mt-1 mb-4 text-[15px] text-wrap text-suave">{t.convite.linkTexto}</p>
-      {token && dados.expiraEm ? (
-        <>
-          <p className="mb-3 truncate rounded-lg bg-fundo px-4 py-3 select-all">{`${location.host}/c/${token}`}</p>
-          <div className="flex flex-wrap gap-2">
-            <Compartilhar className={`${estiloPequeno} bg-botao text-botao-tinta`} titulo={`${nome} ${t.convite.chamou}`} caminho={`/c/${token}`} />
-            <button className={`${estiloLeve} min-h-12 bg-fundo`} onClick={() => setDesligando(true)}>{t.config.desligar}</button>
-          </div>
-          <p className="mt-3 text-[15px] text-suave">{t.convite.valeAte} {new Intl.DateTimeFormat(idioma, { day: 'numeric', month: 'long' }).format(new Date(dados.expiraEm))}</p>
-        </>
-      ) : (
-        dados && (
-          <Formulario
-            botao={t.convite.criar}
-            enviar={async () => {
-              memoria.setQueryData([caminho], await api<Link>('POST', caminho))
-            }}
-          />
-        )
-      )}
-      {desligando && <Excluir nome={t.convite.desligar} texto={t.convite.desligarTexto} botao={t.config.desligar} caminho={caminho} aoFechar={() => setDesligando(false)} />}
-    </section>
+    <Formulario
+      botao={t.convite.criar}
+      enviar={async () => {
+        memoria.setQueryData([caminho], await api<Link>('POST', caminho))
+      }}
+    />
+  )
+}
+
+function Pronto({ caminho, nome, token, expiraEm }: { caminho: string; nome: string; token: string; expiraEm: string }) {
+  const { t, idioma } = usePreferencias()
+  const [cancelando, setCancelando] = useState(false)
+  const { itens, copiado } = useCompartilha({ titulo: `${nome} ${t.convite.chamou}`, caminho: `/c/${token}` })
+  return (
+    <>
+      <p className="mb-3 truncate rounded-lg bg-aba px-4 py-3 select-all">{`${location.host}/c/${token}`}</p>
+      <div className="flex flex-wrap gap-2 *:flex-auto">
+        {itens.map(([rotulo, Icone, acao], i) => (
+          <button key={rotulo} className={`${estiloLeve} min-h-12 ${i ? 'bg-aba' : 'bg-botao text-botao-tinta'}`} onClick={acao}>
+            <Icone size={18} /> <span aria-live="polite">{copiado && i === itens.length - 1 ? copiado : rotulo}</span>
+          </button>
+        ))}
+      </div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3">
+        <p className="text-[15px] text-suave">{t.convite.valeAte} {new Intl.DateTimeFormat(idioma, { day: 'numeric', month: 'long' }).format(new Date(expiraEm))}</p>
+        <button className="min-h-11 text-[15px] font-semibold text-erro-tinta underline" onClick={() => setCancelando(true)}>{t.convite.cancelar}</button>
+      </div>
+      {cancelando && <Excluir nome={t.convite.cancelarTitulo} texto={t.convite.cancelarTexto} botao={t.convite.cancelar} caminho={caminho} aoFechar={() => setCancelando(false)} />}
+    </>
   )
 }

@@ -1459,6 +1459,8 @@ export interface components {
             quantidade?: number;
             /** Format: date */
             dataLimite?: string;
+            pagamento?: string;
+            ensaios?: string;
             status?: string;
         };
         AlterarTipoRequest: {
@@ -1661,6 +1663,8 @@ export interface components {
             quantidade: number;
             /** Format: date */
             dataLimite: string;
+            pagamento: string;
+            ensaios: string;
             status: string;
             aberta: boolean;
             banda: components["schemas"]["DaBanda"];
@@ -1725,6 +1729,7 @@ export interface components {
             mostraEmail: boolean;
             mostraWhatsapp: boolean;
             avisaVagas: boolean;
+            cor: string;
         };
         PerfilCompletoResponseDTO: {
             username: string;
@@ -1740,6 +1745,7 @@ export interface components {
             mostraEmail: boolean;
             mostraWhatsapp: boolean;
             avisaVagas: boolean;
+            cor: string;
         };
         MusicaRequest: {
             nome: string;
@@ -1818,6 +1824,7 @@ export interface components {
             id: number;
             nome: string;
             username: string;
+            foto: string;
         };
         LinkConviteResponse: {
             token: string;
@@ -1908,6 +1915,7 @@ export interface components {
         PerfilPublicoResponse: {
             nome: string;
             foto: string;
+            cor: string;
             username: string;
             publico: boolean;
             instrumentos: string[];
@@ -3970,6 +3978,7 @@ export interface operations {
                 cidade?: string;
                 estilo?: string;
                 estado?: string;
+                pagamento?: string;
                 pagina?: number;
             };
             header?: never;

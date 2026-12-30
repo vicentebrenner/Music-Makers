@@ -1,4 +1,4 @@
-import { CalendarClock, Gauge, Info, MapPin, Music2, Users } from 'lucide-react'
+import { CalendarClock, Gauge, Info, MapPin, Music2, Repeat, Users, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { api, type Vaga } from '../api/cliente'
@@ -42,14 +42,16 @@ export function DetalheVaga({ vaga, onde = 'pagina' }: { vaga: Vaga; onde?: 'pag
       {vaga.descricao && <p className={`${onde === 'pagina' ? 'mt-5' : ''} max-w-[65ch] text-wrap break-words whitespace-pre-line`}>{vaga.descricao}</p>}
       <div className="mt-7">
         <Informacoes
-          className="sm:grid-cols-2"
+          className={onde === 'painel' ? '' : 'sm:grid-cols-2'}
           itens={[
             [iconeDo(vaga.instrumento), t.vagas.instrumento, noIdioma(vaga.instrumento, instrumentos, idioma)],
             [Gauge, t.perfil.nivel, vaga.nivel ? noIdioma(vaga.nivel, niveis, idioma) : t.vagas.qualquer],
+            [Wallet, t.vagas.pagamento, vaga.pagamento && t.vagas.pagamentos[vaga.pagamento]],
+            [Repeat, t.vagas.ensaios, vaga.ensaios],
             [MapPin, t.perfil.cidade, lugar(vaga)],
             [Music2, t.perfil.estilo, banda.generoMusical],
             [CalendarClock, t.vagas.prazo, prazo && `${t.vagas.ateDia} ${prazo}`],
-            [Users, t.vagas.quantas, vaga.quantidade > 1 && vaga.quantidade],
+            [Users, t.vagas.titulo, vaga.quantidade > 1 && `${vaga.quantidade} ${t.vagas.disponiveis}`],
           ]}
         />
       </div>

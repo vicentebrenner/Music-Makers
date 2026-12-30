@@ -39,9 +39,9 @@ public class VagaService {
     private final BloqueioRepository bloqueioRepository;
 
     @Transactional(readOnly = true)
-    public VagasResponse procurar(String instrumento, String nivel, String cidade, String estado, String estilo, int pagina) {
+    public VagasResponse procurar(String instrumento, String nivel, String cidade, String estado, String estilo, String pagamento, int pagina) {
         Long eu = autorizacao.usuarioAtual().getId();
-        var achadas = paraOMusico(vagaRepository.procurar(LocalDate.now(), exato(instrumento), exato(nivel), contem(cidade), exato(estado), contem(estilo), eu, Limit.of(NA_BUSCA)), eu);
+        var achadas = paraOMusico(vagaRepository.procurar(LocalDate.now(), exato(instrumento), exato(nivel), contem(cidade), exato(estado), contem(estilo), exato(pagamento), eu, Limit.of(NA_BUSCA)), eu);
         // As que mais combinam primeiro; no empate, as mais novas
         var ordem = achadas.stream().sorted(Comparator.comparingInt((VagaResponse v) -> v.combina() == null ? 0 : v.combina().percentual()).reversed()).toList();
         int de = Math.min(Math.clamp(pagina, 0, 1000) * POR_PAGINA, ordem.size()), ate = Math.min(de + POR_PAGINA, ordem.size());
@@ -102,7 +102,7 @@ public class VagaService {
 
     private static Map<String, String> campos(Vaga v) {
         return HistoricoService.campos("nome", v.getTitulo(), "situacaoVaga", v.getStatus(), "instrumento", v.getInstrumento(), "nivel", v.getNivel(),
-                "quantidade", v.getQuantidade(), "cidade", v.getCidade(), "estado", v.getEstado(), "prazo", v.getDataLimite(), "descricao", v.getDescricao());
+                "quantidade", v.getQuantidade(), "cidade", v.getCidade(), "estado", v.getEstado(), "prazo", v.getDataLimite(), "pagamento", v.getPagamento(), "ensaios", v.getEnsaios(), "descricao", v.getDescricao());
     }
 
     @Transactional(readOnly = true)
@@ -139,6 +139,8 @@ public class VagaService {
         vaga.setCidade(Campos.limpar(dados.cidade()));
         vaga.setEstado(Campos.limpar(dados.estado()));
         vaga.setQuantidade(dados.quantidade() == null ? 1 : dados.quantidade());
+        vaga.setPagamento(Campos.limpar(dados.pagamento()));
+        vaga.setEnsaios(Campos.limpar(dados.ensaios()));
         vaga.setDataLimite(Campos.data(dados.dataLimite()));
         Campos.seInformado(dados.status(), vaga::setStatus);
         if (vaga.isBloqueada() && "ABERTA".equals(vaga.getStatus())) throw ApiException.acessoNegado("Isto foi tirado do ar por quem cuida do app. Dúvidas? Escreva para contato@vicentebrenner.com.");

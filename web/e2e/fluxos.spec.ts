@@ -638,7 +638,7 @@ test('demonstração mostra a banda e não deixa mudar nada', async ({ page }) =
   await semFalhasDeAcessibilidade(page)
   // Endereço antigo da tela, que ainda está em notificações já enviadas
   await page.goto('/membros')
-  await expect(page.getByRole('heading', { level: 1, name: 'Banda' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Paradise Cover' })).toBeVisible()
   await expect(page.getByText('Rafael Lima')).toBeVisible()
   await semFalhasDeAcessibilidade(page)
 
@@ -1045,7 +1045,7 @@ test.describe('sininho', () => {
 test('salvar do perfil só aparece quando algo muda', async ({ page }) => {
   await page.goto('/perfil')
   const salvar = page.getByRole('button', { name: 'Salvar', exact: true })
-  const mostra = page.getByRole('switch', { name: 'Página pública' })
+  const mostra = page.getByRole('switch', { name: 'Mostrar WhatsApp' })
   await expect(mostra).toBeVisible()
   await expect(salvar).toHaveCount(0)
   await mostra.click()
@@ -1062,7 +1062,8 @@ test('dono escolhe quem fica antes de sair e dá o cargo com prazo', async ({ pa
   await expect(janela.getByText('Quem vai ficar no seu lugar?')).toBeVisible()
   await semFalhasDeAcessibilidade(page)
   await page.keyboard.press('Escape')
-  await page.getByRole('button', { name: /^Editar.*Rafael Lima/ }).click()
+  await page.getByRole('button', { name: 'Opções: Rafael Lima' }).click()
+  await page.getByRole('option', { name: 'Editar função e acessos' }).click()
   const editar = page.getByRole('dialog', { name: 'Rafael Lima' })
   await editar.getByRole('switch', { name: 'É gestor' }).click()
   await editar.getByRole('button', { name: 'Até uma data' }).click()
@@ -1075,7 +1076,7 @@ test('dono escolhe quem fica antes de sair e dá o cargo com prazo', async ({ pa
 test('celular deitado pede para virar, por cima até das janelas', async ({ page }, info) => {
   test.skip(info.project.name !== 'celular')
   await page.goto('/banda')
-  await page.getByRole('button', { name: 'Dados da banda' }).click()
+  await page.getByRole('button', { name: 'Editar banda' }).click()
   const aviso = page.getByRole('dialog', { name: 'Vire o celular' })
   await expect(aviso).toBeHidden()
   await page.setViewportSize({ width: 839, height: 412 })
@@ -1085,7 +1086,7 @@ test('celular deitado pede para virar, por cima até das janelas', async ({ page
   await semFalhasDeAcessibilidade(page)
   await page.setViewportSize({ width: 412, height: 839 })
   await expect(aviso).toBeHidden()
-  await expect(page.getByRole('dialog', { name: 'Dados da banda' })).toBeVisible()
+  await expect(page.getByRole('dialog', { name: 'Editar banda' })).toBeVisible()
 })
 
 test.describe('quem cuida do app', () => {
@@ -1145,11 +1146,10 @@ test.describe('botões dos e-mails', () => {
 
   test('rodapé do e-mail abre a escolha, e quem não entrou volta para ela depois do login', async ({ page, context }) => {
     await page.goto('/configuracoes?emails')
-    const janela = page.getByRole('dialog', { name: 'E-mails' })
-    await expect(janela.getByRole('switch', { name: 'Lembrete da véspera' })).toHaveAttribute('aria-checked', 'true')
+    const lembrete = page.getByRole('switch', { name: 'Lembrete da véspera' })
+    await expect(lembrete).toHaveAttribute('aria-checked', 'true')
+    await expect(lembrete).toBeInViewport()
     await semFalhasDeAcessibilidade(page)
-    await janela.getByRole('button', { name: 'Fechar' }).click()
-    await expect(page).toHaveURL(/configuracoes$/)
 
     const conta = await (await page.request.get('/api/sessao')).json()
     await context.clearCookies()
@@ -1161,7 +1161,7 @@ test.describe('botões dos e-mails', () => {
     await page.getByLabel('E-mail').fill('ana@exemplo.invalid')
     await page.getByLabel('Senha', { exact: true }).fill('senha-de-teste')
     await page.getByRole('button', { name: 'Entrar', exact: true }).click()
-    await expect(janela).toBeVisible()
+    await expect(lembrete).toBeVisible()
     expect(await page.evaluate(() => localStorage.getItem('volta'))).toBeNull()
   })
 })

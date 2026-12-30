@@ -1,5 +1,6 @@
 package com.musicMakers.Projeto.domain.dto;
 
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 // O que não vier fica como está.
@@ -16,5 +17,6 @@ public record PerfilUpdateDTO(
         Boolean publico,
         Boolean mostraEmail,
         Boolean mostraWhatsapp,
-        Boolean avisaVagas) {
+        Boolean avisaVagas,
+        @Pattern(regexp = BandaUpdateDTO.CORES, message = "Valor inválido.") String cor) {
 }

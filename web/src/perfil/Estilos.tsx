@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Campo } from '../componentes/Formulario'
 import { usePreferencias } from '../preferencias/contexto'
-import { estiloEscolha } from '../componentes/estilos'
+
+// Mais baixa que o cartão do instrumento, e sem ícone
+const estiloEtiqueta = 'min-h-10 rounded-md border border-linha bg-aba px-3 text-[15px] font-semibold transition-colors aria-pressed:border-transparent aria-pressed:bg-botao aria-pressed:text-botao-tinta max-md:min-h-11'
 
 const comuns = ['Sertanejo', 'Pagode', 'Rock', 'Gaúcha', 'Bandinha', 'Gospel', 'Forró', 'MPB', 'Samba', 'Pop', 'Funk']
 
@@ -23,13 +25,13 @@ export function Estilos({ name, inicial, obrigatorio, maximo }: { name: string; 
             key={estilo}
             type="button"
             aria-pressed={marcados.includes(estilo)}
-            className={estiloEscolha}
+            className={estiloEtiqueta}
             onClick={() => setMarcados(marcados.includes(estilo) ? marcados.filter((m) => m !== estilo) : [...marcados, estilo])}
           >
             {estilo}
           </button>
         ))}
-        <button type="button" aria-pressed={outro !== undefined} className={estiloEscolha} onClick={() => setOutro(outro === undefined ? '' : undefined)}>{t.perfil.outroEstilo}</button>
+        <button type="button" aria-pressed={outro !== undefined} className={estiloEtiqueta} onClick={() => setOutro(outro === undefined ? '' : undefined)}>{t.perfil.outroEstilo}</button>
       </div>
       {outro !== undefined && <div className="surge mt-3"><Campo rotulo={t.perfil.qualEstilo} maxLength={40} value={outro} onChange={(e) => setOutro(e.target.value)} /></div>}
       <input className="sr-only" tabIndex={-1} aria-hidden="true" required={obrigatorio} name={name} value={valor.slice(0, maximo)} onChange={() => {}} />

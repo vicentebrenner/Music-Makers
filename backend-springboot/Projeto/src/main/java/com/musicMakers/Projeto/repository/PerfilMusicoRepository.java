@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 import java.util.Optional;
 import java.util.Set;
 
@@ -41,6 +42,9 @@ public interface PerfilMusicoRepository extends JpaRepository<PerfilMusico, Long
               AND NOT EXISTS (SELECT 1 FROM Aviso a WHERE a.banda = v.banda AND a.usuario = u AND a.tipo = com.musicMakers.Projeto.domain.entity.Aviso.Tipo.VAGA AND a.criadoEm > :desde)
               AND NOT EXISTS (SELECT 1 FROM Bloqueio x WHERE x.usuario = u AND x.banda = v.banda)""")
     List<Usuario> paraAvisar(Long vagaId, Instant desde);
+
+    @Query("SELECT p.usuario.id FROM PerfilMusico p WHERE p.publico = true AND p.bloqueado = false AND p.usuario.id IN :ids")
+    Set<Long> comPaginaAberta(List<Long> ids);
 
     boolean existsByUsuarioIdAndInstrumentosPrincipaisIsNotNullAndCidadeIsNotNull(Long usuarioId);
 }

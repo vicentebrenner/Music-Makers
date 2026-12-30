@@ -39,6 +39,7 @@ function mostra(campo: string, valor: string, t: Textos, idioma: Idioma): string
     case 'cor': return t.perfil.cores[valor as keyof Textos['perfil']['cores']] ?? valor
     case 'situacaoLancamento': return t.caixa.situacoes[valor as keyof Textos['caixa']['situacoes']] ?? valor
     case 'situacaoMusica': return t.repertorio.situacoes[valor as keyof Textos['repertorio']['situacoes']] ?? valor
+    case 'pagamento': return t.vagas.pagamentos[valor as keyof Textos['vagas']['pagamentos']] ?? valor
     case 'situacaoVaga': return t.vagas.status[valor as keyof Textos['vagas']['status']] ?? valor
     default: return valor === 'true' ? t.historico.sim : valor
   }

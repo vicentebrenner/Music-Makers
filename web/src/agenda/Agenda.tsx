@@ -1,4 +1,4 @@
-import { CalendarDays, CalendarSync, List, Plus } from 'lucide-react'
+import { CalendarDays, List, Plus } from 'lucide-react'
 import { useState } from 'react'
 import type { Agenda as DadosAgenda, Evento } from '../api/cliente'
 import { useBusca } from '../api/useBusca'
@@ -11,6 +11,7 @@ import { estiloBotao, estiloContorno, estiloLeve } from '../componentes/estilos'
 import { Falha } from '../componentes/Falha'
 import { Titulo } from '../componentes/Titulo'
 import { Vazio } from '../componentes/Vazio'
+import { Google } from '../componentes/Google'
 import { JanelaCalendario } from '../painel/LinkCalendario'
 import { usePreferencias } from '../preferencias/contexto'
 import { agora, chave, diaDe, diaPorExtenso, diasDoMes, somaDias } from './datas'
@@ -93,7 +94,7 @@ function AgendaDaBanda({ bandaId }: { bandaId: number }) {
     <>
       <Titulo texto={t.agenda.titulo}>
         <button className={`${estiloContorno} max-xl:!px-3.5`} title={t.config.calendario} onClick={() => setConectando(true)}>
-          <CalendarSync size={20} className="shrink-0" /> <span className="max-xl:sr-only">{t.config.calendario}</span>
+          <Google /> <span className="max-xl:sr-only">{t.config.calendario}</span>
         </button>
         {marcar}
       </Titulo>

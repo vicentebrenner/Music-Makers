@@ -1,4 +1,4 @@
-import { CalendarClock, MapPin, Music2 } from 'lucide-react'
+import { CalendarClock, MapPin, Music2, Repeat, Wallet } from 'lucide-react'
 import { createElement } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import type { Vaga } from '../api/cliente'
@@ -31,14 +31,14 @@ export function CartaoVaga({ vaga, daBanda }: { vaga: Vaga; daBanda?: boolean })
         {/* O link cobre o cartão inteiro. A vaga dos outros abre por cima da lista */}
         <Link className={`min-w-0 break-words ${cobre}`} to={daBanda ? `/vagas/${vaga.id}` : `?${new URLSearchParams({ ...Object.fromEntries(busca), vaga: String(vaga.id) })}`}>{vaga.titulo}</Link>
       </h2>
-      <Informacoes className="" itens={[[Music2, t.perfil.estilo, banda.generoMusical], [MapPin, t.perfil.cidade, lugar(vaga)], [CalendarClock, t.vagas.prazo, prazoDa(vaga, idioma)]]} />
+      <Informacoes className="" itens={[[Music2, t.perfil.estilo, banda.generoMusical], [MapPin, t.perfil.cidade, lugar(vaga)], [Wallet, t.vagas.pagamento, vaga.pagamento && t.vagas.pagamentos[vaga.pagamento]], [Repeat, t.vagas.ensaios, vaga.ensaios], [CalendarClock, t.vagas.prazo, prazoDa(vaga, idioma)]]} />
       {!candidatura && combina && <Motivos dados={combina} />}
       {daBanda && (
         <div className="mt-auto flex items-center gap-3 border-t-2 border-fundo pt-4">
           {candidatos?.length ? (
             <>
               <span className="flex shrink-0 -space-x-2.5">{candidatos.map((c, i) => <Foto key={i} foto={c.foto} className="size-9 ring-3 ring-aba" />)}</span>
-              <span className="min-w-0 flex-1 text-[15px] text-wrap"><b>{candidatos.map((c) => c.nome.split(' ')[0]).join(', ')}</b>{vaga.pendentes! > candidatos.length && ` +${vaga.pendentes! - candidatos.length}`}</span>
+              <b className="min-w-0 flex-1 text-[15px] text-wrap">{vaga.pendentes} {vaga.pendentes === 1 ? t.vagas.umEsperando : t.vagas.esperando}</b>
             </>
           ) : <span className="text-[15px] text-suave">{t.vagas.semEspera}</span>}
         </div>

@@ -14,7 +14,7 @@ import { usePreferencias } from '../preferencias/contexto'
 import { AvisaVagas } from './AvisaVagas'
 import { CartaoVaga } from './CartaoVaga'
 
-const vazio = { instrumento: '', estado: '', cidade: '', nivel: '', estilo: '' }
+const vazio = { instrumento: '', estado: '', cidade: '', nivel: '', estilo: '', pagamento: '' }
 const TODOS = 'TODOS'
 
 export function Procurar() {
@@ -39,7 +39,7 @@ export function Procurar() {
   const quantos = Object.values(campos).filter(Boolean).length
   const filtrado = Object.values(filtros).some(Boolean)
 
-  const lista = (nome: 'instrumento' | 'nivel' | 'estado', rotulo: string, todos: string, itens: Item[]) => (
+  const lista = (nome: 'instrumento' | 'nivel' | 'estado' | 'pagamento', rotulo: string, todos: string, itens: Item[]) => (
     <Opcoes rotulo={rotulo} valor={campos[nome] || TODOS} aoMudar={(novo) => setCampos({ ...campos, [nome]: novo === TODOS ? '' : novo })} itens={[{ valor: TODOS, nome: todos }, ...itens]} />
   )
   const texto = (nome: 'cidade' | 'estilo', rotulo: string) => <Campo rotulo={rotulo} type="search" required={false} value={campos[nome]} onChange={(e) => setCampos({ ...campos, [nome]: e.target.value })} />
@@ -50,6 +50,7 @@ export function Procurar() {
       {texto('cidade', t.perfil.cidade)}
       {lista('nivel', t.perfil.nivel, t.vagas.todos, emItens(niveis, idioma))}
       {texto('estilo', t.vagas.estilo)}
+      {lista('pagamento', t.vagas.pagamento, t.vagas.todos, Object.entries(t.vagas.pagamentos).map(([valor, nome]) => ({ valor, nome })))}
     </>
   )
 
@@ -58,7 +59,7 @@ export function Procurar() {
       <div className="mb-6 flex flex-wrap items-end gap-3">
         {(filtrado || isPlaceholderData || Boolean(vagas?.length)) && (
           <div role="search" className="contents">
-            <div className="grid min-w-0 flex-1 basis-xl grid-cols-5 gap-3 max-lg:hidden">{todosOsCampos}</div>
+            <div className="grid min-w-0 flex-1 basis-full grid-cols-3 gap-3 max-lg:hidden xl:grid-cols-6">{todosOsCampos}</div>
             <button className="flex min-h-13 items-center gap-2 rounded-lg bg-aba px-4 font-bold whitespace-nowrap lg:hidden" onClick={() => setAberto(true)}><SlidersHorizontal size={18} /> {t.vagas.filtros}{quantos > 0 && ` (${quantos})`}</button>
           </div>
         )}

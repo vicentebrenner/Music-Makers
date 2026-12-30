@@ -27,10 +27,11 @@ public interface VagaRepository extends JpaRepository<Vaga, Long> {
               AND CAST(FUNCTION('sem_acento', COALESCE(v.cidade, '')) AS String) LIKE :cidade
               AND COALESCE(v.estado, '') LIKE :estado
               AND CAST(FUNCTION('sem_acento', COALESCE(b.generoMusical, '')) AS String) LIKE :estilo
+              AND COALESCE(v.pagamento, '') LIKE :pagamento
               AND NOT EXISTS (SELECT 1 FROM Bloqueio x WHERE x.usuario.id = :eu AND x.banda = b)
               AND NOT EXISTS (SELECT 1 FROM MembroBanda m WHERE m.usuario.id = :eu AND m.banda = b)
             ORDER BY v.id DESC""")
-    List<Vaga> procurar(LocalDate hoje, String instrumento, String nivel, String cidade, String estado, String estilo, Long eu, Limit limite);
+    List<Vaga> procurar(LocalDate hoje, String instrumento, String nivel, String cidade, String estado, String estilo, String pagamento, Long eu, Limit limite);
 
     @Override
     @EntityGraph(attributePaths = "banda")

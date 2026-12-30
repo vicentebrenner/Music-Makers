@@ -37,6 +37,8 @@ public class Vaga {
     @Column(name = "data_limite")
     private LocalDate dataLimite;
 
+    private String pagamento; // CACHE, COMBINAR, SEM_CACHE
+    private String ensaios;
     private String cidade;
     private String estado;
     private boolean bloqueada;

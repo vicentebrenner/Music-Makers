@@ -38,6 +38,7 @@ public class PerfilMusico {
     private String generosMusicais;
 
     private String whatsapp;
+    private String cor;
 
     @Column(nullable = false)
     private boolean publico;

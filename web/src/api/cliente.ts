@@ -76,6 +76,8 @@ export type Vaga = Pick<Esquemas['VagaResponse'], 'id' | 'titulo' | 'instrumento
   descricao: string | null
   nivel: string | null
   dataLimite: string | null
+  pagamento: 'CACHE' | 'COMBINAR' | 'SEM_CACHE' | null
+  ensaios: string | null
   status: StatusVaga
   banda: { id: number; nome: string; generoMusical: string | null; endereco: string | null; cor: string | null; foto: string | null }
   combina: Combina | null
@@ -89,6 +91,7 @@ export type PerfilPublico = Pick<Esquemas['PerfilPublicoResponse'], 'nome' | 'pu
   temContato: boolean
   bandas: { nome: string; endereco: string; foto: string | null; funcao: string | null }[]
   foto: string | null
+  cor: string | null
   username: string | null
   nivel: string | null
   estilos: string | null

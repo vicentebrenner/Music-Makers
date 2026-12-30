@@ -16,8 +16,8 @@ export function Videos({ links }: { links: string[] }) {
   return (
     <div className="grid gap-3">
       {videos.length > 0 && (
-        <div className={`grid gap-3 ${videos.length > 1 ? 'sm:grid-cols-2' : 'max-w-[720px]'}`}>
-          {videos.map((l, i) => <Video key={l} id={idDoYouTube(l)!} numero={i + 1} />)}
+        <div className={`grid gap-3 ${videos.length > 1 ? 'sm:grid-cols-2' : ''}`}>
+          {videos.map((l, i) => <Video key={l} id={idDoYouTube(l)!} numero={i + 1} grande={videos.length === 1} />)}
         </div>
       )}
       {outros.length > 0 && (
@@ -34,8 +34,10 @@ export function Videos({ links }: { links: string[] }) {
 }
 
 // O player pesa bastante: até o clique, só a capa
-function Video({ id, numero }: { id: string; numero: number }) {
+function Video({ id, numero, grande }: { id: string; numero: number; grande: boolean }) {
   const { t } = usePreferencias()
+  // Sozinho ele ocupa a largura toda e pede a capa grande, que nem todo vídeo tem
+  const [capa, setCapa] = useState(grande ? 'maxresdefault' : 'hqdefault')
   const [tocando, setTocando] = useState(false)
   const titulo = `${t.publico.video} ${numero}`
   const estilo = 'relative aspect-video w-full overflow-hidden rounded-xl bg-black'
@@ -44,7 +46,7 @@ function Video({ id, numero }: { id: string; numero: number }) {
   }
   return (
     <button className={`group ${estilo}`} aria-label={`${t.publico.assistir} ${titulo}`} onClick={() => setTocando(true)}>
-      <img className="size-full object-cover transition-transform duration-500 group-hover:scale-105" src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" />
+      <img className="size-full object-cover transition-transform duration-500 group-hover:scale-105" src={`https://i.ytimg.com/vi/${id}/${capa}.jpg`} alt="" loading="lazy" onError={() => setCapa('hqdefault')} onLoad={(e) => e.currentTarget.naturalWidth <= 120 && setCapa('hqdefault')} />
       <span className="absolute inset-0 m-auto grid size-16 place-items-center rounded-full bg-destaque text-destaque-tinta transition-transform duration-300 group-hover:scale-110"><Play size={26} fill="currentColor" /></span>
     </button>
   )

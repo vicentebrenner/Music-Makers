@@ -51,7 +51,7 @@ test('o que se cria pela tela continua lá depois de recarregar', async ({ page,
 
     // A cor escolhida pinta o app e fica no histórico
     await page.goto('/banda')
-    await page.getByRole('button', { name: 'Dados da banda' }).click()
+    await page.getByRole('button', { name: 'Editar banda' }).click()
     await janela.getByRole('button', { name: 'Rock', exact: true }).click()
     await janela.getByRole('button', { name: 'Vinho' }).click()
     await janela.getByRole('button', { name: 'Salvar' }).click()
@@ -60,6 +60,35 @@ test('o que se cria pela tela continua lá depois de recarregar', async ({ page,
     await expect(page.locator('html')).toHaveAttribute('data-cor', 'VINHO')
     await page.goto('/historico')
     await expect(page.getByText('Vinho').first()).toBeVisible()
+
+    // Ligar a página salva na hora, com o endereço tirado do nome
+    await page.goto('/banda')
+    await page.getByRole('switch', { name: 'Página pública: desligada' }).click()
+    await expect(page.getByRole('switch', { name: 'Página pública: ligada' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Ver página' })).toHaveAttribute('href', /^\/b\/.{3,}/)
+
+    await page.goto('/vagas')
+    await page.getByRole('button', { name: 'Publicar vaga' }).first().click()
+    await janela.getByLabel('Título').fill('Baixista para bailes')
+    await janela.getByRole('button', { name: /^Instrumento: / }).click()
+    await page.getByRole('option', { name: 'Baixo', exact: true }).click()
+    await janela.getByRole('button', { name: /^Pagamento: / }).click()
+    await page.getByRole('option', { name: 'Cachê por show' }).click()
+    await janela.getByLabel('Ensaios (opcional)').fill('Terças à noite')
+    await janela.getByRole('button', { name: 'Publicar vaga' }).click()
+    await expect(page.getByText('Cachê por show')).toBeVisible()
+    await expect(page.getByText('Terças à noite')).toBeVisible()
+
+    // O sininho oferece as notificações do aparelho uma vez só
+    await page.addInitScript(() => Object.defineProperty(Notification, 'permission', { get: () => 'default' }))
+    await page.reload()
+    const oferta = page.getByRole('dialog', { name: 'Notificações no aparelho' })
+    await page.getByRole('button', { name: /^Avisos/ }).click()
+    await oferta.getByRole('button', { name: 'Agora não' }).click()
+    await page.reload()
+    await page.getByRole('button', { name: /^Avisos/ }).click()
+    await expect(page.getByRole('dialog', { name: 'Avisos' })).toBeVisible()
+    await expect(oferta).toBeHidden()
   } finally {
     limpa()
   }

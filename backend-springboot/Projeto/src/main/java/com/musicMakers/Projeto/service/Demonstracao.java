@@ -179,7 +179,7 @@ public class Demonstracao {
     }
 
     private long vaga(long banda, String titulo, String instrumento, String descricao, String nivel, String status) {
-        return id("INSERT INTO vaga (banda_id, titulo, instrumento_necessario, descricao, nivel_experiencia, status, cidade, estado) VALUES (?, ?, ?, ?, ?, ?, 'Porto Alegre', 'RS') RETURNING id",
+        return id("INSERT INTO vaga (banda_id, titulo, instrumento_necessario, descricao, nivel_experiencia, status, cidade, estado, pagamento, ensaios) VALUES (?, ?, ?, ?, ?, ?, 'Porto Alegre', 'RS', 'CACHE', 'Terças à noite') RETURNING id",
                 banda, titulo, instrumento, descricao, nivel, status);
     }
 

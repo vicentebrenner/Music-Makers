@@ -1,14 +1,13 @@
-import { ExternalLink, Pencil } from 'lucide-react'
+import { Pencil } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
-import { api, type PerfilMusico } from '../api/cliente'
+import { api, tenta, type PerfilMusico } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
 import { BotaoIcone } from '../componentes/BotaoIcone'
 import { Carregando } from '../componentes/Carregando'
-import { Compartilhar, estiloPequeno } from '../componentes/Compartilhar'
 import { Falha } from '../componentes/Falha'
 import { Campo, Formulario } from '../componentes/Formulario'
 import { Janela } from '../componentes/Janela'
+import { PaginaPublica } from '../componentes/PaginaPublica'
 import { Salvo } from '../componentes/Salvo'
 import { TrocarFoto } from '../componentes/TrocarFoto'
 import { Titulo } from '../componentes/Titulo'
@@ -34,19 +33,22 @@ export function MeuPerfil() {
       {!dados && !falhou && <Carregando />}
       {dados && (
         <>
-          <section className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-4 rounded-xl bg-aba p-5 sm:p-6">
+          <section className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-4 rounded-xl bg-aba p-5 sm:p-6">
             <TrocarFoto foto={usuario!.foto} caminho="/fotos/minha" aoMudar={salvou} />
             <div className="flex min-w-0 flex-1 basis-40 items-center gap-1">
               <h2 className="min-w-0 text-3xl break-words">{usuario!.nome}</h2>
               <BotaoIcone nome={t.perfil.mudarNome} Icone={Pencil} aoClicar={() => setNome(true)} />
             </div>
-            {dados.username && (
-              <div className="flex flex-wrap gap-2">
-                <Link className={`${estiloPequeno} bg-fundo`} to={`/m/${dados.username}`}><ExternalLink size={17} /> {t.perfil.verPagina}</Link>
-                {dados.publico && <Compartilhar className={`${estiloPequeno} bg-fundo`} titulo={usuario!.nome} caminho={`/m/${dados.username}`} />}
-              </div>
-            )}
           </section>
+          <div className="mb-3">
+            <PaginaPublica
+              ligada={Boolean(dados.publico)}
+              titulo={usuario!.nome}
+              caminho={dados.username ? `/m/${dados.username}` : undefined}
+              quemVe={t.perfil.quemVe}
+              aoMudar={(publico) => tenta(api('POST', `/musicos/usuario/${usuario!.id}/completo`, { publico }).then(salvou))}
+            />
+          </div>
           <FormularioMusico completo perfil={dados} botao={t.config.salvar} aoSalvar={salvou} />
         </>
       )}

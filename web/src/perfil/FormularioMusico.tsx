@@ -1,10 +1,10 @@
 import { ChevronDown } from 'lucide-react'
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { createElement, useState, type CSSProperties, type ReactNode } from 'react'
 import { api, type PerfilMusico } from '../api/cliente'
 import { Ajuda } from '../componentes/Ajuda'
 import { CampoEndereco } from '../componentes/CampoEndereco'
 import { CampoVideos } from '../componentes/CampoVideos'
-import { estiloEscolha, estiloLeve } from '../componentes/estilos'
+import { estiloLeve } from '../componentes/estilos'
 import { telefone, TELEFONE } from '../componentes/mascaras'
 import { CidadeEstado } from '../componentes/CidadeEstado'
 import { Campo, Formulario, Texto } from '../componentes/Formulario'
@@ -13,7 +13,9 @@ import { Opcoes } from '../componentes/Opcoes'
 import { useSessao } from '../conta/contexto'
 import type { Passos } from '../conta/usePassos'
 import { usePreferencias } from '../preferencias/contexto'
+import { Cores } from './Cores'
 import { Estilos } from './Estilos'
+import { iconeDo } from './icones'
 import { emItens, instrumentos, niveis, noIdioma } from './listas'
 
 const COMUNS = 8
@@ -28,7 +30,6 @@ export function FormularioMusico({ perfil, completo, passos, children, botao, ao
   const { t, idioma } = usePreferencias()
   const { usuario } = useSessao()
   const [escolhidos, setEscolhidos] = useState(() => perfil?.instrumentosPrincipais?.split(', ').filter(Boolean) ?? [])
-  const [publica, setPublica] = useState(perfil?.publico ?? false)
   const [whatsapp, setWhatsapp] = useState(perfil?.mostraWhatsapp ?? false)
   const [email, setEmail] = useState(perfil?.mostraEmail ?? false)
   // Instrumento salvo pelo site antigo que não está na lista continua aparecendo
@@ -42,20 +43,20 @@ export function FormularioMusico({ perfil, completo, passos, children, botao, ao
   const instrumentosQueToca = (
     <fieldset className="min-w-0">
       <legend className={completo ? 'mb-4 text-2xl font-extrabold tracking-tight' : 'mb-2 font-semibold'}>{completo ? t.perfil.oQueTocaVoce : t.perfil.oQueToca}</legend>
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2">
         {lista.map((item, i) => (
           <button
             key={item}
             type="button"
             aria-pressed={escolhidos.includes(item)}
-            className={`${estiloEscolha} ${todos ? 'surge' : ''}`}
+            className={`grid min-h-20 content-center justify-items-center gap-1.5 rounded-lg border border-linha bg-aba px-1.5 py-2 text-center text-[15px] leading-tight font-semibold transition-colors aria-pressed:border-transparent aria-pressed:bg-botao aria-pressed:text-botao-tinta ${todos ? 'surge' : ''}`}
             style={{ '--n': Math.max(0, i - COMUNS) / 2 } as CSSProperties}
             onClick={() => alterna(item)}
           >
-            {noIdioma(item, instrumentos, idioma)}
+            {createElement(iconeDo(item), { size: 24, 'aria-hidden': true })} {noIdioma(item, instrumentos, idioma)}
           </button>
         ))}
-        <button type="button" aria-expanded={todos} className={`${estiloLeve} !px-3`} onClick={() => setTodos(!todos)}>
+        <button type="button" aria-expanded={todos} className={`${estiloLeve} col-span-full justify-self-start !px-3`} onClick={() => setTodos(!todos)}>
           {todos ? t.perfil.verMenos : t.perfil.verTodos} <ChevronDown size={18} className={`transition-transform ${todos ? 'rotate-180' : ''}`} />
         </button>
       </div>
@@ -71,11 +72,11 @@ export function FormularioMusico({ perfil, completo, passos, children, botao, ao
     <Formulario
       fixo={completo}
       botao={falta ? t.termos.continuar : botao}
-      enviar={async ({ publico, mostraWhatsapp, mostraEmail, ...campos }) => {
+      enviar={async ({ mostraWhatsapp, mostraEmail, ...campos }) => {
         if (falta) return passos.segue()
         await api('POST', `/musicos/usuario/${usuario!.id}/completo`, {
           ...campos,
-          ...(completo && { publico: Boolean(publico), mostraWhatsapp: Boolean(mostraWhatsapp), mostraEmail: Boolean(mostraEmail) }),
+          ...(completo && { mostraWhatsapp: Boolean(mostraWhatsapp), mostraEmail: Boolean(mostraEmail) }),
         })
         await aoSalvar()
       }}
@@ -111,11 +112,8 @@ export function FormularioMusico({ perfil, completo, passos, children, botao, ao
             </div>
           </section>
           <section className={estiloCartao}>
-            <div>
-              <Liga rotulo={t.publico.pagina} name="publico" ligado={publica} aoMudar={setPublica} />
-              <p className="text-[15px] text-wrap text-suave">{t.perfil.quemVe}</p>
-            </div>
-            <CampoEndereco rotulo={t.perfil.usuario} name="username" raiz="/m/" required={publica} inicial={perfil?.username} />
+            <CampoEndereco rotulo={t.perfil.usuario} name="username" raiz="/m/" required={perfil?.publico} inicial={perfil?.username} />
+            <Cores padrao="GRAFITE" rotulo={t.perfil.corDaPagina} inicial={perfil?.cor} nome={usuario!.nome} foto={usuario!.foto} estilo={perfil?.generosMusicais} />
           </section>
         </>
       )}

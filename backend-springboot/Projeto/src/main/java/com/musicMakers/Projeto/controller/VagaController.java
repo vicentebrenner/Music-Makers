@@ -22,8 +22,9 @@ public class VagaController {
     @GetMapping
     public VagasResponse procurar(@RequestParam(required = false) String instrumento, @RequestParam(required = false) String nivel,
                                   @RequestParam(required = false) String cidade, @RequestParam(required = false) String estilo,
-                                  @RequestParam(required = false) String estado, @RequestParam(defaultValue = "0") int pagina) {
-        return vagaService.procurar(instrumento, nivel, cidade, estado, estilo, pagina);
+                                  @RequestParam(required = false) String estado, @RequestParam(required = false) String pagamento,
+                                  @RequestParam(defaultValue = "0") int pagina) {
+        return vagaService.procurar(instrumento, nivel, cidade, estado, estilo, pagamento, pagina);
     }
 
     @GetMapping("/banda/{bandaId}")
