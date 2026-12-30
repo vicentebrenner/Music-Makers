@@ -60,9 +60,9 @@ class MusicosEVagasTest extends ApiTest {
 
     @Test
     void musicoEscolheACorDaPagina() {
-        perfil(musico, "{\"username\": \"cor%d\", \"publico\": true, \"cor\": \"VINHO\"}".formatted(musico.id()));
+        perfil(musico, "{\"username\": \"cor%d\", \"publico\": true, \"cor\": \"MARINHO\"}".formatted(musico.id()));
         String pagina = "/publico/musicos/cor" + musico.id();
-        assertThat(chamar("GET", pagina, null, null).exige(200).<String>get("$.cor")).isEqualTo("VINHO");
+        assertThat(chamar("GET", pagina, null, null).exige(200).<String>get("$.cor")).isEqualTo("MARINHO");
         chamar("POST", "/musicos/usuario/" + musico.id() + "/completo", musico, "{\"cor\": \"#ff0000\"}").exige(400);
         perfil(musico, "{\"cor\": \"\"}");
         assertThat(chamar("GET", pagina, null, null).exige(200).<String>get("$.cor")).isNull();

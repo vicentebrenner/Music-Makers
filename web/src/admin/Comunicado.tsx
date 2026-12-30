@@ -34,7 +34,7 @@ export function Comunicado() {
       {confirmando && (
         <Acao
           titulo={pessoas ? `Avisar ${pessoas}?` : 'Avisar todos?'}
-          texto={`Em português: “${texto.trim()}” Em inglês: “${ingles.trim()}” Depois de enviado, não dá para apagar.`}
+          texto={`Em português: “${texto.trim()}” Em inglês: “${ingles.trim()}” Depois de enviado, não é possível apagar.`}
           botao="Enviar"
           metodo="POST"
           caminho="/avisos"

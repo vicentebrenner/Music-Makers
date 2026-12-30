@@ -45,7 +45,7 @@ public class SetlistService {
         autorizacao.exigirModulo(evento.getBanda().getId(), MODULO);
         bandaRepository.travar(evento.getBanda().getId());
         if (vista != null && !vista.equals(evento.getSetlist().stream().filter(Objects::nonNull).map(Musica::getId).toList())) {
-            throw ApiException.conflito("Outra pessoa mudou o setlist. Veja como ficou e tente de novo.");
+            throw ApiException.conflito("Outra pessoa alterou o setlist. Veja como ficou e tente de novo.");
         }
         if (new HashSet<>(ordem).size() != ordem.size()) throw ApiException.invalido("A mesma música está duas vezes no setlist.");
         Map<Long, Musica> daBanda = musicaRepository.findByBandaIdOrderByNome(evento.getBanda().getId()).stream()

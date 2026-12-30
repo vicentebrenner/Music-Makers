@@ -124,7 +124,7 @@ function Entrada() {
   return (
     <main className="surge mx-auto grid min-h-svh w-full max-w-[400px] content-center gap-6 px-5 py-10 text-center">
       <img className="mx-auto" src="/favicon.svg?v=2" alt="" width={72} height={72} />
-      <h1 className="text-[clamp(2.5rem,5vw,3.5rem)]">Área de admin</h1>
+      <h1 className="text-[clamp(2.5rem,5vw,3.5rem)]">Administração</h1>
       <p className="text-suave">Entre com a conta Google autorizada. A entrada vale por 24 horas.</p>
       <EntrarComGoogle
         envia={async (credential) => guarda(await api<Sessao>('POST', '/sessao', { credential }))}

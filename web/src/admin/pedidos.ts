@@ -13,6 +13,6 @@ export const suspende = (c: { id: number; nome: string; suspensa: boolean }): Pe
   c.suspensa
     ? { titulo: 'Reativar conta?', texto: `${c.nome} volta a entrar no app.`, botao: 'Reativar', metodo: 'DELETE', caminho: `/usuarios/${c.id}/suspensao` }
     : {
-        titulo: 'Suspender conta?', texto: `${c.nome} sai do app na hora e não entra mais. A página pública some. Nada é apagado, e dá para reativar.`,
+        titulo: 'Suspender conta?', texto: `${c.nome} sai do app imediatamente e não entra mais. A página pública sai do ar. Nada é apagado, e você pode reativar.`,
         botao: 'Suspender', perigo: true, metodo: 'PUT', caminho: `/usuarios/${c.id}/suspensao`,
       }

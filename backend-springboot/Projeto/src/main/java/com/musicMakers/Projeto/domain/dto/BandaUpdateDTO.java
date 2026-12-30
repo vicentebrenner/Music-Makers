@@ -16,6 +16,6 @@ public record BandaUpdateDTO(
         @Pattern(regexp = CORES, message = "Valor inválido.") String cor) {
 
     // Vazio volta para a cor do tema. As cores ficam em web/src/index.css
-    static final String CORES = "|VERMELHO|VINHO|ROSA|ROXO|AZUL|PETROLEO|VERDE|GRAFITE";
+    static final String CORES = "|VERMELHO|LARANJA|VERDE|CIANO|AZUL|MARINHO|ROXO|ROSA|MARROM|GRAFITE";
 
 }

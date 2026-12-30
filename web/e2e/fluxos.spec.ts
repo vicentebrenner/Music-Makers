@@ -54,7 +54,7 @@ test.describe('sem conta', () => {
     await expect(page.getByText('Página não encontrada')).toBeVisible({ timeout: 15_000 })
 
     await page.goto(`/${caminho}`)
-    await expect(page.getByRole('heading', { name: 'Área de admin' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Administração' })).toBeVisible()
     await semFalhasDeAcessibilidade(page)
 
     // O login do Google não roda em teste: daqui em diante a API é simulada
@@ -156,7 +156,7 @@ test.describe('sem conta', () => {
     if (celular) await page.getByRole('button', { name: 'Mais' }).click()
     await expect(page.getByRole('link', { name: 'Abrir o app' })).toHaveAttribute('href', '/painel')
     await page.getByRole('button', { name: 'Sair' }).click()
-    await expect(page.getByRole('heading', { name: 'Área de admin' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Administração' })).toBeVisible()
   })
 
   test('quem não tem conta consegue denunciar uma página', async ({ page }) => {
@@ -287,7 +287,7 @@ test.describe('sem conta', () => {
       await expect(janela.getByRole('listitem')).toHaveText(['Banda Só Minha'])
       await semFalhasDeAcessibilidade(page)
       await janela.getByRole('button', { name: 'Google de teste' }).click()
-      await janela.getByRole('button', { name: 'Excluir de vez' }).click()
+      await janela.getByRole('button', { name: 'Excluir definitivamente' }).click()
       await expect.poll(() => corpos.length).toBe(2)
       expect(corpos.map((c) => JSON.parse(c))).toEqual([{ credential: 'prova', novaSenha: 'senha-de-teste' }, { credential: 'prova', bandas: [71] }])
     })
@@ -677,7 +677,7 @@ test('histórico mostra quem mexeu e filtra por tela e pessoa', async ({ page })
   await expect(linhas).toHaveCount(1)
   await expect(linhas).toContainText('November Rain')
   await escolhe(page, 'Tela', 'Financeiro')
-  await expect(page.getByText('Nada com esse filtro.')).toBeVisible()
+  await expect(page.getByText('Nenhum resultado com esse filtro.')).toBeVisible()
 })
 
 test('modo palco passa as músicas e volta com o botão do navegador', async ({ page }) => {
@@ -939,7 +939,7 @@ test('caixa mostra o saldo de cada mês e filtra pelo toque', async ({ page }) =
   await meses.nth(1).click()
   await expect(meses.nth(1)).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByText('Aluguel do estúdio')).toHaveCount(1)
-  await expect(meses.nth(1)).toHaveAccessibleName(/Entrou R\$\s0,00, Saiu R\$\s240,00, Saldo -R\$\s240,00/)
+  await expect(meses.nth(1)).toHaveAccessibleName(/Entradas R\$\s0,00, Saídas R\$\s240,00, Saldo -R\$\s240,00/)
   await expect(page.getByRole('heading', { name: /^Saldo de / })).toBeVisible()
   await page.getByRole('button', { name: 'Esconder os valores' }).click()
   await expect(meses.nth(1)).not.toHaveAccessibleName(/240/)
@@ -1087,7 +1087,7 @@ test('dono escolhe quem fica antes de sair e dá o cargo com prazo', async ({ pa
   await semFalhasDeAcessibilidade(page)
   await editar.getByRole('button', { name: 'Salvar' }).click()
   await expect(editar.getByText('Escolha até que dia vai o cargo.')).toBeVisible()
-  await expect(editar.getByRole('button', { name: 'Passar a banda' })).toBeVisible()
+  await expect(editar.getByRole('button', { name: 'Transferir a banda' })).toBeVisible()
 })
 
 test('celular deitado pede para virar, por cima até das janelas', async ({ page }, info) => {
@@ -1131,7 +1131,7 @@ test.describe('quem cuida do app', () => {
     await expect(modo.getByRole('button', { name: 'Desligado' })).toHaveAttribute('aria-pressed', 'true')
     expect(pedidos).toEqual(['PUT', 'DELETE'])
     if (page.viewportSize()!.width < 768) await page.getByRole('button', { name: 'Mais' }).click()
-    await page.getByRole('button', { name: 'Área de admin' }).click()
+    await page.getByRole('button', { name: 'Administração' }).click()
     await expect(page).toHaveURL(/endereco-de-admin/)
   })
 })
@@ -1231,7 +1231,7 @@ test.describe('sem banda', () => {
     await context.clearCookies()
     await page.goto('/verificar#token=vencido')
     await page.getByRole('button', { name: 'Confirmar e-mail' }).click()
-    await expect(page.getByRole('heading', { name: 'Este link não vale mais' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Este link não é mais válido' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/entrar')
   })
 })
@@ -1259,7 +1259,7 @@ test('agenda repete nos dias escolhidos, com os horários do show', async ({ pag
   await expect(janela.getByRole('status')).toContainText('Nenhuma data')
   await janela.getByRole('button', { name: 'terça-feira' }).click()
   await janela.getByRole('button', { name: 'quinta-feira' }).click()
-  await escolhe(page, 'De quanto em quanto tempo', 'A cada 2 semanas')
+  await escolhe(page, 'Frequência', 'A cada 2 semanas')
   await expect(janela.getByRole('status')).toHaveText('A cada 2 semanas, na terça e quinta até 11 de maio, 13 datas.')
   await expect(janela.getByText('A banda sempre recebe o aviso no app.')).toBeVisible()
   await semFalhasDeAcessibilidade(page)

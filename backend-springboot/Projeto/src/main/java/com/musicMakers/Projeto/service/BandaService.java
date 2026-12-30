@@ -88,7 +88,7 @@ public class BandaService {
     @Transactional
     public void excluir(Long id) {
         autorizacao.exigirDono(id);
-        if (carregar(id).getTesteDe() != null) throw ApiException.conflito("Para tirar a Banda de Teste, desligue o modo de teste em Configurações.");
+        if (carregar(id).getTesteDe() != null) throw ApiException.conflito("Para remover a Banda de Teste, desligue o modo de teste em Configurações.");
         bandaRepository.excluir(id);
     }
 

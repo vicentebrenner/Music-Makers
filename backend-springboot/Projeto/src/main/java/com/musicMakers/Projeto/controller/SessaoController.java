@@ -61,7 +61,7 @@ public class SessaoController {
     public Endereco enderecoDoAdmin(@AuthenticationPrincipal Usuario usuario, HttpServletRequest request) {
         if (!admin.ehAdmin(usuario.getEmail()) || !admin.ligada()) throw ApiException.naoEncontrado("Endereço não encontrado.");
         if (cookie.ler(request).flatMap(sessaoService::ler).filter(Sessao::isPeloGoogle).isEmpty()) {
-            throw ApiException.acessoNegado("Para abrir a área de admin, saia e entre no app pelo Google.");
+            throw ApiException.acessoNegado("Para abrir a Administração, saia e entre no app pelo Google.");
         }
         return new Endereco("/" + admin.getCaminho());
     }

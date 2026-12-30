@@ -167,7 +167,7 @@ public class ConviteService {
 
     private Banda bandaDoLink(String token) {
         return bandaRepository.findByConviteTokenAndConviteExpiraAfter(token, LocalDateTime.now())
-                .orElseThrow(() -> ApiException.naoEncontrado("Este convite não vale mais. Peça outro para a banda."));
+                .orElseThrow(() -> ApiException.naoEncontrado("Este convite não é mais válido. Peça outro para a banda."));
     }
 
     // Gente de verdade não recebe convite de uma banda fictícia

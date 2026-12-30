@@ -92,7 +92,7 @@ public class PaginaController {
     public ResponseEntity<String> convite(@PathVariable String token) throws IOException {
         return pagina(() -> {
             var c = conviteService.abrirLink(token);
-            return new Resumo(c.banda() + " chamou você para a banda", juntar(c.generoMusical(), c.cidade(), c.estado()), c.foto());
+            return new Resumo(c.banda() + " convidou você para a banda", juntar(c.generoMusical(), c.cidade(), c.estado()), c.foto());
         }, false);
     }
 

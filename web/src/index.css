@@ -120,11 +120,13 @@
 /* A cor que a banda escolheu. Os nomes são os de BandaUpdateDTO.CORES */
 [data-cor]:not([data-cor='GRAFITE']) { --botao: var(--cor); --botao-tinta: #fff; }
 [data-cor='VERMELHO'] { --cor: #cf2036; --brilho: #ff7080; }
-[data-cor='VINHO'] { --cor: #8a2338; --brilho: #f293a5; }
+[data-cor='LARANJA'] { --cor: #c2500a; --brilho: #ffa45c; }
 [data-cor='ROSA'] { --cor: #c4246d; --brilho: #ff7db6; }
 [data-cor='ROXO'] { --cor: #6a3fc4; --brilho: #b79bff; }
 [data-cor='AZUL'] { --cor: #1d5fc2; --brilho: #7fb2ff; }
-[data-cor='PETROLEO'] { --cor: #17636f; --brilho: #62c9d8; }
+[data-cor='CIANO'] { --cor: #0e7490; --brilho: #5fd3e6; }
+[data-cor='MARINHO'] { --cor: #1f3a7a; --brilho: #93b1f5; }
+[data-cor='MARROM'] { --cor: #7a4a2b; --brilho: #dfaa82; }
 [data-cor='VERDE'] { --cor: #16744a; --brilho: #4fd08f; }
 [data-cor='GRAFITE'] { --cor: #3a3f49; --brilho: #e6e8ec; }
 
