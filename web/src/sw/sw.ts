@@ -13,7 +13,10 @@ const GUARDA = [/^\/api\/sessao$/, /^\/api\/bandas$/, /^\/api\/painel/, /^\/api\
 
 // Sinal ruim não pode prender a tela: passou disso, mostra o que já está no aparelho
 const ESPERA_TELA = 3000
-const ESPERA_DADOS = 8000
+const ESPERA_DADOS = 5000
+// Uma espera estourou: por um tempo, o resto da tela usa o guardado na hora, sem somar espera em cima de espera
+const RUIM_POR = 15_000
+let ruimAte = 0
 // Quem acabou de mudar algo precisa ver a mudança, e não o que estava guardado antes
 let mudou = 0
 // Resposta atrasada de quem já saiu não pode voltar para o aparelho
@@ -52,7 +55,12 @@ async function primeiroRede(e: FetchEvent, cache: string, chave: string | Reques
   if (espera === undefined) return rede
   // A resposta que chegar atrasada ainda atualiza o que está guardado
   e.waitUntil(rede.catch(() => {}))
-  const demorou = new Promise<void>((pronto) => setTimeout(pronto, espera)).then(() => caches.match(chave, { cacheName: cache }))
+  let chegou = false
+  void rede.then(() => (chegou = true), () => (chegou = true))
+  const demorou = new Promise<void>((pronto) => setTimeout(pronto, Date.now() < ruimAte ? 0 : espera)).then(() => {
+    if (espera && !chegou) ruimAte = Date.now() + RUIM_POR
+    return caches.match(chave, { cacheName: cache })
+  })
   return Promise.race([rede, demorou.then((salvo) => salvo ?? rede)])
 }
 

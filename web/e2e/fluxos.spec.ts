@@ -942,7 +942,7 @@ test('sinal ruim mostra o que já está no aparelho', async ({ page, context }) 
   // Nada responde: nem a página, nem os dados
   await context.route('**/*', () => {})
   await page.reload({ waitUntil: 'commit' })
-  await expect(page.getByText('Paradise City')).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByText('Paradise City')).toBeVisible({ timeout: 10_000 })
 })
 
 test('sair apaga o que estava guardado no aparelho', async ({ browser }) => {
