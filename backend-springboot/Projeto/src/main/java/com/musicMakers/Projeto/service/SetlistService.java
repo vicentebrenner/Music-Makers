@@ -44,7 +44,7 @@ public class SetlistService {
         autorizacao.exigirModulo(evento.getBanda().getId(), MODULO);
         bandaRepository.travar(evento.getBanda().getId());
         if (vista != null && !vista.equals(evento.getSetlist().stream().filter(Objects::nonNull).map(Musica::getId).toList())) {
-            throw ApiException.conflito("Outra pessoa alterou o setlist. Veja como ficou e tente de novo.");
+            throw ApiException.conflito("Outra pessoa alterou o setlist. Confira a versão atual e tente de novo.");
         }
         Map<Long, Musica> daBanda = musicaRepository.findByBandaIdOrderByNome(evento.getBanda().getId()).stream()
                 .collect(Collectors.toMap(Musica::getId, Function.identity()));

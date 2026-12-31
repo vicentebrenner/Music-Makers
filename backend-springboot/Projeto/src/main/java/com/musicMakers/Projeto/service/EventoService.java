@@ -91,7 +91,7 @@ public class EventoService {
         MembroBanda autor = autorizacao.exigirMembro(bandaId);
         LocalDate dia = dados.inicio().toLocalDate();
         var datas = new TreeSet<>(dados.datas() == null || dados.datas().isEmpty() ? List.of(dia) : dados.datas());
-        if (datas.first().isBefore(dia) || datas.last().isAfter(dia.plusYears(1))) throw ApiException.invalido("Escolha até quando repete, em no máximo um ano.");
+        if (datas.first().isBefore(dia) || datas.last().isAfter(dia.plusYears(1))) throw ApiException.invalido("Escolha até quando o compromisso se repete, em no máximo um ano.");
         if (eventoRepository.countByBandaId(bandaId) + datas.size() > POR_BANDA) throw ApiException.conflito("A banda já tem 5 mil compromissos. Exclua os antigos para criar outro.");
         UUID serie = datas.size() == 1 ? null : UUID.randomUUID();
         List<Evento> eventos = datas.stream().map(data -> {
@@ -102,6 +102,7 @@ public class EventoService {
             preencher(evento, dados);
             evento.setInicio(data.atTime(dados.inicio().toLocalTime()));
             evento.setFim(evento.getInicio().plus(Duration.between(dados.inicio(), dados.fim())));
+            evento.setLembreteEnviado(dispensaLembrete(evento, dados));
             return evento;
         }).toList();
         eventoRepository.saveAll(eventos);
@@ -109,6 +110,11 @@ public class EventoService {
         avisos.evento(Aviso.Tipo.EVENTO_NOVO, eventos.getFirst());
         if (Boolean.TRUE.equals(dados.avisar())) aviso.novo(eventos.getFirst(), eventos.size(), datas.last());
         return eventos.getFirst();
+    }
+
+    // Quem acabou de receber o e-mail do compromisso de hoje ou de amanhã não precisa de outro logo depois
+    private static boolean dispensaLembrete(Evento evento, EventoRequest dados) {
+        return Boolean.TRUE.equals(dados.avisar()) && evento.getInicio().toLocalDate().isBefore(agora().toLocalDate().plusDays(2));
     }
 
     @Transactional
@@ -136,7 +142,7 @@ public class EventoService {
             if (!mudouHorario) continue;
             evento.setInicio(evento.getInicio().toLocalDate().plusDays(dias).atTime(hora));
             evento.setFim(evento.getInicio().plus(duracao));
-            evento.setLembreteEnviado(false);
+            evento.setLembreteEnviado(dispensaLembrete(evento, dados));
             evento.setCobradoEm(null);
         }
         historico.doEvento(Tipo.EVENTO_MUDADO, alvo, null, camposAntes, campos(alvo, camposAntes.equals(campos(alvo, 1)) ? 1 : eventos.size()));
@@ -177,7 +183,7 @@ public class EventoService {
         Evento evento = carregarParaEditar(id);
         if (evento.getFim().isBefore(agora())) throw ApiException.conflito("Este compromisso já passou.");
         LocalDate hoje = agora().toLocalDate();
-        if (hoje.equals(evento.getCobradoEm())) throw ApiException.conflito("A banda já foi lembrada hoje.");
+        if (hoje.equals(evento.getCobradoEm())) throw ApiException.conflito("O lembrete de hoje já foi enviado.");
         evento.setCobradoEm(hoje);
         var responderam = presencaRepository.findByEventoIdIn(List.of(id)).stream().map(p -> p.getMembro().getId()).collect(Collectors.toSet());
         avisos.cobranca(evento, m -> !responderam.contains(m.getId()));

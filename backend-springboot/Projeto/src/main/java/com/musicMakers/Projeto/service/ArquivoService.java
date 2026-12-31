@@ -66,9 +66,9 @@ public class ArquivoService {
 
         Banda banda = bandaRepository.travar(arquivo.getBanda().getId());
         long quantos = arquivo.getMusica() == null ? arquivoRepository.countByLancamentoId(dados.donoId()) : arquivoRepository.countByMusicaId(dados.donoId());
-        if (quantos >= POR_DONO) throw ApiException.conflito("Já há 20 arquivos aqui. Apague um para enviar outro.");
+        if (quantos >= POR_DONO) throw ApiException.conflito("O limite de 20 arquivos foi atingido. Exclua um para enviar outro.");
         if (arquivoRepository.espacoUsado(banda.getId()) + dados.tamanho() > POR_DONO_DE_BANDA) {
-            throw ApiException.conflito("Os 200 MB de arquivos acabaram. Eles valem para todas as bandas do mesmo dono. Apague algum para enviar outro.");
+            throw ApiException.conflito("O limite de 200 MB de arquivos foi atingido. Ele vale para todas as bandas do mesmo dono. Exclua um arquivo para enviar outro.");
         }
         arquivo.setTipo(dados.tipo());
         arquivo.setNome(dados.nome().trim());
@@ -86,7 +86,7 @@ public class ArquivoService {
         Arquivo arquivo = carregar(id);
         if (!arquivo.isPronto()) {
             byte[] inicio = armazenamento.inicio(arquivo.getChave(), arquivo.getTamanho());
-            if (!conteudoConfere(arquivo.getFormato(), inicio)) throw ApiException.invalido("O arquivo não chegou inteiro ou não é do tipo que parece.");
+            if (!conteudoConfere(arquivo.getFormato(), inicio)) throw ApiException.invalido("O arquivo não foi enviado por completo ou o formato não confere.");
             arquivo.setPronto(true);
             registrar(arquivo, Tipo.ARQUIVO_ENVIADO, Tipo.COMPROVANTE_ENVIADO);
         }

@@ -19,7 +19,7 @@ public record EventoRequest(
         LocalTime chegada,
         LocalTime passagem,
         // Todos os dias, quando repete. O horário é o mesmo em todos
-        @Size(max = 160, message = "São datas demais. Escolha um período menor.") List<@NotNull(message = "Data inválida.") LocalDate> datas,
+        @Size(max = 160, message = "Muitas datas selecionadas. Escolha um período menor.") List<@NotNull(message = "Data inválida.") LocalDate> datas,
         Boolean avisar,
         Boolean publico) {
 }

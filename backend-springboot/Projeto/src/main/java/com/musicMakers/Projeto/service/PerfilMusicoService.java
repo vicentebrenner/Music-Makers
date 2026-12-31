@@ -34,7 +34,7 @@ public class PerfilMusicoService {
         Campos.seInformado(dados.username(), texto -> {
             String username = Campos.endereco(texto);
             if (username != null && usuarioRepository.existsByUsernameIgnoreCaseAndIdNot(username, usuarioId)) {
-                throw ApiException.conflito("Username já está em uso.");
+                throw ApiException.conflito("Este nome de usuário já está em uso.");
             }
             usuario.setUsername(username);
         });
@@ -53,7 +53,7 @@ public class PerfilMusicoService {
         Campos.seInformado(dados.avisaVagas(), perfil::setAvisaVagas);
         Campos.seInformado(dados.cor(), c -> perfil.setCor(Campos.limpar(c)));
         Campos.seInformado(dados.linkVideos(), v -> perfil.setLinkVideos(Campos.videos(v)));
-        if (perfil.isPublico() && perfil.isBloqueado()) throw ApiException.acessoNegado("Isto foi tirado do ar por quem cuida do app. Dúvidas? Escreva para contato@vicentebrenner.com.");
+        if (perfil.isPublico() && perfil.isBloqueado()) throw ApiException.acessoNegado("Este conteúdo foi retirado do ar pela equipe do app. Dúvidas? Escreva para contato@vicentebrenner.com.");
         if (perfil.isPublico() && usuario.getUsername() == null) throw ApiException.invalido("Escolha um @usuário para ligar sua página.");
         return PerfilCompletoResponseDTO.de(usuario.getUsername(), perfilRepository.save(perfil));
     }

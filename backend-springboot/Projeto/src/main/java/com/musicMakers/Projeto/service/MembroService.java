@@ -65,10 +65,10 @@ public class MembroService {
         boolean era = autorizacao.ehGestor(membro);
         if (gestor == era && (!gestor || Objects.equals(ate, membro.getGestorAte()))) return;
         MembroBanda eu = autorizacao.exigirMembro(membro.getBanda().getId());
-        if (membro.isDono()) throw ApiException.conflito("O dono é sempre gestor. Para deixar o cargo, passe a banda para outra pessoa.");
-        if (era && !eu.isDono() && (gestor || !eu.getId().equals(membro.getId()))) throw ApiException.acessoNegado("Só o dono da banda muda o cargo de outro gestor.");
-        if (gestor && eu.getGestorAte() != null) throw ApiException.acessoNegado("Gestor temporário não dá o cargo a outra pessoa.");
-        if (ate != null && ate.isBefore(LocalDate.now())) throw ApiException.invalido("Escolha um dia de hoje em diante.");
+        if (membro.isDono()) throw ApiException.conflito("O dono é sempre gestor. Para deixar o cargo, transfira a banda para outra pessoa.");
+        if (era && !eu.isDono() && (gestor || !eu.getId().equals(membro.getId()))) throw ApiException.acessoNegado("Apenas o dono da banda pode alterar o cargo de outro gestor.");
+        if (gestor && eu.getGestorAte() != null) throw ApiException.acessoNegado("Um gestor temporário não pode dar o cargo a outra pessoa.");
+        if (ate != null && ate.isBefore(LocalDate.now())) throw ApiException.invalido("Escolha a data de hoje ou uma data futura.");
         membro.setGestor(gestor);
         membro.setGestorAte(ate);
     }
@@ -112,7 +112,7 @@ public class MembroService {
     public void sair(Long bandaId, Long novoDono) {
         MembroBanda membro = autorizacao.exigirMembro(bandaId);
         if (membro.isDono()) {
-            if (novoDono == null) throw ApiException.conflito("Escolha quem vai ficar no seu lugar. Se você é a única pessoa, exclua a banda.");
+            if (novoDono == null) throw ApiException.conflito("Escolha quem vai assumir a banda. Se não há outra pessoa, exclua a banda.");
             passar(membro, novoDono);
         }
         historico.registrar(Tipo.INTEGRANTE_SAIU, membro.getBanda(), null, Map.of(), Map.of());

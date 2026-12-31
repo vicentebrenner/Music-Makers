@@ -92,7 +92,7 @@ public class NegociacaoService {
     public void mudarEtapa(Long id, EtapaRequest dados) {
         Negociacao negociacao = carregar(id);
         if (dados.etapa() == negociacao.getEtapa() && dados.motivo() == negociacao.getMotivo()) return;
-        if (dados.etapa() == Etapa.PERDIDA && dados.motivo() == null) throw ApiException.invalido("Escolha por que não fechou.");
+        if (dados.etapa() == Etapa.PERDIDA && dados.motivo() == null) throw ApiException.invalido("Informe por que o show não foi fechado.");
         var antes = campos(negociacao);
         mover(negociacao, dados.etapa(), dados.motivo());
         historico.registrar(Tipo.NEGOCIACAO_MUDADA, negociacao.getBanda(), negociacao.getTitulo(), antes, campos(negociacao));

@@ -58,7 +58,7 @@ public class AdminControleService {
     public void reenviarConfirmacao(String quem, Long id) {
         Usuario usuario = conta(id);
         if (usuario.isEmailVerificado()) throw ApiException.conflito("Este e-mail já foi confirmado.");
-        if (!links.enviar(usuario, LinkEmail.Tipo.VERIFICAR)) throw ApiException.conflito("Acabou de sair um e-mail. Espere um minuto.");
+        if (!links.enviar(usuario, LinkEmail.Tipo.VERIFICAR)) throw ApiException.conflito("Um e-mail acabou de ser enviado. Aguarde um minuto.");
         admin.registrar(quem, Acao.REENVIOU_CONFIRMACAO, id, null);
     }
 

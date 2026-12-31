@@ -79,7 +79,7 @@ public class FotoService {
 
     private static byte[] ler(InputStream entrada) throws IOException {
         byte[] foto = entrada.readNBytes(MAXIMO + 1);
-        if (foto.length > MAXIMO) throw ApiException.invalido("A foto ficou grande demais. Escolha outra.");
+        if (foto.length > MAXIMO) throw ApiException.invalido("A foto é muito grande. Escolha outra.");
         if (!ehJpeg(foto)) throw ApiException.invalido("Envie uma imagem.");
         return foto;
     }

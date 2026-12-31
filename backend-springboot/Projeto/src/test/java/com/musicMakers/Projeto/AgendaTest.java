@@ -266,6 +266,18 @@ class AgendaTest extends ApiTest {
     }
 
     @Test
+    void quemRecebeuOAvisoDeAmanhaNaoRecebeOLembreteJunto() {
+        var gestor = conta("GESTOR");
+        long banda = banda(gestor);
+        entrarNaBanda(gestor, banda, conta("MUSICO"));
+        LocalDate amanha = LocalDate.now(EventoService.FUSO).plusDays(1);
+        criar(gestor, banda, "SHOW", amanha, "20:00", "23:00", ", \"avisar\": true").exige(201);
+        criar(gestor, banda, "ENSAIO", DIA, "20:00", "23:00", ", \"avisar\": true").exige(201);
+        criar(gestor, banda, "OUTRO", DIA.plusDays(1), "20:00", "23:00", "").exige(201);
+        assertThat(banco.queryForList("SELECT lembrete_enviado FROM evento WHERE banda_id = ? ORDER BY inicio", Boolean.class, banda)).containsExactly(true, false, false);
+    }
+
+    @Test
     void calendarioAbreSoComOEnderecoCerto() {
         var gestor = conta("GESTOR");
         long banda = banda(gestor);

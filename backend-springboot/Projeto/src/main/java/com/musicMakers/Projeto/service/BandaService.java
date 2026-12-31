@@ -79,7 +79,7 @@ public class BandaService {
             banda.setEndereco(endereco);
         }
         if (banda.isPublica() && banda.getTesteDe() != null) throw ApiException.conflito("A Banda de Teste não tem página pública.");
-        if (banda.isPublica() && banda.isBloqueada()) throw ApiException.acessoNegado("Isto foi tirado do ar por quem cuida do app. Dúvidas? Escreva para contato@vicentebrenner.com.");
+        if (banda.isPublica() && banda.isBloqueada()) throw ApiException.acessoNegado("Este conteúdo foi retirado do ar pela equipe do app. Dúvidas? Escreva para contato@vicentebrenner.com.");
         if (banda.isPublica() && banda.getEndereco() == null) throw ApiException.invalido("Escolha um endereço para ligar a página.");
         historico.registrar(Tipo.BANDA_MUDADA, banda, null, antes, campos(banda));
         return BandaResumo.de(banda);

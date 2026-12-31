@@ -689,7 +689,7 @@ test('demonstração mostra a banda e não deixa mudar nada', async ({ page }) =
   await page.goto('/perfil')
   await page.getByRole('button', { name: 'Mudar nome' }).click()
   await page.getByRole('button', { name: 'Salvar' }).last().click()
-  await expect(page.getByText('Na demonstração dá só para olhar')).toBeVisible()
+  await expect(page.getByText('A demonstração é só para visualização')).toBeVisible()
 })
 
 test('histórico mostra quem mexeu e filtra por tela e pessoa', async ({ page }) => {
@@ -1081,7 +1081,7 @@ test('agenda mostra os feriados e vagas oferecem aviso', async ({ page }) => {
   await semFalhasDeAcessibilidade(page)
   await page.goto('/vagas?aba=procurar')
   await page.getByRole('button', { name: 'Avisar de vagas novas' }).click()
-  await expect(page.getByText('Na demonstração dá só para olhar')).toBeVisible()
+  await expect(page.getByText('A demonstração é só para visualização')).toBeVisible()
   await semFalhasDeAcessibilidade(page)
 })
 

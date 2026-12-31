@@ -66,7 +66,7 @@ public class CacheService {
 
         List<Financeiro> antigas = financeiroRepository.findByEventoIdOrderById(eventoId).stream().filter(CacheService::ehParte).toList();
         if (antigas.stream().anyMatch(p -> pago(p) && pessoas.contains(p.getPessoa().getId()))) {
-            throw ApiException.conflito("Quem já recebeu não entra de novo na divisão.");
+            throw ApiException.conflito("Quem já recebeu não pode entrar de novo na divisão.");
         }
         Map<Long, Usuario> membros = membroRepository.findByBandaIdOrderById(bandaId).stream().map(MembroBanda::getUsuario)
                 .collect(Collectors.toMap(Usuario::getId, Function.identity()));

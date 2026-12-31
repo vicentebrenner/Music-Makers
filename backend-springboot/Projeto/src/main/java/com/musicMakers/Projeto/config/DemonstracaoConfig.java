@@ -25,7 +25,7 @@ public class DemonstracaoConfig implements WebMvcConfigurer {
             public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
                 boolean leitura = "GET".equals(request.getMethod()) || request.getRequestURI().startsWith("/api/sessao");
                 if (!leitura && autorizacao.usuarioOpcional().filter(Usuario::isDemonstracao).isPresent()) {
-                    throw ApiException.acessoNegado("Na demonstração dá só para olhar. Crie sua conta para usar de verdade.");
+                    throw ApiException.acessoNegado("A demonstração é só para visualização. Crie sua conta para usar o app.");
                 }
                 return true;
             }

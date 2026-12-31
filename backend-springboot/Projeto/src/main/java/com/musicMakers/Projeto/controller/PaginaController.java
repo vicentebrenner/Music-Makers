@@ -51,7 +51,7 @@ public class PaginaController {
 
     @GetMapping("/cadastro")
     public ResponseEntity<String> cadastro() throws IOException {
-        return pagina(() -> new Resumo("Crie sua conta", "Crie sua conta grátis para organizar a banda ou achar uma que precisa de músico", null));
+        return pagina(() -> new Resumo("Crie sua conta", "Organize a sua banda ou encontre uma que precisa de músico", null));
     }
 
     @GetMapping("/termos")

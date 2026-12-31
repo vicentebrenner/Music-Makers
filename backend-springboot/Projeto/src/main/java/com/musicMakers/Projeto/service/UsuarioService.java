@@ -96,7 +96,7 @@ public class UsuarioService {
         // Banda em que só a pessoa está sai junto, desde que a tela tenha avisado
         var bandas = membroRepository.bandasDoDono(id);
         if (!bandas.stream().allMatch(b -> dados.bandas() != null && dados.bandas().contains(b) && membroRepository.countByBandaId(b) == 1)) {
-            throw ApiException.conflito("Você é dono de uma banda. Na tela Banda, passe ela para outra pessoa ou exclua, e tente de novo.");
+            throw ApiException.conflito("Você é dono de uma banda. Na tela Banda, transfira ou exclua a banda e tente de novo.");
         }
         bandas.forEach(bandaRepository::excluir);
         // A parte do cachê fica na conta da banda, mas sem o nome de quem saiu.
