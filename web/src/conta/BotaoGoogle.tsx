@@ -58,6 +58,7 @@ export function EntrarComGoogle({ envia, semGoogle, embaixo, children }: Props) 
   const { idioma, t } = usePreferencias()
   const lugar = useRef<HTMLDivElement>(null)
   const [disponivel, setDisponivel] = useState(true)
+  const [pronto, setPronto] = useState(false)
   const [erro, setErro] = useState('')
 
   const aoEntrar = async (credential: string) => {
@@ -74,10 +75,20 @@ export function EntrarComGoogle({ envia, semGoogle, embaixo, children }: Props) 
 
   useEffect(() => {
     let saiu = false
+    let espera: ReturnType<typeof setTimeout>
+    // O Google desenha um botão provisório, põe o definitivo embaixo e só depois troca: aparece quando o definitivo sobe
+    const troca = new MutationObserver(() => {
+      const definitivo = lugar.current?.querySelector('iframe')?.getBoundingClientRect()
+      if (definitivo?.height && definitivo.top - lugar.current!.getBoundingClientRect().top < 10) setPronto(true)
+    })
     carrega()
       .then((google) => {
         if (saiu || !lugar.current) return
+        setPronto(false)
         lugar.current.replaceChildren()
+        troca.observe(lugar.current, { childList: true, subtree: true, attributes: true })
+        // Se o definitivo não vier, mostra o provisório, que também funciona
+        espera = setTimeout(() => setPronto(true), 5000)
         google.accounts.id.renderButton(lugar.current, {
           theme: 'outline',
           size: 'large',
@@ -90,6 +101,8 @@ export function EntrarComGoogle({ envia, semGoogle, embaixo, children }: Props) 
       .catch(() => !saiu && setDisponivel(false))
     return () => {
       saiu = true
+      troca.disconnect()
+      clearTimeout(espera)
     }
   }, [idioma])
 
@@ -97,7 +110,10 @@ export function EntrarComGoogle({ envia, semGoogle, embaixo, children }: Props) 
   return (
     <>
       {!embaixo && children}
-      <div ref={lugar} className="flex h-11 justify-center" style={{ colorScheme: 'light' }} />
+      <div className="relative h-11">
+        <div className="absolute inset-x-0 top-0 mx-auto h-10 max-w-[400px] rounded-full border border-[#dadce0] bg-white" aria-hidden="true" />
+        <div ref={lugar} className={`relative flex h-11 justify-center ${pronto ? 'transition-opacity duration-200' : 'overflow-hidden opacity-0'}`} style={{ colorScheme: 'light' }} />
+      </div>
       <Erro texto={erro} />
       {embaixo && children}
     </>

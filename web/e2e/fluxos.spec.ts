@@ -234,6 +234,19 @@ test.describe('sem conta', () => {
     expect(JSON.parse(corpo).aceitaTermos).toBe(true)
   })
 
+  test('o botão do Google só aparece depois que o definitivo toma o lugar do provisório', async ({ page }) => {
+    await page.route('https://accounts.google.com/gsi/client', (rota) => rota.fulfill({
+      contentType: 'text/javascript',
+      body: `window.google = { accounts: { id: { initialize() {}, renderButton: (lugar) => {
+        lugar.innerHTML = '<div><div id="provisorio" style="height:40px"></div><iframe title="Google" style="display:block;border:0;height:44px"></iframe></div>' } } } }`,
+    }))
+    await page.goto('/entrar')
+    const lugar = page.locator('div:has(> div > #provisorio)')
+    await expect(lugar).toHaveCSS('opacity', '0')
+    await page.locator('#provisorio').evaluate((e) => e.setAttribute('style', 'height:0'))
+    await expect(page.locator('div:has(> div > iframe[title="Google"])')).toHaveCSS('opacity', '1', { timeout: 2000 })
+  })
+
   test.describe('com a API simulada', () => {
     // O service worker faz os próprios pedidos, que escapam da simulação
     test.use({ serviceWorkers: 'block' })
