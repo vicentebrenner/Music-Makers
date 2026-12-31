@@ -57,6 +57,14 @@
       "botoes": {
         "": "Ver na agenda"
       }
+    },
+    "FEEDBACK": {
+      "assunto": "Feedback do Music Makers: {{nota}} de 5",
+      "titulo": "Novo feedback",
+      "texto": "<b>{{nome}}</b> deu nota {{nota}} de 5. O contato está na Administração, em Feedbacks.",
+      "botoes": {
+        "": "Abrir o app"
+      }
     }
   },
   "en": {
@@ -116,6 +124,14 @@
       "texto": "<b>{{evento}}</b>, with {{banda}}.",
       "botoes": {
         "": "See the schedule"
+      }
+    },
+    "FEEDBACK": {
+      "assunto": "Music Makers feedback: {{nota}} out of 5",
+      "titulo": "New feedback",
+      "texto": "<b>{{nome}}</b> rated it {{nota}} out of 5. Their contact is in Administration, under Feedbacks.",
+      "botoes": {
+        "": "Open the app"
       }
     }
   }

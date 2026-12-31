@@ -1,4 +1,4 @@
-import { Ban, Bell, Check, ChevronRight, Download, FileText, Globe, KeyRound, LogOut, Mail, ScrollText } from 'lucide-react'
+import { Ban, Bell, Check, ChevronRight, Download, FileText, Globe, KeyRound, LogOut, Mail, ScrollText, Star } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState, type ComponentType, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
@@ -20,6 +20,7 @@ import { Salvo } from '../componentes/Salvo'
 import { Titulo } from '../componentes/Titulo'
 import { EntrarComGoogle } from '../conta/BotaoGoogle'
 import { useSessao } from '../conta/contexto'
+import { JanelaFeedback } from '../feedback/Feedback'
 import { usePreferencias } from '../preferencias/contexto'
 import { Bloqueados } from './Bloqueados'
 import { EscolheEmails } from './EscolheEmails'
@@ -128,7 +129,7 @@ export function Configuracoes() {
   }, [paraEmails])
   const { dados: calendario } = useBusca<Calendario>('/calendario')
   const { dados: bloqueados } = useBusca<unknown[]>('/bloqueios')
-  const [janela, setJanela] = useState<'calendario' | 'senha' | 'dados' | 'bloqueados' | 'sair' | 'excluir'>()
+  const [janela, setJanela] = useState<'calendario' | 'senha' | 'dados' | 'bloqueados' | 'feedback' | 'sair' | 'excluir'>()
   const [credential, setCredential] = useState<string>()
   const fecha = () => {
     setJanela(undefined)
@@ -184,6 +185,7 @@ export function Configuracoes() {
       </Secao>
       <Secao titulo={t.sobre}>
         <Lista>
+          <Linha Icone={Star} nome={t.feedback.titulo} texto={t.feedback.linha} aoClicar={() => setJanela('feedback')} />
           <Linha Icone={ScrollText} nome={t.termos.titulo} para="/termos" />
           <Linha Icone={FileText} nome={t.config.politica} para="/privacidade" />
           <Linha Icone={Mail} nome={t.config.falar} texto="contato@vicentebrenner.com" href="mailto:contato@vicentebrenner.com" />
@@ -227,6 +229,7 @@ export function Configuracoes() {
           <Bloqueados />
         </Janela>
       )}
+      {janela === 'feedback' && <JanelaFeedback aoFechar={fecha} />}
       {janela === 'sair' && <Confirma titulo={t.painel.sairTitulo} texto={t.painel.sairTexto} botao={t.painel.sair} enviar={sai} aoFechar={fecha} />}
       {janela === 'excluir' && <ExcluirConta aoFechar={fecha} />}
       <Salvo vezes={salvos} />

@@ -83,6 +83,8 @@ test.describe('sem conta', () => {
     const denuncias = [{ id: 7, tipo: 'BANDA', alvoId: 5, nome: 'Banda Denunciada', caminho: '/b/x', motivo: 'GOLPE', detalhe: 'Pede dinheiro', quem: null, mensagem: null, autorId: null, criadaEm: '2026-12-27T21:00:00Z' }, { id: 6, tipo: 'CANDIDATURA', alvoId: 8, nome: 'Autor Teste', caminho: null, motivo: 'OFENSA', detalhe: null, quem: 'autora@exemplo.invalid', mensagem: 'Texto ofensivo', autorId: 12, criadaEm: '2026-12-27T20:00:00Z' }]
     const saude = { emailsHoje: 85, emailsMes: 300, falhasMes: 2, bancoTamanho: 60e6, arquivosTamanho: 9e6, arquivos: 4, ligadoDesde: '2026-12-27T14:00:00Z' }
     await page.route('**/api/denuncias', (rota) => rota.fulfill({ json: denuncias }))
+    const feedbacks = { media: 4.5, total: 2, itens: [{ id: 2, nota: 5, texto: 'Agenda muito boa', nome: 'Lia Teste', email: 'lia@exemplo.invalid', bandas: 'Banda Teste', criadoEm: '2026-12-27T21:00:00Z' }, { id: 1, nota: 0, texto: null, nome: 'Davi Teste', email: 'davi@exemplo.invalid', bandas: null, criadoEm: '2026-12-26T21:00:00Z' }] }
+    await page.route('**/api/feedbacks', (rota) => rota.fulfill({ json: feedbacks }))
     await page.route('**/api/saude', (rota) => rota.fulfill({ json: saude }))
     const publicos = ['BANDA', 'VAGA'].map((tipo, i) => ({ tipo, id: 1, nome: `${tipo} Teste`, detalhe: null, caminho: '/b/teste', bloqueada: i === 1 }))
     const pedidos: string[] = []
@@ -103,7 +105,7 @@ test.describe('sem conta', () => {
     await page.reload()
     const celular = page.viewportSize()!.width < 768
     const vai = async (grupo: string, tela?: string) => {
-      if (celular && ['Sistema', 'Avisar'].includes(grupo)) await page.getByRole('button', { name: 'Mais' }).click()
+      if (celular && ['Feedbacks', 'Sistema', 'Avisar'].includes(grupo)) await page.getByRole('button', { name: 'Mais' }).click()
       await page.getByRole('link', { name: new RegExp(`^${grupo}`) }).locator('visible=true').click()
       if (tela) await page.getByRole('main').getByRole('link', { name: tela, exact: true }).click()
     }
@@ -112,11 +114,11 @@ test.describe('sem conta', () => {
     await semFalhasDeAcessibilidade(page)
     const telas = [
       ['Números', 'Visão geral', '7 abriram o app'], ['Pessoas', 'Usuários', 'E-mail sem confirmar'], ['Pessoas', 'Bandas', '1 integrante · 2 eventos'], ['Moderação', 'Denúncias', 'por alguém sem conta'],
-      ['Moderação', 'Público', 'Fora do ar'], ['Avisar', '', 'hoje 12 pessoas'], ['Números', 'Uso', '2 (50%)'], ['Sistema', 'Saúde', 'Perto do limite'], ['Sistema', 'Registro', 'Uma conta sem acesso tentou entrar'],
+      ['Moderação', 'Público', 'Fora do ar'], ['Avisar', '', 'hoje 12 pessoas'], ['Feedbacks', '', 'Agenda muito boa'], ['Números', 'Uso', '2 (50%)'], ['Sistema', 'Saúde', 'Perto do limite'], ['Sistema', 'Registro', 'Uma conta sem acesso tentou entrar'],
     ]
     for (const [grupo, tela, texto] of telas) {
       await vai(grupo, tela)
-      await expect(page.getByRole('heading', { name: tela || 'Aviso para todos', level: 1 })).toBeVisible()
+      await expect(page.getByRole('heading', { name: tela || (grupo === 'Avisar' ? 'Aviso para todos' : grupo), level: 1 })).toBeVisible()
       await expect(page.getByText(texto)).toBeVisible()
       await semFalhasDeAcessibilidade(page)
     }
@@ -1337,6 +1339,53 @@ test.describe('quem cuida do app', () => {
     if (page.viewportSize()!.width < 768) await page.getByRole('button', { name: 'Mais' }).click()
     await page.getByRole('button', { name: 'Administração' }).click()
     await expect(page).toHaveURL(/endereco-de-admin/)
+  })
+})
+
+test.describe('feedback', () => {
+  test.use({ serviceWorkers: 'block' })
+  test('convida no Início, pede a nota, agradece e depois avisa do limite', async ({ page }) => {
+    let situacao = { convida: true, restam: 1 }
+    const enviados: unknown[] = []
+    await page.route('**/api/feedback', (rota) => {
+      if (rota.request().method() === 'GET') return rota.fulfill({ json: situacao })
+      enviados.push(rota.request().postDataJSON())
+      situacao = { convida: false, restam: 0 }
+      return rota.fulfill({ status: 200 })
+    })
+    await page.goto('/painel')
+    await page.getByRole('button', { name: 'Avaliar', exact: true }).click()
+    const janela = page.getByRole('dialog', { name: 'Avaliar o app' })
+    await janela.getByRole('button', { name: 'Enviar' }).click()
+    await expect(janela.getByRole('alert')).toBeVisible()
+    expect(enviados).toEqual([])
+    await janela.getByRole('radio', { name: '4 de 5, muito bom' }).click()
+    await janela.getByLabel('O que você achou? (opcional)').fill('Gostei da agenda')
+    await semFalhasDeAcessibilidade(page)
+    await janela.getByRole('button', { name: 'Enviar' }).click()
+    await expect(janela.getByText('Recebemos o seu feedback.')).toBeVisible()
+    expect(enviados).toEqual([{ nota: 4, texto: 'Gostei da agenda' }])
+    await janela.getByRole('button', { name: 'Fechar' }).last().click()
+    await expect(page.getByText('O que você está achando do app?')).toBeHidden()
+
+    await page.goto('/configuracoes')
+    await page.getByRole('button', { name: 'Avaliar o app' }).click()
+    await expect(janela.getByText('Você já enviou 2 feedbacks hoje.')).toBeVisible()
+    await semFalhasDeAcessibilidade(page)
+  })
+
+  test('"Agora não" tira o convite do Início', async ({ page }) => {
+    let convida = true
+    await page.route('**/api/feedback', (rota) => rota.fulfill({ json: { convida, restam: 2 } }))
+    await page.route('**/api/feedback/depois', (rota) => {
+      convida = false
+      return rota.fulfill({ status: 200 })
+    })
+    await page.goto('/painel')
+    await semFalhasDeAcessibilidade(page)
+    await page.getByRole('button', { name: 'Agora não' }).click()
+    await expect(page.getByText('O que você está achando do app?')).toBeHidden()
+    expect(convida).toBe(false)
   })
 })
 

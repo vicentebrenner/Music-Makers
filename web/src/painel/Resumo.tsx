@@ -20,6 +20,7 @@ import { Opcao } from '../componentes/Opcao'
 import { Palco } from '../componentes/Palco'
 import { Vazio } from '../componentes/Vazio'
 import { useSessao } from '../conta/contexto'
+import { ConvidaFeedback } from '../feedback/Feedback'
 import { funcaoNoIdioma } from '../perfil/listas'
 import { usePreferencias } from '../preferencias/contexto'
 import { Canhoto } from './Canhoto'
@@ -140,6 +141,7 @@ export function Resumo() {
           </div>
           {!banda && Boolean(candidaturas) && <Opcao Icone={Megaphone} nome={`${t.painel.minhasCandidaturas}: ${candidaturas}`} para="/vagas?aba=minhas" />}
           {banda && !proximo && !caixa && !repertorio && !temCache && <p className="text-suave">{t.painel.nadaLiberado}</p>}
+          <ConvidaFeedback />
         </div>
       )}
     </>

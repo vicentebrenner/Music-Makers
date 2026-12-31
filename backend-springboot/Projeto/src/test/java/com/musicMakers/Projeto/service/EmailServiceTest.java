@@ -20,6 +20,8 @@ class EmailServiceTest {
     private static final Map<String, String> SHOW = Map.of("banda", "Banda <Teste>", "evento", "Festival de Verão", "dia", "amanhã", "data", "Domingo, 3 de janeiro",
             "horario", "21:00 às 23:00", "local", "Bar do Porto", "extra", "Toda semana até domingo, 31 de janeiro.");
 
+    private static final Map<String, String> FEEDBACK = Map.of("nome", "Lia <Teste>", "nota", "4", "estrelas", "★★★★☆", "comentario", "Gostei da agenda.\nFalta <script>tom por show</script>.");
+
     private static final Map<String, String> REMARCADO = new HashMap<>(SHOW);
 
     static {
@@ -33,17 +35,17 @@ class EmailServiceTest {
 
     // As prévias ficam em target/emails, para abrir no navegador
     @ParameterizedTest
-    @ValueSource(strings = {"VERIFICAR", "REDEFINIR", "EVENTO_NOVO", "EVENTO_MUDOU", "EVENTO_REMARCADO", "EVENTO_CANCELADO", "EVENTO_LEMBRETE"})
+    @ValueSource(strings = {"VERIFICAR", "REDEFINIR", "EVENTO_NOVO", "EVENTO_MUDOU", "EVENTO_REMARCADO", "EVENTO_CANCELADO", "EVENTO_LEMBRETE", "FEEDBACK"})
     void nenhumaMarcaSobraNosDoisIdiomas(String modelo) throws IOException {
         Files.createDirectories(Path.of("target/emails"));
         for (String idioma : new String[]{"pt-BR", "en"}) {
             boolean daAgenda = modelo.startsWith("EVENTO");
-            var pronto = montar(modelo, idioma, !daAgenda ? Map.of() : modelo.equals("EVENTO_REMARCADO") ? REMARCADO : SHOW);
+            var pronto = montar(modelo, idioma, modelo.equals("FEEDBACK") ? FEEDBACK : !daAgenda ? Map.of() : modelo.equals("EVENTO_REMARCADO") ? REMARCADO : SHOW);
             String html = (String) pronto.get("html");
             assertThat(html + pronto.get("subject")).doesNotContain("{{", "}}", "null");
             // O link inteiro e o "ignore" só nos de conta; a escolha, só nos da agenda
             assertThat(html.contains("site.teste/configuracoes?emails")).isEqualTo(daAgenda);
-            assertThat(html.contains("style=\"word-break:break-all;\"")).isEqualTo(!daAgenda);
+            assertThat(html.contains("style=\"word-break:break-all;\"")).isEqualTo(!daAgenda && !modelo.equals("FEEDBACK"));
             Files.writeString(Path.of("target/emails/" + modelo + "-" + idioma + ".html"), html);
         }
     }
@@ -52,6 +54,13 @@ class EmailServiceTest {
     void compromissoNovoTemOsDoisBotoesENadaVemComoHtml() {
         String html = (String) montar("EVENTO_NOVO", "pt-BR", SHOW).get("html");
         assertThat(html).contains("https://site.teste/link?resposta=VOU", "https://site.teste/link?resposta=NAO_VOU", "Banda &lt;Teste&gt;").doesNotContain("<Teste>");
+    }
+
+    @Test
+    void feedbackMostraANotaEOTextoSemVirarHtml() {
+        var email = montar("FEEDBACK", "pt-BR", FEEDBACK);
+        assertThat((String) email.get("subject")).isEqualTo("Feedback do Music Makers: 4 de 5");
+        assertThat((String) email.get("html")).contains("★★★★☆</b><br>Gostei da agenda.\nFalta &lt;script&gt;", "Lia &lt;Teste&gt;").doesNotContain("<script>");
     }
 
     @Test

@@ -177,7 +177,7 @@ class AdminTest extends ApiTest {
 
     @Test
     void nenhumDadoSaiSemSessao() {
-        for (String dado : new String[]{"resumo", "usuarios", "bandas", "uso", "registros", "saude", "denuncias", "denuncias/total", "avisos", "publicos", "%75suarios"}) {
+        for (String dado : new String[]{"resumo", "usuarios", "bandas", "uso", "registros", "saude", "denuncias", "denuncias/total", "feedbacks", "avisos", "publicos", "%75suarios"}) {
             assertThat(pedir("GET", CAMINHO + "/api/" + dado, null, null).statusCode()).as(dado).isEqualTo(401);
         }
     }

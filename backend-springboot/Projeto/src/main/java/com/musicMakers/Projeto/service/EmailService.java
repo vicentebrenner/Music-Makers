@@ -41,7 +41,7 @@ public class EmailService {
     // As classes trocam as cores no tema escuro (modelo.html)
     private static final String QUADRO = """
             <tr><td style="padding:0 28px 24px;"><table role="presentation" width="100%%" cellpadding="0" cellspacing="0"><tr>
-              <td class="quadro suave" align="center" style="padding:18px 20px;background-color:#f3f4f6;border-radius:10px;font-size:16px;line-height:1.6;color:#575c66;">%s</td>
+              <td class="quadro suave" align="center" style="padding:18px 20px;background-color:#f3f4f6;border-radius:10px;font-size:16px;line-height:1.6;white-space:pre-line;color:#575c66;">%s</td>
             </tr></table></td></tr>""";
     private static final String BOTAO = """
             <td width="%d%%" style="%s"><a class="%s" href="%s" style="display:block;background-color:%s;color:%s;font-size:16px;font-weight:700;line-height:20px;text-align:center;text-decoration:none;padding:15px 12px;border-radius:10px;">%s</a></td>""";
@@ -107,20 +107,20 @@ public class EmailService {
         boolean ingles = "en".equals(usuario.getIdioma());
         String idioma = ingles ? "en" : "pt-BR";
         Texto texto = textos.get(idioma).get(mensagem.modelo());
-        boolean daAgenda = !mensagem.dados().isEmpty();
+        boolean comQuadro = !mensagem.dados().isEmpty();
         String assunto = texto.assunto();
         String html = modelo
                 .replace("{{idioma}}", idioma)
                 .replace("{{titulo}}", texto.titulo())
                 .replace("{{texto}}", texto.texto())
-                .replace("{{quadro}}", daAgenda ? quadro(mensagem.dados()) : "")
+                .replace("{{quadro}}", comQuadro ? quadro(mensagem.dados()) : "")
                 .replace("{{botoes}}", botoes(texto.botoes(), mensagem.link()))
-                .replace("{{reserva}}", daAgenda ? "" : RESERVA.formatted(
+                .replace("{{reserva}}", comQuadro ? "" : RESERVA.formatted(
                         ingles ? "Button not working? Copy this link:" : "O botão não abriu? Copie este link:", mensagem.link(),
                         ingles ? "Wasn't you? Ignore this email." : "Não foi você? Ignore este e-mail."))
                 .replace("{{ano}}", String.valueOf(Year.now().getValue()))
                 .replace("{{privacidade}}", ingles ? "Privacy" : "Privacidade")
-                .replace("{{escolher}}", daAgenda ? ESCOLHER.formatted(site, ingles ? "Choose emails" : "Escolher e-mails") : "")
+                .replace("{{escolher}}", mensagem.modelo().startsWith("EVENTO") ? ESCOLHER.formatted(site, ingles ? "Choose emails" : "Escolher e-mails") : "")
                 .replace("{{site}}", site);
         for (var dado : mensagem.dados().entrySet()) {
             String marca = "{{" + dado.getKey() + "}}";
@@ -130,11 +130,11 @@ public class EmailService {
         return Map.of("from", remetente, "to", List.of(usuario.getEmail()), "subject", assunto, "html", html);
     }
 
-    // Data, horário e local, um por linha, com o valor de antes riscado em cima. Sem local, são duas
+    // Uma linha para cada dado que veio, com o valor de antes riscado em cima. Vazio, como um show sem local, não ganha linha
     private static String quadro(Map<String, String> dados) {
-        return QUADRO.formatted(Stream.of("data", "horario", "local").flatMap(d -> Stream.of(
+        return QUADRO.formatted(Stream.of("estrelas", "comentario", "data", "horario", "local").filter(dados::containsKey).flatMap(d -> Stream.of(
                 dados.containsKey(d + "Antes") ? "<s>{{" + d + "Antes}}</s>" : "",
-                dados.get(d).isBlank() ? "" : d.equals("data") || dados.containsKey(d + "Antes") ? "<b class=\"forte\" style=\"color:#14161a;\">{{" + d + "}}</b>" : "{{" + d + "}}"))
+                dados.get(d).isBlank() ? "" : d.equals("estrelas") || d.equals("data") || dados.containsKey(d + "Antes") ? "<b class=\"forte\" style=\"color:#14161a;\">{{" + d + "}}</b>" : "{{" + d + "}}"))
                 .filter(linha -> !linha.isEmpty()).collect(Collectors.joining("<br>")));
     }
 

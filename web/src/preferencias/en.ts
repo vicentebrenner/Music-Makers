@@ -793,6 +793,21 @@ export const en: Textos = {
     lista: 'Blocked',
     ninguem: 'You have not blocked anyone. The Block button is on pages, openings and invitations.',
   },
+  feedback: {
+    titulo: 'Rate the app',
+    linha: 'Give a rating and say what to improve',
+    nota: 'Your rating',
+    escolha: 'From 0 to 5',
+    notas: ['0 out of 5, did not like it', '1 out of 5, bad', '2 out of 5, weak', '3 out of 5, good', '4 out of 5, very good', '5 out of 5, excellent'],
+    texto: 'What did you think? (optional)',
+    quemLe: 'Only the app team reads it, along with your name and email.',
+    enviar: 'Send',
+    obrigado: 'We got your feedback. Thank you for helping improve the app!',
+    limite: 'You already sent 2 feedbacks today. You can send another tomorrow.',
+    convite: 'How do you like the app?',
+    conviteTexto: 'It takes less than a minute and helps us improve.',
+    avaliar: 'Rate',
+  },
   denuncia: {
     botao: 'Report',
     titulo: 'Report',
@@ -1030,6 +1045,7 @@ export const en: Textos = {
         ['Usage', 'the days you open the app, whether it was on a phone or a computer, and whether the app is installed.'],
         ['Notifications', 'the address the browser gives your device, if you turn notifications on.'],
         ['Safety', 'the reports you make, which only the app team sees, and who you blocked.'],
+        ['Feedback', 'the rating and text you send about the app, with the date.'],
       ] },
       { nome: 'How we use the data', resumo: 'To make the app work, without ads.', itens: [
         'Create and maintain your account.',
@@ -1046,7 +1062,7 @@ export const en: Textos = {
         ['Openings', 'the managers of a band with an opening for your instrument see your name, instruments, level, styles and city, even if your profile is private. Your photo and contacts are not shown.'],
         ['Search to invite', 'people who run a band can find musicians by name, @ or full email, even with a private profile. Only the name and the @ appear. The photo, only if the profile is public.'],
         ['Public band page', 'shows the first name and role of its members. Full name and photo only for those with a public profile.'],
-        ['The app team', 'sees name, email, last visit and quantities, such as the number of songs. As for content, only the message of a reported application and who wrote it. If someone misuses the app, the team can suspend the account or take down what is public.'],
+        ['The app team', 'sees name, email, last visit and quantities, such as the number of songs. As for content, only the message of a reported application and who wrote it. The feedback you send reaches the team with your name and email. If someone misuses the app, the team can suspend the account or take down what is public.'],
       ] },
       { nome: 'Sharing with third parties', resumo: 'We do not sell data. We use a few providers.', itens: [
         ['Hosting', 'server, database and files are kept on contracted cloud services.'],

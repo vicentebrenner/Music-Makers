@@ -8,6 +8,7 @@ import com.musicMakers.Projeto.service.AdminControleService.Publico;
 import com.musicMakers.Projeto.service.AdminDadosService;
 import com.musicMakers.Projeto.service.AdminService;
 import com.musicMakers.Projeto.service.DenunciaService;
+import com.musicMakers.Projeto.service.FeedbackService;
 import io.swagger.v3.oas.annotations.Hidden;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -31,6 +32,7 @@ public class AdminDadosController {
     private final AdminDadosService dados;
     private final AdminControleService controle;
     private final DenunciaService denuncias;
+    private final FeedbackService feedbacks;
     private final CookieAdmin cookie;
 
     // Roda antes de cada pedido desta classe: aqui nada responde sem sessão de admin.
@@ -123,6 +125,11 @@ public class AdminDadosController {
     @DeleteMapping("/denuncias/{id}")
     public void arquivarDenuncia(@RequestAttribute("admin") String quem, @PathVariable Long id) {
         controle.arquivarDenuncia(quem, id);
+    }
+
+    @GetMapping("/feedbacks")
+    public FeedbackService.Recebidos feedbacks() {
+        return feedbacks.recebidos();
     }
 
     @GetMapping("/avisos")

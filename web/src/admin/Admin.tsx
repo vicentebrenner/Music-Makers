@@ -1,4 +1,4 @@
-import { AppWindow, ChartColumn, Ellipsis, Home, LogOut, Megaphone, ServerCog, ShieldAlert, Users, type LucideIcon } from 'lucide-react'
+import { AppWindow, ChartColumn, Ellipsis, Home, LogOut, Megaphone, MessageSquareText, ServerCog, ShieldAlert, Users, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, useSyncExternalStore, type ComponentType } from 'react'
 import { api, tenta } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
@@ -9,6 +9,7 @@ import { Simbolo } from '../componentes/Logo'
 import { EntrarComGoogle } from '../conta/BotaoGoogle'
 import { Comunicado } from './Comunicado'
 import { Denuncias } from './Denuncias'
+import { Feedbacks } from './Feedbacks'
 import { Inicio } from './Inicio'
 import { Bandas, Publicos, Usuarios } from './Listas'
 import { Registros } from './Registros'
@@ -24,6 +25,7 @@ const GRUPOS: Grupo[] = [
   { nome: 'Pessoas', Icone: Users, telas: [['#usuarios', 'Usuários', Usuarios], ['#bandas', 'Bandas', Bandas]] },
   { nome: 'Moderação', Icone: ShieldAlert, telas: [['#denuncias', 'Denúncias', Denuncias], ['#publico', 'Público', Publicos]] },
   { nome: 'Números', Icone: ChartColumn, telas: [['#numeros', 'Visão geral', VisaoGeral], ['#uso', 'Uso', Uso]] },
+  { nome: 'Feedbacks', Icone: MessageSquareText, telas: [['#feedbacks', 'Feedbacks', Feedbacks]] },
   { nome: 'Sistema', Icone: ServerCog, telas: [['#saude', 'Saúde', Saude], ['#registro', 'Registro', Registros]] },
   { nome: 'Avisar', Icone: Megaphone, telas: [['#avisar', 'Avisar', Comunicado]] },
 ]

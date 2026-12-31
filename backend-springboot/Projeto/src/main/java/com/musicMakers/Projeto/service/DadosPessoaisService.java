@@ -46,6 +46,7 @@ public class DadosPessoaisService {
                 SELECT coalesce(p.nome, b.nome) AS nome, x.criado_em FROM bloqueio x LEFT JOIN usuario p ON p.id = x.pessoa_id
                 LEFT JOIN banda b ON b.id = x.banda_id WHERE x.usuario_id = ? ORDER BY x.id""");
         CONSULTAS.put("denuncias", "SELECT tipo, motivo, detalhe, criada_em FROM denuncia WHERE usuario_id = ? ORDER BY id");
+        CONSULTAS.put("feedbacks", "SELECT nota, texto, criado_em FROM feedback WHERE usuario_id = ? ORDER BY id");
         CONSULTAS.put("sessoes", "SELECT criada_em, expira_em FROM sessao WHERE usuario_id = ? ORDER BY id");
     }
 

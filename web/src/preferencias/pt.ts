@@ -794,6 +794,21 @@ export const pt = {
     lista: 'Bloqueados',
     ninguem: 'Você não bloqueou ninguém. O botão Bloquear fica nas páginas, nas vagas e nos convites.',
   },
+  feedback: {
+    titulo: 'Avaliar o app',
+    linha: 'Dê uma nota e conte o que melhorar',
+    nota: 'Sua nota',
+    escolha: 'De 0 a 5',
+    notas: ['0 de 5, não gostei', '1 de 5, ruim', '2 de 5, fraco', '3 de 5, bom', '4 de 5, muito bom', '5 de 5, excelente'],
+    texto: 'O que você achou? (opcional)',
+    quemLe: 'Só a equipe do app lê, junto com o seu nome e o seu e-mail.',
+    enviar: 'Enviar',
+    obrigado: 'Recebemos o seu feedback. Obrigado por ajudar a melhorar o app!',
+    limite: 'Você já enviou 2 feedbacks hoje. Amanhã dá para enviar outro.',
+    convite: 'O que você está achando do app?',
+    conviteTexto: 'Leva menos de um minuto e ajuda a gente a melhorar.',
+    avaliar: 'Avaliar',
+  },
   denuncia: {
     botao: 'Denunciar',
     titulo: 'Denunciar',
@@ -1031,6 +1046,7 @@ export const pt = {
         ['Uso', 'os dias em que você abre o app, se foi no celular ou no computador e se o app está instalado.'],
         ['Notificações', 'o endereço que o navegador dá ao seu aparelho, se você ligar as notificações.'],
         ['Segurança', 'as denúncias que você fizer, que só a equipe do app vê, e quem você bloqueou.'],
+        ['Feedback', 'a nota e o texto que você enviar sobre o app, com a data.'],
       ] },
       { nome: 'Como usamos os dados', resumo: 'Para o app funcionar, sem anúncios.', itens: [
         'Criar e manter a sua conta.',
@@ -1047,7 +1063,7 @@ export const pt = {
         ['Vagas', 'os gestores de uma banda com vaga para o seu instrumento veem seu nome, instrumentos, nível, estilos e cidade, mesmo com o perfil privado. A foto e os contatos não aparecem.'],
         ['Busca para convidar', 'quem organiza uma banda encontra músicos pelo nome, pelo @ ou pelo e-mail completo, mesmo com o perfil privado. Aparecem só o nome e o @. A foto, só se o perfil for público.'],
         ['Página pública da banda', 'mostra o primeiro nome e a função dos integrantes. Nome completo e foto, só de quem tem o perfil público.'],
-        ['Equipe do app', 'vê nome, e-mail, último acesso e quantidades, como o número de músicas. Do conteúdo, só vê a mensagem de uma candidatura denunciada e quem a escreveu. Se alguém usar mal o app, pode suspender a conta ou tirar do ar o que é público.'],
+        ['Equipe do app', 'vê nome, e-mail, último acesso e quantidades, como o número de músicas. Do conteúdo, só vê a mensagem de uma candidatura denunciada e quem a escreveu. Os feedbacks que você envia chegam a ela com o seu nome e o seu e-mail. Se alguém usar mal o app, pode suspender a conta ou tirar do ar o que é público.'],
       ] },
       { nome: 'Compartilhamento com terceiros', resumo: 'Não vendemos dados. Usamos alguns fornecedores.', itens: [
         ['Hospedagem', 'servidor, banco de dados e arquivos ficam em serviços de nuvem contratados.'],

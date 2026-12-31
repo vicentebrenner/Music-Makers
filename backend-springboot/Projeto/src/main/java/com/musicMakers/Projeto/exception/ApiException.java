@@ -49,6 +49,10 @@ public class ApiException extends RuntimeException {
         return new ApiException(HttpStatus.TOO_MANY_REQUESTS, "O limite de convites de hoje foi atingido. Tente de novo amanhã ou envie o link da banda.");
     }
 
+    public static ApiException muitosFeedbacks() {
+        return new ApiException(HttpStatus.TOO_MANY_REQUESTS, "Você já enviou 2 feedbacks hoje. Amanhã dá para enviar outro.");
+    }
+
     public static ApiException contaTravada() {
         return new ApiException(HttpStatus.TOO_MANY_REQUESTS, "Muitas tentativas com senha incorreta. Tente de novo em uma hora ou entre com o Google.");
     }

@@ -132,6 +132,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/feedback/depois": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["adiar"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/eventos/{id}": {
         parameters: {
             query?: never;
@@ -548,6 +564,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["situacao"];
+        put?: never;
+        post: operations["enviar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/eventos/{id}/cobranca": {
         parameters: {
             query?: never;
@@ -621,7 +653,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["enviar"];
+        post: operations["enviar_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -779,7 +811,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["situacao"];
+        get: operations["situacao_1"];
         put?: never;
         post: operations["criar_3"];
         delete: operations["desligar"];
@@ -1904,6 +1936,11 @@ export interface components {
             /** Format: uuid */
             pedido?: string;
         };
+        FeedbackRequest: {
+            /** Format: int32 */
+            nota: number;
+            texto?: string;
+        };
         ErroSiteRequest: {
             mensagem: string;
             pilha: string;
@@ -2222,6 +2259,11 @@ export interface components {
             mes: string;
             entrou: number;
             saiu: number;
+        };
+        FeedbackResponse: {
+            convida: boolean;
+            /** Format: int32 */
+            restam: number;
         };
         AgendaResponse: {
             podeEditar: boolean;
@@ -2661,6 +2703,24 @@ export interface operations {
         responses: {
             /** @description No Content */
             204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    adiar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3572,6 +3632,48 @@ export interface operations {
             };
         };
     };
+    situacao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FeedbackResponse"];
+                };
+            };
+        };
+    };
+    enviar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeedbackRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     cobrar: {
         parameters: {
             query?: never;
@@ -3685,7 +3787,7 @@ export interface operations {
             };
         };
     };
-    enviar: {
+    enviar_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -3955,7 +4057,7 @@ export interface operations {
             };
         };
     };
-    situacao: {
+    situacao_1: {
         parameters: {
             query?: never;
             header?: never;
