@@ -154,6 +154,44 @@ class LimitesTest extends ApiTest {
     }
 
     @Test
+    void bandasPedidasJuntasParamEmCinco() {
+        var gestor = conta("GESTOR");
+        assertThat(juntos(10, i -> chamar("POST", "/bandas", gestor, "{\"nome\": \"Junta %d\"}".formatted(i)))).containsOnly(200, 409);
+        assertThat(banco.queryForObject("SELECT count(*) FROM membro_banda WHERE usuario_id = ? AND dono", Integer.class, gestor.id())).isEqualTo(5);
+    }
+
+    @Test
+    void umaBandaNaoEncheOBanco() {
+        var gestor = conta("GESTOR");
+        long banda = banda(gestor);
+        long musica = musica(gestor, banda);
+        String show = "{\"tipo\": \"SHOW\", \"inicio\": \"%1$sT19:00:00\", \"fim\": \"%1$sT21:00:00\"}".formatted(LocalDate.now().plusDays(9));
+        String lancamento = "{\"tipo\": \"RECEITA\", \"valor\": 10}";
+        chamar("POST", "/eventos/banda/" + banda, gestor, show).exige(201);
+        chamar("POST", "/financeiro/banda/" + banda, gestor, lancamento).exige(200);
+        banco.update("INSERT INTO musica (banda_id, nome, status) SELECT ?, 'M', 'NOVA' FROM generate_series(2, 3000)", banda);
+        banco.update("INSERT INTO evento (banda_id, tipo, inicio, fim) SELECT ?, 'ENSAIO', now(), now() + interval '1 hour' FROM generate_series(2, 5000)", banda);
+        banco.update("INSERT INTO financeiro (banda_id, tipo, valor, data_transacao, categoria, status) SELECT ?, 'RECEITA', 1, current_date, 'Outros', 'PAGO' FROM generate_series(2, 10000)", banda);
+        chamar("POST", "/musicas/banda/" + banda, gestor, "{\"nome\": \"Mais uma\"}").exige(409);
+        chamar("POST", "/eventos/banda/" + banda, gestor, show).exige(409);
+        chamar("POST", "/financeiro/banda/" + banda, gestor, lancamento).exige(409);
+        // O que já existe continua podendo mudar
+        chamar("PUT", "/musicas/" + musica, gestor, "{\"nome\": \"Outro nome\"}").exige(200);
+    }
+
+    @Test
+    void buscaDePessoasPedeTresLetrasETemLimite() {
+        var gestor = conta("GESTOR");
+        banda(gestor);
+        String nome = "Zequinha" + gestor.id();
+        banco.update("UPDATE usuario SET nome = ? WHERE id = ?", nome, conta("MUSICO").id());
+        assertThat(chamar("GET", "/usuarios/buscar?nome=ze", gestor, null).exige(200).<List<String>>get("$[*].nome")).isEmpty();
+        assertThat(chamar("GET", "/usuarios/buscar?nome=" + nome, gestor, null).exige(200).<List<String>>get("$[*].nome")).containsExactly(nome);
+        for (int i = 0; i < 18; i++) chamar("GET", "/usuarios/buscar?nome=nada", gestor, null).exige(200);
+        chamar("GET", "/usuarios/buscar?nome=nada", gestor, null).exige(429);
+    }
+
+    @Test
     void emailRepetidoNaoVaiParaOLog(CapturedOutput saida) {
         juntos(5, i -> chamar("POST", "/conta", null, "{\"nome\": \"Dup\", \"email\": \"segredo-do-log@teste.com\", \"senha\": \"%s\"}".formatted(SENHA)));
         assertThat(saida.getAll()).doesNotContain("segredo-do-log@teste.com");

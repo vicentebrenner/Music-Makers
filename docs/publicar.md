@@ -19,7 +19,7 @@ Nada daqui vai para o git. Cada valor fica no painel do serviço.
 
 ## Backup
 
-O GitHub Actions copia o banco todo dia (`.github/workflows/backup.yml`), cifra com `BACKUP_SENHA` e guarda em `backups/dia-DD.dump.enc` no bucket. Sem a senha, a cópia não abre. Depois copia o mesmo arquivo e os arquivos das bandas para o segundo lugar, em outra empresa. Se faltar um segredo, a tarefa falha.
+O GitHub Actions copia o banco todo dia (`.github/workflows/backup.yml`), cifra com `BACKUP_SENHA` e guarda em `backups/dia-DD.dump.enc` no bucket. Sem a senha, a cópia não abre. Depois copia o mesmo arquivo e os arquivos das bandas para o segundo lugar, em outra empresa. Se faltar um segredo, a tarefa falha. No fim, ela baixa a cópia do dia e restaura em um Postgres vazio: se não abrir, falha também.
 
 Para restaurar em um banco vazio (só o esquema `public`: o resto é interno do Supabase):
 

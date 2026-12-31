@@ -14,6 +14,8 @@ import java.util.UUID;
 
 public interface FinanceiroRepository extends JpaRepository<Financeiro, Long> {
 
+    long countByBandaId(Long bandaId);
+
     @EntityGraph(attributePaths = {"evento", "pessoa"})
     List<Financeiro> findByBandaIdAndDataTransacaoBetweenOrderByDataTransacaoDescIdDesc(Long bandaId, LocalDate de, LocalDate ate);
 

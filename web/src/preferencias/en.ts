@@ -465,6 +465,7 @@ export const en: Textos = {
     chamar: 'Invite',
     convidado: 'Invited',
     ninguem: 'Nobody with this name. Try the full email.',
+    tresLetras: 'Type 3 letters or more.',
     dono: 'Owner',
     gestorAte: 'Manager until',
     escolhaDia: 'Pick the last day as manager.',

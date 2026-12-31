@@ -16,8 +16,9 @@ public class LimiteTentativas {
 
     private static final int POR_CONTA = 5;
     private static final int POR_IP = 30;
-    // O plano grátis do Resend manda 100 por dia: uma pessoa só não pode gastar tudo.
-    private static final int EMAILS_POR_DIA = 20;
+    private static final int EMAILS_POR_CONTA = 10;
+    // O plano grátis do Resend manda 100 por dia. Escola e operadora põem muita gente no mesmo IP
+    private static final int EMAILS_POR_IP = 60;
     // A partir daqui a agenda da banda avisa só no app
     private static final int EMAILS_DA_BANDA = 30;
     private static final int CONVITES_POR_DIA = 30;
@@ -25,6 +26,7 @@ public class LimiteTentativas {
     private static final int ERROS_POR_HORA = 50;
     // O Deezer bloqueia o servidor inteiro se um só exagerar.
     private static final int BUSCAS_POR_MINUTO = 60;
+    private static final int PESSOAS_POR_MINUTO = 20;
 
     private final Cache<String, AtomicInteger> contadores = Caffeine.newBuilder()
             .expireAfterWrite(Duration.ofMinutes(1))
@@ -48,8 +50,9 @@ public class LimiteTentativas {
         somar(rede(ip));
     }
 
-    public void registrarEmail(String ip) {
-        if (doDia.get(rede(ip), k -> new AtomicInteger()).incrementAndGet() > EMAILS_POR_DIA) throw ApiException.muitosEmails();
+    public void registrarEmail(String email, String ip) {
+        if (doDia.get(conta(email, ip), k -> new AtomicInteger()).incrementAndGet() > EMAILS_POR_CONTA
+                || doDia.get(rede(ip), k -> new AtomicInteger()).incrementAndGet() > EMAILS_POR_IP) throw ApiException.muitosEmails();
     }
 
     public void registrarConvite(Long usuarioId) {
@@ -76,6 +79,10 @@ public class LimiteTentativas {
         String chave = "busca|" + usuarioId;
         somar(chave);
         if (total(chave) > BUSCAS_POR_MINUTO) throw ApiException.muitasTentativas();
+    }
+
+    public void registrarBuscaDePessoa(Long usuarioId) {
+        if (somar("pessoa|" + usuarioId) > PESSOAS_POR_MINUTO) throw ApiException.muitasTentativas();
     }
 
     // No IPv6 cada casa recebe uma faixa inteira de endereços, então vale o começo dele.

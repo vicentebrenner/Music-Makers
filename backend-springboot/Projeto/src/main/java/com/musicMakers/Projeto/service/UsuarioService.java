@@ -38,6 +38,7 @@ public class UsuarioService {
 
     public List<UsuarioResumo> buscarMusicos(String termo) {
         autorizacao.exigirQueOrganize();
+        limite.registrarBuscaDePessoa(autorizacao.usuarioAtual().getId());
         var achados = achar(termo);
         var abertos = perfilRepository.comPaginaAberta(achados.stream().map(Usuario::getId).toList());
         return achados.stream().map(u -> UsuarioResumo.de(u, abertos.contains(u.getId()))).toList();
@@ -45,8 +46,8 @@ public class UsuarioService {
 
     List<Usuario> achar(String termo) {
         String busca = termo == null ? "" : termo.trim().replaceFirst("^@", "");
-        // Na demonstração entra qualquer um, sem conta
-        return busca.isEmpty() || autorizacao.usuarioAtual().isDemonstracao() ? List.of() : usuarioRepository.buscarMusicos(busca, autorizacao.usuarioAtual().getId());
+        // Com uma letra dava para folhear todo mundo. Na demonstração entra qualquer um, sem conta
+        return busca.length() < 3 || autorizacao.usuarioAtual().isDemonstracao() ? List.of() : usuarioRepository.buscarMusicos(busca, autorizacao.usuarioAtual().getId());
     }
 
     Usuario criar(String nome, String email, String senhaCifrada, String tipo, String idioma, boolean emailVerificado) {
@@ -61,7 +62,8 @@ public class UsuarioService {
     }
 
     // O BCrypt vai até 72 bytes, e letra com acento ocupa dois.
-    String cifrar(String senha) {
+    String cifrar(String senha, String email) {
+        SenhaFraca.recusar(senha, email);
         if (senha.getBytes(StandardCharsets.UTF_8).length > 72) throw ApiException.invalido("Senha muito longa. Use menos letras com acento.");
         return passwordEncoder.encode(senha);
     }
@@ -69,7 +71,7 @@ public class UsuarioService {
     @Transactional
     public void alterarSenha(Long id, AlterarSenhaRequest dados) {
         Usuario usuario = confirmarDono(id, dados.senhaAtual(), dados.credential(), "Senha atual incorreta.");
-        usuario.setSenha(cifrar(dados.novaSenha()));
+        usuario.setSenha(cifrar(dados.novaSenha(), usuario.getEmail()));
         usuario.setSenhaPropria(true);
         sessoes.encerrarTodas(id);
     }

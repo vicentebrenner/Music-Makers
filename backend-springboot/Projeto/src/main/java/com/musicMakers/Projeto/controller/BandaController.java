@@ -10,8 +10,9 @@ import com.musicMakers.Projeto.domain.dto.MinhaBandaResponse;
 import com.musicMakers.Projeto.service.MembroService;
 import java.util.List;
 import com.musicMakers.Projeto.domain.dto.BandaRequest;
+import com.musicMakers.Projeto.domain.dto.BandaResumo;
 import com.musicMakers.Projeto.domain.dto.BandaUpdateDTO;
-import com.musicMakers.Projeto.domain.entity.Banda;
+import com.musicMakers.Projeto.domain.dto.PaginaDaBandaResponse;
 import com.musicMakers.Projeto.service.BandaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -69,17 +70,17 @@ public class BandaController {
     }
 
     @GetMapping("/{id}")
-    public Banda buscar(@PathVariable Long id) {
+    public PaginaDaBandaResponse buscar(@PathVariable Long id) {
         return bandaService.buscar(id);
     }
 
     @PostMapping
-    public Banda criar(@Valid @RequestBody BandaRequest dados) {
+    public BandaResumo criar(@Valid @RequestBody BandaRequest dados) {
         return bandaService.criar(dados);
     }
 
     @PutMapping("/{id}")
-    public Banda atualizar(@PathVariable Long id, @Valid @RequestBody BandaUpdateDTO dados) {
+    public BandaResumo atualizar(@PathVariable Long id, @Valid @RequestBody BandaUpdateDTO dados) {
         return bandaService.atualizar(id, dados);
     }
 

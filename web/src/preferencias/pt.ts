@@ -466,6 +466,7 @@ export const pt = {
     chamar: 'Convidar',
     convidado: 'Convidado',
     ninguem: 'Ninguém com esse nome. Tente o e-mail completo.',
+    tresLetras: 'Escreva 3 letras ou mais.',
     dono: 'Dono',
     gestorAte: 'Gestor até',
     escolhaDia: 'Escolha até que dia vai o cargo.',

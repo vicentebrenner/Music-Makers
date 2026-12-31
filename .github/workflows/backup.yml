@@ -54,6 +54,20 @@ jobs:
         run: |
           if [ -z "$COPIA_BUCKET" ] || [ -z "$RCLONE_CONFIG_COPIA_ENDPOINT" ]; then echo "Segredos do segundo lugar não configurados"; exit 1; fi
           env | grep '^RCLONE_CONFIG_' | cut -d= -f1 > nomes.env
-          copia() { docker run --rm --env-file nomes.env -v "$PWD:/data" rclone/rclone:1 "$@"; }
+          copia() { docker run --rm --env-file nomes.env -v "$PWD:/data" rclone/rclone:1.76.1 "$@"; }
           copia copyto /data/banco.dump.enc "copia:$COPIA_BUCKET/backups/dia-$(date -u +%d).dump.enc"
           copia sync "app:$S3_BUCKET" "copia:$COPIA_BUCKET/arquivos" --exclude "/backups/**" --backup-dir "copia:$COPIA_BUCKET/apagados"
+      # Cópia que não abre não é cópia: baixa a de hoje, decifra e restaura em um Postgres vazio, que some com a máquina
+      - name: Testar a restauração
+        run: |
+          curl --fail --silent --show-error --aws-sigv4 "aws:amz:$S3_REGIAO:s3" --user "$S3_CHAVE:$S3_SEGREDO" \
+            "$S3_URL/$S3_BUCKET/backups/dia-$(date -u +%d).dump.enc" --output volta.enc
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass env:SENHA -in volta.enc -out volta.dump
+          docker run -d --name volta -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17-alpine > /dev/null
+          timeout 60 sh -c 'until docker exec volta pg_isready -q -h 127.0.0.1 -U postgres; do sleep 1; done'
+          docker exec -i volta pg_restore --no-owner --no-privileges --schema=public --exit-on-error -U postgres -d postgres < volta.dump
+          conta() { docker exec volta psql -U postgres -qAt -v ON_ERROR_STOP=1 -c "$1"; }
+          tabelas=$(conta "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")
+          echo "Tabelas restauradas: $tabelas"
+          test "$tabelas" -ge 25
+          test "$(conta 'SELECT count(*) > 0 FROM usuario')" = t

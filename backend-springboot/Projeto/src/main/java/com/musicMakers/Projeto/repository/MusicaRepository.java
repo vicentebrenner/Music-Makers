@@ -8,6 +8,8 @@ import java.util.List;
 
 public interface MusicaRepository extends JpaRepository<Musica, Long> {
 
+    long countByBandaId(Long bandaId);
+
     List<Musica> findByBandaIdOrderByNome(Long bandaId);
 
     @Query("""

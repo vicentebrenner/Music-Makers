@@ -32,6 +32,8 @@ import java.util.List;
 public class MusicaService {
 
     private static final String MODULO = "repertorio";
+    // Longe do uso de qualquer banda: só impede uma conta de encher o banco sozinha
+    private static final int POR_BANDA = 3_000;
 
     private final MusicaRepository musicaRepository;
     private final ArquivoRepository arquivoRepository;
@@ -81,6 +83,7 @@ public class MusicaService {
     @Transactional
     public MusicaResponse adicionar(Long bandaId, MusicaRequest dados) {
         autorizacao.exigirModulo(bandaId, MODULO);
+        if (musicaRepository.countByBandaId(bandaId) >= POR_BANDA) throw ApiException.conflito("A banda já tem 3 mil músicas. Exclua as antigas para adicionar outra.");
         Musica musica = new Musica();
         musica.setBanda(bandaRepository.getReferenceById(bandaId));
         musica.setNome(dados.nome().trim());

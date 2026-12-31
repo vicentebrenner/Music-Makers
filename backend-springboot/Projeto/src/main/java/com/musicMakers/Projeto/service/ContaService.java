@@ -30,7 +30,7 @@ public class ContaService {
     @Transactional
     public void cadastrar(CadastroRequest dados, String ip) {
         contarPedido(dados.email(), ip);
-        String senha = usuarios.cifrar(dados.senha());
+        String senha = usuarios.cifrar(dados.senha(), dados.email());
         var existente = usuarioRepository.findFirstByEmailIgnoreCase(dados.email().trim());
         if (existente.isPresent()) {
             links.enviar(existente.get(), Tipo.REDEFINIR);
@@ -65,7 +65,7 @@ public class ContaService {
     @Transactional
     public Usuario redefinirSenha(NovaSenhaRequest dados) {
         Usuario usuario = links.usar(dados.token(), Tipo.REDEFINIR);
-        usuario.setSenha(usuarios.cifrar(dados.novaSenha()));
+        usuario.setSenha(usuarios.cifrar(dados.novaSenha(), usuario.getEmail()));
         usuario.setSenhaPropria(true);
         usuario.setEmailVerificado(true);
         sessoes.encerrarTodas(usuario.getId());
@@ -97,6 +97,6 @@ public class ContaService {
     private void contarPedido(String email, String ip) {
         limite.verificar(email, ip);
         limite.registrar(email, ip);
-        limite.registrarEmail(ip);
+        limite.registrarEmail(email, ip);
     }
 }

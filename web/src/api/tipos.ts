@@ -1719,7 +1719,7 @@ export interface components {
             videos: string;
             cor: string;
         };
-        Banda: {
+        BandaResumo: {
             /** Format: int64 */
             id: number;
             nome: string;
@@ -1728,9 +1728,6 @@ export interface components {
             cidade: string;
             estado: string;
             contato: string;
-            publica: boolean;
-            endereco: string;
-            videos: string;
             foto: string;
             cor: string;
         };
@@ -1920,18 +1917,6 @@ export interface components {
             busca?: string;
             /** Format: int64 */
             vagaId?: number;
-        };
-        BandaResumo: {
-            /** Format: int64 */
-            id: number;
-            nome: string;
-            generoMusical: string;
-            descricao: string;
-            cidade: string;
-            estado: string;
-            contato: string;
-            foto: string;
-            cor: string;
         };
         ConviteResponse: {
             /** Format: int64 */
@@ -2276,6 +2261,13 @@ export interface components {
             dono: boolean;
             funcao: string;
             modulos: string[];
+        };
+        PaginaDaBandaResponse: {
+            nome: string;
+            publica: boolean;
+            endereco: string;
+            descricao: string;
+            videos: string;
         };
         IntegranteResponse: {
             /** Format: int64 */
@@ -3015,7 +3007,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["Banda"];
+                    "*/*": components["schemas"]["PaginaDaBandaResponse"];
                 };
             };
         };
@@ -3041,7 +3033,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["Banda"];
+                    "*/*": components["schemas"]["BandaResumo"];
                 };
             };
         };
@@ -4090,7 +4082,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["Banda"];
+                    "*/*": components["schemas"]["BandaResumo"];
                 };
             };
         };

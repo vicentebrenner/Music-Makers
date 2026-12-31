@@ -54,7 +54,9 @@ function PeloNome({ bandaId }: { bandaId: number }) {
         className="mb-4 flex gap-2"
         onSubmit={(e) => {
           e.preventDefault()
-          setBusca(termo.trim())
+          const novo = termo.trim()
+          setErro(novo.length < 3 ? t.membros.tresLetras : '')
+          setBusca(novo.length < 3 ? '' : novo)
         }}
       >
         <input type="search" autoFocus aria-label={t.membros.quem} placeholder={t.membros.quem} className={`${estiloCampo} min-w-0`} value={termo} onChange={(e) => setTermo(e.target.value)} />

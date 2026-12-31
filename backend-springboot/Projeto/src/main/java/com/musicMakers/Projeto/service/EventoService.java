@@ -41,6 +41,8 @@ public class EventoService {
 
     public static final ZoneId FUSO = ZoneId.of("America/Sao_Paulo");
     private static final String MODULO = "agenda";
+    // Longe do uso de qualquer banda: só impede uma conta de encher o banco sozinha
+    private static final int POR_BANDA = 5_000;
 
     public enum Alcance {UM, SEGUINTES}
 
@@ -90,6 +92,7 @@ public class EventoService {
         LocalDate dia = dados.inicio().toLocalDate();
         var datas = new TreeSet<>(dados.datas() == null || dados.datas().isEmpty() ? List.of(dia) : dados.datas());
         if (datas.first().isBefore(dia) || datas.last().isAfter(dia.plusYears(1))) throw ApiException.invalido("Escolha até quando repete, em no máximo um ano.");
+        if (eventoRepository.countByBandaId(bandaId) + datas.size() > POR_BANDA) throw ApiException.conflito("A banda já tem 5 mil compromissos. Exclua os antigos para criar outro.");
         UUID serie = datas.size() == 1 ? null : UUID.randomUUID();
         List<Evento> eventos = datas.stream().map(data -> {
             Evento evento = new Evento();

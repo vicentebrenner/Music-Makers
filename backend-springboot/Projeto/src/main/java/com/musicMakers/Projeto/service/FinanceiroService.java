@@ -29,6 +29,8 @@ import java.util.List;
 public class FinanceiroService {
 
     private static final String MODULO = "financeiro";
+    // Longe do uso de qualquer banda: só impede uma conta de encher o banco sozinha
+    private static final int POR_BANDA = 10_000;
     private static final int MESES = 6;
 
     private final FinanceiroRepository financeiroRepository;
@@ -61,6 +63,7 @@ public class FinanceiroService {
         if (salvo.isPresent()) {
             return atualizar(salvo.get().getId(), new FinanceiroUpdateDTO(dados.tipo(), dados.descricao(), dados.valor(), dados.dataTransacao(), dados.categoria(), dados.status(), dados.eventoId()));
         }
+        if (financeiroRepository.countByBandaId(bandaId) >= POR_BANDA) throw ApiException.conflito("A banda já tem 10 mil lançamentos. Exclua os antigos para adicionar outro.");
         Financeiro lancamento = new Financeiro();
         lancamento.setPedido(dados.pedido());
         lancamento.setBanda(bandaRepository.getReferenceById(bandaId));

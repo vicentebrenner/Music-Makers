@@ -13,6 +13,8 @@ import java.util.UUID;
 
 public interface EventoRepository extends JpaRepository<Evento, Long> {
 
+    long countByBandaId(Long bandaId);
+
     @Query("SELECT e FROM Evento e WHERE e.banda.id = :bandaId AND e.fim > :de AND e.inicio < :ate ORDER BY e.inicio, e.id")
     List<Evento> listar(Long bandaId, LocalDateTime de, LocalDateTime ate);
 

@@ -3,13 +3,16 @@ package com.musicMakers.Projeto.service;
 import java.util.Map;
 import com.musicMakers.Projeto.domain.entity.Historico.Tipo;
 import com.musicMakers.Projeto.domain.dto.BandaRequest;
+import com.musicMakers.Projeto.domain.dto.BandaResumo;
 import com.musicMakers.Projeto.domain.dto.BandaUpdateDTO;
+import com.musicMakers.Projeto.domain.dto.PaginaDaBandaResponse;
 import com.musicMakers.Projeto.domain.entity.Banda;
 import com.musicMakers.Projeto.domain.entity.MembroBanda;
 import com.musicMakers.Projeto.domain.entity.Usuario;
 import com.musicMakers.Projeto.exception.ApiException;
 import com.musicMakers.Projeto.repository.BandaRepository;
 import com.musicMakers.Projeto.repository.MembroBandaRepository;
+import com.musicMakers.Projeto.repository.UsuarioRepository;
 import com.musicMakers.Projeto.security.AutorizacaoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -23,17 +26,19 @@ public class BandaService {
 
     private final BandaRepository bandaRepository;
     private final MembroBandaRepository membroRepository;
+    private final UsuarioRepository usuarioRepository;
     private final AutorizacaoService autorizacao;
     private final HistoricoService historico;
 
-    public Banda buscar(Long id) {
+    public PaginaDaBandaResponse buscar(Long id) {
         autorizacao.exigirMembro(id);
-        return carregar(id);
+        return PaginaDaBandaResponse.de(carregar(id));
     }
 
     @Transactional
-    public Banda criar(BandaRequest dados) {
-        Usuario gestor = autorizacao.usuarioAtual();
+    public BandaResumo criar(BandaRequest dados) {
+        // Pedidos juntos contam um de cada vez
+        Usuario gestor = usuarioRepository.travar(autorizacao.usuarioAtual().getId());
         if (membroRepository.countByUsuarioIdAndDonoTrueAndBanda_TesteDeIsNull(gestor.getId()) >= POR_DONO) throw ApiException.conflito("Você já é dono de 5 bandas.");
         Banda banda = new Banda();
         banda.setNome(dados.nome().trim());
@@ -51,11 +56,11 @@ public class BandaService {
         membro.setGestor(true);
         membro.setDono(true);
         membroRepository.save(membro);
-        return banda;
+        return BandaResumo.de(banda);
     }
 
     @Transactional
-    public Banda atualizar(Long id, BandaUpdateDTO dados) {
+    public BandaResumo atualizar(Long id, BandaUpdateDTO dados) {
         autorizacao.exigirGestor(id);
         Banda banda = carregar(id);
         var antes = campos(banda);
@@ -77,7 +82,7 @@ public class BandaService {
         if (banda.isPublica() && banda.isBloqueada()) throw ApiException.acessoNegado("Isto foi tirado do ar por quem cuida do app. Dúvidas? Escreva para contato@vicentebrenner.com.");
         if (banda.isPublica() && banda.getEndereco() == null) throw ApiException.invalido("Escolha um endereço para ligar a página.");
         historico.registrar(Tipo.BANDA_MUDADA, banda, null, antes, campos(banda));
-        return banda;
+        return BandaResumo.de(banda);
     }
 
     private static Map<String, String> campos(Banda b) {
