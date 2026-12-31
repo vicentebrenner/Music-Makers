@@ -6,7 +6,7 @@ import { NaoEncontrada } from '../componentes/NaoEncontrada'
 import { Palco } from '../componentes/Palco'
 import { usePreferencias } from '../preferencias/contexto'
 
-type Props = { busca: { dados?: unknown; falhou: boolean; sumiu: boolean; recarrega: () => void }; semPagina: string; rascunho?: boolean; children: ReactNode }
+type Props = { busca: { dados?: unknown; falhou: boolean; sumiu: boolean; recarrega: () => void }; semPagina?: string; rascunho?: boolean; children: ReactNode }
 
 export function Pagina({ busca, semPagina, rascunho, children }: Props) {
   const { t } = usePreferencias()

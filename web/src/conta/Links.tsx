@@ -59,6 +59,13 @@ export function Redefinir() {
   const token = useToken()
   const entrou = useEntrou()
 
+  if (!token) {
+    return (
+      <PaginaConta Icone={Mail} canto={<VoltarParaEntrar />} titulo={t.conta.linkVencido} texto={t.conta.senhaSemLink}>
+        <BotaoLink className="justify-center" to="/esqueci">{t.conta.pedirOutro}</BotaoLink>
+      </PaginaConta>
+    )
+  }
   return (
     <PaginaConta canto={<VoltarParaEntrar />} titulo={t.conta.novaSenhaTitulo} texto={t.conta.novaSenhaTexto}>
       <Formulario

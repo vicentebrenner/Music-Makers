@@ -756,6 +756,42 @@ test('modo palco passa as músicas e volta com o botão do navegador', async ({ 
   await expect(page).toHaveURL(/\/agenda$/)
 })
 
+test('no palco a letra curta cresce, e o acorde não abre buraco nem cobre outro', async ({ page, context }, info) => {
+  const letra = ['      G        C#m7(9)', 'Letra inventada para testar', '           Am7 D/F#            G', 'Volta comigo e canta mais uma vez'].join('\n')
+  await context.route('**/api/eventos/**', async (rota) => {
+    const resposta = await rota.fetch()
+    const troca = (chave: string, valor: unknown) => (chave === 'letra' && valor ? letra : valor)
+    await rota.fulfill({ response: resposta, body: JSON.stringify(await resposta.json(), troca) })
+  })
+  await page.goto('/agenda')
+  await page.getByRole('link', { name: 'Festival de Verão', exact: true }).click()
+  await page.getByRole('button', { name: 'Modo palco' }).click()
+  const palco = page.getByRole('dialog', { name: 'Modo palco' })
+  for (let i = 0; i < 3; i++) await palco.getByRole('button', { name: 'Próxima música' }).click()
+  const regiao = palco.getByRole('region', { name: 'Letra e cifra' })
+  await expect(regiao).toContainText('inventada')
+  const mede = () => regiao.evaluate((el) => {
+    const daParte = (no: Node) => {
+      const trecho = document.createRange()
+      trecho.selectNodeContents(no)
+      return trecho.getBoundingClientRect()
+    }
+    const fonte = parseFloat(getComputedStyle(el.querySelector('p')!).fontSize)
+    const acordes = [...el.querySelectorAll('b')].filter((b) => b.textContent!.trim()).map(daParte)
+    const cobre = acordes.some((a, i) => acordes.some((b, j) => i !== j && Math.abs(a.top - b.top) < 5 && a.left < b.right && b.left < a.right))
+    const palavra = [...el.querySelectorAll('p > span')].find((p) => p.textContent!.includes('inventad'))!
+    return { fonte, cobre, largura: palavra.getBoundingClientRect().width / fonte, sobra: el.scrollWidth - el.clientWidth }
+  })
+  const medida = await mede()
+  expect(medida).toMatchObject({ cobre: false, sobra: 0 })
+  // "inventada" com o acorde na última sílaba ocupa só o tamanho da palavra
+  expect(medida.largura).toBeLessThan(5.5)
+  // 1,75rem, e não o 1,375 de antes no celular
+  if (info.project.name === 'celular') expect(medida.fonte).toBe(28)
+  await palco.getByRole('button', { name: 'Aumentar a letra' }).click()
+  expect(await mede()).toMatchObject({ cobre: false, sobra: 0 })
+})
+
 test('modo palco mostra a letra com os acordes e rola sozinho', async ({ page }, info) => {
   if (info.project.name === 'computador') await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/agenda')
@@ -1335,6 +1371,16 @@ test.describe('sem banda', () => {
     await page.getByRole('button', { name: 'Confirmar e-mail' }).click()
     await expect(page.getByRole('heading', { name: 'Este link não é mais válido' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/entrar')
+    // Sem o código do e-mail, não deixa digitar a senha à toa
+    await page.goto('/redefinir')
+    await expect(page.getByRole('heading', { name: 'Este link não é mais válido' })).toBeVisible()
+    await expect(page.getByLabel('Nova senha')).toHaveCount(0)
+    await expect(page.getByRole('link', { name: 'Pedir outro link' })).toHaveAttribute('href', '/esqueci')
+    await semFalhasDeAcessibilidade(page)
+    await page.goto('/c/convite-que-nao-existe-mais')
+    await expect(page.getByRole('heading', { name: 'Este convite não é mais válido' })).toBeVisible()
+    await expect(page.getByText('Erro 404')).toHaveCount(0)
+    await semFalhasDeAcessibilidade(page)
   })
 })
 

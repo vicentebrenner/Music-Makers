@@ -11,17 +11,28 @@ function deAcordes(linha = '') {
 // Cada acorde anda junto com o pedaço da letra embaixo dele, mesmo quando a linha quebra
 function Verso({ acordes, letra }: { acordes: string; letra: string }) {
   const nomes = new Map([...acordes.matchAll(/\S+/g)].map((a) => [a.index, a[0]]))
+  const lugares = [...nomes.keys()]
+  // Com espaço até o próximo acorde, este passa por cima da palavra seguinte em vez de abrir um buraco no verso.
+  // Letra de acorde é mais larga que a do verso, por isso o dobro
+  const avanca = (onde: number) => (lugares.find((n) => n > onde) ?? Infinity) - onde > nomes.get(onde)!.length * 2
+  // No fim da linha não há palavra seguinte: o verso guarda à direita (em) o que o acorde passa
+  let sobra = 0
   const pedacos = [...letra.padEnd(acordes.length).matchAll(/\S+ ?| +/g)].map(({ 0: palavra, index }) => {
     const cortes = [0, ...[...nomes.keys()].map((n) => n - index).filter((n) => n > 0 && n < palavra.length), palavra.length]
-    const partes = cortes.slice(0, -1).map((corte, i) => (
-      <span key={corte} className="inline-block whitespace-pre">
-        <b className="block pr-[0.3em] text-entrada">{nomes.get(index + corte) ?? ' '}</b>
-        {palavra.slice(corte, cortes[i + 1])}
-      </span>
-    ))
+    const partes = cortes.slice(0, -1).map((corte, i) => {
+      const nome = nomes.get(index + corte)
+      const passa = !!nome && !!palavra.trim() && avanca(index + corte)
+      if (passa) sobra = Math.max(sobra, nome.length * 0.65 - (cortes[i + 1] - corte) * 0.35)
+      return (
+        <span key={corte} className="inline-block whitespace-pre">
+          <b className={`block text-entrada ${passa ? 'w-px' : 'pr-[0.3em]'}`}>{nome ?? ' '}</b>
+          {palavra.slice(corte, cortes[i + 1])}
+        </span>
+      )
+    })
     return palavra.trim() ? <span key={index} className="inline-block whitespace-nowrap">{partes}</span> : <Fragment key={index}>{partes}</Fragment>
   })
-  return <p>{pedacos}</p>
+  return <p style={{ paddingRight: `${sobra}em` }}>{pedacos}</p>
 }
 
 // Os acordes ficam em destaque, cada um em cima da sua sílaba

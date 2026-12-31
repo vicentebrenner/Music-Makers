@@ -23,7 +23,7 @@ export function Letra({ musicaId, texto, duracao, topo, children }: Props) {
   const [escolhido, setEscolhido] = useState(() => (localStorage.getItem('letra') ? Number(localStorage.getItem('letra')) : undefined))
   const [forma, setForma] = useState({ tamanho: escolhido ?? 1, colunas: 1, cabe: false })
 
-  // Em tela larga, a letra vai em duas ou três colunas se assim a música inteira aparecer sem rolar
+  // No celular, a letra curta cresce até encher a tela. Em tela larga, a letra vai em duas ou três colunas se assim a música inteira aparecer sem rolar
   useLayoutEffect(() => {
     const el = area.current!
     const letra = corpo.current!
@@ -33,9 +33,10 @@ export function Letra({ musicaId, texto, duracao, topo, children }: Props) {
         letra.style.columnCount = String(colunas)
         return { tamanho, colunas, cabe: letra.offsetTop - el.offsetTop + letra.offsetHeight <= el.clientHeight }
       }
-      const tamanhos = escolhido === undefined ? (el.clientWidth < COLUNA * 2 ? [1] : [2, 1, 0]) : [escolhido]
+      const estreita = el.clientWidth < COLUNA * 2
+      const tamanhos = escolhido === undefined ? (estreita ? [2, 1] : [2, 1, 0]) : [escolhido]
       const formas = tamanhos.flatMap((tamanho) => [1, 2, 3].filter((n) => n === 1 || el.clientWidth / n >= COLUNA).map((colunas) => [tamanho, colunas] as const))
-      const certa = formas.find(([tamanho, colunas]) => poe(tamanho, colunas).cabe) ?? formas[0]
+      const certa = formas.find(([tamanho, colunas]) => poe(tamanho, colunas).cabe) ?? formas.at(estreita ? -1 : 0)!
       setForma(poe(...certa))
     }
     const olho = new ResizeObserver(arruma)

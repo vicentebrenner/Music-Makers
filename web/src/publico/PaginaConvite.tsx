@@ -1,8 +1,11 @@
+import { Mail } from 'lucide-react'
 import { useEffect } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router'
 import { useBusca } from '../api/useBusca'
+import { BotaoLink } from '../componentes/Botao'
 import { estiloBotao, estiloLeve } from '../componentes/estilos'
 import { useSessao } from '../conta/contexto'
+import { PaginaConta } from '../conta/PaginaConta'
 import { esqueceVolta, guardaVolta } from '../conta/volta'
 import { PeloLink, type ConviteAberto } from '../convite/PeloLink'
 import { usePreferencias } from '../preferencias/contexto'
@@ -29,8 +32,15 @@ export function PaginaConvite() {
     void vai(para)
   }
 
+  if (busca.sumiu) {
+    return (
+      <PaginaConta Icone={Mail} titulo={t.convite.vencidoTitulo} texto={t.convite.vencidoTexto}>
+        <BotaoLink className="justify-center" to="/">{t.naoEncontrada.voltar}</BotaoLink>
+      </PaginaConta>
+    )
+  }
   return (
-    <Pagina busca={busca} semPagina={t.convite.vencido}>
+    <Pagina busca={busca}>
       {busca.dados && usuario !== undefined && (
         <section className="surge mx-auto mt-[4svh] max-w-xl rounded-secao bg-aba px-6 py-12">
           <title>{`${busca.dados.banda} | Music Makers`}</title>
