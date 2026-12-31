@@ -6,6 +6,7 @@ import type { Negociacao, PassagemDaNegociacao } from '../api/cliente'
 import { useBusca } from '../api/useBusca'
 import { useBanda } from '../banda/contexto'
 import { reais } from '../caixa/dinheiro'
+import { Carregando } from '../componentes/Carregando'
 import { estiloBotao, estiloLeve } from '../componentes/estilos'
 import { Excluir } from '../componentes/Excluir'
 import { Informacoes } from '../componentes/Informacoes'
@@ -21,7 +22,7 @@ type Props = { negociacao: Negociacao; aoEditar: () => void; aoMover: (etapa: Et
 export function DetalheNegociacao({ negociacao: n, aoEditar, aoMover, aoMarcar, aoFechar }: Props) {
   const { t, idioma } = usePreferencias()
   const { pode } = useBanda()
-  const { dados: passagens } = useBusca<PassagemDaNegociacao[]>(`/negociacoes/${n.id}/etapas`)
+  const { dados: passagens, falhou } = useBusca<PassagemDaNegociacao[]>(`/negociacoes/${n.id}/etapas`)
   const [propondo, setPropondo] = useState(false)
   const [excluindo, setExcluindo] = useState(false)
   const leve = `${estiloLeve} bg-aba !px-4`
@@ -51,11 +52,12 @@ export function DetalheNegociacao({ negociacao: n, aoEditar, aoMover, aoMarcar, 
           />
         </div>
         {n.anotacoes && <section><h3 className="mb-1.5 text-lg">{t.negociacoes.anotacoes}</h3><p className="text-wrap break-words whitespace-pre-line">{n.anotacoes}</p></section>}
-        {passagens && (
+        {(passagens || !falhou) && (
           <section>
             <h3 className="mb-1.5 text-lg">{t.negociacoes.caminho}</h3>
+            {!passagens && <Carregando quantos={1} className="*:!h-6" />}
             <ol className="grid gap-1.5">
-              {passagens.map((p) => (
+              {passagens?.map((p) => (
                 <li key={p.criadoEm} className="flex flex-wrap items-baseline gap-x-2 text-[15px]"><b className="text-base">{t.negociacoes.etapas[p.etapa]}</b><span className="text-suave">{[p.motivo && t.negociacoes.motivos[p.motivo], diaEHora(p.criadoEm, idioma), p.pessoa ?? t.historico.contaExcluida].filter(Boolean).join(' · ')}</span></li>
               ))}
             </ol>

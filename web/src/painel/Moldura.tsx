@@ -92,7 +92,7 @@ export function MolduraPainel() {
           <Logo className="!gap-2 !text-[1.2rem]" />
           {sino}
         </div>
-        <div className="mt-5 grid"><SeletorBanda {...valor} /></div>
+        <div className="mt-5 grid">{pronto ? <SeletorBanda {...valor} /> : <i className="h-13" />}</div>
         <nav className="mt-5 grid gap-1">
           {!pronto && <Carregando quantos={6} className="*:!h-12" />}
           {pronto && itens.map(({ para, nome, Icone }) => (

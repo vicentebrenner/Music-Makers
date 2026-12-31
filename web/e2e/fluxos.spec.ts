@@ -33,6 +33,12 @@ test('textos do app saem no singular, sem repetir e no idioma escolhido', () => 
   expect(funcaoNoIdioma('Voz, Guitarra', 'en')).toBe('Vocals, Electric guitar')
 })
 
+test('duas animações não usam o mesmo nome: a última carregada valeria para as duas', async () => {
+  const estilos = await Promise.all(['index.css', 'inicio/inicio.css'].map((nome) => readFile(`src/${nome}`, 'utf8')))
+  const nomes = [...estilos.join().matchAll(/@keyframes ([\w-]+)/g)].map(([, nome]) => nome)
+  expect(nomes.filter((nome, i) => nomes.indexOf(nome) !== i)).toEqual([])
+})
+
 test.describe('sem conta', () => {
   test.use({ storageState: { cookies: [], origins: [] } })
 
@@ -907,6 +913,21 @@ test('cidade sugere pela lista e já preenche o estado', async ({ page }) => {
   await expect(whatsapp).toHaveValue('(51) 99')
   await page.getByRole('button', { name: 'Salvar' }).last().click()
   await expect(page.getByText('O número está incompleto')).toBeVisible()
+})
+
+test('trocar o mês do financeiro não some com os números enquanto o novo não chega', async ({ page }) => {
+  await page.goto('/caixa')
+  const resumo = page.getByRole('region', { name: 'Resumo' })
+  const antes = await resumo.innerText()
+  let solta = () => {}
+  const espera = new Promise<void>((pronto) => { solta = pronto })
+  await page.route('**/api/financeiro/banda/*?*', async (rota) => { await espera; await rota.continue() })
+  await escolhe(page, 'Período', 'Mês passado')
+  await expect(page.locator('[aria-busy=true]')).toBeVisible()
+  expect(await resumo.innerText()).toBe(antes)
+  solta()
+  await expect(page.locator('[aria-busy=true]')).toHaveCount(0)
+  expect(await resumo.innerText()).not.toBe(antes)
 })
 
 test('lista abre pelo teclado e fecha sem mudar nada', async ({ page }) => {

@@ -54,7 +54,7 @@ function AgendaDaBanda({ bandaId }: { bandaId: number }) {
   const [conectando, setConectando] = useState(false)
   const [novo, fechaNovo] = useNovo()
   const dias = mes ? diasDoMes(mes) : Array.from({ length: SEMANAS * 7 }, (_, i) => somaDias(dataDeHoje, i - dataDeHoje.getDay()))
-  const { dados, falhou, recarrega } = useBusca<DadosAgenda>(`/eventos/banda/${bandaId}?de=${chave(dias[0])}&ate=${chave(dias.at(-1)!)}`)
+  const { dados, falhou, recarrega, trocando } = useBusca<DadosAgenda>(`/eventos/banda/${bandaId}?de=${chave(dias[0])}&ate=${chave(dias.at(-1)!)}`, true)
 
   // Data reservada em uma negociação: só quem negocia vê
   const { pode } = useBanda()
@@ -72,10 +72,10 @@ function AgendaDaBanda({ bandaId }: { bandaId: number }) {
   const feriado = dia && feriadoDe(dia)
   // Sem dia nem mês escolhido, a lista é a do que vem pela frente
   const vindo = lista || (!mes && !dia)
-  const { dados: proximos } = useBusca<DadosAgenda>(vindo ? `/eventos/banda/${bandaId}?de=${hoje}&ate=${chave(somaDias(dataDeHoje, DIAS_A_FRENTE[vista]))}` : null)
+  const { dados: proximos } = useBusca<DadosAgenda>(vindo ? `/eventos/banda/${bandaId}?de=${hoje}&ate=${chave(somaDias(dataDeHoje, DIAS_A_FRENTE[vista]))}` : null, true)
   const eventos = vindo
     ? proximos?.eventos.filter((e) => e.fim > momento).slice(0, lista ? undefined : MOSTRA)
-    : dados?.eventos.filter((e) => (dia ? diaDe(e.inicio) === dia : e.inicio.startsWith(chave(mes!).slice(0, 7))))
+    : trocando ? undefined : dados?.eventos.filter((e) => (dia ? diaDe(e.inicio) === dia : e.inicio.startsWith(chave(mes!).slice(0, 7))))
 
   const reservadas = reservas.filter((r) => (dia ? r.dia === dia : vindo ? r.dia! >= hoje : r.dia!.startsWith(chave(mes!).slice(0, 7))))
     .sort((a, b) => a.dia!.localeCompare(b.dia!))
@@ -99,10 +99,11 @@ function AgendaDaBanda({ bandaId }: { bandaId: number }) {
     if (novoDia === escolhido) return setEscolhido('')
     setEscolhido(novoDia)
     // Dia livre pela frente: já abre para marcar
-    if (dados?.podeEditar && novoDia >= hoje && !dados.eventos.some((e) => diaDe(e.inicio) === novoDia) && !reservas.some((r) => r.dia === novoDia)) setFormulario({ dia: novoDia })
+    if (dados?.podeEditar && !trocando && novoDia >= hoje && !dados.eventos.some((e) => diaDe(e.inicio) === novoDia) && !reservas.some((r) => r.dia === novoDia)) setFormulario({ dia: novoDia })
   }
 
-  const marcar = dados?.podeEditar && (
+  // Pela banda, sem esperar a agenda: o botão chegando depois empurraria a tela
+  const marcar = pode('agenda') && (
     <button className={estiloBotao} onClick={() => setFormulario({ dia: dia || (mes && chave(mes) > hoje ? chave(mes) : hoje) })}>
       <Plus size={20} /> {t.agenda.marcar}
     </button>

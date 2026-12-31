@@ -8,6 +8,7 @@ import { Escolha } from '../componentes/Escolha'
 import { estiloEscolha, estiloLeve } from '../componentes/estilos'
 import { Campo, Formulario, Marca, Texto } from '../componentes/Formulario'
 import { Opcoes } from '../componentes/Opcoes'
+import { Carregando } from '../componentes/Carregando'
 import { Janela } from '../componentes/Janela'
 import { usePreferencias } from '../preferencias/contexto'
 import { chave, diaDoAno, somaDias } from './datas'
@@ -162,6 +163,8 @@ export function ExcluirEvento({ evento, aoFechar, depois }: { evento: Evento; ao
         }}
       >
         {evento.repete && <Alcance valor={alcance} aoMudar={setAlcance} />}
+        {/* Show costuma ter cachê a acertar: guarda o lugar */}
+        {evento.tipo === 'SHOW' && !pendencias && !falhou && <Carregando quantos={1} className="*:!h-24" />}
         {solto && (
           <div>
             <Marca rotulo={t.agenda.cancelarPendente} name="cancelar" defaultChecked />

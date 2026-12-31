@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { api, ErroApi, tenta, type PaginaDaBanda } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
+import { Carregando } from '../componentes/Carregando'
 import { estiloLeve } from '../componentes/estilos'
 import { Campo, Formulario } from '../componentes/Formulario'
 import { Foto } from '../componentes/Foto'
@@ -30,7 +31,7 @@ export function Banda() {
   const vai = useNavigate()
   const [janela, setJanela] = useState<'editar' | 'sair' | 'excluir'>()
   const [salvos, setSalvos] = useState(0)
-  const { dados: pagina } = useBusca<PaginaDaBanda>(atual?.gestor ? `/bandas/${atual.banda.id}` : null)
+  const { dados: pagina, falhou: semPagina } = useBusca<PaginaDaBanda>(atual?.gestor ? `/bandas/${atual.banda.id}` : null)
   const fecha = () => setJanela(undefined)
   if (!atual) {
     return (
@@ -86,6 +87,7 @@ export function Banda() {
           aoMudar={(publica) => tenta(liga(publica).then(salvou))}
         />
       )}
+      {gestor && !pagina && !semPagina && <Carregando quantos={1} className="*:!h-41 sm:*:!h-27" />}
       <Membros />
       <div className="mt-12 flex flex-wrap justify-end gap-2 border-t border-linha pt-5">
         <button className={`${estiloLeve} bg-aba`} onClick={() => setJanela('sair')}><LogOut size={18} /> {t.membros.sair}</button>

@@ -1,4 +1,4 @@
-import { QueryClient, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, QueryClient, useQuery } from '@tanstack/react-query'
 import { api, ErroApi } from './cliente'
 
 // Não existe, ou é de outra pessoa: tentar de novo não resolve
@@ -12,8 +12,9 @@ export function buscaSeMudou(erro: unknown): never {
   throw erro
 }
 
-export function useBusca<T>(caminho: string | null) {
-  const { data, error, refetch, isPaused } = useQuery({ queryKey: [caminho], queryFn: () => api<T>('GET', caminho!), enabled: caminho !== null })
+// Mantem: ao mudar o filtro, o que estava na tela fica até a resposta nova chegar, em vez de sumir e voltar
+export function useBusca<T>(caminho: string | null, mantem = false) {
+  const { data, error, refetch, isPaused, isPlaceholderData: trocando } = useQuery({ queryKey: [caminho], queryFn: () => api<T>('GET', caminho!), enabled: caminho !== null, placeholderData: mantem ? keepPreviousData : undefined })
   // Sem internet, a segunda tentativa fica parada e o erro não chega
-  return { dados: data, falhou: error !== null || (isPaused && data === undefined), sumiu: semResposta(error), recarrega: refetch }
+  return { dados: data, falhou: error !== null || (isPaused && (data === undefined || trocando)), sumiu: semResposta(error), recarrega: refetch, trocando }
 }

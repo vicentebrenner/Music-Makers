@@ -6,6 +6,7 @@ import { memoria, useBusca } from '../api/useBusca'
 import { diaPorExtenso, diaDe, hora, horario, nomeDoEvento } from '../agenda/datas'
 import { useBanda } from '../banda/contexto'
 import { Menu, type AcaoDoItem } from '../componentes/Acoes'
+import { Carregando } from '../componentes/Carregando'
 import { Erro } from '../componentes/Aviso'
 import { BotaoIcone } from '../componentes/BotaoIcone'
 import { estiloBotao, estiloCaixinha, estiloCampo, estiloLeve } from '../componentes/estilos'
@@ -156,7 +157,7 @@ type EscolheProps = { bandaId: number; musicas: Musica[]; aoMudar: (musicas: Mus
 function EscolheMusicas({ bandaId, musicas, aoMudar, aoFechar }: EscolheProps) {
   const { t } = usePreferencias()
   const [busca, setBusca] = useState('')
-  const { dados } = useBusca<Musica[]>(`/musicas/banda/${bandaId}`)
+  const { dados, falhou } = useBusca<Musica[]>(`/musicas/banda/${bandaId}`)
   const lista = dados?.filter((m) => semAcento(`${m.nome} ${m.origem ?? ''}`).includes(semAcento(busca)))
   return (
     <Janela titulo={t.show.escolher} aoFechar={aoFechar}>
@@ -183,6 +184,8 @@ function EscolheMusicas({ bandaId, musicas, aoMudar, aoFechar }: EscolheProps) {
           )
         })}
       </ul>
+      {!dados && !falhou && <Carregando quantos={7} className="*:!h-14" />}
+      <Erro texto={falhou && !dados ? t.formulario.semConexao : ''} />
       {dados?.length === 0 && <p className="text-suave">{t.repertorio.vazio}</p>}
       <button className={`${estiloBotao} mt-4 w-full justify-center`} onClick={aoFechar}>{t.show.pronto}</button>
     </Janela>

@@ -33,7 +33,7 @@
       animation-range: cover;
     }
     .palco .fone {
-      animation-name: sobe;
+      animation-name: flutua;
     }
   }
 }
@@ -41,7 +41,7 @@
   from { rotate: 0deg; }
   to { rotate: 80deg; }
 }
-@keyframes sobe {
+@keyframes flutua {
   from { translate: 0 45px; }
   to { translate: 0 -45px; }
 }

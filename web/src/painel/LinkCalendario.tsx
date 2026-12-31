@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { api, type Calendario } from '../api/cliente'
 import { useBusca } from '../api/useBusca'
+import { Erro } from '../componentes/Aviso'
 import { Confirma } from '../componentes/Confirma'
 import { estiloBotao, estiloLeve } from '../componentes/estilos'
 import { Campo, Formulario } from '../componentes/Formulario'
@@ -19,11 +20,11 @@ export function JanelaCalendario({ aoFechar }: { aoFechar: () => void }) {
 
 function LinkCalendario() {
   const { t } = usePreferencias()
-  const { dados, recarrega } = useBusca<Calendario>('/calendario')
+  const { dados, falhou, recarrega } = useBusca<Calendario>('/calendario')
   const [endereco, setEndereco] = useState('')
   const [copiado, setCopiado] = useState(false)
   const [pergunta, setPergunta] = useState<'trocar' | 'desligar'>()
-  if (!dados) return null
+  if (falhou && !dados) return <Erro texto={t.formulario.semConexao} />
 
   const cria = async () => {
     const novo = await api<Calendario>('POST', '/calendario')
@@ -46,11 +47,11 @@ function LinkCalendario() {
           <button className={`${estiloBotao} mt-4`} onClick={copia}>{copiado ? t.config.copiado : t.config.copiar}</button>
         </>
       ) : (
-        <Formulario botao={dados.ativo ? t.config.trocarEndereco : t.config.criarEndereco} enviar={async () => (dados.ativo ? setPergunta('trocar') : cria())}>
-          {dados.ativo && <p className="text-wrap text-suave">{t.config.calendarioAtivo}</p>}
+        <Formulario desligado={!dados} botao={dados?.ativo ? t.config.trocarEndereco : t.config.criarEndereco} enviar={async () => (dados?.ativo ? setPergunta('trocar') : cria())}>
+          {dados?.ativo && <p className="text-wrap text-suave">{t.config.calendarioAtivo}</p>}
         </Formulario>
       )}
-      {dados.ativo && <button className={`${estiloLeve} mt-3 bg-aba`} onClick={() => setPergunta('desligar')}>{t.config.desligar}</button>}
+      {dados?.ativo && <button className={`${estiloLeve} mt-3 bg-aba`} onClick={() => setPergunta('desligar')}>{t.config.desligar}</button>}
       {pergunta && (
         <Confirma
           perigo={pergunta === 'desligar'}
