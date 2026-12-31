@@ -34,7 +34,8 @@ self.addEventListener('fetch', (e) => {
     trocas++
     e.respondWith(caches.delete(DADOS).then(() => fetch(request)))
   } else if (request.method !== 'GET') {
-    mudou = Date.now()
+    // O app manda estes sozinho: a pessoa não mudou nada
+    if (!/^\/api\/(conta\/acesso|push|erros)$/.test(url.pathname)) mudou = Date.now()
     return
   } else if (request.mode === 'navigate') {
     // Endereço de admin: nunca fica no aparelho nem vira a página guardada do app

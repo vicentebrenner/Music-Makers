@@ -70,7 +70,8 @@ export function Formulario({ botao, perigo, enviar, children, limpa, desligado, 
       salvo.current = retrato(form)
       setMudou(false)
     } catch (e) {
-      if (e instanceof ErroApi && e.status === 401) guardaRascunho(rascunho)
+      // Em Entrar, 401 é senha errada: não pode tomar o lugar do texto que espera a pessoa voltar
+      if (e instanceof ErroApi && e.status === 401 && !rascunho.onde.startsWith('/entrar ')) guardaRascunho(rascunho)
       setErro((e instanceof ErroApi && e.message) || t.formulario.semConexao)
     } finally {
       setEnviando(false)

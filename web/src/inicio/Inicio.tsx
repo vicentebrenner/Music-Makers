@@ -1,9 +1,10 @@
 import './inicio.css'
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { BotaoLink } from '../componentes/Botao'
 import { BotaoDemo } from '../conta/BotaoDemo'
 import { Chamada, Rodape, Topo } from '../componentes/Moldura'
 import { jaTeveConta, pareceLogado, useSessao } from '../conta/contexto'
+import { esqueceVolta, veioDeConvite } from '../conta/volta'
 import { usePreferencias } from '../preferencias/contexto'
 import type { Textos } from '../preferencias/pt'
 import { Agenda } from './Agenda'
@@ -125,6 +126,10 @@ function ParaQuem() {
 
 export function Inicio() {
   const { t } = usePreferencias()
+  // Largou o convite e veio para cá: o próximo cadastro não é mais o de um convidado
+  useEffect(() => {
+    if (veioDeConvite()) esqueceVolta()
+  }, [])
   return (
     <>
       <title>{`Music Makers | ${t.inicio.titulo}`}</title>

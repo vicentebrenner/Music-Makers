@@ -608,6 +608,16 @@ test.describe('sem conta', () => {
     expect(enviados.map(({ tipoUsuario, email }) => [tipoUsuario, email])).toEqual([['MUSICO', conta.email], [undefined, conta.email]])
   })
 
+  test('convite largado não muda o próximo cadastro', async ({ page }) => {
+    await page.route('**/api/publico/convites/*', (rota) => rota.fulfill({ json: { banda: 'Banda Teste', generoMusical: null, cidade: null, estado: null, foto: null, cor: null, convidou: null, expiraEm: '2030-01-04T10:00:00', jaParticipa: false } }))
+    await page.goto('/c/convite-de-teste-com-vinte')
+    await page.getByRole('main').getByRole('button', { name: 'Entrar', exact: true }).click()
+    await expect(page).toHaveURL(/entrar$/)
+    await page.goto('/')
+    await page.getByRole('link', { name: 'Criar conta' }).first().click()
+    await expect(page.getByText('Gestor de banda')).toBeVisible()
+  })
+
   test('cadastro pede o tipo de conta e a mesma senha duas vezes', async ({ page }) => {
     let enviados = 0
     await page.route('**/api/conta', (rota) => {
@@ -939,6 +949,8 @@ test('sinal ruim mostra o que já está no aparelho', async ({ page, context }) 
   await page.evaluate(() => navigator.serviceWorker.ready)
   await page.goto('/repertorio')
   await expect(page.getByText('Paradise City')).toBeVisible()
+  // O app manda isto sozinho ao abrir com uma conta de verdade: não é mudança da pessoa
+  await page.evaluate(() => fetch('/api/conta/acesso', { method: 'POST' }))
   // Nada responde: nem a página, nem os dados
   await context.route('**/*', () => {})
   await page.reload({ waitUntil: 'commit' })
@@ -1430,6 +1442,18 @@ test.describe('com respostas de mentira', () => {
     await page.route('**/api/financeiro/banda/*', (rota) => rota.fulfill({ status: 401, json: { status: 401, message: 'Sua sessão expirou.' } }), { times: 1 })
     await janela.getByRole('button', { name: 'Salvar' }).click()
     await expect(page).toHaveURL(/entrar$/)
+    await page.getByLabel('E-mail').fill('ana@exemplo.invalid')
+    // Errar a senha não perde o texto, nem faz a tela de entrar dizer que recuperou algo
+    await page.route('**/api/sessao', (rota) => rota.fulfill({ status: 401, json: { status: 401, message: 'E-mail ou senha inválidos.' } }))
+    await page.getByLabel('Senha', { exact: true }).fill('uma-senha-errada')
+    await page.getByRole('button', { name: 'Entrar', exact: true }).click()
+    await expect(page.getByText('E-mail ou senha inválidos.')).toBeVisible()
+    await page.getByRole('link', { name: 'Esqueceu a senha?' }).click()
+    await expect(page).toHaveURL(/esqueci$/)
+    await page.goBack()
+    await expect(page.getByLabel('Senha', { exact: true })).toBeVisible()
+    await expect(page.getByText('Recuperamos o texto')).toBeHidden()
+    await page.unroute('**/api/sessao')
     await page.route('**/api/sessao', (rota) => rota.fulfill({ json: conta }))
     await page.getByLabel('E-mail').fill('ana@exemplo.invalid')
     await page.getByLabel('Senha', { exact: true }).fill('uma-senha-boa')
