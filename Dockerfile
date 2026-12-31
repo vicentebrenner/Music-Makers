@@ -13,7 +13,7 @@ COPY backend-springboot/Projeto/src src
 COPY --from=site /web/dist src/main/resources/static
 RUN mvn -B clean package -DskipTests && java -Djarmode=tools -jar target/*.jar extract --destination /pronto && mv /pronto/*.jar /pronto/app.jar
 
-FROM eclipse-temurin:21-jre-jammy
+FROM eclipse-temurin:25-jre-jammy
 WORKDIR /app
 COPY --from=servidor /pronto .
 ENV TZ=America/Sao_Paulo
