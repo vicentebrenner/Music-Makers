@@ -72,7 +72,37 @@ test('a negociação vai do contato ao show na agenda', async ({ page, context }
     await page.getByRole('option', { name: 'Não fechou' }).click()
     await janela.getByRole('button', { name: /^Por que não fechou/ }).click()
     await page.getByRole('option', { name: 'Preço' }).click()
+    // O show já está na agenda: sai junto, com o que estava a receber
+    await expect(janela.getByText(/R\$\s1\.500,00 a receber/)).toBeVisible()
+    await expect(janela.getByLabel('Excluir também o show da agenda')).toBeChecked()
+    await janela.getByLabel('Avisar também por e-mail').uncheck()
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
     await janela.getByRole('button', { name: 'Salvar' }).click()
+    await expect(page.getByText('Não fecharam (1)')).toBeVisible()
+    const sobrou = `SELECT (SELECT count(*) FROM evento WHERE banda_id IN ${daConta}) || ' ' || (SELECT count(*) FROM financeiro WHERE banda_id IN ${daConta})`
+    await expect.poll(() => banco(sobrou)).toBe('0 0')
+
+    // Voltou atrás e fechou de novo. Agora o show cai pela agenda
+    await page.getByText('Não fecharam (1)').click()
+    await page.getByRole('button', { name: /^Mover para ?: Bar do Porto/ }).click()
+    await page.getByRole('option', { name: 'Fechado' }).click()
+    await janela.getByLabel('Avisar a banda por e-mail').uncheck()
+    await janela.getByRole('button', { name: 'Criar o show na agenda' }).click()
+    await expect(page.getByRole('dialog')).toBeHidden()
+    await page.getByRole('button', { name: 'Bar do Porto', exact: true }).click()
+    await page.getByRole('link', { name: 'Ver o show na agenda' }).click()
+    if (largo) await page.getByRole('button', { name: 'Excluir: Bar do Porto' }).click()
+    else {
+      await page.getByRole('button', { name: 'Opções: Bar do Porto' }).click()
+      await page.getByRole('option', { name: 'Excluir' }).click()
+    }
+    await expect(janela.getByText(/R\$\s1\.500,00 a receber/)).toBeVisible()
+    await expect(janela.getByText('A negociação passa para "Não fechou"')).toBeVisible()
+    await janela.getByLabel('Avisar também por e-mail').uncheck()
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+    await janela.getByRole('button', { name: 'Excluir' }).click()
+    await expect.poll(() => banco(sobrou)).toBe('0 0')
+    await page.goto('/negociacoes')
     await expect(page.getByText('Não fecharam (1)')).toBeVisible()
   } finally {
     banco(`DELETE FROM banda WHERE id IN ${daConta}; DELETE FROM usuario WHERE email = '${email}';`)

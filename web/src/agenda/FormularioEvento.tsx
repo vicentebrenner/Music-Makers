@@ -1,7 +1,8 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
-import { api, ErroApi, type Conflito, type Evento } from '../api/cliente'
+import { api, ErroApi, type Conflito, type Evento, type Pendencias } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
+import { reais } from '../caixa/dinheiro'
 import { CampoData, CampoHora } from '../componentes/DataHora'
 import { Escolha } from '../componentes/Escolha'
 import { estiloEscolha, estiloLeve } from '../componentes/estilos'
@@ -127,7 +128,7 @@ function DiasDaSemana({ dias, aoMudar }: { dias: number[]; aoMudar: (dias: numbe
 }
 
 // O aviso no app sai sempre. O e-mail, só se marcar
-function Avisar({ sempre }: { sempre: boolean }) {
+export function Avisar({ sempre }: { sempre: boolean }) {
   const { t } = usePreferencias()
   return (
     <div>
@@ -139,27 +140,52 @@ function Avisar({ sempre }: { sempre: boolean }) {
 
 export function ExcluirEvento({ evento, aoFechar, depois }: { evento: Evento; aoFechar: () => void; depois?: () => void }) {
   const { t } = usePreferencias()
+  const [alcance, setAlcance] = useState('UM')
+  const { dados: pendencias, falhou } = useBusca<Pendencias>(`/eventos/${evento.id}/pendencias?alcance=${alcance}`)
+  const solto = pendencias && (pendencias.aReceber > 0 || pendencias.aPagar > 0 || pendencias.negociacao)
   return (
     <Janela titulo={t.agenda.excluirTitulo} aoFechar={aoFechar}>
       <p className="mb-5">{t.agenda.excluirTexto}</p>
       <Formulario
         perigo
         botao={t.agenda.excluir}
-        enviar={async ({ alcance, avisar }) => {
-          await api('DELETE', `/eventos/${evento.id}?alcance=${alcance ?? 'UM'}&avisar=${Boolean(avisar)}`)
+        desligado={!pendencias && !falhou}
+        enviar={async ({ avisar, cancelar }) => {
+          await api('DELETE', `/eventos/${evento.id}?alcance=${alcance}&avisar=${Boolean(avisar)}&cancelar=${Boolean(cancelar)}`)
           aoFechar()
           depois?.()
           void memoria.invalidateQueries()
         }}
       >
-        {evento.repete && <Alcance />}
+        {evento.repete && <Alcance valor={alcance} aoMudar={setAlcance} />}
+        {solto && (
+          <div>
+            <Marca rotulo={t.agenda.cancelarPendente} name="cancelar" defaultChecked />
+            <ListaPendencias pendencias={pendencias} />
+          </div>
+        )}
         <Avisar sempre />
       </Formulario>
     </Janela>
   )
 }
 
-function Alcance() {
+// O que sai junto com o show
+export function ListaPendencias({ pendencias: { aReceber, aPagar, negociacao } }: { pendencias: Pendencias }) {
+  const { t, idioma } = usePreferencias()
+  return (
+    <>
+      <ul className="list-disc pl-5">
+        {aReceber > 0 && <li>{reais(aReceber, idioma)} {t.agenda.aReceber}</li>}
+        {aPagar > 0 && <li>{reais(aPagar, idioma)} {t.agenda.aPagar}</li>}
+        {negociacao && <li>{t.agenda.negociacaoCai}</li>}
+      </ul>
+      {(aReceber > 0 || aPagar > 0) && <p className="mt-1 text-[15px] text-suave">{t.agenda.pagoFica}</p>}
+    </>
+  )
+}
+
+function Alcance(props: { valor?: string; aoMudar?: (valor: string) => void }) {
   const { t } = usePreferencias()
-  return <Opcoes rotulo={t.agenda.alcance} name="alcance" inicial="UM" itens={[{ valor: 'UM', nome: t.agenda.soEste }, { valor: 'SEGUINTES', nome: t.agenda.seguintes }]} />
+  return <Opcoes rotulo={t.agenda.alcance} name="alcance" inicial="UM" {...props} itens={[{ valor: 'UM', nome: t.agenda.soEste }, { valor: 'SEGUINTES', nome: t.agenda.seguintes }]} />
 }

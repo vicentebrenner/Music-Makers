@@ -1220,6 +1220,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/eventos/{id}/pendencias": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["pendencias"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/eventos/banda/{bandaId}/conflitos": {
         parameters: {
             query?: never;
@@ -2212,6 +2228,11 @@ export interface components {
             podeEditar: boolean;
             musicas: components["schemas"]["MusicaResponse"][];
         };
+        PendenciasResponse: {
+            aReceber: number;
+            aPagar: number;
+            negociacao: boolean;
+        };
         CacheResponse: {
             podeEditar: boolean;
             entrou: number;
@@ -2690,6 +2711,7 @@ export interface operations {
             query: {
                 alcance?: "UM" | "SEGUINTES";
                 avisar: boolean;
+                cancelar?: boolean;
             };
             header?: never;
             path: {
@@ -4607,6 +4629,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MesCaixaResponse"][];
+                };
+            };
+        };
+    };
+    pendencias: {
+        parameters: {
+            query?: {
+                alcance?: "UM" | "SEGUINTES";
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PendenciasResponse"];
                 };
             };
         };

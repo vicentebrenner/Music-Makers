@@ -3,6 +3,7 @@ package com.musicMakers.Projeto.service;
 import com.musicMakers.Projeto.domain.dto.*;
 import com.musicMakers.Projeto.domain.entity.Aviso;
 import com.musicMakers.Projeto.domain.entity.Evento;
+import com.musicMakers.Projeto.domain.entity.Financeiro;
 import com.musicMakers.Projeto.domain.entity.Historico.Tipo;
 import com.musicMakers.Projeto.domain.entity.Negociacao;
 import com.musicMakers.Projeto.domain.entity.Negociacao.Etapa;
@@ -10,9 +11,11 @@ import com.musicMakers.Projeto.domain.entity.NegociacaoEtapa;
 import com.musicMakers.Projeto.exception.ApiException;
 import com.musicMakers.Projeto.repository.BandaRepository;
 import com.musicMakers.Projeto.repository.EventoRepository;
+import com.musicMakers.Projeto.repository.FinanceiroRepository;
 import com.musicMakers.Projeto.repository.NegociacaoEtapaRepository;
 import com.musicMakers.Projeto.repository.NegociacaoRepository;
 import com.musicMakers.Projeto.security.AutorizacaoService;
+import com.musicMakers.Projeto.service.EventoService.Alcance;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -26,6 +29,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 // O funil de shows. Tem valor e contato de contratante: só gestor e quem recebeu o módulo.
 @Service
@@ -41,6 +45,7 @@ public class NegociacaoService {
     private final NegociacaoEtapaRepository etapaRepository;
     private final EventoRepository eventoRepository;
     private final BandaRepository bandaRepository;
+    private final FinanceiroRepository financeiroRepository;
     private final EventoService eventos;
     private final FinanceiroService financeiro;
     private final AutorizacaoService autorizacao;
@@ -104,9 +109,8 @@ public class NegociacaoService {
     // A agenda e o financeiro conferem o acesso de cada um
     @Transactional
     public Long criarShow(Long id, ShowFechadoRequest dados) {
-        Negociacao negociacao = carregar(id);
+        Negociacao negociacao = exigir(negociacaoRepository.travar(id));
         Long bandaId = negociacao.getBanda().getId();
-        bandaRepository.travar(bandaId);
         if (negociacao.getEvento() != null) throw ApiException.conflito("O show desta negociação já está na agenda.");
         boolean lancar = Boolean.TRUE.equals(dados.lancar());
         BigDecimal valor = negociacao.getValor(), sinal = dados.sinal();
@@ -121,6 +125,48 @@ public class NegociacaoService {
             aReceber(show, sinal == null ? negociacao.getTitulo() : (ingles ? "Balance: " : "Restante: ") + negociacao.getTitulo(), sinal == null ? valor : valor.subtract(sinal), negociacao.getDia());
         }
         return show.getId();
+    }
+
+    @Transactional(readOnly = true)
+    public PendenciasResponse pendencias(Long eventoId, Alcance alcance) {
+        var shows = eventos.paraExcluir(eventoId, alcance);
+        var pendentes = pendentes(shows);
+        return new PendenciasResponse(somar(pendentes, "RECEITA"), somar(pendentes, "DESPESA"), !ligadas(shows).isEmpty());
+    }
+
+    // O show caiu: sai da agenda e leva o que estava pendente. O que já foi pago fica no financeiro
+    @Transactional
+    public void cancelarShow(Long eventoId, Alcance alcance, boolean avisar) {
+        var shows = eventos.paraExcluir(eventoId, alcance);
+        pendentes(shows).forEach(f -> financeiro.excluir(f.getId()));
+        for (Negociacao n : ligadas(shows)) {
+            var antes = campos(n);
+            mover(n, Etapa.PERDIDA, Negociacao.Motivo.OUTRO);
+            n.setEvento(null);
+            historico.registrar(Tipo.NEGOCIACAO_MUDADA, n.getBanda(), n.getTitulo(), antes, campos(n));
+        }
+        eventos.excluir(eventoId, alcance, avisar);
+    }
+
+    // Só o que a pessoa pode ver e mudar
+    private List<Financeiro> pendentes(List<Evento> shows) {
+        return pode(shows, "financeiro") ? financeiroRepository.pendentes(ids(shows)) : List.of();
+    }
+
+    private List<Negociacao> ligadas(List<Evento> shows) {
+        return pode(shows, MODULO) ? negociacaoRepository.findByEventoIdIn(ids(shows)).stream().filter(n -> n.getEtapa() != Etapa.PERDIDA).toList() : List.of();
+    }
+
+    private boolean pode(List<Evento> shows, String modulo) {
+        return autorizacao.podeVer(autorizacao.exigirMembro(shows.getFirst().getBanda().getId()), modulo);
+    }
+
+    private static List<Long> ids(List<Evento> shows) {
+        return shows.stream().map(Evento::getId).toList();
+    }
+
+    private static BigDecimal somar(List<Financeiro> lancamentos, String tipo) {
+        return lancamentos.stream().filter(f -> tipo.equals(f.getTipo())).map(Financeiro::getValor).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     private void aReceber(Evento show, String descricao, BigDecimal valor, LocalDate dia) {
@@ -182,7 +228,11 @@ public class NegociacaoService {
     }
 
     private Negociacao carregar(Long id) {
-        Negociacao negociacao = negociacaoRepository.findById(id).orElseThrow(() -> ApiException.naoEncontrado("Negociação não encontrada."));
+        return exigir(negociacaoRepository.findById(id));
+    }
+
+    private Negociacao exigir(Optional<Negociacao> achada) {
+        Negociacao negociacao = achada.orElseThrow(() -> ApiException.naoEncontrado("Negociação não encontrada."));
         autorizacao.exigirModulo(negociacao.getBanda().getId(), MODULO);
         return negociacao;
     }

@@ -8,10 +8,12 @@ import com.musicMakers.Projeto.domain.dto.EventoResponse;
 import com.musicMakers.Projeto.domain.entity.Aviso;
 import com.musicMakers.Projeto.domain.entity.Evento;
 import com.musicMakers.Projeto.domain.entity.MembroBanda;
+import com.musicMakers.Projeto.domain.entity.Negociacao;
 import com.musicMakers.Projeto.domain.entity.Presenca;
 import com.musicMakers.Projeto.exception.ApiException;
 import com.musicMakers.Projeto.repository.EventoRepository;
 import com.musicMakers.Projeto.repository.MembroBandaRepository;
+import com.musicMakers.Projeto.repository.NegociacaoRepository;
 import com.musicMakers.Projeto.repository.PresencaRepository;
 import com.musicMakers.Projeto.security.AutorizacaoService;
 import lombok.RequiredArgsConstructor;
@@ -49,6 +51,8 @@ public class EventoService {
     private final HistoricoService historico;
     private final AvisoAgenda aviso;
     private final AvisoService avisos;
+    private final FinanceiroService financeiro;
+    private final NegociacaoRepository negociacaoRepository;
 
     @Transactional(readOnly = true)
     public AgendaResponse listar(Long bandaId, LocalDate de, LocalDate ate) {
@@ -119,6 +123,10 @@ public class EventoService {
         boolean mudouLocal = !Objects.equals(alvo.getLocal(), Campos.limpar(dados.local()));
         LocalTime chegadaAntes = alvo.getChegada(), passagemAntes = alvo.getPassagem();
         List<Evento> eventos = noAlcance(alvo, alcance);
+        if (dias != 0) {
+            financeiro.remarcar(eventos, dias);
+            for (Negociacao n : negociacaoRepository.findByEventoIdIn(eventos.stream().map(Evento::getId).toList())) n.setDia(n.getEvento().getInicio().toLocalDate().plusDays(dias));
+        }
         for (Evento evento : eventos) {
             preencher(evento, dados);
             // Data remarcada à parte não volta para o horário da série só porque o nome mudou.
@@ -198,6 +206,10 @@ public class EventoService {
                     cuida ? membros.stream().map(m -> new EventoResponse.Pessoa(m.getUsuario().getNome(), m.getUsuario().getFoto(), doEvento.get(m.getId()))).toList() : null,
                     agora().toLocalDate().equals(e.getCobradoEm()), e.getChegada(), e.getPassagem());
         }).toList();
+    }
+
+    List<Evento> paraExcluir(Long id, Alcance alcance) {
+        return noAlcance(carregarParaEditar(id), alcance);
     }
 
     private List<Evento> noAlcance(Evento alvo, Alcance alcance) {

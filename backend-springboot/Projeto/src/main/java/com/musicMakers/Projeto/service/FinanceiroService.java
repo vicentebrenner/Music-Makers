@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Optional;
 import com.musicMakers.Projeto.domain.dto.FinanceiroRequest;
 import com.musicMakers.Projeto.domain.dto.FinanceiroUpdateDTO;
+import com.musicMakers.Projeto.domain.entity.Evento;
 import com.musicMakers.Projeto.domain.entity.Financeiro;
 import com.musicMakers.Projeto.exception.ApiException;
 import com.musicMakers.Projeto.repository.BandaRepository;
@@ -95,6 +96,16 @@ public class FinanceiroService {
         Financeiro lancamento = carregar(id);
         registrar(Tipo.LANCAMENTO_EXCLUIDO, lancamento, campos(lancamento), Map.of());
         financeiroRepository.delete(lancamento);
+    }
+
+    // O show mudou de dia: o que ia ser pago nele vai junto. O combinado para outro dia fica.
+    void remarcar(List<Evento> shows, long dias) {
+        for (Financeiro f : financeiroRepository.pendentes(shows.stream().map(Evento::getId).toList())) {
+            if (!f.getEvento().getInicio().toLocalDate().equals(f.getDataTransacao())) continue;
+            var antes = campos(f);
+            f.setDataTransacao(f.getDataTransacao().plusDays(dias));
+            registrar(Tipo.LANCAMENTO_MUDADO, f, antes, campos(f));
+        }
     }
 
     private void registrar(Tipo tipo, Financeiro lancamento, Map<String, String> antes, Map<String, String> depois) {

@@ -9,8 +9,10 @@ import com.musicMakers.Projeto.domain.dto.SetlistRequest;
 import com.musicMakers.Projeto.domain.dto.AgendaResponse;
 import com.musicMakers.Projeto.domain.dto.ConflitoResponse;
 import com.musicMakers.Projeto.domain.dto.EventoRequest;
+import com.musicMakers.Projeto.domain.dto.PendenciasResponse;
 import com.musicMakers.Projeto.domain.dto.PresencaRequest;
 import com.musicMakers.Projeto.service.EventoService;
+import com.musicMakers.Projeto.service.NegociacaoService;
 import com.musicMakers.Projeto.service.EventoService.Alcance;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +30,7 @@ public class EventoController {
     private final EventoService eventoService;
     private final SetlistService setlistService;
     private final CacheService cacheService;
+    private final NegociacaoService negociacaoService;
 
     @GetMapping("/banda/{bandaId}")
     public AgendaResponse listar(@PathVariable Long bandaId, @RequestParam LocalDate de, @RequestParam LocalDate ate) {
@@ -78,8 +81,16 @@ public class EventoController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void excluir(@PathVariable Long id, @RequestParam(defaultValue = "UM") Alcance alcance, @RequestParam boolean avisar) {
-        eventoService.excluir(id, alcance, avisar);
+    public void excluir(@PathVariable Long id, @RequestParam(defaultValue = "UM") Alcance alcance, @RequestParam boolean avisar,
+                        @RequestParam(defaultValue = "false") boolean cancelar) {
+        if (cancelar) negociacaoService.cancelarShow(id, alcance, avisar);
+        else eventoService.excluir(id, alcance, avisar);
+    }
+
+    // O que excluir o show deixaria para trás
+    @GetMapping("/{id}/pendencias")
+    public PendenciasResponse pendencias(@PathVariable Long id, @RequestParam(defaultValue = "UM") Alcance alcance) {
+        return negociacaoService.pendencias(id, alcance);
     }
 
     @PostMapping("/{id}/cobranca")

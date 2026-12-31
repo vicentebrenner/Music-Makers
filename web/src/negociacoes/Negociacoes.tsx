@@ -10,17 +10,15 @@ import { useEscondido } from '../caixa/useEscondido'
 import { Carregando } from '../componentes/Carregando'
 import { estiloBotao, estiloEscolha, estiloLeve } from '../componentes/estilos'
 import { Falha } from '../componentes/Falha'
-import { Formulario } from '../componentes/Formulario'
-import { Janela } from '../componentes/Janela'
-import { Opcoes } from '../componentes/Opcoes'
 import { Titulo } from '../componentes/Titulo'
 import { Vazio } from '../componentes/Vazio'
 import { usePreferencias } from '../preferencias/contexto'
 import { Cartao } from './Cartao'
 import { DetalheNegociacao } from './Detalhe'
-import { aberta, ETAPAS, MOTIVOS, type Etapa } from './etapas'
+import { aberta, ETAPAS, type Etapa } from './etapas'
 import { FormularioNegociacao } from './FormularioNegociacao'
 import { FormularioShow } from './FormularioShow'
+import { NaoFechou } from './NaoFechou'
 
 const MOSTRA = 10
 const soma = (lista: Negociacao[]) => lista.reduce((total, n) => total + (n.valor ?? 0), 0)
@@ -124,20 +122,7 @@ export function Negociacoes() {
       {vendo && <DetalheNegociacao negociacao={vendo} aoEditar={() => setEditando(vendo)} aoMover={(etapa) => move(vendo, etapa)} aoMarcar={() => setMarcando(vendo)} aoFechar={() => abre()} />}
       {editando && <FormularioNegociacao bandaId={banda!.banda.id} negociacao={editando === 'nova' ? undefined : editando} todas={dados ?? []} aoFechar={() => setEditando(undefined)} />}
       {marcando && <FormularioShow negociacao={marcando} aoFechar={() => setMarcando(undefined)} />}
-      {perdendo && (
-        <Janela titulo={t.negociacoes.etapas.PERDIDA} aoFechar={() => setPerdendo(undefined)}>
-          <Formulario
-            botao={t.agenda.salvar}
-            enviar={async ({ motivo }) => {
-              await api('PUT', `/negociacoes/${perdendo.id}/etapa`, { etapa: 'PERDIDA', motivo })
-              void memoria.invalidateQueries()
-              setPerdendo(undefined)
-            }}
-          >
-            <Opcoes rotulo={t.negociacoes.porque} name="motivo" itens={MOTIVOS.map((valor) => ({ valor, nome: t.negociacoes.motivos[valor] }))} />
-          </Formulario>
-        </Janela>
-      )}
+      {perdendo && <NaoFechou negociacao={perdendo} aoFechar={() => setPerdendo(undefined)} />}
     </>
   )
 }

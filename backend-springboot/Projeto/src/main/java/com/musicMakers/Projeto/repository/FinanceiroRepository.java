@@ -20,6 +20,10 @@ public interface FinanceiroRepository extends JpaRepository<Financeiro, Long> {
     @EntityGraph(attributePaths = "pessoa")
     List<Financeiro> findByEventoIdOrderById(Long eventoId);
 
+    @EntityGraph(attributePaths = {"evento", "pessoa"})
+    @Query("SELECT f FROM Financeiro f WHERE f.evento.id IN :eventos AND f.status = 'PENDENTE'")
+    List<Financeiro> pendentes(List<Long> eventos);
+
     Optional<Financeiro> findByBandaIdAndPedido(Long bandaId, UUID pedido);
 
     @Query("""

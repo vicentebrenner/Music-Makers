@@ -30,6 +30,7 @@ export type Evento = Omit<Esquemas['EventoResponse'], 'titulo' | 'local' | 'desc
 }
 export type Agenda = { podeEditar: boolean; eventos: Evento[] }
 export type Conflito = Esquemas['ConflitoResponse']
+export type Pendencias = Esquemas['PendenciasResponse']
 export type Calendario = { ativo: boolean; endereco: string | null }
 export type Modulo = 'agenda' | 'financeiro' | 'membros' | 'repertorio' | 'negociacoes'
 export type MinhaBanda = { banda: Banda; gestor: boolean; dono: boolean; funcao: string | null; modulos: Modulo[] }
