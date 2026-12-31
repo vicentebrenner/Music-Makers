@@ -33,6 +33,10 @@ public class ApiException extends RuntimeException {
         return new ApiException(HttpStatus.CONFLICT, mensagem);
     }
 
+    public static ApiException outraPessoaMudou() {
+        return new ApiException(HttpStatus.CONFLICT, "Outra pessoa salvou uma mudança aqui enquanto você editava. Copie o que escreveu, feche e abra de novo.");
+    }
+
     public static ApiException indisponivel(String mensagem) {
         return new ApiException(HttpStatus.SERVICE_UNAVAILABLE, mensagem);
     }

@@ -3,7 +3,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { enviaDaMusica } from '../api/arquivos'
 import { api, tenta, ErroApi, type Musica, type MusicaAchada, type StatusMusica } from '../api/cliente'
-import { memoria, useBusca } from '../api/useBusca'
+import { buscaSeMudou, memoria, useBusca } from '../api/useBusca'
 import { useNovo } from '../api/useNovo'
 import { useBanda } from '../banda/contexto'
 import { CampoArquivo } from '../componentes/Arquivos'
@@ -244,7 +244,7 @@ function FormularioMusica({ bandaId, musica, aoFechar }: { bandaId: number; musi
           const segundos = leTempo(dados.duracao)
           if (segundos === undefined) throw new ErroApi(0, t.repertorio.duracaoErrada)
           const corpo = { ...dados, capa: campos.capa, duracao: segundos, bpm: Number(dados.bpm), letra: dados.letra.replaceAll('\r\n', '\n') }
-          const nova = await (salva ? api<Musica>('PUT', `/musicas/${salva.id}`, corpo) : api<Musica>('POST', `/musicas/banda/${bandaId}`, corpo))
+          const nova = await (salva ? api<Musica>('PUT', `/musicas/${salva.id}`, { ...corpo, versao: salva.versao }).catch(buscaSeMudou) : api<Musica>('POST', `/musicas/banda/${bandaId}`, corpo))
           setSalva(nova)
           try {
             if (temArquivo) await enviaDaMusica(nova.id, { tipo, instrumento, arquivo }, t.foto.naoAbriu)

@@ -83,7 +83,9 @@ public class NegociacaoService {
     public void atualizar(Long id, NegociacaoRequest dados) {
         Negociacao negociacao = carregar(id);
         var antes = campos(negociacao);
+        int versao = NegociacaoResponse.versao(negociacao);
         preencher(negociacao, dados);
+        Campos.exigirVersao(dados.versao(), versao, NegociacaoResponse.versao(negociacao));
         negociacao.setMudouEm(Instant.now());
         historico.registrar(Tipo.NEGOCIACAO_MUDADA, negociacao.getBanda(), negociacao.getTitulo(), antes, campos(negociacao));
     }
@@ -115,7 +117,7 @@ public class NegociacaoService {
         boolean lancar = Boolean.TRUE.equals(dados.lancar());
         BigDecimal valor = negociacao.getValor(), sinal = dados.sinal();
         if (lancar && (valor == null || sinal != null && sinal.compareTo(valor) >= 0)) throw ApiException.invalido("O sinal precisa ser menor que o valor.");
-        Evento show = eventos.criar(bandaId, new EventoRequest(Evento.Tipo.SHOW, negociacao.getTitulo(), dados.inicio(), dados.fim(), dados.local(), null, null, null, null, dados.avisar(), null));
+        Evento show = eventos.criar(bandaId, new EventoRequest(Evento.Tipo.SHOW, negociacao.getTitulo(), dados.inicio(), dados.fim(), dados.local(), null, null, null, null, dados.avisar(), null, null));
         negociacao.setEvento(show);
         negociacao.setDia(dados.inicio().toLocalDate());
         if (negociacao.getEtapa() != Etapa.FECHADO) mover(negociacao, Etapa.FECHADO, null);

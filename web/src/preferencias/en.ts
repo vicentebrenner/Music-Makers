@@ -12,7 +12,7 @@ export const en: Textos = {
   carregando: 'Loading',
   voltarPara: 'Back to',
   dataHora: { escolher: 'Pick', semData: 'Leave without a date', opcional: 'Optional', semHora: 'Leave without a time', hora: 'Hour', minutos: 'Minutes' },
-  quebrou: { titulo: 'Something went wrong', texto: 'This screen could not be opened. Try again.' },
+  quebrou: { titulo: 'Something went wrong', texto: 'This screen could not be opened. Try again.', semInternet: 'No internet', conecte: 'Reconnect and try again.' },
   abrindo: 'Tuning up… The first visit of the day can take up to a minute.',
   semInternet: 'No internet. You can see what was already on this device; to change anything, connect again.',
   atualizando: 'Updating',

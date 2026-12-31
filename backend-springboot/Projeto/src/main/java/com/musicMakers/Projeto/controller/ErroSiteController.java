@@ -3,7 +3,6 @@ package com.musicMakers.Projeto.controller;
 import com.musicMakers.Projeto.domain.dto.ErroSiteRequest;
 import com.musicMakers.Projeto.security.LimiteTentativas;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,7 +18,7 @@ public class ErroSiteController {
     private final LimiteTentativas limite;
 
     @PostMapping("/api/erros")
-    public void registrar(@Valid @RequestBody ErroSiteRequest erro, HttpServletRequest request) {
+    public void registrar(@RequestBody ErroSiteRequest erro, HttpServletRequest request) {
         limite.verificar("erros-do-site", request.getRemoteAddr());
         limite.registrar("erros-do-site", request.getRemoteAddr());
         String pagina = erro.pagina() == null ? "" : erro.pagina().replaceFirst("[?#].*", "");

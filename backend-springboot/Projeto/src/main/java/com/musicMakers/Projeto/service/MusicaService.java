@@ -99,10 +99,12 @@ public class MusicaService {
     public MusicaResponse atualizar(Long id, MusicaUpdateDTO dados) {
         Musica musica = carregar(id);
         var antes = campos(musica);
+        int versao = MusicaResponse.versao(musica);
         Campos.seInformado(dados.nome(), n -> musica.setNome(n.trim()));
         Campos.seInformado(dados.origem(), musica::setOrigem);
         Campos.seInformado(dados.status(), musica::setStatus);
         preencher(musica, dados.tom(), dados.bpm(), dados.duracao(), dados.link(), dados.capa(), dados.letra());
+        Campos.exigirVersao(dados.versao(), versao, MusicaResponse.versao(musica));
         historico.registrar(Tipo.MUSICA_MUDADA, musica.getBanda(), musica.getNome(), antes, campos(musica));
         return montar(List.of(musica)).getFirst();
     }

@@ -31,7 +31,7 @@ export function CartaoVaga({ vaga, daBanda }: { vaga: Vaga; daBanda?: boolean })
         {/* O link cobre o cartão inteiro. A vaga dos outros abre por cima da lista */}
         <Link className={`min-w-0 break-words ${cobre}`} to={daBanda ? `/vagas/${vaga.id}` : `?${new URLSearchParams({ ...Object.fromEntries(busca), vaga: String(vaga.id) })}`}>{vaga.titulo}</Link>
       </h2>
-      <Informacoes className="" itens={[[Music2, t.perfil.estilo, banda.generoMusical], [MapPin, t.perfil.cidade, lugar(vaga)], [Wallet, t.vagas.pagamento, vaga.pagamento && t.vagas.pagamentos[vaga.pagamento]], [Repeat, t.vagas.ensaios, vaga.ensaios], [CalendarClock, t.vagas.prazo, prazoDa(vaga, idioma)]]} />
+      <Informacoes className="max-sm:!grid-cols-[repeat(auto-fill,minmax(min(100%,8.25rem),1fr))] sm:grid-cols-2" itens={[[Music2, t.perfil.estilo, banda.generoMusical], [MapPin, t.perfil.cidade, lugar(vaga)], [Wallet, t.vagas.pagamento, vaga.pagamento && t.vagas.pagamentos[vaga.pagamento]], [Repeat, t.vagas.ensaios, vaga.ensaios], [CalendarClock, t.vagas.prazo, prazoDa(vaga, idioma)]]} />
       {!candidatura && combina && <Motivos dados={combina} />}
       {daBanda && (
         <div className="mt-auto flex items-center gap-3 border-t-2 border-fundo pt-4">

@@ -113,6 +113,58 @@ class BandaCompletaTest extends ApiTest {
     }
 
     @Test
+    void naoSalvaPorCimaDaMudancaDeOutraPessoa() {
+        var gestor = conta("GESTOR");
+        long banda = banda(gestor), id = musica(gestor, banda);
+        int aberta = chamar("GET", "/musicas/banda/" + banda, gestor, null).get("$[0].versao");
+        String corpo = "{\"letra\": \"%s\", \"versao\": %d}";
+        int nova = chamar("PUT", "/musicas/" + id, gestor, corpo.formatted("primeira", aberta)).exige(200).get("$.versao");
+        assertThat(nova).isNotEqualTo(aberta);
+        // A resposta se perdeu e a mesma mudança veio de novo: já está salva
+        chamar("PUT", "/musicas/" + id, gestor, corpo.formatted("primeira", aberta)).exige(200);
+        chamar("PUT", "/musicas/" + id, gestor, corpo.formatted("segunda", aberta)).exige(409);
+        assertThat(chamar("GET", "/musicas/banda/" + banda, gestor, null).<String>get("$[0].letra")).isEqualTo("primeira");
+        chamar("PUT", "/musicas/" + id, gestor, corpo.formatted("segunda", nova)).exige(200);
+    }
+
+    @Test
+    void compromissoENegociacaoTambemAvisam() {
+        var gestor = conta("GESTOR");
+        long banda = banda(gestor);
+        String dia = java.time.LocalDate.now().plusDays(30).toString();
+        String evento = "{\"tipo\": \"SHOW\", \"inicio\": \"DIAT20:00\", \"fim\": \"DIAT22:00\", \"local\": \"%s\", \"versao\": %s}".replace("DIA", dia);
+        chamar("POST", "/eventos/banda/" + banda, gestor, evento.formatted("Praça", null)).exige(201);
+        String agenda = "/eventos/banda/" + banda + "?de=" + dia + "&ate=" + dia;
+        var show = chamar("GET", agenda, gestor, null).exige(200);
+        int aberta = show.get("$.eventos[0].versao"), id = show.get("$.eventos[0].id");
+        chamar("PUT", "/eventos/" + id, gestor, evento.formatted("Clube", aberta)).exige(200);
+        chamar("PUT", "/eventos/" + id, gestor, evento.formatted("Clube", aberta)).exige(200);
+        chamar("PUT", "/eventos/" + id, gestor, evento.formatted("Salão", aberta)).exige(409);
+        assertThat(chamar("GET", agenda, gestor, null).<String>get("$.eventos[0].local")).isEqualTo("Clube");
+
+        String negociacao = "{\"titulo\": \"Baile\", \"valor\": 1000, \"anotacoes\": \"%s\", \"versao\": %s}";
+        chamar("POST", "/negociacoes/banda/" + banda, gestor, negociacao.formatted("", null)).exige(201);
+        String quadro = "/negociacoes/banda/" + banda;
+        int cartao = chamar("GET", quadro, gestor, null).get("$[0].id"), lida = chamar("GET", quadro, gestor, null).get("$[0].versao");
+        // Mudar de etapa não mexe no formulário
+        chamar("PUT", "/negociacoes/" + cartao + "/etapa", gestor, "{\"etapa\": \"PROPOSTA\"}").exige(200);
+        chamar("PUT", "/negociacoes/" + cartao, gestor, negociacao.formatted("som próprio", lida)).exige(200);
+        chamar("PUT", "/negociacoes/" + cartao, gestor, negociacao.formatted("som próprio", lida)).exige(200);
+        chamar("PUT", "/negociacoes/" + cartao, gestor, negociacao.formatted("outra coisa", lida)).exige(409);
+        assertThat(chamar("GET", quadro, gestor, null).<String>get("$[0].anotacoes")).isEqualTo("som próprio");
+    }
+
+    @Test
+    void dadoInvalidoTemRespostaCerta() {
+        var gestor = conta("GESTOR");
+        long banda = banda(gestor);
+        chamar("PUT", "/bandas/" + banda, gestor, "{\"estado\": \"XX\"}").exige(400);
+        chamar("PUT", "/bandas/" + banda, gestor, "{\"estado\": \"SC\"}").exige(200);
+        chamar("PUT", "/bandas/" + banda, gestor, "{\"estado\": \"\"}").exige(200);
+        chamar("POST", "/musicas/banda/" + banda, gestor, "{\"nome\": \"a\\u0000b\"}").exige(400);
+    }
+
+    @Test
     void musicaLimpaCampoEValida() {
         var gestor = conta("GESTOR");
         long banda = banda(gestor), id = musica(gestor, banda);

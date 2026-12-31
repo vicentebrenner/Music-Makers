@@ -72,9 +72,9 @@ export function Resumo() {
         <div className="grid grid-cols-1 gap-3">
           {proximo && (
             <section className="surge grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_13.5rem]">
-              <Palco foto={banda?.foto} estilo={banda?.generoMusical} className="flex min-h-92 flex-col justify-end gap-5 rounded-b-none p-5 max-md:min-h-105 sm:p-7 md:justify-between md:rounded-l-xl md:rounded-r-none">
+              <Palco foto={banda?.foto} estilo={banda?.generoMusical} className="flex min-h-92 flex-col justify-end gap-5 rounded-b-none p-5 max-md:min-h-105 max-md:pt-52 sm:p-7 md:justify-between md:rounded-l-xl md:rounded-r-none">
                 <h2 className="text-base !leading-snug !font-semibold !tracking-normal">{t.painel.proximo}</h2>
-                <strong className="max-w-[12ch] text-[clamp(2.25rem,5vw,4.25rem)] leading-none font-extrabold tracking-tight break-words"><Link className="hover:underline" to={`/agenda/${proximo.id}`}>{nomeDoEvento(proximo, t)}</Link></strong>
+                <strong className="max-w-[12ch] text-[clamp(2.25rem,4.2vw,4.25rem)] leading-none font-extrabold tracking-tight break-words"><Link className="hover:underline" to={`/agenda/${proximo.id}`}>{nomeDoEvento(proximo, t)}</Link></strong>
                 <div className="max-w-sm"><Presenca evento={proximo} className="bg-black/55 [&_[aria-pressed=true]]:!bg-white [&_[aria-pressed=true]]:!text-[#14161a]" /></div>
               </Palco>
               <Canhoto evento={proximo} />

@@ -26,7 +26,7 @@ export function Procurar() {
     return () => clearTimeout(espera)
   }, [campos])
 
-  const { data, isError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage, isPlaceholderData } = useInfiniteQuery({
+  const { data, isError, isPaused, refetch, hasNextPage, fetchNextPage, isFetchingNextPage, isPlaceholderData } = useInfiniteQuery({
     queryKey: ['/vagas', filtros],
     queryFn: ({ pageParam }) => api<{ vagas: Vaga[]; temMais: boolean }>('GET', `/vagas?${new URLSearchParams({ ...filtros, pagina: String(pageParam) })}`),
     initialPageParam: 0,
@@ -35,6 +35,7 @@ export function Procurar() {
   })
   // Vaga publicada entre uma página e outra empurra a lista e pode repetir
   const vagas = data && [...new Map(data.pages.flatMap((p) => p.vagas).map((v) => [v.id, v])).values()]
+  const falhou = isError || (isPaused && !data)
   const [aberto, setAberto] = useState(false)
   const quantos = Object.values(campos).filter(Boolean).length
   const filtrado = Object.values(filtros).some(Boolean)
@@ -73,8 +74,8 @@ export function Procurar() {
           </div>
         </Janela>
       )}
-      {isError && <Falha tentar={() => void refetch()} />}
-      {!vagas && !isError && <Carregando />}
+      {falhou && <Falha tentar={() => void refetch()} />}
+      {!vagas && !falhou && <Carregando />}
       <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {vagas?.map((v) => <CartaoVaga key={v.id} vaga={v} />)}
       </ul>

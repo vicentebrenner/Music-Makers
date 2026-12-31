@@ -16,5 +16,7 @@ public record NegociacaoRequest(
         LocalDate proximoEm,
         @Size(max = 3000, message = "Texto muito longo.") String anotacoes,
         // Só ao criar. Depois, a etapa muda por conta própria
-        Negociacao.Etapa etapa) {
+        Negociacao.Etapa etapa,
+        // A que a tela abriu. Sem ela, salva por cima
+        Integer versao) {
 }

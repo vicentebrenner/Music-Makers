@@ -49,6 +49,37 @@ test('o que se cria pela tela continua lá depois de recarregar', async ({ page,
     await expect(page.getByRole('button', { name: 'Editar: Equipamento' }).first()).toBeVisible()
     expect(banco(`SELECT count(*), sum(f.valor) FROM financeiro f JOIN banda b ON b.id = f.banda_id JOIN membro_banda m ON m.banda_id = b.id JOIN usuario u ON u.id = m.usuario_id WHERE u.email = '${email}'`)).toBe('1|150.00')
 
+    // Outra pessoa salvou a mesma música enquanto esta editava: avisa, e não apaga a mudança dela
+    await page.goto('/repertorio')
+    await page.getByRole('button', { name: 'Nova música' }).first().click()
+    await janela.getByLabel('Nome da música').fill('Valsa da Lia')
+    await janela.getByRole('button', { name: 'Salvar' }).click()
+    await expect(janela).toBeHidden()
+    const edita = async (tom: string) => {
+      await page.getByRole('button', { name: 'Opções: Valsa da Lia' }).click()
+      await page.getByRole('menuitem', { name: 'Editar' }).click()
+      await janela.getByLabel('Tom').fill(tom)
+    }
+    await edita('G')
+    banco(`UPDATE musica SET tom = 'Am' WHERE banda_id IN (SELECT m.banda_id FROM membro_banda m JOIN usuario u ON u.id = m.usuario_id WHERE u.email = '${email}')`)
+    await janela.getByRole('button', { name: 'Salvar' }).click()
+    await expect(janela.getByText('Outra pessoa salvou uma mudança aqui')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: 'Descartar' }).click()
+    await expect(janela).toBeHidden()
+    await edita('C')
+    // Salvou, mas a resposta se perdeu: tentar de novo não culpa outra pessoa
+    await page.route('**/api/musicas/*', async (rota) => {
+      if (rota.request().method() !== 'PUT') return rota.fallback()
+      await rota.fetch()
+      await rota.abort()
+    }, { times: 1 })
+    await janela.getByRole('button', { name: 'Salvar' }).click()
+    await expect(janela.getByText('Não foi possível conectar ao servidor')).toBeVisible()
+    await janela.getByRole('button', { name: 'Salvar' }).click()
+    await expect(janela).toBeHidden()
+    expect(banco(`SELECT tom FROM musica WHERE banda_id IN (SELECT m.banda_id FROM membro_banda m JOIN usuario u ON u.id = m.usuario_id WHERE u.email = '${email}')`)).toBe('C')
+
     // A cor escolhida pinta o app e fica no histórico
     await page.goto('/banda')
     await page.getByRole('button', { name: 'Editar banda' }).click()

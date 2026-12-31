@@ -39,7 +39,7 @@ export type Arquivo = Omit<Esquemas['ArquivoResponse'], 'instrumento' | 'tipo'> 
 export type StatusMusica = 'NOVA' | 'EM_ESTUDO' | 'PRONTA'
 export type MusicaAchada = Esquemas['MusicaAchadaResponse'] & { capa: string | null }
 // Sem acesso ao repertório, os arquivos não vêm
-export type Musica = Pick<Esquemas['MusicaResponse'], 'id' | 'nome'> & {
+export type Musica = Pick<Esquemas['MusicaResponse'], 'id' | 'nome' | 'versao'> & {
   origem: string | null
   status: StatusMusica
   tom: string | null
@@ -125,6 +125,7 @@ type DaNegociacao = {
 }
 export type Negociacao = DaNegociacao & {
   id: number
+  versao: number
   titulo: string
   contratante: string | null
   telefone: string | null

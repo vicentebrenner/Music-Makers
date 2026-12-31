@@ -122,9 +122,18 @@ addEventListener('vite:preloadError', () => {
   location.reload()
 })
 
+// Na primeira visita, o service worker chega depois dos arquivos: guarda agora, para o app abrir se a internet cair em seguida
+async function guardaPrimeira() {
+  const abertos = performance.getEntriesByType('resource').map(({ name }) => name).filter((url) => url.startsWith(`${location.origin}/assets/`))
+  await (await caches.open('site')).addAll(['/', '/preferencias.js', ...new Set(abertos)])
+}
+
 if (import.meta.env.PROD) {
   vigiaErros()
-  if ('serviceWorker' in navigator) void navigator.serviceWorker.register('/sw.js').catch(() => {})
+  if ('serviceWorker' in navigator) {
+    void navigator.serviceWorker.register('/sw.js').catch(() => {})
+    if (!navigator.serviceWorker.controller) void navigator.serviceWorker.ready.then(guardaPrimeira).catch(() => {})
+  }
 }
 
 createRoot(document.getElementById('root')!, { onUncaughtError: registraErro, onCaughtError: registraErro }).render(

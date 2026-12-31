@@ -39,7 +39,7 @@ test('a negociação vai do contato ao show na agenda', async ({ page, context }
     if (largo) await etapa('Novo contato').getByRole('listitem').dragTo(etapa('Data reservada'))
     else {
       await page.getByRole('button', { name: /^Mover para ?: Bar do Porto/ }).click()
-      await page.getByRole('option', { name: 'Data reservada' }).click()
+      await page.getByRole('menuitem', { name: 'Data reservada' }).click()
     }
     await expect(etapa('Data reservada').getByText('Bar do Porto', { exact: true })).toBeVisible()
 
@@ -51,7 +51,7 @@ test('a negociação vai do contato ao show na agenda', async ({ page, context }
 
     if (!largo) await page.getByRole('button', { name: /^Data reservada/ }).click()
     await page.getByRole('button', { name: /^Mover para ?: Bar do Porto/ }).click()
-    await page.getByRole('option', { name: 'Fechado' }).click()
+    await page.getByRole('menuitem', { name: 'Fechado' }).click()
     await janela.getByLabel('Avisar a banda por e-mail').uncheck()
     await janela.getByLabel('Sinal').fill('50000')
     await janela.getByLabel('Local').fill('Rua do Porto, 10')
@@ -86,7 +86,7 @@ test('a negociação vai do contato ao show na agenda', async ({ page, context }
     await page.goto('/negociacoes')
     if (!largo) await page.getByRole('button', { name: /^Fechado/ }).click()
     await page.getByRole('button', { name: /^Mover para ?: Bar do Porto/ }).click()
-    await page.getByRole('option', { name: 'Não fechou' }).click()
+    await page.getByRole('menuitem', { name: 'Não fechou' }).click()
     await janela.getByRole('button', { name: /^Por que não fechou/ }).click()
     await page.getByRole('option', { name: 'Preço' }).click()
     // O show já está na agenda: sai junto, com o que estava a receber
@@ -102,7 +102,7 @@ test('a negociação vai do contato ao show na agenda', async ({ page, context }
     // Voltou atrás e fechou de novo. Agora o show cai pela agenda
     await page.getByText('Não fecharam (1)').click()
     await page.getByRole('button', { name: /^Mover para ?: Bar do Porto/ }).click()
-    await page.getByRole('option', { name: 'Fechado' }).click()
+    await page.getByRole('menuitem', { name: 'Fechado' }).click()
     await janela.getByLabel('Avisar a banda por e-mail').uncheck()
     await janela.getByRole('button', { name: 'Criar o show na agenda' }).click()
     await expect(page.getByRole('dialog')).toBeHidden()
@@ -111,7 +111,7 @@ test('a negociação vai do contato ao show na agenda', async ({ page, context }
     if (largo) await page.getByRole('button', { name: 'Excluir: Bar do Porto' }).click()
     else {
       await page.getByRole('button', { name: 'Opções: Bar do Porto' }).click()
-      await page.getByRole('option', { name: 'Excluir' }).click()
+      await page.getByRole('menuitem', { name: 'Excluir' }).click()
     }
     await expect(janela.getByText(/R\$\s1\.500,00 a receber/)).toBeVisible()
     await expect(janela.getByText('A negociação passa para "Não fechou"')).toBeVisible()

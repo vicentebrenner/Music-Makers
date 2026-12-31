@@ -16,7 +16,7 @@ const estadoDaVisita = () =>
     .then(({ uf }) => (uf && `./mapas/${uf}.json` in mapas ? uf : BRASIL))
     .catch(() => BRASIL)
 
-// Os mesmos pesos que o app usa para comparar músico e vaga
+// Os mesmos pesos que o app usa para comparar músico e vaga (Compatibilidade.java): mudar os dois juntos
 const pesos = { INSTRUMENTO: 40, ESTADO: 15, NIVEL: 15, ESTILO: 10 }
 const RECOMENDA = 60
 type Motivo = keyof typeof pesos

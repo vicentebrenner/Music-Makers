@@ -13,7 +13,7 @@ export const pt = {
   carregando: 'Carregando',
   voltarPara: 'Voltar para',
   dataHora: { escolher: 'Escolher', semData: 'Deixar sem data', opcional: 'Opcional', semHora: 'Deixar sem horário', hora: 'Hora', minutos: 'Minutos' },
-  quebrou: { titulo: 'Algo deu errado', texto: 'Não foi possível abrir esta tela. Tente de novo.' },
+  quebrou: { titulo: 'Algo deu errado', texto: 'Não foi possível abrir esta tela. Tente de novo.', semInternet: 'Sem internet', conecte: 'Conecte-se e tente de novo.' },
   abrindo: 'Afinando os instrumentos… A primeira abertura do dia pode levar até um minuto.',
   semInternet: 'Sem internet. Você vê o que já estava no aparelho; para mudar algo, conecte-se de novo.',
   atualizando: 'Atualizando',

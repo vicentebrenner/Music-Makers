@@ -1,7 +1,7 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { api, ErroApi, type Conflito, type Evento, type Pendencias } from '../api/cliente'
-import { memoria, useBusca } from '../api/useBusca'
+import { buscaSeMudou, memoria, useBusca } from '../api/useBusca'
 import { reais } from '../caixa/dinheiro'
 import { CampoData, CampoHora } from '../componentes/DataHora'
 import { Escolha } from '../componentes/Escolha'
@@ -11,7 +11,7 @@ import { Opcoes } from '../componentes/Opcoes'
 import { Janela } from '../componentes/Janela'
 import { usePreferencias } from '../preferencias/contexto'
 import { chave, diaDoAno, somaDias } from './datas'
-import { datasDe, regraEscrita, type Repeticao } from './repete'
+import { datasDe, regraEscrita, REPETE_ATE, type Repeticao } from './repete'
 
 type Props = { bandaId: number; evento?: Evento; diaInicial: string; ultimo?: Evento; aoFechar: () => void }
 
@@ -27,6 +27,8 @@ export function FormularioEvento({ bandaId, evento, diaInicial, ultimo, aoFechar
   const [chegada, setChegada] = useState(evento?.chegada?.slice(0, 5) ?? '')
   const [passagem, setPassagem] = useState(evento?.passagem?.slice(0, 5) ?? '')
   const [repete, setRepete] = useState<keyof typeof t.agenda.repeteOpcoes>('nao')
+  // A página atualiza sozinha por trás; vale a versão que preencheu os campos
+  const [versao] = useState(evento?.versao)
   const [ateEscolhido, setAte] = useState<string>()
   const [semanas, setSemanas] = useState('1')
   const [diasEscolhidos, setDias] = useState<number[]>()
@@ -34,7 +36,9 @@ export function FormularioEvento({ bandaId, evento, diaInicial, ultimo, aoFechar
 
   const daSemana = new Date(`${dia}T12:00`).getDay()
   const dias = diasEscolhidos ?? [daSemana]
-  const ate = ateEscolhido ?? chave(somaDias(new Date(`${dia}T12:00`), 90))
+  const daqui = (quantos: number) => chave(somaDias(new Date(`${dia}T12:00`), quantos))
+  const limite = daqui(REPETE_ATE)
+  const ate = !ateEscolhido ? daqui(90) : ateEscolhido > limite ? limite : ateEscolhido
   const regras: Record<Exclude<typeof repete, 'nao'>, Repeticao> = {
     semana: { cada: 'semana', semanas: 1, dias: [daSemana] },
     quinzena: { cada: 'semana', semanas: 2, dias: [daSemana] },
@@ -54,7 +58,7 @@ export function FormularioEvento({ bandaId, evento, diaInicial, ultimo, aoFechar
   const salva = async ({ titulo, local, descricao, avisar, publico, alcance }: Record<string, string>) => {
     const corpo = { tipo, titulo, inicio, fim, local, descricao, chegada: chegada || null, passagem: passagem || null, avisar: Boolean(avisar), publico: Boolean(publico) }
     if (datas?.length === 0) throw new ErroApi(0, t.agenda.semDatas)
-    if (evento) await api('PUT', `/eventos/${evento.id}?alcance=${alcance ?? 'UM'}`, corpo)
+    if (evento) await api('PUT', `/eventos/${evento.id}?alcance=${alcance ?? 'UM'}`, { ...corpo, versao }).catch(buscaSeMudou)
     else await api('POST', `/eventos/banda/${bandaId}`, { ...corpo, datas })
     void memoria.invalidateQueries()
     aoFechar()
@@ -99,7 +103,7 @@ export function FormularioEvento({ bandaId, evento, diaInicial, ultimo, aoFechar
               <Opcoes rotulo={t.agenda.aCada} valor={semanas} aoMudar={setSemanas} itens={t.agenda.semanas.map((nome, i) => ({ valor: String(i + 1), nome }))} />
             </>
           )}
-          {regra && <CampoData key={ate} rotulo={t.agenda.ate} min={dia} inicial={ate} aoMudar={setAte} />}
+          {regra && <CampoData key={ate} rotulo={t.agenda.ate} min={dia} max={limite} inicial={ate} aoMudar={setAte} />}
           {regra && datas && <p role="status" className="text-[15px] font-semibold">{datas.length ? `${regraEscrita(dia, regra, idioma)} ${t.agenda.ateDia} ${diaDoAno(ate, idioma)}, ${datas.length} ${datas.length === 1 ? t.agenda.data : t.agenda.datas}.` : t.agenda.semDatas}</p>}
         </div>
         {!mais && <button type="button" className={`${estiloLeve} justify-self-start bg-aba`} onClick={() => setMais(true)}><Plus size={18} /> {t.agenda.maisOpcoes}</button>}

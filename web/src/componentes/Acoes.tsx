@@ -26,11 +26,12 @@ export function Menu({ alvo, itens, className = 'md:hidden', conteudo }: { alvo:
   const [aberto, setAberto] = useState(false)
   return (
     <>
-      <button ref={botao} type="button" className={conteudo ? className : `${estiloIcone} ${className}`} aria-haspopup="listbox" aria-expanded={aberto} aria-label={conteudo ? undefined : `${t.opcoes}: ${alvo}`} title={conteudo ? undefined : t.opcoes} onClick={() => setAberto(true)}>
+      <button ref={botao} type="button" className={conteudo ? className : `${estiloIcone} ${className}`} aria-haspopup="menu" aria-expanded={aberto} aria-label={conteudo ? undefined : `${t.opcoes}: ${alvo}`} title={conteudo ? undefined : t.opcoes} onClick={() => setAberto(true)}>
         {conteudo ?? <EllipsisVertical size={20} />}
       </button>
       {aberto && (
         <Lista
+          menu
           ancora={botao}
           rotulo={alvo}
           itens={itens.map(([nome, Icone]) => ({ valor: nome, nome, icone: <Icone size={20} className="shrink-0" /> }))}

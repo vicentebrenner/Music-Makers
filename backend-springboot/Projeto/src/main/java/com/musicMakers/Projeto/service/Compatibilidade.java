@@ -18,6 +18,7 @@ final class Compatibilidade {
     private Compatibilidade() {
     }
 
+    // Os pesos também estão na página inicial (web/src/inicio/Mapa.tsx): mudar os dois juntos.
     // Só pesa o que a vaga preencheu: quem atende tudo o que foi pedido chega a 100%.
     static CompatibilidadeResponse comparar(Vaga vaga, PerfilMusico perfil) {
         List<Motivo> motivos = new ArrayList<>();

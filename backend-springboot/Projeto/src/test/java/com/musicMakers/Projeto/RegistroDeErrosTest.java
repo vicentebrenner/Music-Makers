@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.json.JsonMapper;
 
+import com.musicMakers.Projeto.domain.dto.ErroSiteRequest;
+
 import java.io.IOException;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -46,5 +48,13 @@ class RegistroDeErrosTest {
 
         site.perform(get("/quebrou")).andExpect(status().isInternalServerError());
         assertThat(saida).contains("Erro inesperado");
+    }
+
+    @Test
+    void erroCompridoDoSiteChegaCortado() {
+        var erro = new ErroSiteRequest("a".repeat(900), null, "/painel");
+        assertThat(erro.mensagem()).hasSize(500);
+        assertThat(erro.pilha()).isNull();
+        assertThat(erro.pagina()).isEqualTo("/painel");
     }
 }

@@ -129,7 +129,7 @@ test.describe('sem conta', () => {
     const confirma = async (botao: string, noMenu = false) => {
       if (noMenu) {
         await page.getByRole('main').getByRole('button', { name: /^Opções: / }).first().click()
-        await page.getByRole('option', { name: botao }).click()
+        await page.getByRole('menuitem', { name: botao }).click()
       } else await page.getByRole('main').getByRole('button', { name: botao, exact: true }).first().click()
       const janela = page.getByRole('dialog')
       await semFalhasDeAcessibilidade(page)
@@ -1015,6 +1015,43 @@ test('sinal ruim avisa que está atualizando e troca pelo novo quando chega', as
   await expect(page.getByText('Atualizando')).toBeHidden()
 })
 
+test('sem internet, vagas e perfil dizem o que houve', async ({ page, context }) => {
+  await page.goto('/agenda')
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  // Abre as duas uma vez, para o código delas ficar no aparelho
+  for (const caminho of ['/vagas?aba=procurar', '/perfil', '/agenda']) {
+    await page.goto(caminho)
+    await page.waitForLoadState('networkidle')
+  }
+  await context.setOffline(true)
+  for (const caminho of ['/vagas?aba=procurar', '/perfil']) {
+    await page.goto(caminho)
+    await expect(page.getByText('Não foi possível conectar ao servidor').first()).toBeVisible()
+  }
+  await context.setOffline(false)
+})
+
+test('a internet cai logo depois da primeira visita, e o app abre mesmo assim', async ({ page, context }) => {
+  await page.goto('/painel')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await expect.poll(() => page.evaluate(async () => (await (await caches.open('site')).keys()).length)).toBeGreaterThan(3)
+  await context.setOffline(true)
+  await page.goto('/agenda')
+  await expect(page.getByRole('heading', { name: 'Sem internet' })).toBeVisible()
+  await context.setOffline(false)
+  await page.getByRole('button', { name: 'Tentar de novo' }).click()
+  await expect(page.getByRole('heading', { name: 'Agenda', level: 1 })).toBeVisible()
+})
+
+test('endereço que não existe responde 404, e os do site não', async ({ request }) => {
+  // Rota nova em main.tsx precisa entrar em SiteConfig.java ou PaginaController.java
+  const rotas = [...(await readFile('src/main.tsx', 'utf8')).matchAll(/path: '(\/[^:']*)'/g)].map((r) => r[1])
+  expect(rotas.length).toBeGreaterThan(20)
+  const respostas = await Promise.all([...rotas, '/agenda/1', '/vagas/1'].map(async (r) => `${r} ${(await request.get(r)).status()}`))
+  expect(respostas.filter((r) => !r.endsWith(' 200'))).toEqual([])
+  expect((await request.get('/nada-aqui')).status()).toBe(404)
+})
+
 test('sair apaga o que estava guardado no aparelho', async ({ browser }) => {
   // Contexto próprio, para o sair não derrubar a sessão dos outros testes
   const page = await (await browser.newContext({ storageState: { cookies: [], origins: [] } })).newPage()
@@ -1213,7 +1250,7 @@ test('dono escolhe quem fica antes de sair e dá o cargo com prazo', async ({ pa
   await semFalhasDeAcessibilidade(page)
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Opções: Rafael Lima' }).click()
-  await page.getByRole('option', { name: 'Editar função e acessos' }).click()
+  await page.getByRole('menuitem', { name: 'Editar função e acessos' }).click()
   const editar = page.getByRole('dialog', { name: 'Rafael Lima' })
   await editar.getByRole('switch', { name: 'É gestor' }).click()
   await editar.getByRole('button', { name: 'Até uma data' }).click()
@@ -1409,6 +1446,14 @@ test('agenda repete nos dias escolhidos, com os horários do show', async ({ pag
   await escolhe(page, 'Repete', 'Todo mês')
   await escolhe(page, 'Quando', 'Todo mês, na segunda quarta')
   await expect(janela.getByRole('status')).toHaveText('Todo mês, na segunda quarta até 11 de maio, 3 datas.')
+  // A série vai até um ano: depois disso, o calendário não deixa escolher
+  await janela.getByRole('button', { name: /^Até quando: / }).click()
+  const ate = page.getByRole('dialog', { name: 'Até quando' })
+  for (let i = 0; i < 9; i++) await ate.getByRole('button', { name: 'Próximo mês' }).click()
+  await expect(ate.getByRole('button', { name: /11 de fevereiro/ })).toBeEnabled()
+  await expect(ate.getByRole('button', { name: /12 de fevereiro/ })).toBeDisabled()
+  await page.keyboard.press('Escape')
+  await expect(ate).toBeHidden()
   await escolhe(page, 'Repete', 'Personalizar')
   await janela.getByRole('button', { name: 'quarta-feira' }).click()
   await expect(janela.getByRole('status')).toContainText('Nenhuma data')
@@ -1592,18 +1637,18 @@ test.describe('com respostas de mentira', () => {
       await context.grantPermissions(['clipboard-read', 'clipboard-write'])
       const mais = page.getByRole('main').getByRole('button', { name: 'Mais', exact: true })
       await mais.click()
-      await page.getByRole('option', { name: 'Copiar texto' }).click()
+      await page.getByRole('menuitem', { name: 'Copiar texto' }).click()
       await expect(page.getByRole('button', { name: 'Copiado' })).toBeVisible()
       expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^Festival de Verão, .+\r?\n\r?\n1\. Welcome to the Jungle · /)
       await expect(mais).toBeVisible()
       await mais.click()
-      const [pdf] = await Promise.all([page.waitForEvent('download'), page.getByRole('option', { name: 'Baixar em PDF' }).click()])
+      const [pdf] = await Promise.all([page.waitForEvent('download'), page.getByRole('menuitem', { name: 'Baixar em PDF' }).click()])
       expect(pdf.suggestedFilename()).toMatch(/^Setlist - Festival de Verão - .+\.pdf$/)
     }
     await page.goto(outro!)
     await expect(page.getByText('Nenhuma música escolhida ainda.')).toBeVisible()
     await page.getByRole('main').getByRole('button', { name: 'Mais', exact: true }).click()
-    await page.getByRole('option', { name: 'Copiar de outro show' }).click()
+    await page.getByRole('menuitem', { name: 'Copiar de outro show' }).click()
     const janela = page.getByRole('dialog', { name: 'Copiar de outro show' })
     await janela.getByRole('button', { name: /Festival de Verão.*5 músicas/ }).click()
     await expect(janela).toBeHidden()
@@ -1679,7 +1724,7 @@ test('celular junta as ações em um menu e abre o lançamento no toque', async 
   if (celular) {
     await page.getByRole('button', { name: 'Opções: Festival de Verão' }).click()
     await semFalhasDeAcessibilidade(page)
-    await page.getByRole('option', { name: 'Editar' }).click()
+    await page.getByRole('menuitem', { name: 'Editar' }).click()
   } else await page.getByRole('button', { name: 'Editar: Festival de Verão' }).click()
   await expect(page.getByRole('dialog', { name: 'Editar' }).getByLabel('Nome (opcional)')).toHaveValue('Festival de Verão')
 

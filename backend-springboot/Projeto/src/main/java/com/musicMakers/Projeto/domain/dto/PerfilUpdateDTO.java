@@ -10,7 +10,7 @@ public record PerfilUpdateDTO(
         @Size(max = 50, message = "Texto muito longo.") String nivelHabilidade,
         @Size(max = 255, message = "Texto muito longo.") String generosMusicais,
         @Size(max = 150, message = "Texto muito longo.") String cidade,
-        @Size(max = 100, message = "Texto muito longo.") String estado,
+        @Pattern(regexp = BandaUpdateDTO.ESTADOS, message = "Estado inválido.") String estado,
         @Size(max = 3000, message = "Texto muito longo.") String biografia,
         String linkVideos,
         @Size(max = 30, message = "Texto muito longo.") String whatsapp,

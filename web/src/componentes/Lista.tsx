@@ -9,8 +9,9 @@ export type Item = { valor: string; nome: string; detalhe?: string; icone?: Reac
 
 const COM_BUSCA = 12
 
-type Props = { ancora: RefObject<HTMLElement | null>; rotulo: string; itens: Item[]; atual?: string; aoEscolher: (valor: string) => void; aoFechar: () => void }
+type Props = { ancora: RefObject<HTMLElement | null>; rotulo: string; itens: Item[]; atual?: string; menu?: boolean; aoEscolher: (valor: string) => void; aoFechar: () => void }
 
+// Com "menu", os itens são ações, e não opções de um campo
 export function Lista({ aoFechar, ancora, rotulo, ...props }: Props) {
   return (
     <Suspenso ancora={ancora} rotulo={rotulo} aoFechar={aoFechar}>
@@ -19,7 +20,7 @@ export function Lista({ aoFechar, ancora, rotulo, ...props }: Props) {
   )
 }
 
-function Itens({ rotulo, itens, atual, aoEscolher }: Omit<Props, 'ancora' | 'aoFechar'>) {
+function Itens({ rotulo, itens, atual, menu, aoEscolher }: Omit<Props, 'ancora' | 'aoFechar'>) {
   const { t } = usePreferencias()
   const id = useId()
   const [busca, setBusca] = useState('')
@@ -83,13 +84,13 @@ function Itens({ rotulo, itens, atual, aoEscolher }: Omit<Props, 'ancora' | 'aoF
           />
         </div>
       )}
-      <ul ref={lista} id={`${id}-lista`} role="listbox" aria-label={rotulo} aria-activedescendant={ativo} tabIndex={0} className="grid grid-cols-1 gap-0.5 outline-none" onKeyDown={aoTeclar}>
+      <ul ref={lista} id={`${id}-lista`} role={menu ? 'menu' : 'listbox'} aria-label={rotulo} aria-activedescendant={ativo} tabIndex={0} className="grid grid-cols-1 gap-0.5 outline-none" onKeyDown={aoTeclar}>
         {visiveis.map((item, i) => (
           <li
             key={item.valor}
             id={`${id}-${i}`}
-            role="option"
-            aria-selected={item.valor === atual}
+            role={menu ? 'menuitem' : 'option'}
+            aria-selected={menu ? undefined : item.valor === atual}
             className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 font-semibold max-md:min-h-13 ${i === marcado ? 'bg-aba' : ''} ${item.separa ? 'mt-1 rounded-t-none border-t-2 border-aba' : ''}`}
             // A lista que abre embaixo do mouse parado também avisa: só vale se ele andou
             onPointerMove={(e) => i !== marcado && (e.movementX || e.movementY) && setMarcado(i)}

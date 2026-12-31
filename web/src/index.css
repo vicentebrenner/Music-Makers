@@ -202,6 +202,13 @@
 @keyframes surge {
   from { opacity: 0; transform: scale(0.88); }
 }
+/* A mesma entrada, já visível: o texto não espera a animação */
+.cresce {
+  animation: cresce 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+@keyframes cresce {
+  from { transform: scale(0.94); }
+}
 /* Carga rápida não chega a mostrar o esqueleto */
 .demora {
   animation: acende 0.2s 0.25s backwards;

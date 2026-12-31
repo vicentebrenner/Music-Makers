@@ -62,4 +62,10 @@ final class Campos {
         if (!endereco.matches("[a-z0-9_-]{3,30}")) throw ApiException.invalido("Use de 3 a 30 letras sem acento, números, hífen ou sublinhado.");
         return endereco;
     }
+
+    // A tela abriu uma versão, e outra pessoa salvou no meio. Se o que chegou já é o que está salvo, é a mesma mudança
+    // mandada de novo porque a resposta se perdeu
+    static void exigirVersao(Integer aberta, int antes, int depois) {
+        if (aberta != null && aberta != antes && antes != depois) throw ApiException.outraPessoaMudou();
+    }
 }

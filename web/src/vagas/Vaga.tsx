@@ -65,7 +65,7 @@ export function PaginaVaga() {
             {[vaga.status !== 'ABERTA' && t.vagas.status[vaga.status], noIdioma(vaga.instrumento, instrumentos, idioma), vaga.nivel && noIdioma(vaga.nivel, niveis, idioma), lugar(vaga), vaga.pagamento && t.vagas.pagamentos[vaga.pagamento], vaga.ensaios, vaga.dataLimite && `${t.vagas.ateDia} ${prazoDa(vaga, idioma)}`].filter(Boolean).join(' · ')}
           </p>
           <div className="min-w-0"><Candidatos vaga={vaga} /></div>
-          <aside className="max-lg:hidden"><DetalheVaga vaga={vaga} onde="painel" /></aside>
+          <aside className="max-lg:hidden" aria-label={vaga.titulo}><DetalheVaga vaga={vaga} onde="painel" /></aside>
         </div>
       )}
       {vaga?.aberta && !gestor && <DenunciarVaga vaga={vaga} />}

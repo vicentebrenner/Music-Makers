@@ -1575,6 +1575,8 @@ export interface components {
             anotacoes?: string;
             /** @enum {string} */
             etapa?: "CONTATO" | "PROPOSTA" | "NEGOCIANDO" | "RESERVADA" | "FECHADO" | "PERDIDA";
+            /** Format: int32 */
+            versao?: number;
         };
         EtapaRequest: {
             /** @enum {string} */
@@ -1594,6 +1596,8 @@ export interface components {
             link: string;
             capa: string;
             letra: string;
+            /** Format: int32 */
+            versao: number;
         };
         ArquivoResponse: {
             /** Format: int64 */
@@ -1620,6 +1624,8 @@ export interface components {
             link: string;
             capa: string;
             letra: string;
+            /** Format: int32 */
+            versao: number;
             arquivos: components["schemas"]["ArquivoResponse"][];
         };
         FinanceiroUpdateDTO: {
@@ -1679,6 +1685,8 @@ export interface components {
             datas?: string[];
             avisar?: boolean;
             publico?: boolean;
+            /** Format: int32 */
+            versao?: number;
         };
         SetlistRequest: {
             musicas: number[];
@@ -2128,6 +2136,8 @@ export interface components {
             chegada: string;
             /** Format: time-local */
             passagem: string;
+            /** Format: int32 */
+            versao: number;
         };
         MeuCache: {
             aReceber: number;
@@ -2195,6 +2205,8 @@ export interface components {
             /** Format: int64 */
             eventoId: number;
             ocupada: boolean;
+            /** Format: int32 */
+            versao: number;
         };
         MusicaAchadaResponse: {
             /** Format: int64 */

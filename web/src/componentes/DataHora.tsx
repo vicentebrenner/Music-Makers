@@ -23,9 +23,9 @@ function CampoQueAbre({ rotulo, name, valor, texto, Icone, aoAbrir }: CampoProps
   )
 }
 
-type DataProps = { rotulo: string; name?: string; inicial?: string | null; min?: string; opcional?: boolean; aoMudar?: (dia: string) => void }
+type DataProps = { rotulo: string; name?: string; inicial?: string | null; min?: string; max?: string; opcional?: boolean; aoMudar?: (dia: string) => void }
 
-export function CampoData({ rotulo, name, inicial, min = '', opcional, aoMudar }: DataProps) {
+export function CampoData({ rotulo, name, inicial, min = '', max = '9999', opcional, aoMudar }: DataProps) {
   const { t, idioma } = usePreferencias()
   const [dia, setDia] = useState(inicial ?? '')
   // O mês à vista enquanto o calendário está aberto
@@ -46,7 +46,7 @@ export function CampoData({ rotulo, name, inicial, min = '', opcional, aoMudar }
       <CampoQueAbre rotulo={rotulo} name={name} valor={dia} texto={texto} Icone={CalendarDays} aoAbrir={abre} />
       {mes && (
         <Janela titulo={rotulo.replace(/ \(.*/, '')} aoFechar={() => setMes(undefined)}>
-          <Calendario mes={mes} dia={dia} min={min} aoPassar={setMes} aoEscolher={escolhe} />
+          <Calendario mes={mes} dia={dia} min={min} max={max} aoPassar={setMes} aoEscolher={escolhe} />
           {opcional && dia && <button type="button" className={`${estiloLeve} mt-4 w-full bg-aba`} onClick={() => escolhe('')}>{t.dataHora.semData}</button>}
         </Janela>
       )}
@@ -54,9 +54,9 @@ export function CampoData({ rotulo, name, inicial, min = '', opcional, aoMudar }
   )
 }
 
-type CalendarioProps = { mes: Date; dia: string; min: string; aoPassar: (mes: Date) => void; aoEscolher: (dia: string) => void }
+type CalendarioProps = { mes: Date; dia: string; min: string; max: string; aoPassar: (mes: Date) => void; aoEscolher: (dia: string) => void }
 
-function Calendario({ mes, dia, min, aoPassar, aoEscolher }: CalendarioProps) {
+function Calendario({ mes, dia, min, max, aoPassar, aoEscolher }: CalendarioProps) {
   const { t, idioma } = usePreferencias()
   const hoje = diaDe(agora())
   const dias = diasDoMes(mes)
@@ -77,7 +77,7 @@ function Calendario({ mes, dia, min, aoPassar, aoEscolher }: CalendarioProps) {
             <button
               key={valor}
               type="button"
-              disabled={valor < min}
+              disabled={valor < min || valor > max}
               aria-pressed={valor === dia}
               aria-label={diaPorExtenso(valor, idioma)}
               className={`${estiloOpcao} ${valor === hoje ? 'ring-2 ring-marca ring-inset' : ''} ${d.getMonth() === mes.getMonth() ? '' : 'invisible'}`}

@@ -28,7 +28,7 @@ export function PaginaConta({ titulo, texto, Icone, passos, aberta, canto, child
         <Logo soSimbolo={canto ? 'max-[389px]:hidden' : ''} />
         {canto}
       </header>
-      <main className={`surge m-auto w-full px-3 pt-1 pb-4 ${aberta ? 'max-w-3xl' : 'max-w-[464px]'}`}>
+      <main className={`cresce m-auto w-full px-3 pt-1 pb-4 ${aberta ? 'max-w-3xl' : 'max-w-[464px]'}`}>
         <div className={aberta ? 'px-2 text-center text-white' : `rounded-xl bg-fundo p-5 shadow-2xl ring-1 ring-linha sm:px-8 sm:py-6 ${Icone ? 'text-center' : ''}`}>
           {passos && (
             <div className={`mb-3 flex min-h-11 items-center gap-3 ${aberta ? 'mx-auto max-w-xs' : ''}`}>

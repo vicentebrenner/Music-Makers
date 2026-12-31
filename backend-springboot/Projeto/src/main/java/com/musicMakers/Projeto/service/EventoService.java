@@ -122,6 +122,7 @@ public class EventoService {
         Evento alvo = carregarParaEditar(id);
         exigirPeriodo(dados.inicio(), dados.fim());
         var camposAntes = campos(alvo, 1);
+        int versao = EventoResponse.versao(alvo);
         LocalDateTime antes = alvo.getInicio(), fimAntes = alvo.getFim();
         String localAntes = alvo.getLocal();
         boolean mudouHorario = !antes.equals(dados.inicio()) || !alvo.getFim().equals(dados.fim());
@@ -145,6 +146,7 @@ public class EventoService {
             evento.setLembreteEnviado(dispensaLembrete(evento, dados));
             evento.setCobradoEm(null);
         }
+        Campos.exigirVersao(dados.versao(), versao, EventoResponse.versao(alvo));
         historico.doEvento(Tipo.EVENTO_MUDADO, alvo, null, camposAntes, campos(alvo, camposAntes.equals(campos(alvo, 1)) ? 1 : eventos.size()));
         // Quem disse "vou" em um horário precisa responder de novo no outro.
         if (mudouHorario) presencaRepository.apagarDosEventos(eventos.stream().map(Evento::getId).toList());
@@ -213,7 +215,7 @@ public class EventoService {
                     e.getSerie() != null, e.isPublico(), doEvento.get(eu.getId()), doEvento.values().stream().filter(Presenca.Resposta.VOU::equals).count(),
                     musicas.getOrDefault(e.getId(), 0L),
                     cuida ? membros.stream().map(m -> new EventoResponse.Pessoa(m.getUsuario().getNome(), m.getUsuario().getFoto(), doEvento.get(m.getId()))).toList() : null,
-                    agora().toLocalDate().equals(e.getCobradoEm()), e.getChegada(), e.getPassagem());
+                    agora().toLocalDate().equals(e.getCobradoEm()), e.getChegada(), e.getPassagem(), EventoResponse.versao(e));
         }).toList();
     }
 
@@ -239,7 +241,8 @@ public class EventoService {
 
     private static void exigirPeriodo(LocalDateTime inicio, LocalDateTime fim) {
         Campos.data(inicio.toLocalDate());
-        if (!fim.isAfter(inicio) || fim.isAfter(inicio.plusDays(7))) throw ApiException.invalido("O fim deve ser depois do começo.");
+        if (!fim.isAfter(inicio)) throw ApiException.invalido("O fim deve ser depois do começo.");
+        if (fim.isAfter(inicio.plusDays(7))) throw ApiException.invalido("O compromisso pode durar até 7 dias.");
     }
 
     private Evento carregarParaEditar(Long id) {

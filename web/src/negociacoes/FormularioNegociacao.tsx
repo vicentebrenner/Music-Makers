@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { api, ErroApi, type Agenda, type Negociacao } from '../api/cliente'
-import { memoria, useBusca } from '../api/useBusca'
+import { buscaSeMudou, memoria, useBusca } from '../api/useBusca'
 import { leValor, mascara, paraCampo } from '../caixa/dinheiro'
 import { CampoData } from '../componentes/DataHora'
 import { Campo, Formulario, Texto } from '../componentes/Formulario'
@@ -18,7 +18,7 @@ export function FormularioNegociacao({ bandaId, negociacao: n, todas, aoFechar }
   const enviar = async ({ valor, dia, proximoEm, ...campos }: Record<string, string>) => {
     const numero = valor ? leValor(valor) : null
     if (numero !== null && !(numero > 0)) throw new ErroApi(0, t.caixa.valorErrado)
-    await api(n ? 'PUT' : 'POST', n ? `/negociacoes/${n.id}` : `/negociacoes/banda/${bandaId}`, { ...campos, valor: numero, dia: dia || null, proximoEm: proximoEm || null })
+    await api(n ? 'PUT' : 'POST', n ? `/negociacoes/${n.id}` : `/negociacoes/banda/${bandaId}`, { ...campos, valor: numero, dia: dia || null, proximoEm: proximoEm || null, versao: n?.versao }).catch(buscaSeMudou)
     void memoria.invalidateQueries()
     aoFechar()
   }

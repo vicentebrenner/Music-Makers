@@ -4,6 +4,8 @@ import { chave, somaDias } from './datas'
 export type Repeticao = { cada: 'semana'; semanas: number; dias: number[] } | { cada: 'mes'; peloDia: boolean }
 
 const data = (dia: string) => new Date(`${dia}T12:00`)
+// Dias. A série vai até um ano à frente
+export const REPETE_ATE = 366
 // 5 é o último do mês, que às vezes é o quarto
 const ordem = (dia: Date) => Math.ceil(dia.getDate() / 7)
 
@@ -20,7 +22,7 @@ function noMes(inicio: Date, meses: number, peloDia: boolean) {
 export function datasDe(dia: string, ate: string, regra: Repeticao) {
   const inicio = data(dia)
   if (regra.cada === 'mes') return Array.from({ length: 13 }, (_, i) => chave(noMes(inicio, i, regra.peloDia))).filter((d) => d <= ate)
-  const total = Math.min(366, Math.round((data(ate).getTime() - inicio.getTime()) / 864e5))
+  const total = Math.min(REPETE_ATE, Math.round((data(ate).getTime() - inicio.getTime()) / 864e5))
   return Array.from({ length: Math.max(0, total + 1) }, (_, i) => i)
     .filter((i) => regra.dias.includes((inicio.getDay() + i) % 7) && Math.floor((inicio.getDay() + i) / 7) % regra.semanas === 0)
     .map((i) => chave(somaDias(inicio, i)))

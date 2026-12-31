@@ -141,9 +141,9 @@ export function Configuracoes() {
     <>
       <Titulo texto={t.painel.configuracoes} />
       <Secao titulo={t.config.conta}>
-        <div className="flex items-center gap-4 rounded-xl bg-aba p-5 lg:col-span-2">
+        <div className="flex flex-wrap items-center gap-4 rounded-xl bg-aba p-5 lg:col-span-2">
           <Foto foto={usuario.foto} className="size-14" />
-          <div className="min-w-0 flex-1">
+          <div className="min-w-36 flex-1">
             <b className="block text-xl leading-tight break-words">{usuario.nome}</b>
             <span className="text-[15px] break-all text-suave">{usuario.email}</span>
           </div>

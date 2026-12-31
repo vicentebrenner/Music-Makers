@@ -122,6 +122,9 @@ class AgendaTest extends ApiTest {
         long banda = banda(gestor);
         criar(gestor, banda, "SHOW", DIA, "20:00", "19:00", "").exige(400);
         criar(gestor, banda, "FESTA", DIA, "20:00", "22:00", "").exige(400);
+        String longo = "{\"tipo\": \"SHOW\", \"inicio\": \"%sT20:00:00\", \"fim\": \"%sT20:00:00\"}";
+        assertThat(chamar("POST", "/eventos/banda/" + banda, gestor, longo.formatted(DIA, DIA.plusDays(8))).exige(400).<String>get("$.message"))
+                .isNotEqualTo(chamar("POST", "/eventos/banda/" + banda, gestor, longo.formatted(DIA, DIA.minusDays(1))).exige(400).get("$.message"));
         criar(gestor, banda, "SHOW", DIA, "20:00", "22:00", ", \"datas\": [null]").exige(400);
         criar(gestor, banda, "SHOW", DIA, "20:00", "22:00", datas(DIA.minusDays(1), DIA)).exige(400);
         criar(gestor, banda, "SHOW", DIA, "20:00", "22:00", datas(DIA, DIA.plusYears(3))).exige(400);

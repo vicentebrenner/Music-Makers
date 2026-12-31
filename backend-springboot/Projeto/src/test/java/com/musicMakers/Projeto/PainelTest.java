@@ -93,7 +93,7 @@ class PainelTest extends ApiTest {
 
     @Test
     void siteSaiDoMesmoEndereco() throws Exception {
-        for (String pagina : new String[]{"/", "/painel", "/redefinir"}) {
+        for (String pagina : new String[]{"/", "/painel", "/redefinir", "/agenda/5", "/Vagas/"}) {
             var resposta = abrir(pagina);
             assertThat(resposta.statusCode()).as(pagina).isEqualTo(200);
             assertThat(resposta.body()).contains("<title>site</title>");
@@ -102,7 +102,16 @@ class PainelTest extends ApiTest {
             assertThat(resposta.headers().firstValue("Content-Security-Policy").orElse("")).contains("frame-ancestors 'none'");
         }
         assertThat(abrir("/assets/app.js").headers().firstValue("Cache-Control").orElse("")).contains("immutable");
+        for (String pagina : new String[]{"/nada-aqui", "/painel/nada", "/b"}) {
+            var resposta = abrir(pagina);
+            assertThat(resposta.statusCode()).as(pagina).isEqualTo(404);
+            assertThat(resposta.body()).contains("<title>site</title>");
+            assertThat(resposta.headers().firstValue("Content-Type").orElse("")).contains("text/html");
+        }
         assertThat(abrir("/nao-existe.js").statusCode()).isEqualTo(404);
+        var noNavegador = abrir("/antigo.php", "text/html");
+        assertThat(noNavegador.statusCode()).isEqualTo(404);
+        assertThat(noNavegador.body()).contains("<title>site</title>");
         assertThat(abrir("/application.properties").statusCode()).isEqualTo(404);
         assertThat(abrir("/..%2fapplication.properties").statusCode()).isGreaterThanOrEqualTo(400);
         assertThat(abrir("/api/nao-existe").statusCode()).isEqualTo(401);
@@ -113,7 +122,11 @@ class PainelTest extends ApiTest {
     }
 
     private HttpResponse<String> abrir(String caminho) throws IOException, InterruptedException {
+        return abrir(caminho, "*/*");
+    }
+
+    private HttpResponse<String> abrir(String caminho, String aceita) throws IOException, InterruptedException {
         var uri = URI.create("http://localhost:" + ambiente.getProperty("local.server.port") + caminho);
-        return HttpClient.newHttpClient().send(HttpRequest.newBuilder(uri).build(), BodyHandlers.ofString());
+        return HttpClient.newHttpClient().send(HttpRequest.newBuilder(uri).header("Accept", aceita).build(), BodyHandlers.ofString());
     }
 }

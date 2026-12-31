@@ -6,7 +6,14 @@ const semResposta = (erro: Error | null) => erro instanceof ErroApi && [400, 403
 
 export const memoria = new QueryClient({ defaultOptions: { queries: { retry: (vezes, erro) => vezes < 1 && !semResposta(erro), networkMode: 'offlineFirst' }, mutations: { networkMode: 'offlineFirst' } } })
 
+// Outra pessoa salvou antes: busca o que mudou, para quando a janela for aberta de novo
+export function buscaSeMudou(erro: unknown): never {
+  if (erro instanceof ErroApi && erro.status === 409) void memoria.invalidateQueries()
+  throw erro
+}
+
 export function useBusca<T>(caminho: string | null) {
-  const { data, error, refetch } = useQuery({ queryKey: [caminho], queryFn: () => api<T>('GET', caminho!), enabled: caminho !== null })
-  return { dados: data, falhou: error !== null, sumiu: semResposta(error), recarrega: refetch }
+  const { data, error, refetch, isPaused } = useQuery({ queryKey: [caminho], queryFn: () => api<T>('GET', caminho!), enabled: caminho !== null })
+  // Sem internet, a segunda tentativa fica parada e o erro não chega
+  return { dados: data, falhou: error !== null || (isPaused && data === undefined), sumiu: semResposta(error), recarrega: refetch }
 }

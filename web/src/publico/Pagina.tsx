@@ -30,7 +30,7 @@ type CapaProps = { nome: string; foto?: string | null; estilo?: string | null; l
 // A faixa grande do topo, igual para músico e banda
 export function Capa({ nome, foto, estilo, linha, canto, children }: CapaProps) {
   return (
-    <Palco foto={foto} estilo={estilo} className="surge flex min-h-[clamp(30rem,44vw,36rem)] flex-col justify-end p-[clamp(20px,4vw,56px)]">
+    <Palco foto={foto} estilo={estilo} className="surge flex min-h-[clamp(30rem,44vw,36rem)] flex-col justify-end p-[clamp(20px,4vw,56px)] max-md:pt-60">
       <div className="absolute top-5 right-5 md:top-6 md:right-6">{canto}</div>
       <h1 className="max-w-[14ch] text-titulo break-words">{nome}</h1>
       {linha && <p className="mt-4 max-w-[40ch] text-apoio font-semibold text-wrap">{linha}</p>}
