@@ -23,7 +23,7 @@ class AbusoTest extends ApiTest {
 
         // O teto do dia não cabe no limite por minuto, então vai direto na conta
         var limite = new LimiteTentativas();
-        for (int i = 0; i < 60; i++) limite.registrarEmail("alguem" + i + "@teste.com", "198.51.100.22");
+        for (int i = 0; i < 30; i++) limite.registrarEmail("alguem" + i + "@teste.com", "198.51.100.22");
         assertThatThrownBy(() -> limite.registrarEmail("outro@teste.com", "198.51.100.22")).isInstanceOf(ApiException.class);
         for (int i = 0; i < 10; i++) limite.registrarEmail("mesmo@teste.com", "198.51.100.23");
         assertThatThrownBy(() -> limite.registrarEmail("mesmo@teste.com", "198.51.100.23")).isInstanceOf(ApiException.class);

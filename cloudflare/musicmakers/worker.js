@@ -1,9 +1,10 @@
 import aguarde from './aguarde.js'
 
 // Um monitor externo chama /checagem-uptime a cada 10 min. No horário abaixo (Brasília), a checagem
-// mantém o Render acordado. Fora dele responde 200 sem tocar no Render, que dorme após 15 min.
+// mantém o Render acordado, e começa um pouco antes para ele já estar de pé quando o site abre. Fora dele responde 200 sem tocar no Render, que dorme após 15 min.
 const ABRE = 11
 const FECHA = 21
+const ACORDA_ANTES_MIN = 15
 const SITE = 'https://musicmakers.vicentebrenner.com/'
 
 // O servidor leva cerca de 1 min para acordar. Nos primeiros minutos a falha não conta
@@ -29,9 +30,10 @@ const responde = (status, texto) => new Response(texto, { status, headers: { 'Ca
 
 async function checagem(contexto) {
   const { hour, minute, aberto } = agora()
-  if (!aberto) return responde(200, 'fora do horario')
+  const desdeAbrir = (hour - ABRE) * 60 + minute
+  if (!aberto && (desdeAbrir < -ACORDA_ANTES_MIN || desdeAbrir >= 0)) return responde(200, 'fora do horario')
 
-  if ((hour - ABRE) * 60 + minute < AQUECIMENTO_MIN) {
+  if (desdeAbrir < AQUECIMENTO_MIN) {
     contexto.waitUntil(noAr())
     return responde(200, 'acordando')
   }
@@ -53,7 +55,8 @@ const cabecalhosDaEspera = {
 // de dia deixa uma cópia aqui, só para esses robôs. O link de convite nunca é guardado
 const ROBO = /WhatsApp|facebookexternalhit|Twitterbot|TelegramBot|Slackbot|Discordbot|LinkedInBot|SkypeUriPreview/i
 const GUARDA = /^\/((b|v|m)\/[^/]+|api\/publico\/fotos\/[^/]+)$/
-const DOIS_DIAS = 172_800
+// Cobre quase toda a noite. Página desligada pelo dono some da prévia no dia seguinte
+const DOZE_HORAS = 43_200
 const CAPA = `${SITE}compartilhar.jpg`
 const semNada = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Music Makers</title>
 <meta property="og:site_name" content="Music Makers"><meta property="og:title" content="Music Makers">
@@ -65,7 +68,7 @@ async function guarda(url, resposta) {
   const chave = url.origin + url.pathname
   if (resposta.status === 404) return caches.default.delete(chave)
   // Só o corpo e o tipo: a resposta original pode levar o cookie de quem abriu
-  if (resposta.status === 200) return caches.default.put(chave, new Response(resposta.body, { headers: { 'Content-Type': resposta.headers.get('Content-Type') ?? 'text/html', 'Cache-Control': `public, max-age=${DOIS_DIAS}` } }))
+  if (resposta.status === 200) return caches.default.put(chave, new Response(resposta.body, { headers: { 'Content-Type': resposta.headers.get('Content-Type') ?? 'text/html', 'Cache-Control': `public, max-age=${DOZE_HORAS}` } }))
 }
 
 async function previa(url) {

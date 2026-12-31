@@ -5,6 +5,9 @@ import type { NomeInstrumento, Palco } from './palco'
 
 const nomes: NomeInstrumento[] = ['gaita', 'violao', 'bateria', 'guitarra']
 const ARRASTO = 50
+// Quem só olha recebe o 3D depois deste tempo. Quem mexe na página, assim que parar
+const PARADO = 8000
+const PAROU = 400
 const estiloSeta = 'grid size-13 shrink-0 place-items-center rounded-lg bg-aba transition-colors hover:bg-[color-mix(in_srgb,var(--aba),var(--tinta)_12%)] md:absolute md:top-[42%]'
 
 // Sem placa de vídeo o 3D travaria a página: melhor nem baixar e mostrar a foto. O three.js reaproveita este contexto
@@ -15,6 +18,25 @@ function temPlaca(canvas: HTMLCanvasElement) {
   return !/swiftshader|llvmpipe|software|basic render/i.test(placa)
 }
 
+// Montar o 3D ocupa o celular por mais de 1 segundo: não pode ser com a página abrindo nem no meio da rolagem
+function esperaCalma(sinal: AbortSignal) {
+  return new Promise<void>((segue) => {
+    const ouvintes = new AbortController()
+    const termina = () => {
+      clearTimeout(relogio)
+      ouvintes.abort()
+      segue()
+    }
+    let relogio = setTimeout(termina, PARADO)
+    const mexeu = () => {
+      clearTimeout(relogio)
+      relogio = setTimeout(termina, PAROU)
+    }
+    for (const gesto of ['pointerdown', 'pointermove', 'scroll', 'keydown']) addEventListener(gesto, mexeu, { passive: true, signal: ouvintes.signal })
+    sinal.addEventListener('abort', termina)
+  })
+}
+
 export function Instrumentos() {
   const { tema, t } = usePreferencias()
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -23,25 +45,39 @@ export function Instrumentos() {
   const [estado, setEstado] = useState<'carregando' | 'pronto' | 'falhou'>('carregando')
   const [escolhido, setEscolhido] = useState<NomeInstrumento>('gaita')
 
-  // O 3D vem em um arquivo separado e só depois do primeiro desenho da página, para o texto aparecer antes
+  const naTela = useRef<NomeInstrumento>('gaita')
+  const toque = useRef<MouseEventInit>(undefined)
+
+  // O 3D vem em um arquivo separado e só com a página calma. Até lá fica a foto
   useEffect(() => {
     let saiu = false
+    const fim = new AbortController()
     new Promise((segue) => requestAnimationFrame(() => setTimeout(segue)))
       .then(async () => {
         if (saiu || !canvas.current) return
         if (!temPlaca(canvas.current)) return setEstado('falhou')
+        await esperaCalma(fim.signal)
+        if (saiu) return
         const { montaPalco } = await import('./palco')
         if (saiu || !canvas.current) return
         palco.current = montaPalco(canvas.current)
         palco.current.pinta(temaAtual.current)
-        await palco.current.troca('gaita')
-        if (saiu) return
+        // Pode ter trocado de instrumento na foto, ou enquanto este era montado
+        let nome
+        do {
+          nome = naTela.current
+          await palco.current.troca(nome)
+          if (saiu) return
+        } while (nome !== naTela.current)
         setEstado('pronto')
+        // O toque dado na foto vale assim que o 3D chega
+        if (toque.current) canvas.current.dispatchEvent(new MouseEvent('click', toque.current))
         void palco.current.adianta().catch(() => {})
       })
       .catch(() => !saiu && setEstado('falhou'))
     return () => {
       saiu = true
+      fim.abort()
       palco.current?.desmonta()
       palco.current = null
     }
@@ -55,6 +91,8 @@ export function Instrumentos() {
   const vizinho = (passo: number) => nomes[(nomes.indexOf(escolhido) + passo + nomes.length) % nomes.length]
   const escolhe = (nome: NomeInstrumento) => {
     setEscolhido(nome)
+    naTela.current = nome
+    toque.current = undefined
     void palco.current?.troca(nome)
   }
   // Arrastar para o lado troca de instrumento, sem tocar a nota de onde o dedo parou
@@ -89,7 +127,10 @@ export function Instrumentos() {
         }}
         onPointerUp={solta}
         onPointerCancel={() => (inicio.current = undefined)}
-        onClickCapture={(e) => arrastou.current && e.nativeEvent.stopImmediatePropagation()}
+        onClickCapture={(e) => {
+          if (arrastou.current) e.nativeEvent.stopImmediatePropagation()
+          else if (estado === 'carregando') toque.current = { clientX: e.clientX, clientY: e.clientY }
+        }}
       >
         {[-1, 1].map((passo) => (
           <img

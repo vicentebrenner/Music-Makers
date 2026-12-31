@@ -16,6 +16,7 @@ export const pt = {
   quebrou: { titulo: 'Algo deu errado', texto: 'Não foi possível abrir esta tela. Tente de novo.' },
   abrindo: 'Afinando os instrumentos… A primeira abertura do dia pode levar até um minuto.',
   semInternet: 'Sem internet. Você vê o que já estava no aparelho; para mudar algo, conecte-se de novo.',
+  atualizando: 'Atualizando',
   idiomaETema: 'Idioma e tema',
   recursos: 'Recursos',
   comoFunciona: 'Como funciona',

@@ -19,6 +19,7 @@ import { Vazio } from '../componentes/Vazio'
 import { JanelaConvite, JanelaLink } from '../convite/Janelas'
 import { abreAdmin } from '../conta/abreAdmin'
 import { AvisoDemo } from '../conta/BotaoDemo'
+import { Atualizando } from '../componentes/Atualizando'
 import { SemInternet } from '../componentes/SemInternet'
 import { useSessao } from '../conta/contexto'
 import { usePreferencias } from '../preferencias/contexto'
@@ -121,6 +122,7 @@ export function MolduraPainel() {
         </div>
         <AvisoDemo />
         <SemInternet />
+        <Atualizando />
         {falhou && <Falha tentar={recarrega} />}
         {!pronto && <Carregando />}
         {bandas && (modulo && !valor.pode(modulo) ? (

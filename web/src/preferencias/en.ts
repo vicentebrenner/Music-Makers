@@ -15,6 +15,7 @@ export const en: Textos = {
   quebrou: { titulo: 'Something went wrong', texto: 'This screen could not be opened. Try again.' },
   abrindo: 'Tuning up… The first visit of the day can take up to a minute.',
   semInternet: 'No internet. You can see what was already on this device; to change anything, connect again.',
+  atualizando: 'Updating',
   idiomaETema: 'Language and theme',
   recursos: 'Features',
   comoFunciona: 'How it works',

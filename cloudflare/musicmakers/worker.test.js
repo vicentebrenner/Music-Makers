@@ -19,13 +19,13 @@ const responde = (status) => async () => new Response(null, { status })
 const caiu = async () => { throw new TypeError('sem conexão') }
 
 for (const [hora, status, toques] of [
-  ['00:00:00', 200, 0], ['04:00:00', 200, 0], ['10:59:59', 200, 0],
+  ['00:00:00', 200, 0], ['04:00:00', 200, 0], ['10:44:59', 200, 0], ['10:45:00', 200, 1], ['10:59:59', 200, 1],
   ['11:00:00', 200, 1], ['11:15:00', 200, 1], ['20:59:59', 200, 1],
   ['21:00:00', 200, 0], ['23:59:59', 200, 0],
 ]) test(`${hora} com o site no ar`, async () => assert.deepEqual(await checa(hora, responde(200)), [status, toques]))
 
 for (const [hora, status, toques] of [
-  ['10:59:59', 200, 0], ['11:00:00', 200, 1], ['11:14:59', 200, 1],
+  ['10:44:59', 200, 0], ['10:45:00', 200, 1], ['11:00:00', 200, 1], ['11:14:59', 200, 1],
   ['11:15:00', 503, 1], ['20:59:59', 503, 1], ['21:00:00', 200, 0],
 ]) test(`${hora} com o site fora do ar`, async () => assert.deepEqual(await checa(hora, caiu), [status, toques]))
 
@@ -83,6 +83,7 @@ test('prévia do link à noite usa a cópia deixada de dia, sem o cookie de quem
   }
   const pagina = () => new Response('<title>Banda X</title>', { headers: { 'Content-Type': 'text/html', 'Set-Cookie': 'sessao=segredo' } })
   await deDia('/b/x', pagina())
+  assert.equal(guardadas.get('https://exemplo.test/b/x').headers.get('Cache-Control'), 'public, max-age=43200')
   await deDia('/c/convite-secreto', pagina())
   assert.deepEqual([...guardadas.keys()], ['https://exemplo.test/b/x'])
   const noite = await abre(responde(200), zap, '23:00:00', '/b/x?origem=1')

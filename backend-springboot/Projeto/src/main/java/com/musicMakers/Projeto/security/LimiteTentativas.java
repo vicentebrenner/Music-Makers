@@ -17,8 +17,8 @@ public class LimiteTentativas {
     private static final int POR_CONTA = 5;
     private static final int POR_IP = 30;
     private static final int EMAILS_POR_CONTA = 10;
-    // O plano grátis do Resend manda 100 por dia. Escola e operadora põem muita gente no mesmo IP
-    private static final int EMAILS_POR_IP = 60;
+    // O plano grátis do Resend manda 100 por dia. Escola e operadora põem muita gente no mesmo IP, e uma rede só não pode gastar tudo
+    private static final int EMAILS_POR_IP = 30;
     // A partir daqui a agenda da banda avisa só no app
     private static final int EMAILS_DA_BANDA = 30;
     private static final int CONVITES_POR_DIA = 30;

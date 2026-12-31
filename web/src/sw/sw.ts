@@ -56,13 +56,28 @@ async function primeiroRede(e: FetchEvent, cache: string, chave: string | Reques
   if (espera === undefined) return rede
   // A resposta que chegar atrasada ainda atualiza o que está guardado
   e.waitUntil(rede.catch(() => {}))
+  const comeco = Date.now()
+  const antes = trocas
   let chegou = false
   void rede.then(() => (chegou = true), () => (chegou = true))
-  const demorou = new Promise<void>((pronto) => setTimeout(pronto, Date.now() < ruimAte ? 0 : espera)).then(() => {
+  const demorou = new Promise<void>((pronto) => setTimeout(pronto, Date.now() < ruimAte ? 0 : espera)).then(async () => {
     if (espera && !chegou) ruimAte = Date.now() + RUIM_POR
-    return caches.match(chave, { cacheName: cache })
+    const salvo = await caches.match(chave, { cacheName: cache })
+    if (salvo && !chegou && cache === DADOS) e.waitUntil(entrega(e, rede, () => antes === trocas && mudou < comeco))
+    return salvo
   })
   return Promise.race([rede, demorou.then((salvo) => salvo ?? rede)])
+}
+
+// A tela ficou com o guardado: avisa que falta o novo e o manda quando chegar, sem outro pedido
+async function entrega(e: FetchEvent, rede: Promise<Response>, vale: () => boolean) {
+  const { pathname, search } = new URL(e.request.url)
+  const caminho = pathname.replace('/api', '') + search
+  const aba = await self.clients.get(e.clientId)
+  aba?.postMessage({ caminho, chegou: false })
+  const dados = await rede.then((resposta) => (resposta.ok ? resposta.clone().json() : undefined)).catch(() => undefined)
+  // Mudou algo ou trocou de pessoa no meio da espera: esta resposta já é velha
+  aba?.postMessage({ caminho, chegou: true, dados: vale() ? dados : undefined })
 }
 
 async function daRede(request: Request, cache: string, chave: string | Request) {

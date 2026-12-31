@@ -957,6 +957,28 @@ test('sinal ruim mostra o que já está no aparelho', async ({ page, context }) 
   await expect(page.getByText('Paradise City')).toBeVisible({ timeout: 10_000 })
 })
 
+test('sinal ruim avisa que está atualizando e troca pelo novo quando chega', async ({ page, context }) => {
+  await page.goto('/repertorio')
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await page.goto('/repertorio')
+  await expect(page.getByText('Paradise City')).toBeVisible()
+  let responde = () => {}
+  const chegou = new Promise<void>((segue) => (responde = segue))
+  await context.route('**/api/musicas/banda/*', async (rota) => {
+    const resposta = await rota.fetch()
+    const corpo = await resposta.text()
+    await chegou
+    await rota.fulfill({ response: resposta, body: corpo.replace('Paradise City', 'Cidade Nova') })
+  })
+  await page.reload()
+  await expect(page.getByText('Paradise City')).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByText('Atualizando')).toBeVisible()
+  await semFalhasDeAcessibilidade(page)
+  responde()
+  await expect(page.getByText('Cidade Nova')).toBeVisible()
+  await expect(page.getByText('Atualizando')).toBeHidden()
+})
+
 test('sair apaga o que estava guardado no aparelho', async ({ browser }) => {
   // Contexto próprio, para o sair não derrubar a sessão dos outros testes
   const page = await (await browser.newContext({ storageState: { cookies: [], origins: [] } })).newPage()
