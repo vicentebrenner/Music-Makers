@@ -31,6 +31,7 @@ public class SessaoController {
     public record Endereco(String caminho) {
     }
 
+    private final Entrada entrada;
     private final AuthService authService;
     private final SessaoService sessaoService;
     private final CookieSessao cookie;
@@ -44,14 +45,14 @@ public class SessaoController {
     public StatusResponse entrar(@Valid @RequestBody LoginRequest dados, HttpServletRequest request, HttpServletResponse response) {
         Usuario usuario = authService.autenticar(dados, request.getRemoteAddr());
         if (!usuario.isEmailVerificado()) throw ApiException.acessoNegado("Confirme seu e-mail para entrar.");
-        return abrir(usuario, false, request, response);
+        return entrada.abrir(usuario, false, request, response);
     }
 
     // Quem é admin já sai daqui com as duas sessões abertas. Com senha, só a do app.
     @PostMapping("/google")
     public StatusResponse entrarComGoogle(@Valid @RequestBody GoogleRequest dados, HttpServletRequest request, HttpServletResponse response) {
         Usuario usuario = authService.autenticarComGoogle(dados);
-        StatusResponse status = abrir(usuario, true, request, response);
+        StatusResponse status = entrada.abrir(usuario, true, request, response);
         if (status.admin()) cookieAdmin.gravar(response, admin.abrir(usuario.getEmail()), AdminService.VALIDADE);
         return status;
     }
@@ -73,7 +74,7 @@ public class SessaoController {
         limite.registrar("demonstracao", request.getRemoteAddr());
         Usuario conta = demonstracao.conta();
         acessoService.registrarDemonstracao();
-        return abrir(conta, false, request, response);
+        return entrada.abrir(conta, false, request, response);
     }
 
     // Sem sessão devolve 204, para a página inicial não gerar erro para quem só está visitando.
@@ -86,12 +87,5 @@ public class SessaoController {
     public void sair(HttpServletRequest request, HttpServletResponse response) {
         cookie.ler(request).ifPresent(sessaoService::encerrar);
         cookie.apagar(response);
-    }
-
-    private StatusResponse abrir(Usuario usuario, boolean peloGoogle, HttpServletRequest request, HttpServletResponse response) {
-        if (usuario.isSuspensa()) throw ApiException.conflito("Sua conta está suspensa. Dúvidas? Escreva para contato@vicentebrenner.com.");
-        cookie.ler(request).ifPresent(sessaoService::encerrar);
-        cookie.gravar(response, sessaoService.abrir(usuario, peloGoogle));
-        return authService.status(usuario);
     }
 }

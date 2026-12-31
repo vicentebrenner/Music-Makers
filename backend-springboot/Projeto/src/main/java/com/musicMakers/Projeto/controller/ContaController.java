@@ -11,10 +11,13 @@ import java.util.Map;
 import com.musicMakers.Projeto.domain.dto.AcessoRequest;
 import com.musicMakers.Projeto.domain.dto.AlterarSenhaRequest;
 import com.musicMakers.Projeto.domain.dto.CadastroRequest;
-import com.musicMakers.Projeto.domain.dto.LinkRequest;
 import com.musicMakers.Projeto.domain.dto.NovaSenhaRequest;
 import com.musicMakers.Projeto.domain.dto.PreferenciasRequest;
 import com.musicMakers.Projeto.domain.dto.RecuperarSenhaRequest;
+import com.musicMakers.Projeto.domain.dto.StatusResponse;
+import com.musicMakers.Projeto.domain.dto.VerificacaoRequest;
+import com.musicMakers.Projeto.domain.dto.VerificacaoResponse;
+import com.musicMakers.Projeto.domain.entity.Usuario;
 import com.musicMakers.Projeto.security.CookieSessao;
 import com.musicMakers.Projeto.service.AcessoService;
 import com.musicMakers.Projeto.service.ContaService;
@@ -30,6 +33,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class ContaController {
 
+    private final Entrada entrada;
     private final ContaService contaService;
     private final DadosPessoaisService dadosPessoais;
     private final SessaoService sessaoService;
@@ -41,9 +45,12 @@ public class ContaController {
         contaService.cadastrar(dados, request.getRemoteAddr());
     }
 
+    // Só entra direto no aparelho que criou a conta. Em outro, o link pode ter sido mandado por alguém que quer a pessoa na conta dele.
     @PostMapping("/verificacao")
-    public void verificarEmail(@Valid @RequestBody LinkRequest dados) {
-        contaService.verificarEmail(dados.token());
+    public VerificacaoResponse verificarEmail(@Valid @RequestBody VerificacaoRequest dados, HttpServletRequest request, HttpServletResponse response) {
+        Usuario usuario = contaService.verificarEmail(dados.token());
+        boolean mesmoAparelho = dados.email() != null && dados.email().trim().equalsIgnoreCase(usuario.getEmail());
+        return new VerificacaoResponse(usuario.getEmail(), mesmoAparelho ? entrada.abrir(usuario, false, request, response) : null);
     }
 
     @PostMapping("/verificacao/reenviar")
@@ -57,8 +64,8 @@ public class ContaController {
     }
 
     @PostMapping("/senha/redefinir")
-    public void redefinirSenha(@Valid @RequestBody NovaSenhaRequest dados) {
-        contaService.redefinirSenha(dados);
+    public StatusResponse redefinirSenha(@Valid @RequestBody NovaSenhaRequest dados, HttpServletRequest request, HttpServletResponse response) {
+        return entrada.abrir(contaService.redefinirSenha(dados), false, request, response);
     }
 
     // Encerra todas as sessões e abre outra só para quem trocou.

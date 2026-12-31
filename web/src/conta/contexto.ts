@@ -4,6 +4,8 @@ import type { Usuario } from '../api/cliente'
 export type ValorSessao = {
   // undefined: ainda carregando. null: ninguém entrou
   usuario: Usuario | null | undefined
+  // O servidor não respondeu a primeira pergunta: não dá para saber se a pessoa saiu
+  falhou: boolean
   entra: (usuario: Usuario) => void
   atualiza: () => Promise<void>
   sai: () => Promise<void>

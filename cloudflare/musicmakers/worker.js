@@ -49,6 +49,31 @@ const cabecalhosDaEspera = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
 }
+// À noite o Render dorme, e o WhatsApp não espera ele acordar para montar a prévia do link. Quem abre a página
+// de dia deixa uma cópia aqui, só para esses robôs. O link de convite nunca é guardado
+const ROBO = /WhatsApp|facebookexternalhit|Twitterbot|TelegramBot|Slackbot|Discordbot|LinkedInBot|SkypeUriPreview/i
+const GUARDA = /^\/((b|v|m)\/[^/]+|api\/publico\/fotos\/[^/]+)$/
+const DOIS_DIAS = 172_800
+const CAPA = `${SITE}compartilhar.jpg`
+const semNada = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Music Makers</title>
+<meta property="og:site_name" content="Music Makers"><meta property="og:title" content="Music Makers">
+<meta property="og:description" content="Agenda, finanças, repertório e novos músicos da sua banda em um só app.">
+<meta property="og:image" content="${CAPA}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"></head><body></body></html>`
+
+async function guarda(url, resposta) {
+  const chave = url.origin + url.pathname
+  if (resposta.status === 404) return caches.default.delete(chave)
+  // Só o corpo e o tipo: a resposta original pode levar o cookie de quem abriu
+  if (resposta.status === 200) return caches.default.put(chave, new Response(resposta.body, { headers: { 'Content-Type': resposta.headers.get('Content-Type') ?? 'text/html', 'Cache-Control': `public, max-age=${DOIS_DIAS}` } }))
+}
+
+async function previa(url) {
+  const salva = GUARDA.test(url.pathname) && (await caches.default.match(url.origin + url.pathname))
+  if (!salva && url.pathname.startsWith('/api/')) return Response.redirect(CAPA, 302)
+  return new Response(salva ? salva.body : semNada, { headers: { ...cabecalhosDaEspera, 'Content-Type': salva ? salva.headers.get('Content-Type') : 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex' } })
+}
+
 const espera = () => new Response(aguarde, { status: 503, headers: cabecalhosDaEspera })
 
 // Fora do horário, quem acorda o Render é a tela de espera, pelo JavaScript dela, que robô não roda.
@@ -61,9 +86,10 @@ export default {
     if (url.pathname === '/checagem-uptime') return checagem(contexto)
     // O estado aproximado de quem visita escolhe o mapa da página inicial. Nada fica guardado
     if (url.pathname === '/regiao') return Response.json({ uf: pedido.cf?.country === 'BR' ? (pedido.cf.regionCode ?? null) : null }, { headers: { 'Cache-Control': 'no-store' } })
-    if (!agora().aberto && !ehPessoa(pedido, url)) return espera()
+    if (!agora().aberto && !ehPessoa(pedido, url)) return pedido.method === 'GET' && ROBO.test(pedido.headers.get('User-Agent') ?? '') ? previa(url) : espera()
 
     const resposta = await fetch(pedido)
+    if (pedido.method === 'GET' && GUARDA.test(url.pathname)) contexto.waitUntil(guarda(url, resposta.clone()))
     // Com o servidor dormindo, o Render manda uma tela dele para o navegador. A nossa entra no lugar.
     // Continua 503: é por ele que o app instalado abre a versão guardada no aparelho
     const dormindo = resposta.status === 503 && resposta.headers.get('x-render-routing')?.startsWith('hibernate')

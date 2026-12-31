@@ -11,6 +11,14 @@ const DADOS = 'dados'
 // Sem internet dá para ver a agenda, o repertório e o painel. O caixa nunca fica guardado no aparelho.
 const GUARDA = [/^\/api\/sessao$/, /^\/api\/bandas$/, /^\/api\/painel/, /^\/api\/eventos\//, /^\/api\/musicas\/banda\/\d+$/, /^\/api\/avisos$/]
 
+// Sinal ruim não pode prender a tela: passou disso, mostra o que já está no aparelho
+const ESPERA_TELA = 3000
+const ESPERA_DADOS = 8000
+// Quem acabou de mudar algo precisa ver a mudança, e não o que estava guardado antes
+let mudou = 0
+// Resposta atrasada de quem já saiu não pode voltar para o aparelho
+let trocas = 0
+
 self.addEventListener('install', () => void self.skipWaiting())
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()))
 
@@ -20,27 +28,42 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== location.origin) return
   // Entrar ou sair troca de pessoa: o que estava guardado não é mais de quem usa o aparelho
   if (url.pathname === '/api/sessao' && request.method !== 'GET') {
+    trocas++
     e.respondWith(caches.delete(DADOS).then(() => fetch(request)))
   } else if (request.method !== 'GET') {
+    mudou = Date.now()
     return
   } else if (request.mode === 'navigate') {
     // Endereço de admin: nunca fica no aparelho nem vira a página guardada do app
     if (/^\/[\w-]{32,}$/.test(url.pathname)) return
-    e.respondWith(primeiroRede(request, SITE, '/'))
+    e.respondWith(primeiroRede(e, SITE, '/', ESPERA_TELA))
+  } else if (url.pathname === '/preferencias.js') {
+    // A página inteira espera por ele: usa o guardado na hora e atualiza por trás
+    e.respondWith(primeiroRede(e, SITE, request, 0))
   } else if (url.pathname.startsWith('/assets/')) {
-    e.respondWith(caches.match(request).then((salvo) => salvo ?? primeiroRede(request, SITE)))
+    e.respondWith(caches.match(request).then((salvo) => salvo ?? primeiroRede(e, SITE)))
   } else if (GUARDA.some((r) => r.test(url.pathname))) {
-    e.respondWith(primeiroRede(request, DADOS))
+    e.respondWith(primeiroRede(e, DADOS, request, Date.now() - mudou < 60_000 ? undefined : url.pathname === '/api/sessao' ? ESPERA_TELA : ESPERA_DADOS))
   }
 })
 
-async function primeiroRede(request: Request, cache: string, chave: string | Request = request) {
+async function primeiroRede(e: FetchEvent, cache: string, chave: string | Request = e.request, espera?: number) {
+  const rede = daRede(e.request, cache, chave)
+  if (espera === undefined) return rede
+  // A resposta que chegar atrasada ainda atualiza o que está guardado
+  e.waitUntil(rede.catch(() => {}))
+  const demorou = new Promise<void>((pronto) => setTimeout(pronto, espera)).then(() => caches.match(chave, { cacheName: cache }))
+  return Promise.race([rede, demorou.then((salvo) => salvo ?? rede)])
+}
+
+async function daRede(request: Request, cache: string, chave: string | Request) {
+  const antes = trocas
   try {
     const resposta = await fetch(request)
     // 503 é o Render acordando o servidor: melhor o app já guardado que a tela dele
     if (resposta.status === 503) throw resposta
     if (resposta.status === 204 && cache === DADOS) await caches.delete(DADOS)
-    else if (resposta.ok) {
+    else if (resposta.ok && (cache === SITE || antes === trocas)) {
       if (chave === '/') await limpaVersaoAntiga(resposta.clone())
       await (await caches.open(cache)).put(chave, resposta.clone())
     }

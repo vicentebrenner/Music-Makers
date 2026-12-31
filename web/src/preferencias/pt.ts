@@ -21,6 +21,7 @@ export const pt = {
   comoFunciona: 'Como funciona',
   direitos: 'Todos os direitos reservados.',
   formulario: {
+    voltou: 'Recuperamos o texto que você tinha escrito. Confira o resto antes de salvar.',
     descartarTitulo: 'Descartar o que você escreveu?',
     continuar: 'Continuar escrevendo',
     descartar: 'Descartar',
@@ -77,8 +78,6 @@ export const pt = {
     novaSenha: 'Nova senha',
     salvarSenha: 'Salvar senha',
     pedirOutro: 'Pedir outro link',
-    senhaTrocada: 'Senha trocada',
-    senhaTrocadaTexto: 'Entre com a nova senha.',
     confirmeEmail: 'Confirme seu e-mail',
     confirmeEmailTexto: 'Falta um clique para liberar sua conta.',
     confirmarEmail: 'Confirmar e-mail',

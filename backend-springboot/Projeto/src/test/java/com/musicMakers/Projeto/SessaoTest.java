@@ -88,7 +88,9 @@ class SessaoTest extends ApiTest {
         String token = link("REDEFINIR", email);
 
         assertThat(pedir("POST", "/conta/verificacao", null, "{\"token\": \"%s\"}".formatted(token)).status()).isEqualTo(400);
-        assertThat(pedir("POST", "/conta/senha/redefinir", null, "{\"token\": \"%s\", \"novaSenha\": \"senha-trocada\"}".formatted(token)).status()).isEqualTo(200);
+        var nova = pedir("POST", "/conta/senha/redefinir", null, "{\"token\": \"%s\", \"novaSenha\": \"senha-trocada\"}".formatted(token));
+        assertThat(nova.status()).isEqualTo(200);
+        assertThat(pedir("GET", "/vagas", nova.token(), null).status()).isEqualTo(200);
         assertThat(pedir("GET", "/vagas", sessao, null).status()).isEqualTo(401);
         assertThat(entrarComCookie(email, "senha-trocada").status()).isEqualTo(200);
     }
@@ -104,6 +106,23 @@ class SessaoTest extends ApiTest {
         assertThat(pedir("GET", "/vagas", troca.token(), null).status()).isEqualTo(200);
         assertThat(pedir("GET", "/vagas", outra, null).status()).isEqualTo(401);
         assertThat(pedir("GET", "/vagas", minha, null).status()).isEqualTo(401);
+    }
+
+    @Test
+    void confirmarSoEntraDiretoNoAparelhoDoCadastro() {
+        String email = novoEmail(), outro = novoEmail();
+        cadastrar(email, SENHA);
+        cadastrar(outro, SENHA);
+        var mesmo = pedir("POST", "/conta/verificacao", null, "{\"token\": \"%s\", \"email\": \"%s\"}".formatted(link("VERIFICAR", email), email));
+        assertThat(mesmo.status()).isEqualTo(200);
+        assertThat(pedir("GET", "/sessao", mesmo.token(), null).corpo()).contains(email);
+
+        // Link mandado por outra pessoa não coloca ninguém na conta dela
+        var alheio = pedir("POST", "/conta/verificacao", null, "{\"token\": \"%s\", \"email\": \"%s\"}".formatted(link("VERIFICAR", outro), email));
+        assertThat(alheio.status()).isEqualTo(200);
+        assertThat(alheio.cookie()).isEmpty();
+        assertThat(alheio.corpo()).contains(outro);
+        assertThat(entrarComCookie(outro, SENHA).status()).isEqualTo(200);
     }
 
     @Test

@@ -4,17 +4,24 @@ import { agora, diaDe } from '../agenda/datas'
 import { api, tenta, type Usuario } from '../api/cliente'
 import { memoria } from '../api/useBusca'
 import { usePreferencias } from '../preferencias/contexto'
+import { Quebrou } from '../componentes/Quebrou'
+import { esqueceRascunho } from '../componentes/rascunho'
 import { ContextoSessao, lembraConta, pareceLogado, useSessao } from './contexto'
 import { desligaNotificacoes, religaNotificacoes } from '../painel/push'
-import { esqueceVolta, guardaSeDoEmail, guardaVolta, marcaQueda, veioDeConvite, volta } from './volta'
+import { destino, esqueceVolta, guardaSeDoEmail, guardaVolta, marcaQueda, volta } from './volta'
 
 export function Sessao({ children }: { children: ReactNode }) {
   const { idioma } = usePreferencias()
   const [usuario, setUsuario] = useState<Usuario | null>()
+  const [falhou, setFalhou] = useState(false)
   const entrou = useRef(false)
+  const ultima = useRef<number>(undefined)
 
   const entra = (novo: Usuario) => {
     entrou.current = true
+    if (ultima.current !== novo.id) esqueceRascunho()
+    ultima.current = novo.id
+    setFalhou(false)
     marcaQueda(false)
     lembraConta(true, novo.demonstracao)
     setUsuario(novo)
@@ -48,7 +55,8 @@ export function Sessao({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
-    atualiza().catch(esquece)
+    // Só a resposta do servidor diz que a sessão acabou. Erro dele não derruba quem estava dentro
+    atualiza().catch(() => (pareceLogado() ? setFalhou(true) : esquece()))
     const expirou = () => entrou.current && caiu()
     addEventListener('sessao-expirada', expirou)
     return () => removeEventListener('sessao-expirada', expirou)
@@ -84,12 +92,13 @@ export function Sessao({ children }: { children: ReactNode }) {
       .catch(() => {})
   }, [usuario, idioma])
 
-  return <ContextoSessao value={{ usuario, entra, atualiza, sai }}>{children}</ContextoSessao>
+  return <ContextoSessao value={{ usuario, falhou, entra, atualiza, sai }}>{children}</ContextoSessao>
 }
 
 // Só aparece se demorar: no plano grátis o servidor dorme sem acesso
 function Abrindo() {
   const { t, tema } = usePreferencias()
+  if (useSessao().falhou) return <Quebrou />
   return (
     <div role="status" className="aparece-depois grid min-h-svh place-content-center justify-items-center gap-6 px-6 text-center">
       <img className="balanca w-56" src={`/instrumentos/gaita-${tema}.webp`} alt="" width={852} height={571} />
@@ -113,5 +122,5 @@ export function SoSemConta() {
   const { usuario } = useSessao()
   // Sem sinal de conta neste aparelho, o formulário não espera o servidor acordar
   if (usuario === undefined && pareceLogado()) return <Abrindo />
-  return usuario ? <Navigate to={usuario.pronto || veioDeConvite() ? volta() : '/comeco'} replace /> : <Outlet />
+  return usuario ? <Navigate to={destino(usuario.pronto)} replace /> : <Outlet />
 }

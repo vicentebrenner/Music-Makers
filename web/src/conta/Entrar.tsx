@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { api, ErroApi, type Usuario } from '../api/cliente'
 import { Campo, Formulario } from '../componentes/Formulario'
 import { usePreferencias } from '../preferencias/contexto'
@@ -13,7 +13,9 @@ export function Entrar() {
   const { t } = usePreferencias()
   const { entra } = useSessao()
   const [semConfirmar, setSemConfirmar] = useState('')
-  const [email, setEmail] = useState('')
+  // Quem acabou de confirmar o e-mail já chega com ele escrito
+  const { state } = useLocation() as { state: { email?: string } | null }
+  const [email, setEmail] = useState(state?.email ?? '')
 
   if (semConfirmar) return <ConfiraEmail email={semConfirmar} titulo={t.conta.faltaConfirmar} texto={t.conta.linkNoCadastro} caminho="/conta/verificacao/reenviar" />
 

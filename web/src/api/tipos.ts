@@ -1966,8 +1966,13 @@ export interface components {
             idioma?: string;
             aceitaTermos?: boolean;
         };
-        LinkRequest: {
+        VerificacaoRequest: {
             token: string;
+            email?: string;
+        };
+        VerificacaoResponse: {
+            email: string;
+            usuario: components["schemas"]["StatusResponse"];
         };
         RecuperarSenhaRequest: {
             email: string;
@@ -3819,7 +3824,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["LinkRequest"];
+                "application/json": components["schemas"]["VerificacaoRequest"];
             };
         };
         responses: {
@@ -3828,7 +3833,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "*/*": components["schemas"]["VerificacaoResponse"];
+                };
             };
         };
     };
@@ -3872,7 +3879,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "*/*": components["schemas"]["StatusResponse"];
+                };
             };
         };
     };

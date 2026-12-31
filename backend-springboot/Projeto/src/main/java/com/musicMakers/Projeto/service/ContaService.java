@@ -50,8 +50,10 @@ public class ContaService {
     }
 
     @Transactional
-    public void verificarEmail(String token) {
-        links.usar(token, Tipo.VERIFICAR).setEmailVerificado(true);
+    public Usuario verificarEmail(String token) {
+        Usuario usuario = links.usar(token, Tipo.VERIFICAR);
+        usuario.setEmailVerificado(true);
+        return usuario;
     }
 
     @Transactional
@@ -61,12 +63,13 @@ public class ContaService {
     }
 
     @Transactional
-    public void redefinirSenha(NovaSenhaRequest dados) {
+    public Usuario redefinirSenha(NovaSenhaRequest dados) {
         Usuario usuario = links.usar(dados.token(), Tipo.REDEFINIR);
         usuario.setSenha(usuarios.cifrar(dados.novaSenha()));
         usuario.setSenhaPropria(true);
         usuario.setEmailVerificado(true);
         sessoes.encerrarTodas(usuario.getId());
+        return usuario;
     }
 
     public Usuario trocarSenha(AlterarSenhaRequest dados) {

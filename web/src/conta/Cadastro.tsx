@@ -8,14 +8,19 @@ import { ConfiraEmail } from './ConfiraEmail'
 import { OutraPagina, PaginaConta } from './PaginaConta'
 import { QuemE } from './QuemE'
 import { usePassos } from './usePassos'
+import { guardaCadastro, veioDeConvite } from './volta'
 
 export function Cadastro() {
   const { t, idioma } = usePreferencias()
-  const [tipo, setTipo] = useState<TipoConta>()
+  // Quem veio por um convite entra como músico daquela banda: a primeira pergunta já está respondida
+  const [convidado] = useState(veioDeConvite)
+  const [tipo, setTipo] = useState<TipoConta | undefined>(convidado ? 'MUSICO' : undefined)
   const [email, setEmail] = useState('')
   const [enviadoPara, setEnviadoPara] = useState('')
-  const passos = usePassos(4)
-  const { atual, parte } = passos
+  const pulou = convidado ? 1 : 0
+  const passos = usePassos(4 - pulou)
+  const atual = passos.atual + pulou
+  const parte = (n: number) => passos.parte(n - pulou)
 
   if (enviadoPara) return <ConfiraEmail acabouDeIr email={enviadoPara} titulo={t.conta.confiraEmail} texto={t.conta.enviamosPara} caminho="/conta/verificacao/reenviar" />
 
@@ -28,7 +33,7 @@ export function Cadastro() {
     )
   }
   return (
-    <PaginaConta titulo={t.conta.cadastroPerguntas[atual - 1]} texto={atual === 1 && t.conta.promessas[tipo]} passos={passos} canto={canto}>
+    <PaginaConta titulo={t.conta.cadastroPerguntas[atual - 1]} texto={atual === 1 && !convidado && t.conta.promessas[tipo]} passos={passos} canto={canto}>
       {atual === 1 && <BotaoGoogle antes />}
       <Formulario
         botao={atual < 3 ? t.termos.continuar : t.criarConta}
@@ -36,6 +41,7 @@ export function Cadastro() {
           if (atual < 3) return passos.segue()
           if (senha !== confirma) throw new ErroApi(0, t.conta.senhasDiferentes)
           await api('POST', '/conta', { nome, email, senha, tipoUsuario: tipo, idioma, aceitaTermos: true })
+          guardaCadastro(email)
           setEnviadoPara(email)
         }}
       >

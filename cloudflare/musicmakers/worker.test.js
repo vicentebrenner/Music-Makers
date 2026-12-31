@@ -69,6 +69,38 @@ test('de madrugada, cookie de nome parecido não passa', async () =>
   assert.equal((await abre(responde(200), { headers: { Cookie: 'naoacordado=1' } }, '03:00:00')).toques, 0))
 test('de madrugada, envio de robô não chega no Render', async () => assert.equal((await abre(responde(200), { method: 'POST', body: 'x' }, '03:00:00')).toques, 0))
 
+const zap = { headers: { 'User-Agent': 'WhatsApp/2.23.20.0 A' } }
+test('prévia do link à noite usa a cópia deixada de dia, sem o cookie de quem abriu', async () => {
+  const guardadas = new Map()
+  globalThis.caches = { default: { match: async (c) => guardadas.get(c)?.clone(), put: async (c, r) => void guardadas.set(c, r), delete: async (c) => guardadas.delete(c) } }
+  const deDia = async (caminho, resposta) => {
+    mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-23T15:00:00-03:00') })
+    mock.method(globalThis, 'fetch', async () => resposta)
+    const espera = []
+    await worker.fetch(new Request(`https://exemplo.test${caminho}`), {}, { waitUntil: (p) => espera.push(p) })
+    await Promise.all(espera)
+    mock.timers.reset()
+  }
+  const pagina = () => new Response('<title>Banda X</title>', { headers: { 'Content-Type': 'text/html', 'Set-Cookie': 'sessao=segredo' } })
+  await deDia('/b/x', pagina())
+  await deDia('/c/convite-secreto', pagina())
+  assert.deepEqual([...guardadas.keys()], ['https://exemplo.test/b/x'])
+  const noite = await abre(responde(200), zap, '23:00:00', '/b/x?origem=1')
+  assert.deepEqual([noite.status, noite.toques, noite.headers.get('Set-Cookie')], [200, 0, null])
+  assert.match(await noite.text(), /Banda X/)
+  // Quem não é robô de prévia continua na tela de espera
+  assert.equal((await abre(responde(200), {}, '23:00:00', '/b/x')).status, 503)
+  // A página que saiu do ar sai da cópia, e o robô recebe a prévia geral
+  await deDia('/b/x', new Response(null, { status: 404 }))
+  for (const caminho of ['/b/x', '/c/convite-secreto', '/']) {
+    const geral = await abre(responde(200), zap, '23:00:00', caminho)
+    assert.deepEqual([geral.status, geral.toques], [200, 0])
+    assert.match(await geral.text(), /og:image" content="https:\/\/musicmakers\.vicentebrenner\.com\/compartilhar\.jpg"/)
+  }
+  assert.equal((await abre(responde(200), zap, '23:00:00', '/api/publico/fotos/a.jpg')).status, 302)
+  delete globalThis.caches
+})
+
 for (const [cf, uf] of [[{ country: 'BR', regionCode: 'SC' }, 'SC'], [{ country: 'PT', regionCode: '11' }, null], [{ country: 'BR' }, null], [undefined, null]])
   test(`região ${JSON.stringify(cf)} responde sem acordar o servidor`, async () => {
     const pedidos = mock.method(globalThis, 'fetch', dormindo)

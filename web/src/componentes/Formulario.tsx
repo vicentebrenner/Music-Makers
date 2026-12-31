@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode
 import { ErroApi } from '../api/cliente'
 import { usePreferencias } from '../preferencias/contexto'
 import { Erro } from './Aviso'
+import { devolveRascunho, guardaRascunho, lembraRascunho } from './rascunho'
 import { estiloBotao, estiloCaixinha, estiloCampo } from './estilos'
 
 type FormularioProps = {
@@ -30,8 +31,10 @@ export function Formulario({ botao, perigo, enviar, children, limpa, desligado, 
   const formulario = useRef<HTMLFormElement>(null)
   const salvo = useRef('')
   const [mudou, setMudou] = useState(false)
+  const [voltou, setVoltou] = useState(false)
   useEffect(() => {
     salvo.current = retrato(formulario.current!)
+    setVoltou(devolveRascunho(formulario.current!))
   }, [])
   // Espera a tela se atualizar: nem todo campo daqui é um input comum
   const confere = () => fixo && setTimeout(() => formulario.current && setMudou(retrato(formulario.current) !== salvo.current))
@@ -58,6 +61,7 @@ export function Formulario({ botao, perigo, enviar, children, limpa, desligado, 
     setErro(invalido)
     if (invalido || enviando) return
     setEnviando(true)
+    const rascunho = lembraRascunho(form)
     try {
       await enviar(Object.fromEntries(new FormData(form)) as Record<string, string>)
       delete form.dataset.tentou
@@ -66,6 +70,7 @@ export function Formulario({ botao, perigo, enviar, children, limpa, desligado, 
       salvo.current = retrato(form)
       setMudou(false)
     } catch (e) {
+      if (e instanceof ErroApi && e.status === 401) guardaRascunho(rascunho)
       setErro((e instanceof ErroApi && e.message) || t.formulario.semConexao)
     } finally {
       setEnviando(false)
@@ -90,6 +95,7 @@ export function Formulario({ botao, perigo, enviar, children, limpa, desligado, 
 
   return (
     <form ref={formulario} noValidate className={`group/form grid gap-4 ${duas ? 'md:grid-cols-2 md:items-start md:gap-x-6' : ''} ${tres ? 'lg:grid-cols-3' : ''}`} onSubmit={aoEnviar} onInput={escreveu} onClick={mexeu} onBlur={confere}>
+      {voltou && <p role="status" className={`rounded-xl bg-(--t-selo) px-5 py-3 text-wrap text-(--t-selo-tinta) ${duas ? 'md:col-span-full' : ''}`}>{t.formulario.voltou}</p>}
       {children}
       {!fixo && <><div className={duas ? 'empty:hidden md:col-span-full' : 'contents'}><Erro texto={erro} /></div>{enviarBotao}</>}
       {fixo && mudou && <div className="surge sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-10 grid gap-2 rounded-xl bg-fundo/90 p-2 shadow-2xl backdrop-blur md:bottom-6"><Erro texto={erro} />{enviarBotao}</div>}

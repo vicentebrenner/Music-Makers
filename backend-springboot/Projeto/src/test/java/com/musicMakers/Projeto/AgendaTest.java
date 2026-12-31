@@ -288,11 +288,13 @@ class AgendaTest extends ApiTest {
     void repeteNosDiasEscolhidosEAvisaQuantasSao() {
         var gestor = conta("GESTOR");
         long banda = banda(gestor);
-        entrarNaBanda(gestor, banda, conta("MUSICO"));
+        var musico = conta("MUSICO");
+        entrarNaBanda(gestor, banda, musico);
         // Fora de ordem e repetida: entra uma vez só, na ordem certa
         criar(gestor, banda, "ENSAIO", DIA, "23:00", "23:30", datas(DIA.plusDays(9), DIA.plusDays(2), DIA.plusDays(2)) + ", \"avisar\": true").exige(201);
         assertThat(listar(gestor, banda).<List<String>>get("$.eventos[*].inicio")).containsExactly(DIA.plusDays(2) + "T23:00:00", DIA.plusDays(9) + "T23:00:00");
-        assertThat(enviadas().getFirst().dados().get("extra")).startsWith("Repete: são 2 datas até ");
+        // O lembrete automático pode mandar o de outro teste no meio deste
+        assertThat(enviadas().stream().filter(m -> m.usuario().getEmail().equals(musico.email())).findFirst().orElseThrow().dados().get("extra")).startsWith("Repete: são 2 datas até ");
     }
 
     @Test

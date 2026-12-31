@@ -1,12 +1,14 @@
 import { Check, Mail } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router'
-import { api, ErroApi } from '../api/cliente'
+import { Link, useLocation, useNavigate } from 'react-router'
+import { api, ErroApi, type Usuario } from '../api/cliente'
 import { BotaoLink } from '../componentes/Botao'
 import { Campo, Formulario } from '../componentes/Formulario'
 import { usePreferencias } from '../preferencias/contexto'
 import { ConfiraEmail, VejaSpam } from './ConfiraEmail'
+import { useSessao } from './contexto'
 import { PaginaConta, VoltarParaEntrar } from './PaginaConta'
+import { destino, doCadastro, esqueceCadastro } from './volta'
 
 // Lê o token do link do e-mail e o tira do endereço, para não ficar no histórico
 function useToken() {
@@ -19,6 +21,15 @@ function useToken() {
     return () => removeEventListener('hashchange', recomeca)
   }, [])
   return token
+}
+
+function useEntrou() {
+  const { entra } = useSessao()
+  const vai = useNavigate()
+  return (usuario: Usuario) => {
+    entra(usuario)
+    void vai(destino(usuario.pronto), { replace: true })
+  }
 }
 
 export function Esqueci() {
@@ -46,23 +57,15 @@ export function Esqueci() {
 export function Redefinir() {
   const { t } = usePreferencias()
   const token = useToken()
-  const [pronto, setPronto] = useState(false)
+  const entrou = useEntrou()
 
-  if (pronto) {
-    return (
-      <PaginaConta Icone={Check} titulo={t.conta.senhaTrocada} texto={t.conta.senhaTrocadaTexto}>
-        <BotaoLink className="justify-center" to="/entrar">{t.entrar}</BotaoLink>
-      </PaginaConta>
-    )
-  }
   return (
     <PaginaConta canto={<VoltarParaEntrar />} titulo={t.conta.novaSenhaTitulo} texto={t.conta.novaSenhaTexto}>
       <Formulario
         botao={t.conta.salvarSenha}
         enviar={async ({ senha, confirma }) => {
           if (senha !== confirma) throw new ErroApi(0, t.conta.senhasDiferentes)
-          await api('POST', '/conta/senha/redefinir', { token, novaSenha: senha })
-          setPronto(true)
+          entrou(await api<Usuario>('POST', '/conta/senha/redefinir', { token, novaSenha: senha }))
         }}
       >
         <Campo rotulo={t.conta.novaSenha} dica={t.conta.dicaSenha} name="senha" type="password" autoComplete="new-password" minLength={8} maxLength={72} />
@@ -76,7 +79,8 @@ export function Redefinir() {
 export function Verificar() {
   const { t } = usePreferencias()
   const token = useToken()
-  const [pronto, setPronto] = useState(false)
+  const entrou = useEntrou()
+  const [confirmado, setConfirmado] = useState('')
   const [vencido, setVencido] = useState(false)
 
   if (vencido) {
@@ -86,10 +90,10 @@ export function Verificar() {
       </PaginaConta>
     )
   }
-  if (pronto) {
+  if (confirmado) {
     return (
       <PaginaConta Icone={Check} titulo={t.conta.emailConfirmado} texto={t.conta.emailConfirmadoTexto}>
-        <BotaoLink className="justify-center" to="/entrar">{t.entrar}</BotaoLink>
+        <BotaoLink className="justify-center" to="/entrar" state={{ email: confirmado }}>{t.entrar}</BotaoLink>
       </PaginaConta>
     )
   }
@@ -99,8 +103,10 @@ export function Verificar() {
         botao={t.conta.confirmarEmail}
         enviar={async () => {
           try {
-            await api('POST', '/conta/verificacao', { token })
-            setPronto(true)
+            const { email, usuario } = await api<{ email: string; usuario: Usuario | null }>('POST', '/conta/verificacao', { token, email: doCadastro() })
+            esqueceCadastro()
+            if (usuario) entrou(usuario)
+            else setConfirmado(email)
           } catch (erro) {
             if (!(erro instanceof ErroApi && erro.status === 400)) throw erro
             setVencido(true)

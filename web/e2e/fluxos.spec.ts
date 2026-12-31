@@ -579,6 +579,35 @@ test.describe('sem conta', () => {
     }
   })
 
+  test('convidado pula a primeira pergunta, confirma o e-mail e volta para o convite', async ({ page }) => {
+    const conta = { id: 9, nome: 'Ana Teste', username: 'ana', email: 'ana@exemplo.invalid', tipoUsuario: 'MUSICO', membroId: null, bandaId: null, gestor: false, convitesPendentes: 0, idioma: 'pt-BR', pronto: false, demonstracao: false, aceitouTermos: true, senhaPropria: true, palcoEscondido: '', emailsDesligados: '', foto: null, admin: false }
+    const enviados: { tipoUsuario?: string; email?: string }[] = []
+    await page.route('**/api/publico/convites/*', (rota) => rota.fulfill({ json: { banda: 'Banda Teste', generoMusical: null, cidade: null, estado: null, foto: null, cor: null, convidou: null, expiraEm: '2030-01-04T10:00:00', jaParticipa: false } }))
+    await page.route('**/api/conta', (rota) => {
+      enviados.push(rota.request().postDataJSON())
+      return rota.fulfill({ status: 200 })
+    })
+    await page.route('**/api/conta/verificacao', (rota) => {
+      enviados.push(rota.request().postDataJSON())
+      return rota.fulfill({ json: { email: conta.email, usuario: conta } })
+    })
+    await page.goto('/c/convite-de-teste-com-vinte')
+    await page.getByRole('button', { name: 'Criar conta' }).click()
+    await page.getByLabel('E-mail').fill(conta.email)
+    await page.getByRole('button', { name: 'Continuar', exact: true }).click()
+    await page.getByLabel('Nome').fill(conta.nome)
+    await page.keyboard.press('Enter')
+    await page.getByLabel('Senha', { exact: true }).fill('uma-senha-boa')
+    await page.getByLabel('Confirmar senha').fill('uma-senha-boa')
+    await page.getByRole('checkbox', { name: /Aceito os/ }).check()
+    await page.getByRole('button', { name: 'Criar conta' }).click()
+    await expect(page.getByRole('heading', { name: 'Verifique seu e-mail' })).toBeVisible()
+    await page.goto('/verificar#token=certo')
+    await page.getByRole('button', { name: 'Confirmar e-mail' }).click()
+    await expect(page).toHaveURL(/\/c\/convite-de-teste-com-vinte$/)
+    expect(enviados.map(({ tipoUsuario, email }) => [tipoUsuario, email])).toEqual([['MUSICO', conta.email], [undefined, conta.email]])
+  })
+
   test('cadastro pede o tipo de conta e a mesma senha duas vezes', async ({ page }) => {
     let enviados = 0
     await page.route('**/api/conta', (rota) => {
@@ -903,6 +932,17 @@ test('sem internet, agenda e repertório continuam abertos', async ({ page, cont
   await expect(page.getByText('Responda quando a conexão voltar.').first()).toBeVisible()
   await context.setOffline(false)
   await expect(page.getByRole('button', { name: 'Talvez' }).first()).toBeEnabled()
+})
+
+test('sinal ruim mostra o que já está no aparelho', async ({ page, context }) => {
+  await page.goto('/repertorio')
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await page.goto('/repertorio')
+  await expect(page.getByText('Paradise City')).toBeVisible()
+  // Nada responde: nem a página, nem os dados
+  await context.route('**/*', () => {})
+  await page.reload({ waitUntil: 'commit' })
+  await expect(page.getByText('Paradise City')).toBeVisible({ timeout: 20_000 })
 })
 
 test('sair apaga o que estava guardado no aparelho', async ({ browser }) => {
@@ -1366,6 +1406,40 @@ test.describe('com respostas de mentira', () => {
     await expect(page).toHaveURL(/entrar$/)
     await expect(page.getByText('Sua sessão terminou. Entre de novo para continuar.')).toBeVisible()
     expect(await page.evaluate(() => localStorage.getItem('volta'))).toBe('/agenda')
+  })
+
+  test('erro do servidor ao abrir não derruba a conta', async ({ page }) => {
+    await page.goto('/agenda')
+    await expect(page.getByRole('heading', { name: 'Agenda', exact: true })).toBeVisible()
+    await page.route('**/api/sessao', (rota) => rota.fulfill({ status: 500, json: {} }), { times: 2 })
+    await page.reload()
+    await expect(page.getByRole('button', { name: 'Tentar de novo' })).toBeVisible()
+    await expect(page).toHaveURL(/agenda$/)
+    await page.unroute('**/api/sessao')
+    await page.getByRole('button', { name: 'Tentar de novo' }).click()
+    await expect(page.getByRole('heading', { name: 'Agenda', exact: true })).toBeVisible()
+  })
+
+  test('a sessão acaba no meio do formulário e o texto volta depois de entrar', async ({ page }) => {
+    const conta = await (await page.request.get('/api/sessao')).json()
+    await page.goto('/caixa?novo=1')
+    const janela = page.getByRole('dialog', { name: 'Novo lançamento' })
+    await janela.getByLabel('Valor (R$)').fill('123456')
+    await janela.getByLabel('Descrição (opcional)').fill('Aluguel do som')
+    await janela.getByRole('button', { name: 'Equipamento' }).click()
+    await page.route('**/api/financeiro/banda/*', (rota) => rota.fulfill({ status: 401, json: { status: 401, message: 'Sua sessão expirou.' } }), { times: 1 })
+    await janela.getByRole('button', { name: 'Salvar' }).click()
+    await expect(page).toHaveURL(/entrar$/)
+    await page.route('**/api/sessao', (rota) => rota.fulfill({ json: conta }))
+    await page.getByLabel('E-mail').fill('ana@exemplo.invalid')
+    await page.getByLabel('Senha', { exact: true }).fill('uma-senha-boa')
+    await page.getByRole('button', { name: 'Entrar', exact: true }).click()
+    await expect(page).toHaveURL(/caixa$/)
+    await page.getByRole('button', { name: 'Novo lançamento' }).click()
+    await expect(janela.getByText('Recuperamos o texto')).toBeVisible()
+    await expect(janela.getByLabel('Valor (R$)')).toHaveValue('1.234,56')
+    await expect(janela.getByLabel('Descrição (opcional)')).toHaveValue('Aluguel do som')
+    await semFalhasDeAcessibilidade(page)
   })
 
   test('a mesma música volta no bis', async ({ page }) => {

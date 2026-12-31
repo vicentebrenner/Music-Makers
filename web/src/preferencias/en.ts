@@ -20,6 +20,7 @@ export const en: Textos = {
   comoFunciona: 'How it works',
   direitos: 'All rights reserved.',
   formulario: {
+    voltou: 'We brought back the text you had written. Check the rest before saving.',
     descartarTitulo: 'Discard what you wrote?',
     continuar: 'Keep writing',
     descartar: 'Discard',
@@ -76,8 +77,6 @@ export const en: Textos = {
     novaSenha: 'New password',
     salvarSenha: 'Save password',
     pedirOutro: 'Request another link',
-    senhaTrocada: 'Password changed',
-    senhaTrocadaTexto: 'Log in with your new password.',
     confirmeEmail: 'Confirm your email',
     confirmeEmailTexto: 'One click left to unlock your account.',
     confirmarEmail: 'Confirm email',

@@ -21,6 +21,14 @@ export const guardaSeDoEmail = (caminho: string) => {
   if (caminho.includes('?') && vale(caminho)) guardaVolta(caminho)
 }
 
+// O e-mail de quem criou a conta aqui: confirmado neste aparelho, entra direto
+export const guardaCadastro = (email: string) => localStorage.setItem('cadastro', email)
+export const doCadastro = () => localStorage.getItem('cadastro') ?? undefined
+export const esqueceCadastro = () => localStorage.removeItem('cadastro')
+
+// Para onde vai quem acabou de entrar
+export const destino = (pronto: boolean) => (pronto || veioDeConvite() ? volta() : '/comeco')
+
 // A sessão acabou sozinha: a tela de entrar explica, e a pessoa volta para onde estava
 let caiu = false
 export const sessaoCaiu = () => caiu
