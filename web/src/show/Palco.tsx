@@ -47,10 +47,10 @@ function useEscondidos() {
   return [(parte: Parte) => !escondidos.includes(parte), muda] as const
 }
 
-// Conta do começo do show, ou de quando o palco abriu, se ainda não for a hora
-function Relogio({ inicio }: { inicio: string }) {
+// Conta do começo do show, mesmo depois da meia-noite, ou de quando o palco abriu, se não for a hora
+function Relogio({ inicio, fim }: { inicio: string; fim: string }) {
   const { t } = usePreferencias()
-  const [desde] = useState(() => (inicio.slice(0, 10) === agora().slice(0, 10) && inicio <= agora() ? Date.parse(`${inicio}-03:00`) : Date.now()))
+  const [desde] = useState(() => (inicio <= agora() && (agora() < fim || inicio.slice(0, 10) === agora().slice(0, 10)) ? Date.parse(`${inicio}-03:00`) : Date.now()))
   const [passou, setPassou] = useState(() => Date.now() - desde)
   useEffect(() => {
     const relogio = setInterval(() => setPassou(Date.now() - desde), 1000)
@@ -59,7 +59,7 @@ function Relogio({ inicio }: { inicio: string }) {
   return <span className="text-xl font-bold tabular-nums" role="timer" aria-label={t.palco.partes.RELOGIO}>{tempo(Math.max(0, Math.floor(passou / 1000)))}</span>
 }
 
-export function Palco({ musicas, inicio, aoFechar }: { musicas: Musica[]; inicio: string; aoFechar: () => void }) {
+export function Palco({ musicas, inicio, fim, aoFechar }: { musicas: Musica[]; inicio: string; fim: string; aoFechar: () => void }) {
   const { t } = usePreferencias()
   const janela = useRef<HTMLDialogElement>(null)
   const toque = useRef([0, 0])
@@ -69,11 +69,20 @@ export function Palco({ musicas, inicio, aoFechar }: { musicas: Musica[]; inicio
   useTelaAcesa()
   useEffect(() => {
     if (!janela.current!.open) janela.current!.showModal()
+    // Com o foco em um botão, o espaço do pedal apertaria ele
+    janela.current!.focus()
   }, [])
 
   const atual = musicas[Math.min(posicao, musicas.length - 1)]
   const seguinte = musicas[posicao + 1]
   const anda = (passo: number) => setPosicao(Math.max(0, Math.min(musicas.length - 1, posicao + passo)))
+  // O pedal Bluetooth desce a letra e, no fim dela, passa a música
+  const pedal = (passo: number) => {
+    const letra = janela.current!.querySelector('[role=region]')
+    const resta = !letra ? 0 : passo > 0 ? letra.scrollHeight - letra.clientHeight - letra.scrollTop : letra.scrollTop
+    if (resta > 1) letra!.scrollBy({ top: passo * letra!.clientHeight * 0.85 })
+    else anda(passo)
+  }
   const audio = atual.arquivos?.find((a) => a.tipo === 'AUDIO')
   const papeis = atual.arquivos?.filter((a) => a.tipo !== 'AUDIO') ?? []
   // Mexer na barra de tempo não pode trocar de música
@@ -111,6 +120,10 @@ export function Palco({ musicas, inicio, aoFechar }: { musicas: Musica[]; inicio
         if (naBarra(e)) return
         if (e.key === 'ArrowRight') anda(1)
         if (e.key === 'ArrowLeft') anda(-1)
+        const passo = ['PageDown', 'ArrowDown'].includes(e.key) || (e.key === ' ' && !(e.target as HTMLElement).closest('button, a')) ? 1 : ['PageUp', 'ArrowUp'].includes(e.key) ? -1 : 0
+        if (!passo) return
+        e.preventDefault()
+        pedal(passo)
       }}
       onTouchStart={(e) => { toque.current = naBarra(e) ? [NaN, NaN] : [e.touches[0].clientX, e.touches[0].clientY] }}
       onTouchEnd={(e) => {
@@ -119,14 +132,15 @@ export function Palco({ musicas, inicio, aoFechar }: { musicas: Musica[]; inicio
         // Rolar a letra não troca de música
         if (Math.abs(andou) > Math.max(70, Math.abs(desceu) * 2)) anda(andou < 0 ? 1 : -1)
       }}
-      className="m-0 h-dvh max-h-none w-full max-w-none bg-black text-tinta"
+      tabIndex={-1}
+      className="m-0 h-dvh max-h-none w-full max-w-none bg-black text-tinta outline-none"
     >
       <div className={`flex flex-col ${letra ? 'h-full' : 'min-h-full'} gap-[min(1.5rem,3vh)] p-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8`}>
         <div className="flex items-center gap-3">
           <Simbolo className="size-8" />
           <span className="text-[15px] font-bold text-suave max-sm:hidden">Music Makers</span>
           <b className="text-lg text-suave tabular-nums">{posicao + 1} {t.agenda.de} {musicas.length}</b>
-          <span className="mx-auto">{mostra('RELOGIO') && <Relogio inicio={inicio} />}</span>
+          <span className="mx-auto">{mostra('RELOGIO') && <Relogio inicio={inicio} fim={fim} />}</span>
           <button className="inline-flex min-h-12 items-center gap-2 rounded-lg px-3 font-bold text-suave" aria-label={t.palco.editar} onClick={() => setEditando(true)}><SlidersHorizontal size={20} /> <span className="max-sm:hidden">{t.palco.editar}</span></button>
           <button className="-mr-2 grid size-14 shrink-0 place-items-center" aria-label={t.show.sairDoPalco} title={t.show.sairDoPalco} onClick={() => janela.current?.close()}><X size={34} /></button>
         </div>

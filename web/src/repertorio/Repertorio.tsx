@@ -123,7 +123,7 @@ function Linha({ musica, aoAbrir, aoEditar, aoExcluir }: { musica: Musica; aoAbr
     <li className={`surge relative border-t border-linha py-2.5 transition-colors first:border-0 hover:bg-tinta/4 ${colunas}`}>
       <Capa capa={musica.capa} nome={musica.nome} className="size-12" />
       <div className="min-w-0">
-        <h2 className="text-base !leading-snug !tracking-normal"><button className="text-left break-words after:absolute after:inset-0" onClick={aoAbrir}>{musica.nome}</button></h2>
+        <h2 className="text-base !leading-snug !tracking-normal"><button className="text-left wrap-anywhere after:absolute after:inset-0" onClick={aoAbrir}>{musica.nome}</button></h2>
         {musica.origem && <p className="text-[15px] break-words text-suave">{musica.origem}</p>}
       </div>
       <span className="font-semibold @max-3xl:hidden">{musica.tom}</span>

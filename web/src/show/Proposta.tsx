@@ -43,6 +43,7 @@ export function JanelaProposta({ evento: doShow, negociacao, aoFechar }: { event
     const p = t.proposta
     const total = leValor(valor)
     const entrada = sinal ? leValor(sinal) : 0
+    if (!evento && !dia) throw new ErroApi(0, t.negociacoes.semDia)
     if (!(total > 0)) throw new ErroApi(0, t.caixa.valorErrado)
     if (!recibo && sinal && !(entrada > 0 && entrada < total)) throw new ErroApi(0, p.sinalErrado)
     const longa = (data: string) => new Intl.DateTimeFormat(idioma, { dateStyle: 'long' }).format(new Date(`${diaDe(data)}T12:00`))
@@ -94,7 +95,7 @@ export function JanelaProposta({ evento: doShow, negociacao, aoFechar }: { event
         {!evento && (
           <>
             <Campo rotulo={t.proposta.nomeEvento} name="nome" defaultValue={negociacao?.titulo} maxLength={150} />
-            <CampoData rotulo={t.agenda.dia} name="dia" inicial={negociacao?.dia ?? hoje} />
+            <CampoData rotulo={t.agenda.dia} name="dia" inicial={negociacao ? negociacao.dia : hoje} />
             <div className="grid grid-cols-2 gap-3">
               <CampoHora opcional rotulo={t.agenda.comeca} valor={comeca} aoMudar={setComeca} />
               <CampoHora opcional rotulo={t.agenda.termina} valor={termina} aoMudar={setTermina} />

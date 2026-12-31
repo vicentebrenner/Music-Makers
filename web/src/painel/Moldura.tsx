@@ -126,7 +126,7 @@ export function MolduraPainel() {
         {bandas && (modulo && !valor.pode(modulo) ? (
           <>
             <Titulo texto={t[modulo === 'financeiro' ? 'caixa' : modulo].titulo} />
-            {banda ? <Vazio Icone={Lock} texto={t.painel.pecaAcesso} /> : <SemBanda Icone={Lock} />}
+            {banda ? <Vazio Icone={Lock} texto={t.painel.pecaAcesso} /> : <SemBanda Icone={Lock} escolhe={valor.escolhe} />}
           </>
         ) : (
           <Outlet key={banda?.banda.id} context={valor} />

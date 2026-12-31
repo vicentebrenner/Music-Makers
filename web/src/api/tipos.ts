@@ -1836,6 +1836,7 @@ export interface components {
             inicio: string;
             /** Format: date-time */
             fim: string;
+            local?: string;
             avisar?: boolean;
             lancar?: boolean;
             sinal?: number;

@@ -1,7 +1,8 @@
-import { Check, FileText, Wallet } from 'lucide-react'
+import { Check, FileText, MessageCircle, Wallet } from 'lucide-react'
 import { useState } from 'react'
-import { api, ErroApi, type DadosCache, type Evento } from '../api/cliente'
+import { api, ErroApi, type DadosCache, type Evento, type Negociacao } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
+import { useBanda } from '../banda/contexto'
 import { leValor, mascara, paraCampo, reais, reparte } from '../caixa/dinheiro'
 import { FormularioLancamento } from '../caixa/FormularioLancamento'
 import { Erro } from '../componentes/Aviso'
@@ -9,17 +10,22 @@ import { estiloBotao, estiloCaixinha, estiloCampo, estiloLeve } from '../compone
 import { Campo, Formulario } from '../componentes/Formulario'
 import { Janela } from '../componentes/Janela'
 import { usePreferencias } from '../preferencias/contexto'
+import { linkDoWhatsApp } from '../publico/linkContato'
 import { JanelaProposta } from './Proposta'
 
 export function Cache({ evento, bandaId }: { evento: Evento; bandaId: number }) {
   const { t, idioma } = usePreferencias()
   const caminho = `/eventos/${evento.id}/cache`
   const { dados } = useBusca<DadosCache>(caminho)
+  const { bandas } = useBanda()
+  const negocia = bandas.find((b) => b.banda.id === bandaId)?.modulos.includes('negociacoes')
+  const { dados: negociacoes } = useBusca<Negociacao[]>(negocia ? `/negociacoes/banda/${bandaId}` : null)
+  const negocio = negociacoes?.find((n) => n.eventoId === evento.id && (n.contratante || n.telefone))
   const [dividindo, setDividindo] = useState(false)
   const [lancando, setLancando] = useState(false)
   const [propondo, setPropondo] = useState(false)
   const [erro, setErro] = useState('')
-  if (!dados || (!dados.podeEditar && dados.partes.length === 0)) return null
+  if (!dados || (!dados.podeEditar && dados.partes.length === 0 && !negocio)) return null
   const { podeEditar, partes } = dados
 
   const paga = async (id: number, pago: boolean) => {
@@ -32,7 +38,13 @@ export function Cache({ evento, bandaId }: { evento: Evento; bandaId: number }) 
   const vazio = !dados.entrou && !dados.gastos && partes.length === 0
   return (
     <section className="rounded-xl bg-aba p-5">
-      <h2 className="text-2xl">{podeEditar ? t.show.contratante : t.show.minhaParte}</h2>
+      <h2 className="text-2xl">{negocio ? t.show.contratante : podeEditar ? t.show.cache : t.show.minhaParte}</h2>
+      {negocio && (
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <p className="min-w-0 flex-1 basis-32 wrap-anywhere">{negocio.contratante && <b className="block">{negocio.contratante}</b>}{negocio.telefone && <span className="block whitespace-nowrap text-suave">{negocio.telefone}</span>}</p>
+          {negocio.telefone && <a className={`${estiloLeve} bg-fundo`} href={linkDoWhatsApp(negocio.telefone)} target="_blank" rel="noreferrer"><MessageCircle size={18} /> WhatsApp</a>}
+        </div>
+      )}
       {podeEditar && !vazio && (
         <>
           <strong className="mt-3 block text-[clamp(1.5rem,9vw,2.25rem)] leading-none font-extrabold tracking-tight">{reais(dados.entrou!, idioma)}</strong>
@@ -97,11 +109,14 @@ function Dividir({ caminho, dados, aoFechar }: { caminho: string; dados: DadosCa
   const dentro = pessoas.map((p) => p.usuarioId).filter((id) => id in valores)
   const soma = dentro.reduce((s, id) => s + (leValor(valores[id]) || 0), 0)
   const diferenca = Math.round((leValor(total) - soma) * 100) / 100
+  // O campo do total pode ter sido mudado para mais do que o show rendeu
+  const alemDoCache = Math.round((soma + jaPago - dados.entrou!) * 100) / 100
+  const passa = diferenca < 0 || (dados.entrou! > 0 && alemDoCache > 0)
 
   return (
     <Janela titulo={t.show.dividir} aoFechar={aoFechar}>
       <Formulario
-        botao={t.agenda.salvar}
+        botao={passa ? t.show.salvarAssim : t.agenda.salvar}
         enviar={async () => {
           const partes = dentro.map((usuarioId) => ({ usuarioId, valor: leValor(valores[usuarioId]) }))
           if (partes.some(({ valor }) => !(valor > 0))) throw new ErroApi(0, t.show.parteErrada)
@@ -148,9 +163,9 @@ function Dividir({ caminho, dados, aoFechar }: { caminho: string; dados: DadosCa
             )
           })}
         </ul>
-        {diferenca !== 0 && !Number.isNaN(diferenca) && (
-          <p role="status" className="rounded-lg bg-(--t-selo) px-4 py-3 text-(--t-selo-tinta)">
-            {diferenca > 0 ? t.show.sobra : t.show.passa} {reais(Math.abs(diferenca), idioma)}.
+        {(passa || diferenca > 0) && (
+          <p role="status" className={`rounded-lg px-4 py-3 ${passa ? 'bg-erro text-erro-tinta' : 'bg-(--t-selo) text-(--t-selo-tinta)'}`}>
+            {!passa ? t.show.sobra : diferenca < 0 ? t.show.passa : t.show.passaCache} {reais(passa && diferenca >= 0 ? alemDoCache : Math.abs(diferenca), idioma)}.
           </p>
         )}
       </Formulario>

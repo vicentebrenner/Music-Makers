@@ -31,12 +31,12 @@ const DIAS_A_FRENTE = { mes: 60, lista: 180 }
 
 export function Agenda() {
   const { t } = usePreferencias()
-  const { banda } = useBanda()
+  const { banda, escolhe } = useBanda()
   if (banda) return <AgendaDaBanda key={banda.banda.id} bandaId={banda.banda.id} />
   return (
     <>
       <Titulo texto={t.agenda.titulo} />
-      <SemBanda Icone={CalendarDays} />
+      <SemBanda Icone={CalendarDays} escolhe={escolhe} />
     </>
   )
 }
@@ -149,7 +149,7 @@ function AgendaDaBanda({ bandaId }: { bandaId: number }) {
         {dia && <button className={`${estiloLeve} bg-aba`} onClick={() => setEscolhido('')}>{t.agenda.mesTodo}</button>}
       </div>
       {!eventos && !falhou && <Carregando quantos={2} />}
-      <div className="grid gap-5">
+      <div className="grid grid-cols-1 gap-5">
         {[...grupos].map(([nome, doGrupo]) => (
           <section key={nome}>
             {nome && <h3 className="mb-2 pl-1 text-base !font-semibold !tracking-normal text-suave first-letter:uppercase">{nome}</h3>}

@@ -131,6 +131,7 @@ export const en: Textos = {
     nivel: 'Level',
     oQueTocaVoce: 'What you play',
     quemVe: 'Anyone with the link can see your profile.',
+    ninguemVe: 'No one can see it. Turn it on to share the link.',
   },
   foto: {
     colocar: 'Add photo',
@@ -476,6 +477,7 @@ export const en: Textos = {
   },
   show: {
     contratante: 'Client and pay',
+    cache: 'Pay',
     lancarCache: 'Add the gig pay',
     palco: 'Stage mode',
     sairDoPalco: 'Leave stage mode',
@@ -514,6 +516,8 @@ export const en: Textos = {
     parteErrada: 'Check the amounts: everyone selected needs one.',
     sobra: 'Stays with the band:',
     passa: 'Over the total by',
+    passaCache: 'Over the gig pay by',
+    salvarAssim: 'Save anyway',
   },
   negociacoes: {
     titulo: 'Deals',

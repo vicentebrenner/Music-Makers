@@ -18,6 +18,7 @@ import com.musicMakers.Projeto.repository.BandaRepository;
 import com.musicMakers.Projeto.repository.ConviteBandaRepository;
 import com.musicMakers.Projeto.repository.MembroBandaRepository;
 import com.musicMakers.Projeto.repository.PerfilMusicoRepository;
+import com.musicMakers.Projeto.repository.VagaRepository;
 import com.musicMakers.Projeto.security.AutorizacaoService;
 import com.musicMakers.Projeto.security.LimiteTentativas;
 import com.musicMakers.Projeto.security.TokenAleatorio;
@@ -47,6 +48,7 @@ public class ConviteService {
     private final AdminService admin;
     private final UsuarioService usuarios;
     private final VagaService vagas;
+    private final VagaRepository vagaRepository;
     private final LimiteTentativas limite;
 
     public List<ConviteResponse> listarPendentes() {
@@ -177,6 +179,8 @@ public class ConviteService {
 
     private MembroBanda entrar(Banda banda, Usuario usuario) {
         exigirDoTeste(banda, usuario);
+        // Duas pessoas entrando juntas: a segunda conta com a primeira para fechar a vaga
+        bandaRepository.travar(banda.getId());
         conviteRepository.aceitarPendentes(banda.getId(), usuario.getId(), LocalDateTime.now());
         PerfilMusico perfil = perfilRepository.findByUsuarioId(usuario.getId());
         String instrumentos = perfil == null ? null : perfil.getInstrumentosPrincipais();
@@ -189,7 +193,9 @@ public class ConviteService {
                 : instrumentos.substring(0, Math.min(instrumentos.length(), TAMANHO_FUNCAO)));
         avisos.conviteRespondido(banda, true);
         historico.registrar(Tipo.INTEGRANTE_ENTROU, banda, null, Map.of(), Map.of());
-        return membroRepository.save(membro);
+        membroRepository.save(membro);
+        vagaRepository.fecharPreenchidas(banda.getId(), usuario.getId());
+        return membro;
     }
 
     @Transactional

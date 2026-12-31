@@ -184,7 +184,7 @@ export function Caixa() {
             {pendentes.map((l) => (
               <li key={l.id} className="surge flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl bg-aba p-4">
                 <div className="min-w-0 flex-1 basis-32">
-                  <button className="block text-left font-bold break-words hover:underline" aria-label={`${t.agenda.editar}: ${nomeDo(l)}`} onClick={() => setEditando(l)}>{nomeDo(l)}</button>
+                  <button className="block text-left font-bold wrap-anywhere hover:underline" aria-label={`${t.agenda.editar}: ${nomeDo(l)}`} onClick={() => setEditando(l)}>{nomeDo(l)}</button>
                   <span className="text-[15px] text-suave">{l.tipo === 'RECEITA' ? t.caixa.aReceber : t.caixa.aPagar} · {diaDoAno(l.dataTransacao, idioma)}</span>
                 </div>
                 <strong className="font-extrabold tracking-tight whitespace-nowrap">{reais(l.valor, idioma)}</strong>
@@ -226,7 +226,7 @@ export function Caixa() {
                     </span>
                     <div className="min-w-0">
                       {/* No celular a linha inteira abre a edição */}
-                      <button className="line-clamp-2 text-left font-bold break-words after:absolute after:inset-0 lg:after:hidden" aria-label={`${t.agenda.editar}: ${nomeDo(l)}`} onClick={() => setEditando(l)}>{nomeDo(l)}</button>
+                      <button className="line-clamp-2 text-left font-bold wrap-anywhere after:absolute after:inset-0 lg:after:hidden" aria-label={`${t.agenda.editar}: ${nomeDo(l)}`} onClick={() => setEditando(l)}>{nomeDo(l)}</button>
                       <span className="block text-[15px] break-words text-suave">
                         {l.descricao && l.categoria}
                         {l.descricao && l.evento && ' · '}

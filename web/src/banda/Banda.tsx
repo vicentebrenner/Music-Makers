@@ -25,7 +25,7 @@ const sugere = (nome: string) => nome.normalize('NFD').replace(/\p{M}/gu, '').to
 
 export function Banda() {
   const { t } = usePreferencias()
-  const { banda: atual } = useBanda()
+  const { banda: atual, escolhe } = useBanda()
   const { atualiza } = useSessao()
   const vai = useNavigate()
   const [janela, setJanela] = useState<'editar' | 'sair' | 'excluir'>()
@@ -36,7 +36,7 @@ export function Banda() {
     return (
       <>
         <Titulo texto={t.config.banda} />
-        <SemBanda Icone={Users} />
+        <SemBanda Icone={Users} escolhe={escolhe} />
       </>
     )
   }

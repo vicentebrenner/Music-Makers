@@ -689,7 +689,12 @@ test('modo palco passa as músicas e volta com o botão do navegador', async ({ 
   await expect(palco.getByRole('heading')).toHaveText('Welcome to the Jungle')
   await expect(palco.getByRole('button', { name: 'Música anterior' })).toBeDisabled()
   await semFalhasDeAcessibilidade(page)
-  await palco.getByRole('button', { name: 'Próxima música' }).click()
+  // O pedal Bluetooth manda teclas de virar página. O espaço não aperta botão nenhum
+  await page.keyboard.press('PageDown')
+  await expect(palco.getByRole('heading')).toHaveText('Sweet Child O\' Mine')
+  await page.keyboard.press('PageUp')
+  await expect(palco.getByRole('heading')).toHaveText('Welcome to the Jungle')
+  await page.keyboard.press('Space')
   await expect(palco.getByRole('heading')).toHaveText('Sweet Child O\' Mine')
   // Cada pessoa esconde o que não usa
   await expect(palco.getByText('Tom', { exact: true })).toBeVisible()
@@ -741,6 +746,16 @@ test('modo palco mostra a letra com os acordes e rola sozinho', async ({ page },
   await palco.getByRole('button', { name: 'Rolar', exact: true }).click()
   await expect.poll(() => letra.evaluate((e) => e.scrollTop)).toBeGreaterThan(5)
   await palco.getByRole('button', { name: 'Parar' }).click()
+  // Com a letra maior que a tela, o pedal desce a letra antes de trocar de música
+  await letra.evaluate((e) => { e.scrollTop = 0 })
+  await letra.press('PageDown')
+  await expect.poll(() => letra.evaluate((e) => e.scrollTop)).toBeGreaterThan(50)
+  await expect(palco.getByRole('heading')).toHaveText('Luz do Porto')
+  await letra.evaluate((e) => { e.scrollTop = e.scrollHeight })
+  await letra.press('ArrowDown')
+  await expect(palco.getByRole('heading')).not.toHaveText('Luz do Porto')
+  await palco.press('PageUp')
+  await expect(palco.getByRole('heading')).toHaveText('Luz do Porto')
   expect(await palco.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0)
   expect(await letra.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0)
 })
@@ -1223,6 +1238,11 @@ test.describe('sem banda', () => {
     await semFalhasDeAcessibilidade(page)
     await page.getByRole('button', { name: /^Criar minha banda/ }).click()
     await expect(page.getByRole('dialog', { name: 'Criar minha banda' }).getByLabel('Nome da banda')).toBeVisible()
+    // Endereço antigo ou favorito também mostra o caminho
+    for (const caminho of ['/repertorio', '/caixa', '/negociacoes']) {
+      await page.goto(caminho)
+      await expect(page.getByRole('link', { name: /^Procurar uma banda/ })).toBeVisible()
+    }
   })
 
   test('compromisso de outra banda e link vencido dizem o que houve', async ({ page, context }) => {

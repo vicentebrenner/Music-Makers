@@ -30,7 +30,7 @@ const estiloNumero = 'block text-[clamp(1.75rem,3.6vw,2.75rem)] leading-none fon
 export function Resumo() {
   const { t, idioma } = usePreferencias()
   const { usuario } = useSessao()
-  const { banda: atual, pode } = useBanda()
+  const { banda: atual, pode, escolhe } = useBanda()
   const { dados, falhou, recarrega } = useBusca<Painel>(atual ? `/painel?banda=${atual.banda.id}` : '/painel')
   const [agora] = useState(() => new Date())
   const saudacao = t.painel.saudacoes[agora.getHours() < 5 ? 2 : agora.getHours() < 12 ? 0 : agora.getHours() < 18 ? 1 : 2]
@@ -71,7 +71,7 @@ export function Resumo() {
       {dados && (
         <div className="grid grid-cols-1 gap-3">
           {proximo && (
-            <section className="surge grid md:grid-cols-[minmax(0,1fr)_13.5rem]">
+            <section className="surge grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_13.5rem]">
               <Palco foto={banda?.foto} estilo={banda?.generoMusical} className="flex min-h-92 flex-col justify-end gap-5 rounded-b-none p-5 max-md:min-h-105 sm:p-7 md:justify-between md:rounded-l-xl md:rounded-r-none">
                 <h2 className="text-base !leading-snug !font-semibold !tracking-normal">{t.painel.proximo}</h2>
                 <strong className="max-w-[12ch] text-[clamp(2.25rem,5vw,4.25rem)] leading-none font-extrabold tracking-tight break-words"><Link className="hover:underline" to={`/agenda/${proximo.id}`}>{nomeDoEvento(proximo, t)}</Link></strong>
@@ -86,7 +86,7 @@ export function Resumo() {
               <MesaDeSom pessoas={proximo.pessoas} />
             </section>
           )}
-          {!banda && <SemBanda />}
+          {!banda && <SemBanda escolhe={escolhe} />}
           {banda && !proximo && (
             <Vazio Icone={CalendarDays} texto={t.painel.semCompromisso}><BotaoLink to="/agenda">{t.painel.abrirAgenda}</BotaoLink></Vazio>
           )}

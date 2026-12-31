@@ -132,6 +132,7 @@ export const pt = {
     nivel: 'Nível',
     oQueTocaVoce: 'O que você toca',
     quemVe: 'Quem tiver o link consegue ver o seu perfil.',
+    ninguemVe: 'Ninguém consegue ver. Ligue para compartilhar o link.',
   },
   foto: {
     colocar: 'Colocar foto',
@@ -477,6 +478,7 @@ export const pt = {
   },
   show: {
     contratante: 'Contratante e cachê',
+    cache: 'Cachê',
     lancarCache: 'Lançar cachê do show',
     palco: 'Modo palco',
     sairDoPalco: 'Sair do modo palco',
@@ -515,6 +517,8 @@ export const pt = {
     parteErrada: 'Confira os valores: cada pessoa marcada precisa de um valor.',
     sobra: 'Fica com a banda:',
     passa: 'Passa do total em',
+    passaCache: 'Passa do cachê em',
+    salvarAssim: 'Salvar mesmo assim',
   },
   negociacoes: {
     titulo: 'Negociações',

@@ -4,6 +4,7 @@ import com.musicMakers.Projeto.domain.entity.Vaga;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 import java.time.LocalDate;
@@ -32,6 +33,15 @@ public interface VagaRepository extends JpaRepository<Vaga, Long> {
               AND NOT EXISTS (SELECT 1 FROM MembroBanda m WHERE m.usuario.id = :eu AND m.banda = b)
             ORDER BY v.id DESC""")
     List<Vaga> procurar(LocalDate hoje, String instrumento, String nivel, String cidade, String estado, String estilo, String pagamento, Long eu, Limit limite);
+
+    // Fecha a vaga quando já entrou na banda gente aprovada suficiente
+    @Modifying
+    @Query("""
+            UPDATE Vaga v SET v.status = 'PREENCHIDA' WHERE v.banda.id = :bandaId AND v.status <> 'PREENCHIDA'
+              AND EXISTS (SELECT 1 FROM Candidatura c WHERE c.vaga = v AND c.status = 'APROVADO' AND c.perfilMusico.usuario.id = :usuarioId)
+              AND COALESCE(v.quantidade, 1) <= (SELECT COUNT(c) FROM Candidatura c, MembroBanda m
+                  WHERE c.vaga = v AND c.status = 'APROVADO' AND m.banda.id = :bandaId AND m.usuario = c.perfilMusico.usuario)""")
+    void fecharPreenchidas(Long bandaId, Long usuarioId);
 
     @Override
     @EntityGraph(attributePaths = "banda")

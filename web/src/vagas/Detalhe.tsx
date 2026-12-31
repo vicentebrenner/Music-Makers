@@ -85,7 +85,7 @@ function Candidatar({ vaga }: { vaga: Vaga }) {
     return <BotaoLink className={largo} to={jaTeveConta() ? '/entrar' : '/cadastro'} onClick={() => guardaVolta(`/v/${vaga.id}`)}>{t.vagas.candidatar}</BotaoLink>
   }
   // Sem instrumento no perfil não há o que comparar
-  if (!vaga.combina) return <BotaoLink className={largo} to={usuario.pronto ? '/perfil' : '/comeco'}>{t.vagas.completar}</BotaoLink>
+  if (!vaga.combina) return <BotaoLink className={largo} to={usuario.pronto ? `/perfil?vaga=${vaga.id}` : '/comeco'} onClick={() => usuario.pronto || guardaVolta(`/v/${vaga.id}`)}>{t.vagas.completar}</BotaoLink>
   return (
     <>
       <button className={`${estiloBotao} ${largo}`} onClick={() => setAberto(true)}>{t.vagas.candidatar}</button>

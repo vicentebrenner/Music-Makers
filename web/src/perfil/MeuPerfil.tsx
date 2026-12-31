@@ -1,5 +1,6 @@
 import { Pencil } from 'lucide-react'
 import { useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router'
 import { api, tenta, type PerfilMusico } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
 import { BotaoIcone } from '../componentes/BotaoIcone'
@@ -19,6 +20,9 @@ export function MeuPerfil() {
   const { t } = usePreferencias()
   const { usuario, atualiza } = useSessao()
   const { dados, falhou, recarrega } = useBusca<PerfilMusico>(`/musicos/usuario/${usuario!.id}`)
+  const vai = useNavigate()
+  // Veio de uma vaga para completar o perfil: salvou, volta para ela
+  const vaga = Number(useSearchParams()[0].get('vaga'))
   const [salvos, setSalvos] = useState(0)
   const [nome, setNome] = useState(false)
   const salvou = async () => {
@@ -45,11 +49,11 @@ export function MeuPerfil() {
               ligada={Boolean(dados.publico)}
               titulo={usuario!.nome}
               caminho={dados.username ? `/m/${dados.username}` : undefined}
-              quemVe={t.perfil.quemVe}
+              quemVe={dados.publico ? t.perfil.quemVe : t.perfil.ninguemVe}
               aoMudar={(publico) => tenta(api('POST', `/musicos/usuario/${usuario!.id}/completo`, { publico }).then(salvou))}
             />
           </div>
-          <FormularioMusico completo perfil={dados} botao={t.config.salvar} aoSalvar={salvou} />
+          <FormularioMusico completo perfil={dados} botao={t.config.salvar} aoSalvar={() => salvou().then(() => { if (vaga) void vai(`/v/${vaga}`, { replace: true }) })} />
         </>
       )}
       {nome && (

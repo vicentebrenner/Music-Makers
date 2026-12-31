@@ -6,12 +6,11 @@ import { Opcao } from '../componentes/Opcao'
 import { Vazio } from '../componentes/Vazio'
 import { useSessao } from '../conta/contexto'
 import { usePreferencias } from '../preferencias/contexto'
-import { useBanda } from './contexto'
+import type { ValorBanda } from './contexto'
 import { NovaBanda } from './NovaBanda'
 
-export function SemBanda({ Icone = Users }: { Icone?: LucideIcon }) {
+export function SemBanda({ Icone = Users, escolhe }: { Icone?: LucideIcon; escolhe: ValorBanda['escolhe'] }) {
   const { t } = usePreferencias()
-  const { escolhe } = useBanda()
   const { usuario } = useSessao()
   const { dados: perfil, sumiu } = useBusca<PerfilMusico>(`/musicos/usuario/${usuario!.id}`)
   const falta = sumiu || (perfil && !(usuario!.foto && perfil.biografia && perfil.instrumentosPrincipais && perfil.cidade))

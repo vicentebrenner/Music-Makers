@@ -24,7 +24,7 @@ export function FormularioShow({ negociacao: n, aoFechar }: { negociacao: Negoci
     if (sinal !== null && !(sinal > 0 && sinal < n.valor!)) throw new ErroApi(0, t.proposta.sinalErrado)
     // Passou da meia-noite: termina no outro dia
     const fim = termina <= comeca ? chave(somaDias(new Date(`${dados.dia}T12:00`), 1)) : dados.dia
-    await api('POST', `/negociacoes/${n.id}/show`, { inicio: `${dados.dia}T${comeca}`, fim: `${fim}T${termina}`, avisar: 'avisar' in dados, lancar: lanca && lancar, sinal })
+    await api('POST', `/negociacoes/${n.id}/show`, { inicio: `${dados.dia}T${comeca}`, fim: `${fim}T${termina}`, local: dados.local, avisar: 'avisar' in dados, lancar: lanca && lancar, sinal })
     void memoria.invalidateQueries()
     aoFechar()
   }
@@ -38,6 +38,7 @@ export function FormularioShow({ negociacao: n, aoFechar }: { negociacao: Negoci
           <CampoHora rotulo={t.agenda.comeca} valor={comeca} aoMudar={setComeca} />
           <CampoHora rotulo={t.agenda.termina} valor={termina} aoMudar={setTermina} />
         </div>
+        <Campo rotulo={t.agenda.local} name="local" required={false} maxLength={255} />
         <Marca rotulo={t.negociacoes.avisar} name="avisar" defaultChecked />
         {lanca && (
           <>

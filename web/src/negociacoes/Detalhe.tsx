@@ -41,7 +41,7 @@ export function DetalheNegociacao({ negociacao: n, aoEditar, aoMover, aoMarcar, 
           : pode('agenda') && <button className={`${estiloBotao} w-fit`} onClick={aoMarcar}><CalendarPlus size={20} /> {t.negociacoes.criarShow}</button>)}
         <div className="[&_.bg-fundo]:bg-aba">
           <Informacoes
-            className="sm:grid-cols-2"
+            className="max-sm:!grid-cols-1 sm:grid-cols-2"
             itens={[
               [UserRound, t.negociacoes.contratante, [n.contratante, n.telefone?.replace(' ', '\u00a0').replace('-', '\u2011')].filter(Boolean).join(' · ')],
               [CalendarDays, t.negociacoes.data, n.dia && `${diaDoAno(n.dia, idioma)}${n.ocupada ? ` · ${t.negociacoes.ocupada}` : ''}`],

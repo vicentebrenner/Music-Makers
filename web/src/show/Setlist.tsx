@@ -132,7 +132,7 @@ export function Setlist({ evento, eHoje }: { evento: Evento; eHoje: boolean }) {
           </>
         )}
       </Ordenavel>
-      {musicas.length > 0 && parametros.has('palco') && <Palco musicas={musicas} inicio={inicio} aoFechar={saiDoPalco} />}
+      {musicas.length > 0 && parametros.has('palco') && <Palco musicas={musicas} inicio={inicio} fim={evento.fim} aoFechar={saiDoPalco} />}
       {escolhendo && <EscolheMusicas bandaId={bandaId} musicas={musicas} aoMudar={muda} aoFechar={() => setEscolhendo(false)} />}
       {copiando && (
         <CopiaSetlist

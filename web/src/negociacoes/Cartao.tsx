@@ -20,7 +20,7 @@ export function Cartao({ negociacao: n, esconde, aoAbrir, aoMover }: Props) {
       className="surge relative grid min-w-0 gap-1.5 rounded-lg bg-aba p-3.5 text-[15px] transition-shadow hover:shadow-(--sombra) xl:cursor-grab xl:bg-fundo xl:p-3 [details_&]:xl:bg-aba"
       onDragStart={(e) => e.dataTransfer.setData('text', String(n.id))}
     >
-      <h3 className="text-base leading-tight !font-bold !tracking-normal break-words"><button className="text-left after:absolute after:inset-0" onClick={aoAbrir}>{n.titulo}</button></h3>
+      <h3 className="text-base leading-tight !font-bold !tracking-normal break-words"><button className="text-left wrap-anywhere after:absolute after:inset-0" onClick={aoAbrir}>{n.titulo}</button></h3>
       {n.contratante && <p className="break-words text-suave">{n.contratante}</p>}
       {n.motivo && <p className="text-suave">{t.negociacoes.motivos[n.motivo]}</p>}
       {n.dia && (

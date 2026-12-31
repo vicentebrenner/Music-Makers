@@ -95,6 +95,34 @@ class MusicosEVagasTest extends ApiTest {
     }
 
     @Test
+    void vagaFechaQuandoEntramTodos() {
+        long uma = vaga(gestor, banda, ""), duas = vaga(gestor, banda, ", \"quantidade\": 2"), alheia = vaga(gestor, banda, "");
+        for (long vaga : List.of(uma, duas)) chamar("PUT", "/candidaturas/" + candidatar(vaga, "") + "/aprovar", gestor, null).exige(200);
+        // Aprovar só manda o convite: a pessoa ainda pode recusar
+        assertThat(situacao(uma)).isEqualTo("ABERTA");
+        entrar(musico);
+        assertThat(List.of(situacao(uma), situacao(duas), situacao(alheia))).containsExactly("PREENCHIDA", "ABERTA", "ABERTA");
+
+        Conta outro = conta("MUSICO");
+        perfilDeGuitarrista(outro);
+        chamar("POST", "/candidaturas", outro, "{\"vagaId\": %d}".formatted(uma)).exige(409);
+        chamar("POST", "/candidaturas", outro, "{\"vagaId\": %d}".formatted(duas)).exige(200);
+        long candidatura = chamar("GET", "/candidaturas/minhas", outro, null).exige(200).id("$[0].id");
+        chamar("PUT", "/candidaturas/" + candidatura + "/aprovar", gestor, null).exige(200);
+        entrar(outro);
+        assertThat(List.of(situacao(duas), situacao(alheia))).containsExactly("PREENCHIDA", "ABERTA");
+    }
+
+    private void entrar(Conta conta) {
+        long convite = chamar("GET", "/convites/pendentes", conta, null).exige(200).id("$[0].id");
+        chamar("PUT", "/convites/" + convite + "/aceitar", conta, null).exige(200);
+    }
+
+    private String situacao(long vaga) {
+        return banco.queryForObject("SELECT status FROM vaga WHERE id = ?", String.class, vaga);
+    }
+
+    @Test
     void vagaNovaAvisaSoQuemPediuETocaPorPerto() {
         vaga(gestor, banda, "");
         assertThat(avisos(musico)).isEmpty();

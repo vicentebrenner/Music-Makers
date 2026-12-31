@@ -64,11 +64,12 @@ class NegociacaoTest extends ApiTest {
         mover(id, "PERDIDA", "", 400);
         mover(id, "PERDIDA", ", \"motivo\": \"PRECO\"", 200);
         mover(id, "FECHADO", "", 200);
-        String show = "{\"inicio\": \"%sT21:00\", \"fim\": \"%sT23:00\", \"lancar\": true, \"sinal\": %s}";
+        String show = "{\"inicio\": \"%sT21:00\", \"fim\": \"%sT23:00\", \"lancar\": true, \"sinal\": %s, \"local\": \"Clube Harmonia\"}";
         chamar("POST", "/negociacoes/" + id + "/show", gestor, show.formatted(dia, dia, "2000")).exige(400);
         long evento = chamar("POST", "/negociacoes/" + id + "/show", gestor, show.formatted(dia, dia, "500")).exige(201).id("$.eventoId");
         chamar("POST", "/negociacoes/" + id + "/show", gestor, show.formatted(dia, dia, "500")).exige(409);
 
+        assertThat(banco.queryForObject("SELECT local FROM evento WHERE id = ?", String.class, evento)).isEqualTo("Clube Harmonia");
         var lista = chamar("GET", "/negociacoes/banda/" + banda, gestor, null).exige(200);
         assertThat(lista.id("$[0].eventoId")).isEqualTo(evento);
         assertThat(lista.<Boolean>get("$[0].ocupada")).isFalse();
