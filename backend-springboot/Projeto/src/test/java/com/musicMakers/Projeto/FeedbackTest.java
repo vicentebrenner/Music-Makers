@@ -30,20 +30,20 @@ class FeedbackTest extends ApiTest {
     }
 
     @Test
-    void saoDoisPorDiaENoDiaSeguinteLiberaDeNovo() {
+    void saoDoisEm24HorasEDepoisLiberaDeNovo() {
         Conta conta = conta("GESTOR");
         banda(conta);
         enviar(conta, 5, " Muito bom ").exige(200);
         enviar(conta, 5, "Muito bom").exige(200);
         assertThat(chamar("GET", "/feedback", conta, null).<Integer>get("$.restam")).as("repetido não conta").isEqualTo(1);
-        enviar(conta, 0, "").exige(200);
+        enviar(conta, 1, "").exige(200);
         enviar(conta, 3, "terceiro").exige(429);
         assertThat(chamar("GET", "/feedback", conta, null).<Integer>get("$.restam")).isZero();
         enviar(conta("MUSICO"), 3, "outra conta").exige(200);
 
         var recebidos = feedbacks.recebidos();
         assertThat(recebidos.total()).isEqualTo(3);
-        assertThat(recebidos.media()).isEqualByComparingTo("2.7");
+        assertThat(recebidos.media()).isEqualByComparingTo("3.0");
         assertThat(recebidos.itens().getLast()).satisfies(f -> {
             assertThat(f.texto()).isEqualTo("Muito bom");
             assertThat(f.email()).isEqualTo(conta.email());
@@ -51,7 +51,9 @@ class FeedbackTest extends ApiTest {
         });
         assertThat(chamar("GET", "/conta/dados", conta, null).corpo()).contains("\"feedbacks\"", "Muito bom");
 
-        banco.update("UPDATE feedback SET criado_em = criado_em - interval '1 day' WHERE usuario_id = ?", conta.id());
+        banco.update("UPDATE feedback SET criado_em = now() - interval '23 hours' WHERE usuario_id = ?", conta.id());
+        enviar(conta, 3, "terceiro").exige(429);
+        banco.update("UPDATE feedback SET criado_em = now() - interval '25 hours' WHERE usuario_id = ?", conta.id());
         enviar(conta, 3, "terceiro").exige(200);
     }
 
@@ -67,7 +69,7 @@ class FeedbackTest extends ApiTest {
     void recusaNotaForaTextoLongoESemConta() {
         Conta conta = conta("MUSICO");
         enviar(conta, 6, "").exige(400);
-        enviar(conta, -1, "").exige(400);
+        enviar(conta, 0, "").exige(400);
         enviar(conta, 5, "a".repeat(1001)).exige(400);
         chamar("POST", "/feedback", conta, "{\"texto\": \"sem nota\"}").exige(400);
         enviar(null, 5, "").exige(401);

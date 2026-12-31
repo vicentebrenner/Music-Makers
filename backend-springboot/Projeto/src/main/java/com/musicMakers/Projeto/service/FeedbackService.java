@@ -30,13 +30,12 @@ public class FeedbackService {
     public record Recebidos(BigDecimal media, int total, List<Feedback> itens) {
     }
 
-    private static final int POR_DIA = 2;
+    private static final int EM_24_HORAS = 2;
     // O plano grátis do Resend manda 100 por dia. Daqui para cima, muita conta junta enche só a lista do admin
     private static final int COM_EMAIL_POR_DIA = 10;
     // Só opina quem já usou: dias diferentes em que abriu o app
     private static final int DIAS_DE_USO = 5;
     private static final int NA_LISTA = 100;
-    private static final String HOJE = "(criado_em AT TIME ZONE 'America/Sao_Paulo')::date = ?";
 
     private final JdbcTemplate banco;
     private final UsuarioRepository usuarioRepository;
@@ -53,7 +52,7 @@ public class FeedbackService {
                 SELECT (SELECT count(DISTINCT dia) FROM acesso WHERE usuario_id = u.id) >= ?
                 AND NOT EXISTS (SELECT 1 FROM feedback WHERE usuario_id = u.id)
                 AND (feedback_adiado_em IS NULL OR feedback_adiado_em < now() - interval '90 days') FROM usuario u WHERE id = ?""", Boolean.class, DIAS_DE_USO, id);
-        return new FeedbackResponse(convida, Math.max(0, POR_DIA - deHoje(id).size()));
+        return new FeedbackResponse(convida, Math.max(0, EM_24_HORAS - recentes(id).size()));
     }
 
     @Transactional
@@ -62,12 +61,12 @@ public class FeedbackService {
         // Um pedido por vez de cada conta: dois juntos não passam do limite
         banco.queryForList("SELECT id FROM usuario WHERE id = ? FOR UPDATE", usuario.getId());
         String texto = Campos.limpar(dados.texto());
-        var hoje = deHoje(usuario.getId());
+        var ultimos = recentes(usuario.getId());
         // A resposta se perdeu e a pessoa tocou de novo: já está guardado
-        if (hoje.stream().anyMatch(f -> dados.nota().equals(((Number) f.get("nota")).intValue()) && Objects.equals(texto, f.get("texto")))) return;
-        if (hoje.size() >= POR_DIA) throw ApiException.muitosFeedbacks();
+        if (ultimos.stream().anyMatch(f -> dados.nota().equals(((Number) f.get("nota")).intValue()) && Objects.equals(texto, f.get("texto")))) return;
+        if (ultimos.size() >= EM_24_HORAS) throw ApiException.muitosFeedbacks();
         banco.update("INSERT INTO feedback (usuario_id, nota, texto) VALUES (?, ?, ?)", usuario.getId(), dados.nota(), texto);
-        if (banco.queryForObject("SELECT count(*) FROM feedback WHERE " + HOJE, Integer.class, AcessoService.hoje()) <= COM_EMAIL_POR_DIA) avisar(usuario, dados.nota(), texto);
+        if (banco.queryForObject("SELECT count(*) FROM feedback WHERE (criado_em AT TIME ZONE 'America/Sao_Paulo')::date = ?", Integer.class, AcessoService.hoje()) <= COM_EMAIL_POR_DIA) avisar(usuario, dados.nota(), texto);
     }
 
     public void adiar() {
@@ -84,8 +83,8 @@ public class FeedbackService {
         return banco.queryForObject("SELECT round(avg(nota), 1) AS media, count(*) AS total FROM feedback", (r, i) -> new Recebidos(r.getBigDecimal("media"), r.getInt("total"), itens));
     }
 
-    private List<Map<String, Object>> deHoje(Long usuarioId) {
-        return banco.queryForList("SELECT nota, texto FROM feedback WHERE usuario_id = ? AND " + HOJE, usuarioId, AcessoService.hoje());
+    private List<Map<String, Object>> recentes(Long usuarioId) {
+        return banco.queryForList("SELECT nota, texto FROM feedback WHERE usuario_id = ? AND criado_em > now() - interval '24 hours'", usuarioId);
     }
 
     private void avisar(Usuario quem, int nota, String texto) {

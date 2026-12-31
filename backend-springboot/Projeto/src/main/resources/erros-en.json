@@ -16,7 +16,7 @@
   "O texto pode ter até 1000 letras.": "The text can have up to 1000 characters.",
   "Um e-mail acabou de ser enviado. Aguarde um minuto.": "An email was just sent. Wait a minute.",
   "O limite de 200 MB de arquivos foi atingido. Ele vale para todas as bandas do mesmo dono. Exclua um arquivo para enviar outro.": "The 200 MB file limit was reached. It is shared by all bands of the same owner. Delete a file to send another.",
-  "Você já enviou 2 feedbacks hoje. Amanhã dá para enviar outro.": "You already sent 2 feedbacks today. You can send another tomorrow.",
+  "Você atingiu o limite de feedbacks hoje. Aguarde 24 horas para enviar novamente.": "You've reached today's feedback limit. Wait 24 hours to send again.",
   "Você já é dono de 5 bandas.": "You already own 5 bands.",
   "Outra pessoa alterou o setlist. Confira a versão atual e tente de novo.": "Someone else changed the setlist. Check the current version and try again.",
   "O limite de convites de hoje foi atingido. Tente de novo amanhã ou envie o link da banda.": "Today's invitation limit was reached. Try again tomorrow or send the band link.",

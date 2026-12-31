@@ -83,7 +83,7 @@ test.describe('sem conta', () => {
     const denuncias = [{ id: 7, tipo: 'BANDA', alvoId: 5, nome: 'Banda Denunciada', caminho: '/b/x', motivo: 'GOLPE', detalhe: 'Pede dinheiro', quem: null, mensagem: null, autorId: null, criadaEm: '2026-12-27T21:00:00Z' }, { id: 6, tipo: 'CANDIDATURA', alvoId: 8, nome: 'Autor Teste', caminho: null, motivo: 'OFENSA', detalhe: null, quem: 'autora@exemplo.invalid', mensagem: 'Texto ofensivo', autorId: 12, criadaEm: '2026-12-27T20:00:00Z' }]
     const saude = { emailsHoje: 85, emailsMes: 300, falhasMes: 2, bancoTamanho: 60e6, arquivosTamanho: 9e6, arquivos: 4, ligadoDesde: '2026-12-27T14:00:00Z' }
     await page.route('**/api/denuncias', (rota) => rota.fulfill({ json: denuncias }))
-    const feedbacks = { media: 4.5, total: 2, itens: [{ id: 2, nota: 5, texto: 'Agenda muito boa', nome: 'Lia Teste', email: 'lia@exemplo.invalid', bandas: 'Banda Teste', criadoEm: '2026-12-27T21:00:00Z' }, { id: 1, nota: 0, texto: null, nome: 'Davi Teste', email: 'davi@exemplo.invalid', bandas: null, criadoEm: '2026-12-26T21:00:00Z' }] }
+    const feedbacks = { media: 4.5, total: 2, itens: [{ id: 2, nota: 5, texto: 'Agenda muito boa', nome: 'Lia Teste', email: 'lia@exemplo.invalid', bandas: 'Banda Teste', criadoEm: '2026-12-27T21:00:00Z' }, { id: 1, nota: 4, texto: null, nome: 'Davi Teste', email: 'davi@exemplo.invalid', bandas: null, criadoEm: '2026-12-26T21:00:00Z' }] }
     await page.route('**/api/feedbacks', (rota) => rota.fulfill({ json: feedbacks }))
     await page.route('**/api/saude', (rota) => rota.fulfill({ json: saude }))
     const publicos = ['BANDA', 'VAGA'].map((tipo, i) => ({ tipo, id: 1, nome: `${tipo} Teste`, detalhe: null, caminho: '/b/teste', bloqueada: i === 1 }))
@@ -1359,6 +1359,7 @@ test.describe('feedback', () => {
     await janela.getByRole('button', { name: 'Enviar' }).click()
     await expect(janela.getByRole('alert')).toBeVisible()
     expect(enviados).toEqual([])
+    await expect(janela.getByRole('radio')).toHaveCount(5)
     await janela.getByRole('radio', { name: '4 de 5, muito bom' }).click()
     await janela.getByLabel('O que você achou? (opcional)').fill('Gostei da agenda')
     await semFalhasDeAcessibilidade(page)
@@ -1370,7 +1371,7 @@ test.describe('feedback', () => {
 
     await page.goto('/configuracoes')
     await page.getByRole('button', { name: 'Avaliar o app' }).click()
-    await expect(janela.getByText('Você já enviou 2 feedbacks hoje.')).toBeVisible()
+    await expect(janela.getByText('Você atingiu o limite de feedbacks hoje.')).toBeVisible()
     await semFalhasDeAcessibilidade(page)
   })
 

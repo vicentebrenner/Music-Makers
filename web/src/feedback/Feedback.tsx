@@ -10,25 +10,22 @@ import { usePreferencias } from '../preferencias/contexto'
 const CAMINHO = '/feedback'
 const busca = () => memoria.invalidateQueries({ queryKey: [CAMINHO] })
 
-// O zero fica à parte: nas estrelas, "nenhuma" se confunde com "ainda não escolhi"
 function Nota() {
   const { t } = usePreferencias()
-  const [nota, setNota] = useState<number>()
+  const [nota, setNota] = useState(0)
   return (
     <fieldset>
       <legend className="mb-1.5 font-semibold">{t.feedback.nota}</legend>
       <div className="-mx-1 flex items-center">
-        {[0, 1, 2, 3, 4, 5].map((n) => (
+        {[1, 2, 3, 4, 5].map((n) => (
           <label key={n} className="relative grid size-12 cursor-pointer place-items-center rounded-lg text-marca has-focus-visible:outline-2 has-focus-visible:outline-marca">
-            <input type="radio" name="nota" value={n} required className="absolute inset-0 cursor-pointer opacity-0" aria-label={t.feedback.notas[n]} onChange={() => setNota(n)} />
-            {n === 0
-              ? <span aria-hidden="true" className={`grid size-9 place-items-center rounded-full border-2 font-bold ${nota === 0 ? 'border-botao bg-botao text-botao-tinta' : 'border-linha text-suave'}`}>0</span>
-              : <Star size={34} aria-hidden="true" className={nota !== undefined && n <= nota ? 'fill-current' : 'text-suave'} />}
+            <input type="radio" name="nota" value={n} required className="absolute inset-0 cursor-pointer opacity-0" aria-label={t.feedback.notas[n - 1]} onChange={() => setNota(n)} />
+            <Star size={34} aria-hidden="true" className={n <= nota ? 'fill-current' : 'text-suave'} />
           </label>
         ))}
       </div>
       {/* A altura já fica guardada, para a janela não pular ao escolher */}
-      <p className="mt-1 min-h-6 text-[15px] text-suave" aria-hidden="true">{nota === undefined ? t.feedback.escolha : t.feedback.notas[nota]}</p>
+      <p className="mt-1 min-h-6 text-[15px] text-suave" aria-hidden="true">{nota ? t.feedback.notas[nota - 1] : t.feedback.escolha}</p>
     </fieldset>
   )
 }
@@ -55,7 +52,6 @@ export function JanelaFeedback({ aoFechar }: { aoFechar: () => void }) {
         >
           <Nota />
           <Texto rotulo={t.feedback.texto} name="texto" maxLength={1000} conta />
-          <p className="text-[15px] text-wrap text-suave">{t.feedback.quemLe}</p>
         </Formulario>
       )}
     </Janela>

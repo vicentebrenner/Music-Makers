@@ -50,7 +50,7 @@ public class ApiException extends RuntimeException {
     }
 
     public static ApiException muitosFeedbacks() {
-        return new ApiException(HttpStatus.TOO_MANY_REQUESTS, "Você já enviou 2 feedbacks hoje. Amanhã dá para enviar outro.");
+        return new ApiException(HttpStatus.TOO_MANY_REQUESTS, "Você atingiu o limite de feedbacks hoje. Aguarde 24 horas para enviar novamente.");
     }
 
     public static ApiException contaTravada() {

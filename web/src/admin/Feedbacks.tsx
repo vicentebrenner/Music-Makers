@@ -27,8 +27,8 @@ export function Feedbacks() {
       {dados && dados.total > 0 && (
         <>
           <div className="mb-4 grid grid-cols-2 gap-3">
-            <Quadro nome="Nota média" valor={dados.media!.toLocaleString('pt-BR', { minimumFractionDigits: 1 })} explica="De 0 a 5, com todos os feedbacks recebidos." />
-            <Quadro nome="Recebidos" valor={numero(dados.total)} explica="Cada pessoa pode enviar até 2 por dia." />
+            <Quadro nome="Nota média" valor={dados.media!.toLocaleString('pt-BR', { minimumFractionDigits: 1 })} explica="De 1 a 5, com todos os feedbacks recebidos." />
+            <Quadro nome="Recebidos" valor={numero(dados.total)} explica="Cada pessoa pode enviar até 2 em 24 horas." />
           </div>
           <ul className="rounded-xl bg-aba px-4 sm:px-5">
             {dados.itens.map((f) => (
