@@ -28,6 +28,31 @@ class BandaCompletaTest extends ApiTest {
     }
 
     @Test
+    void quemSaiAvisaOsGestores() {
+        var gestor = conta("GESTOR");
+        long banda = banda(gestor), show = show(gestor, banda);
+        var musico = conta("MUSICO");
+        entrarNaBanda(gestor, banda, musico);
+        chamar("PUT", "/eventos/" + show + "/cache", gestor, """
+                {"partes": [{"usuarioId": %d, "valor": 300}]}""".formatted(musico.id())).exige(200);
+        chamar("DELETE", "/bandas/" + banda + "/saida", musico, null);
+        assertThat(chamar("GET", "/avisos", gestor, null).exige(200).<String>get("$.avisos[0].tipo")).isEqualTo("SAIU_COM_CACHE");
+
+        var outro = conta("MUSICO");
+        entrarNaBanda(gestor, banda, outro);
+        chamar("DELETE", "/bandas/" + banda + "/saida", outro, null);
+        assertThat(chamar("GET", "/avisos", gestor, null).exige(200).<String>get("$.avisos[0].tipo")).isEqualTo("INTEGRANTE_SAIU");
+    }
+
+    @Test
+    void agendaVaiAteDoisAnos() {
+        var gestor = conta("GESTOR");
+        long banda = banda(gestor);
+        chamar("GET", "/eventos/banda/" + banda + "?de=2026-07-04&ate=2028-06-23", gestor, null).exige(200);
+        chamar("GET", "/eventos/banda/" + banda + "?de=2026-07-04&ate=2028-07-05", gestor, null).exige(400);
+    }
+
+    @Test
     void setlistGuardaAOrdemETodoMembroVe() {
         var gestor = conta("GESTOR");
         long banda = banda(gestor), show = show(gestor, banda);
@@ -43,7 +68,7 @@ class BandaCompletaTest extends ApiTest {
         assertThat(chamar("GET", "/eventos/" + show, musico, null).exige(200).id("$.eventos[0].musicas")).isEqualTo(3);
         var visto = chamar("GET", "/eventos/" + show + "/setlist", musico, null).exige(200);
         assertThat(visto.<Integer>get("$.musicas[1].duracao")).isEqualTo(215);
-        assertThat(visto.<Object>get("$.musicas[1].arquivos")).isNull();
+        assertThat(visto.<List<?>>get("$.musicas[1].arquivos")).isEmpty();
         assertThat(visto.<Boolean>get("$.podeEditar")).isFalse();
         setlist(musico, show, List.of(a)).exige(403);
         permitir(gestor, membro, "repertorio");
@@ -52,7 +77,12 @@ class BandaCompletaTest extends ApiTest {
         setlist(musico, show, List.of(b)).exige(200);
         assertThat(ordem(musico, show)).containsExactly((int) b);
 
-        setlist(gestor, show, List.of(b, b)).exige(400);
+        // A mesma música abre o show e volta no bis
+        long d = musica(gestor, banda);
+        setlist(gestor, show, List.of(b, d, b)).exige(200);
+        assertThat(ordem(musico, show)).containsExactly((int) b, (int) d, (int) b);
+        setlist(gestor, show, List.of(d, b)).exige(200);
+        assertThat(ordem(musico, show)).containsExactly((int) d, (int) b);
         var outro = conta("GESTOR");
         long alheia = musica(outro, banda(outro));
         setlist(gestor, show, List.of(alheia)).exige(404);
@@ -302,8 +332,8 @@ class BandaCompletaTest extends ApiTest {
 
     private long show(Conta gestor, long banda) {
         chamar("POST", "/eventos/banda/" + banda, gestor, """
-                {"tipo": "SHOW", "inicio": "2026-12-31T20:00", "fim": "2026-12-31T23:00"}""").exige(201);
-        return chamar("GET", "/eventos/banda/" + banda + "?de=2026-12-31&ate=2026-12-31", gestor, null).id("$.eventos[0].id");
+                {"tipo": "SHOW", "inicio": "2030-12-31T20:00", "fim": "2030-12-31T23:00"}""").exige(201);
+        return chamar("GET", "/eventos/banda/" + banda + "?de=2030-12-31&ate=2030-12-31", gestor, null).id("$.eventos[0].id");
     }
 
     private Resposta setlist(Conta conta, long show, List<Long> musicas) {

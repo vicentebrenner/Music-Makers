@@ -45,15 +45,15 @@ public class MusicaService {
     @Transactional(readOnly = true)
     public List<MusicaResponse> listar(Long bandaId) {
         autorizacao.exigirModulo(bandaId, MODULO);
-        return montar(musicaRepository.findByBandaIdOrderByNome(bandaId), true);
+        return montar(musicaRepository.findByBandaIdOrderByNome(bandaId));
     }
 
-    List<MusicaResponse> montar(List<Musica> musicas, boolean comArquivos) {
-        Set<String> meus = !comArquivos || musicas.isEmpty() ? Set.of() : meusInstrumentos(musicas.getFirst().getBanda().getId());
-        Map<Long, List<ArquivoResponse>> arquivos = !comArquivos || musicas.isEmpty() ? Map.of()
-                : arquivoRepository.findByMusicaIdInAndProntoTrueOrderById(musicas.stream().map(Musica::getId).toList()).stream()
+    List<MusicaResponse> montar(List<Musica> musicas) {
+        if (musicas.isEmpty()) return List.of();
+        Set<String> meus = meusInstrumentos(musicas.getFirst().getBanda().getId());
+        Map<Long, List<ArquivoResponse>> arquivos = arquivoRepository.findByMusicaIdInAndProntoTrueOrderById(musicas.stream().map(Musica::getId).toList()).stream()
                 .collect(Collectors.groupingBy(a -> a.getMusica().getId(), Collectors.mapping(a -> ArquivoResponse.de(a, ehMeu(a, meus)), Collectors.toList())));
-        return musicas.stream().map(m -> MusicaResponse.de(m, comArquivos ? arquivos.getOrDefault(m.getId(), List.of()) : null)).toList();
+        return musicas.stream().map(m -> MusicaResponse.de(m, arquivos.getOrDefault(m.getId(), List.of()))).toList();
     }
 
     private static boolean ehMeu(Arquivo arquivo, Set<String> meus) {
@@ -89,7 +89,7 @@ public class MusicaService {
         preencher(musica, dados.tom(), dados.bpm(), dados.duracao(), dados.link(), dados.capa(), dados.letra());
         musicaRepository.save(musica);
         historico.registrar(Tipo.MUSICA_CRIADA, musica.getBanda(), musica.getNome(), Map.of(), campos(musica));
-        return montar(List.of(musica), true).getFirst();
+        return montar(List.of(musica)).getFirst();
     }
 
     @Transactional
@@ -101,7 +101,7 @@ public class MusicaService {
         Campos.seInformado(dados.status(), musica::setStatus);
         preencher(musica, dados.tom(), dados.bpm(), dados.duracao(), dados.link(), dados.capa(), dados.letra());
         historico.registrar(Tipo.MUSICA_MUDADA, musica.getBanda(), musica.getNome(), antes, campos(musica));
-        return montar(List.of(musica), true).getFirst();
+        return montar(List.of(musica)).getFirst();
     }
 
     @Transactional

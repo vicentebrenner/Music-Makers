@@ -99,9 +99,9 @@ export function Mes({ mes, dias, hoje, escolhido, eventos, reservas = [], aoEsco
                   {doDia.length > 2 && <span className="px-1.5 text-[13px] leading-none font-semibold">+{doDia.length - 2}</span>}
                 </span>
               )}
-              <span className={`pointer-events-none relative flex h-1.5 gap-0.5 ${grande ? 'lg:hidden' : ''}`}>
-                {doDia.slice(0, 3).map((e) => <i key={e.id} className={`size-1.5 rounded-full ${cores[e.tipo]}`} />)}
-                {reservados.length > 0 && <i className="size-1.5 rounded-full border border-dashed border-tinta" />}
+              <span className={`pointer-events-none relative flex h-2 gap-0.5 ${grande ? 'lg:hidden' : ''}`}>
+                {doDia.slice(0, 3).map((e) => <i key={e.id} className={`size-2 rounded-full ${cores[e.tipo]}`} />)}
+                {reservados.length > 0 && <i className="size-2 rounded-[2px] border-2 border-tinta" />}
               </span>
             </div>
           )
@@ -112,7 +112,7 @@ export function Mes({ mes, dias, hoje, escolhido, eventos, reservas = [], aoEsco
           {(['ENSAIO', 'SHOW', 'OUTRO'] as const).map((tipo) => (
             <li key={tipo} className="flex items-center gap-1.5"><i className={`size-2.5 rounded-full ${cores[tipo]}`} /> {t.agenda.tipos[tipo]}</li>
           ))}
-          {reservas.length > 0 && <li className="flex items-center gap-1.5"><i className="size-2.5 rounded-full border border-dashed border-tinta" /> {t.negociacoes.reserva}</li>}
+          {reservas.length > 0 && <li className="flex items-center gap-1.5"><i className="size-2.5 rounded-[2px] border-2 border-tinta" /> {t.negociacoes.reserva}</li>}
         </ul>
         {feriados.length > 0 && (
           <div className="flex flex-wrap gap-x-2">

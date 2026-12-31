@@ -30,11 +30,9 @@ export function Ficha({ musica, aoEditar, aoFechar }: { musica: Musica; aoEditar
           {aoEditar && <Anexos novo arquivos={[]} dono={musica.id} alvo={musica.nome} />}
           {musica.link && <a className={`${estiloLeve} bg-aba`} href={musica.link} target="_blank" rel="noopener noreferrer"><ExternalLink size={18} /> {t.repertorio.ouvir}</a>}
         </div>
-        {!musica.arquivos
-          ? <p className="text-suave">{t.show.pecaAcesso}</p>
-          : musica.arquivos.length > 0
-            ? <div className="rounded-xl bg-aba p-3"><Arquivos arquivos={musica.arquivos} dono={aoEditar && musica.id} /></div>
-            : !aoEditar && <p className="text-suave">{t.show.semArquivo}</p>}
+        {musica.arquivos?.length
+          ? <div className="rounded-xl bg-aba p-3"><Arquivos arquivos={musica.arquivos} dono={aoEditar && musica.id} /></div>
+          : !aoEditar && <p className="text-suave">{t.show.semArquivo}</p>}
         {musica.letra ? <div className="rounded-xl bg-aba p-4 leading-snug break-words"><Versos texto={musica.letra} /></div> : aoEditar && <p className="text-suave">{t.repertorio.semLetra}</p>}
       </div>
     </Janela>

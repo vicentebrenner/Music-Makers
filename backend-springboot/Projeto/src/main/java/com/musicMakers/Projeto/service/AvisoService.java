@@ -100,6 +100,10 @@ public class AvisoService {
         enviar(Stream.of(novoDono), novo(Tipo.BANDA_PASSADA, banda));
     }
 
+    void integranteSaiu(Banda banda, boolean comCache) {
+        enviar(membros(banda, autorizacao::ehGestor), novo(comCache ? Tipo.SAIU_COM_CACHE : Tipo.INTEGRANTE_SAIU, banda));
+    }
+
     // Quem avisa é o relógio: não há pessoa por trás
     void lembrete(Evento evento, List<Usuario> pessoas) {
         Aviso modelo = new Aviso();

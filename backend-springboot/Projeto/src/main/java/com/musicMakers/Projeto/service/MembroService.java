@@ -10,6 +10,7 @@ import com.musicMakers.Projeto.domain.entity.Banda;
 import com.musicMakers.Projeto.domain.entity.MembroBanda;
 import com.musicMakers.Projeto.exception.ApiException;
 import com.musicMakers.Projeto.repository.BandaRepository;
+import com.musicMakers.Projeto.repository.FinanceiroRepository;
 import com.musicMakers.Projeto.repository.MembroBandaRepository;
 import com.musicMakers.Projeto.security.AutorizacaoService;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +28,7 @@ public class MembroService {
 
     private final MembroBandaRepository membroRepository;
     private final BandaRepository bandaRepository;
+    private final FinanceiroRepository financeiroRepository;
     private final PermissaoService permissoes;
     private final AutorizacaoService autorizacao;
     private final HistoricoService historico;
@@ -114,6 +116,7 @@ public class MembroService {
             passar(membro, novoDono);
         }
         historico.registrar(Tipo.INTEGRANTE_SAIU, membro.getBanda(), null, Map.of(), Map.of());
+        avisos.integranteSaiu(membro.getBanda(), financeiroRepository.meuCache(bandaId, membro.getUsuario().getId(), LocalDate.now()).aReceber().signum() > 0);
         membroRepository.excluir(membro.getId());
     }
 

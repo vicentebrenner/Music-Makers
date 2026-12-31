@@ -20,6 +20,7 @@ import { Vazio } from '../componentes/Vazio'
 import { usePreferencias } from '../preferencias/contexto'
 import { corDoPapel } from '../preferencias/useCor'
 import { JanelaProposta } from '../show/Proposta'
+import { Acerta } from './Acerta'
 import { Categorias } from './Categorias'
 import { baixa, reais } from './dinheiro'
 import { categoriaNoIdioma } from './cores'
@@ -62,6 +63,9 @@ export function Caixa() {
   const [propondo, setPropondo] = useState(false)
   const [editando, setEditando] = useState<Lancamento | 'novo'>()
   const [excluindo, setExcluindo] = useState<Lancamento>()
+  const [acertando, setAcertando] = useState<Lancamento>()
+  // Combinado para hoje, não há o que perguntar
+  const acerta = (l: Lancamento) => (l.status === 'PENDENTE' && l.dataTransacao !== hoje ? setAcertando(l) : void paga(l))
   const [novo, fechaNovo] = useNovo()
   const filtro = new URLSearchParams({ ...(de && { de }), ...(ate && { ate }) })
   const { dados: brutos, falhou, recarrega } = useBusca<Lancamento[]>(banda ? `/financeiro/banda/${banda.banda.id}?${filtro}` : null)
@@ -188,7 +192,7 @@ export function Caixa() {
                   <span className="text-[15px] text-suave">{l.tipo === 'RECEITA' ? t.caixa.aReceber : t.caixa.aPagar} · {diaDoAno(l.dataTransacao, idioma)}</span>
                 </div>
                 <strong className="font-extrabold tracking-tight whitespace-nowrap">{reais(l.valor, idioma)}</strong>
-                <button className={`${estiloLeve} bg-fundo`} aria-label={`${l.tipo === 'RECEITA' ? t.caixa.recebi : t.caixa.paguei}: ${nomeDo(l)}`} onClick={() => void paga(l)}><Check size={18} /> {l.tipo === 'RECEITA' ? t.caixa.recebi : t.caixa.paguei}</button>
+                <button className={`${estiloLeve} bg-fundo`} aria-label={`${l.tipo === 'RECEITA' ? t.caixa.recebi : t.caixa.paguei}: ${nomeDo(l)}`} onClick={() => acerta(l)}><Check size={18} /> {l.tipo === 'RECEITA' ? t.caixa.recebi : t.caixa.paguei}</button>
               </li>
             ))}
           </ul>
@@ -238,7 +242,7 @@ export function Caixa() {
                       <strong className={`block font-extrabold tracking-tight whitespace-nowrap lg:order-2 lg:text-right ${l.tipo === 'RECEITA' ? 'text-entrada' : 'text-erro-tinta'}`}>
                         {l.tipo === 'RECEITA' ? '+' : '−'} {reais(l.valor, idioma)}
                       </strong>
-                      <span className="relative z-1 mt-1.5 inline-block lg:order-1 lg:mt-0"><Situacao lancamento={l} /></span>
+                      <span className="relative z-1 mt-1.5 inline-block lg:order-1 lg:mt-0"><Situacao lancamento={l} aoTocar={() => acerta(l)} /></span>
                     </div>
                     <div className="-mr-2 flex items-center justify-end max-lg:hidden lg:order-3">
                       <Anexos arquivos={l.arquivos} dono={l.id} alvo={nomeDo(l)} comprovante />
@@ -254,6 +258,7 @@ export function Caixa() {
         </div>
       </section>
 
+      {acertando && <Acerta lancamento={acertando} aoFechar={() => setAcertando(undefined)} />}
       {propondo && <JanelaProposta aoFechar={() => setPropondo(false)} />}
       {(editando || novo) && banda && (
         <FormularioLancamento
@@ -282,14 +287,14 @@ export function Caixa() {
   )
 }
 
-function Situacao({ lancamento }: { lancamento: Lancamento }) {
+function Situacao({ lancamento, aoTocar }: { lancamento: Lancamento; aoTocar: () => void }) {
   const { t } = usePreferencias()
   const pendente = lancamento.status === 'PENDENTE'
   return (
     <button
       className={`min-h-11 rounded-lg px-3.5 text-[15px] font-bold whitespace-nowrap transition-colors ${pendente ? 'bg-(--t-selo) text-(--t-selo-tinta)' : 'bg-fundo'}`}
       title={pendente ? t.caixa.marcarPago : t.caixa.marcarPendente}
-      onClick={() => void paga(lancamento)}
+      onClick={aoTocar}
     >
       {pendente ? (lancamento.tipo === 'RECEITA' ? t.caixa.aReceber : t.caixa.aPagar) : situacaoDe(lancamento, t)}
     </button>

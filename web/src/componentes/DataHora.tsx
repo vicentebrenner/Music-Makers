@@ -97,7 +97,7 @@ type HoraProps = { rotulo: string; valor: string; opcional?: boolean; aoMudar: (
 export function CampoHora({ rotulo, valor, opcional, aoMudar }: HoraProps) {
   const { t, idioma } = usePreferencias()
   const [aberto, setAberto] = useState(false)
-  // Vazio, o primeiro toque já forma uma hora inteira
+  // Vazio, o primeiro toque já forma uma hora inteira. O minuto depois da hora fecha
   const [h, m] = (valor || ':').split(':')
   const numeros = (ate: number, passo: number) => Array.from({ length: ate / passo }, (_, i) => String(i * passo).padStart(2, '0'))
 
@@ -112,7 +112,7 @@ export function CampoHora({ rotulo, valor, opcional, aoMudar }: HoraProps) {
           </div>
           <p className="mt-5 mb-2 font-semibold">{t.dataHora.minutos}</p>
           <div className="grid grid-cols-6 gap-1.5">
-            {numeros(60, 5).map((n) => <button key={n} type="button" aria-pressed={n === m} className={estiloOpcao} onClick={() => aoMudar(`${h || '18'}:${n}`)}>{n}</button>)}
+            {numeros(60, 5).map((n) => <button key={n} type="button" aria-pressed={n === m} className={estiloOpcao} onClick={() => { aoMudar(`${h || '18'}:${n}`); if (h) setAberto(false) }}>{n}</button>)}
           </div>
           <button type="button" className={`${estiloBotao} mt-5 w-full justify-center`} onClick={() => setAberto(false)}>{t.show.pronto}</button>
           {opcional && valor && <button type="button" className={`${estiloLeve} mt-2 w-full bg-aba`} onClick={() => { aoMudar(''); setAberto(false) }}>{t.dataHora.semHora}</button>}

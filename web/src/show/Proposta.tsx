@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { agora, chave, diaDe, diaPorExtenso, hora, horario, nomeDoEvento, somaDias } from '../agenda/datas'
 import { ErroApi, type Agenda, type DadosCache, type Evento, type Negociacao } from '../api/cliente'
 import { useBusca } from '../api/useBusca'
@@ -20,10 +21,10 @@ export function JanelaProposta({ evento: doShow, negociacao, aoFechar }: { event
   const { t, idioma } = usePreferencias()
   const { usuario } = useSessao()
   const { banda: atual, bandas } = useBanda()
-  const { banda } = bandas.find((b) => b.banda.id === doShow?.bandaId) ?? atual!
+  const { banda, gestor } = bandas.find((b) => b.banda.id === doShow?.bandaId) ?? atual!
   const [hoje] = useState(() => diaDe(agora()))
   const perto = (dias: number) => chave(somaDias(new Date(`${hoje}T12:00`), dias))
-  const { dados: agenda } = useBusca<Agenda>(doShow || negociacao ? null : `/eventos/banda/${banda.id}?de=${perto(-180)}&ate=${perto(180)}`)
+  const { dados: agenda } = useBusca<Agenda>(doShow || negociacao ? null : `/eventos/banda/${banda.id}?de=${perto(-180)}&ate=${perto(540)}`)
   const shows = agenda?.eventos.filter((e) => e.tipo === 'SHOW') ?? []
   const [escolhido, setEscolhido] = useState('0')
   const evento = doShow ?? shows.find((e) => String(e.id) === escolhido)
@@ -125,6 +126,8 @@ export function JanelaProposta({ evento: doShow, negociacao, aoFechar }: { event
         )}
         <div className="lg:col-span-2 lg:[&_textarea]:min-h-20"><Texto key={tipo} rotulo={recibo ? t.proposta.observacaoOpcional : t.proposta.condicoesOpcional} name="texto" maxLength={1000} placeholder={recibo ? '' : t.proposta.exemplo} /></div>
         <p className="text-[15px] text-wrap text-suave">{t.proposta.dica}</p>
+        {!banda.contato && <p className="text-[15px] text-wrap"><b>{t.proposta.semContato}</b> {gestor && <Link className="font-semibold underline" to="/banda">{t.proposta.porContato}</Link>}</p>}
+        {evento && !evento.local && <p className="text-[15px] text-wrap"><b>{t.proposta.semLocal}</b></p>}
       </Formulario>
     </Janela>
   )

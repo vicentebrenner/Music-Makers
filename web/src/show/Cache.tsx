@@ -1,5 +1,6 @@
 import { Check, FileText, MessageCircle, Wallet } from 'lucide-react'
 import { useState } from 'react'
+import { agora, diaDe } from '../agenda/datas'
 import { api, ErroApi, type DadosCache, type Evento, type Negociacao } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
 import { useBanda } from '../banda/contexto'
@@ -28,9 +29,11 @@ export function Cache({ evento, bandaId }: { evento: Evento; bandaId: number }) 
   if (!dados || (!dados.podeEditar && dados.partes.length === 0 && !negocio)) return null
   const { podeEditar, partes } = dados
 
+  // Pago antes do show, conta no dia em que saiu
+  const [hoje, dia] = [diaDe(agora()), diaDe(evento.inicio)]
   const paga = async (id: number, pago: boolean) => {
     setErro('')
-    await api('PUT', `/financeiro/${id}`, { status: pago ? 'PAGO' : 'PENDENTE' }).catch(() => setErro(t.formulario.semConexao))
+    await api('PUT', `/financeiro/${id}`, { status: pago ? 'PAGO' : 'PENDENTE', dataTransacao: pago && hoje < dia ? hoje : dia }).catch(() => setErro(t.formulario.semConexao))
     void memoria.invalidateQueries()
   }
 

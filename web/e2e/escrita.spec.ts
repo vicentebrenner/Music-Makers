@@ -79,12 +79,13 @@ test('o que se cria pela tela continua lá depois de recarregar', async ({ page,
     await expect(page.getByText('Cachê por show')).toBeVisible()
     await expect(page.getByText('Terças à noite')).toBeVisible()
 
-    // O sininho oferece as notificações do aparelho uma vez só
+    // O sininho mostra os avisos e, em cima, oferece as notificações do aparelho até a pessoa responder
     await page.addInitScript(() => Object.defineProperty(Notification, 'permission', { get: () => 'default' }))
     await page.reload()
-    const oferta = page.getByRole('dialog', { name: 'Notificações no aparelho' })
+    const oferta = page.getByRole('dialog', { name: 'Avisos' }).getByRole('button', { name: 'Agora não' })
     await page.getByRole('button', { name: /^Avisos/ }).click()
-    await oferta.getByRole('button', { name: 'Agora não' }).click()
+    await oferta.click()
+    await expect(oferta).toBeHidden()
     await page.reload()
     await page.getByRole('button', { name: /^Avisos/ }).click()
     await expect(page.getByRole('dialog', { name: 'Avisos' })).toBeVisible()

@@ -65,7 +65,8 @@ export function Ordenavel<T extends { id: number }>({ itens, aoOrdenar, rotulo, 
         const afasta = !arrastando || i === de ? 0 : i > de && i <= para ? -ALTURA : i < de && i >= para ? ALTURA : 0
         return (
           <li
-            key={item.id}
+            // O mesmo item pode aparecer de novo: a música do bis
+            key={`${item.id}-${itens.slice(0, i).filter((outro) => outro.id === item.id).length}`}
             className={`relative flex items-center gap-1 rounded-xl select-none ${i === de ? 'z-10 bg-fundo shadow-(--sombra)' : arrastando ? 'transition-[translate] duration-200' : ''}`}
             style={{ height: ALTURA, translate: `0 ${i === de ? y : afasta}px` }}
           >

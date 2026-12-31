@@ -2,8 +2,8 @@ import type { ReactNode } from 'react'
 
 const porEstilo: [RegExp, string][] = [[/ga[uú]ch|bandinha|forr/i, 'gaita'], [/sertanej|gospel|mpb|samba|pagode/i, 'violao'], [/pop|funk/i, 'bateria']]
 
-// Faixa baixa, com o texto no pé: Repertório e Financeiro
-export const palcoBaixo = 'flex min-h-60 flex-col justify-end p-5 sm:p-7 md:min-h-48'
+// Faixa baixa, com o texto no pé. No celular, só o texto: a lista importa mais
+export const palcoBaixo = 'flex flex-col justify-end p-4 max-md:[&>img]:hidden sm:p-7 md:min-h-48'
 
 type Props = {
   foto?: string | null

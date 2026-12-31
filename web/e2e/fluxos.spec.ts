@@ -895,6 +895,14 @@ test('sem internet, agenda e repertório continuam abertos', async ({ page, cont
   await page.getByRole('link', { name: 'Agenda' }).first().click()
   await mostraFestival(page)
   await context.setOffline(false)
+  // Sem rede, a resposta se perderia
+  await page.goto('/painel')
+  await expect(page.getByRole('button', { name: 'Talvez' }).first()).toBeEnabled()
+  await context.setOffline(true)
+  await expect(page.getByRole('button', { name: 'Talvez' }).first()).toBeDisabled()
+  await expect(page.getByText('Responda quando a conexão voltar.').first()).toBeVisible()
+  await context.setOffline(false)
+  await expect(page.getByRole('button', { name: 'Talvez' }).first()).toBeEnabled()
 })
 
 test('sair apaga o que estava guardado no aparelho', async ({ browser }) => {
@@ -1270,6 +1278,13 @@ test('agenda repete nos dias escolhidos, com os horários do show', async ({ pag
   const hora = page.getByRole('dialog', { name: 'Chegada' })
   await hora.getByRole('button', { name: '17', exact: true }).click()
   await hora.getByRole('button', { name: 'Pronto' }).click()
+  // Escolheu a hora e depois o minuto: fecha sozinho
+  await janela.getByRole('button', { name: 'Passagem de som: Opcional' }).click()
+  const passagem = page.getByRole('dialog', { name: 'Passagem de som' })
+  await passagem.getByRole('button', { name: '19', exact: true }).click()
+  await passagem.getByRole('button', { name: '30', exact: true }).last().click()
+  await expect(passagem).toBeHidden()
+  await expect(janela.getByRole('button', { name: 'Passagem de som: 19:30' })).toBeVisible()
   await janela.getByRole('button', { name: 'Mais opções' }).click()
   await escolhe(page, 'Repete', 'Todo mês')
   await escolhe(page, 'Quando', 'Todo mês, na segunda quarta')
@@ -1351,6 +1366,48 @@ test.describe('com respostas de mentira', () => {
     await expect(page).toHaveURL(/entrar$/)
     await expect(page.getByText('Sua sessão terminou. Entre de novo para continuar.')).toBeVisible()
     expect(await page.evaluate(() => localStorage.getItem('volta'))).toBe('/agenda')
+  })
+
+  test('a mesma música volta no bis', async ({ page }) => {
+    const enviados: number[][] = []
+    await page.route('**/api/eventos/*/setlist', (rota) => {
+      if (rota.request().method() !== 'PUT') return rota.fallback()
+      enviados.push(rota.request().postDataJSON().musicas)
+      return rota.fulfill({ status: 200 })
+    })
+    await page.goto('/agenda')
+    await mostraFestival(page)
+    await page.getByRole('link', { name: 'Festival de Verão', exact: true }).click()
+    await page.getByRole('button', { name: 'Escolher músicas' }).click()
+    const janela = page.getByRole('dialog', { name: 'Escolher músicas' })
+    await janela.getByRole('button', { name: 'Repetir: Welcome to the Jungle' }).click()
+    await expect(janela.getByText('2x')).toBeVisible()
+    await semFalhasDeAcessibilidade(page)
+    await janela.getByRole('button', { name: 'Pronto' }).click()
+    await expect(page.getByRole('button', { name: /^Mover Welcome to the Jungle, [16] \/ 6$/ })).toHaveCount(2)
+    // Tirar o bis não tira a abertura
+    await page.getByRole('button', { name: 'Remover do setlist: Welcome to the Jungle' }).last().click()
+    await expect(page.getByRole('button', { name: 'Mover Welcome to the Jungle, 1 / 5' })).toBeVisible()
+    await expect.poll(() => enviados.length).toBe(2)
+    expect(enviados[0]).toHaveLength(6)
+    expect(enviados[0][5]).toBe(enviados[0][0])
+    expect(enviados[1]).toEqual(enviados[0].slice(0, 5))
+  })
+
+  test('recebido entra no dia em que o dinheiro chegou', async ({ page }) => {
+    let enviado: { status?: string; dataTransacao?: string } = {}
+    await page.route(/\/api\/financeiro\/\d+$/, (rota) => {
+      enviado = rota.request().postDataJSON()
+      return rota.fulfill({ status: 200, json: {} })
+    })
+    await page.goto('/caixa?pendentes')
+    await page.getByRole('button', { name: /^Já recebi: / }).first().click()
+    const janela = page.getByRole('dialog', { name: 'Já recebi' })
+    await expect(janela.getByRole('button', { name: /^Quando recebeu: \d\d\/\d\d\/\d{4}$/ })).toBeVisible()
+    await semFalhasDeAcessibilidade(page)
+    await janela.getByRole('button', { name: 'Salvar' }).click()
+    await expect(janela).toBeHidden()
+    expect(enviado).toEqual({ status: 'PAGO', dataTransacao: new Date().toLocaleDateString('sv', { timeZone: 'America/Sao_Paulo' }) })
   })
 
   test('setlist copia de outro show e vai em texto', async ({ page, context }, info) => {

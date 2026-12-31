@@ -1,4 +1,4 @@
-import { Check, Clock, Copy, EllipsisVertical, FileDown, FileText, ListMusic, Maximize, Plus, X } from 'lucide-react'
+import { Check, Clock, Copy, EllipsisVertical, FileDown, FileText, ListMusic, Maximize, Plus, Repeat, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { api, ErroApi, tenta, type DadosSetlist, type Evento, type Musica } from '../api/cliente'
@@ -65,8 +65,8 @@ export function Setlist({ evento, eHoje }: { evento: Evento; eHoje: boolean }) {
       })
   }
 
-  const tira = (m: Musica) => {
-    muda(musicas.filter((outra) => outra.id !== m.id))
+  const tira = (m: Musica, posicao: number) => {
+    muda(musicas.filter((_, i) => i !== posicao))
     setTirada({ texto: `${m.nome} ${t.show.saiu}`, antes: musicas })
   }
 
@@ -127,7 +127,7 @@ export function Setlist({ evento, eHoje }: { evento: Evento; eHoje: boolean }) {
             </button>
             {m.arquivos && m.arquivos.length > 0 && <FileText size={18} className="shrink-0 text-suave" aria-label={t.show.temArquivo} />}
             {podeEditar && (
-              <BotaoIcone nome={t.show.tirar} alvo={m.nome} Icone={X} aoClicar={() => tira(m)} />
+              <BotaoIcone nome={t.show.tirar} alvo={m.nome} Icone={X} aoClicar={() => tira(m, i)} />
             )}
           </>
         )}
@@ -163,10 +163,11 @@ function EscolheMusicas({ bandaId, musicas, aoMudar, aoFechar }: EscolheProps) {
       <input type="search" aria-label={t.repertorio.buscar} placeholder={t.repertorio.buscar} className={estiloCampo} value={busca} onChange={(e) => setBusca(e.target.value)} />
       <ul className="mt-3 grid grid-cols-1">
         {lista?.map((m) => {
-          const dentro = musicas.some((outra) => outra.id === m.id)
+          const vezes = musicas.filter((outra) => outra.id === m.id).length
+          const dentro = vezes > 0
           return (
-            <li key={m.id}>
-              <label className="flex min-h-14 cursor-pointer items-center gap-3">
+            <li key={m.id} className="flex items-center gap-2">
+              <label className="flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-3">
                 <input
                   type="checkbox"
                   className={estiloCaixinha}
@@ -174,8 +175,10 @@ function EscolheMusicas({ bandaId, musicas, aoMudar, aoFechar }: EscolheProps) {
                   onChange={() => aoMudar(dentro ? musicas.filter((outra) => outra.id !== m.id) : [...musicas, m])}
                 />
                 <span className="min-w-0 flex-1 py-1.5 leading-snug"><b className="block break-words">{m.nome}</b><span className="block truncate text-[15px] text-suave">{m.origem}</span></span>
-                <span className="shrink-0 text-[15px] text-suave">{t.repertorio.situacoes[m.status]}</span>
+                {!dentro && <span className="shrink-0 text-[15px] text-suave">{t.repertorio.situacoes[m.status]}</span>}
+                {vezes > 1 && <b className="shrink-0 tabular-nums">{vezes}x</b>}
               </label>
+              {dentro && <button type="button" className={`${estiloLeve} shrink-0 bg-aba !px-3`} aria-label={`${t.show.repetir}: ${m.nome}`} onClick={() => aoMudar([...musicas, m])}><Repeat size={17} /> {t.show.repetir}</button>}
             </li>
           )
         })}

@@ -37,7 +37,7 @@ export function FormularioLancamento({ bandaId, lancamento, evento = lancamento?
   const [tipo, setTipo] = useState(lancamento?.tipo ?? 'RECEITA')
   const [hoje] = useState(() => diaDe(agora()))
   const perto = (dias: number) => chave(somaDias(new Date(`${hoje}T12:00`), dias))
-  const { dados } = useBusca<Agenda>(`/eventos/banda/${bandaId}?de=${perto(-180)}&ate=${perto(180)}`)
+  const { dados } = useBusca<Agenda>(`/eventos/banda/${bandaId}?de=${perto(-180)}&ate=${perto(540)}`)
   const shows = (dados?.eventos ?? []).filter((e) => e.tipo === 'SHOW' && e.id !== evento?.id)
   const nome = (e: NonNullable<Props['evento']>) => `${nomeDoEvento(e, t)}, ${diaPorExtenso(e.inicio, idioma)}`
 

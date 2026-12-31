@@ -9,6 +9,7 @@ import com.musicMakers.Projeto.domain.entity.Banda;
 import com.musicMakers.Projeto.exception.ApiException;
 import com.musicMakers.Projeto.repository.ArquivoRepository;
 import com.musicMakers.Projeto.repository.BandaRepository;
+import com.musicMakers.Projeto.repository.EventoRepository;
 import com.musicMakers.Projeto.repository.FinanceiroRepository;
 import com.musicMakers.Projeto.repository.MusicaRepository;
 import com.musicMakers.Projeto.security.AutorizacaoService;
@@ -23,7 +24,7 @@ import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.UUID;
 
-// Partituras seguem o módulo repertório; comprovantes, o financeiro. O arquivo vai direto do navegador para o armazenamento.
+// Partituras seguem o módulo repertório; comprovantes, o financeiro. Quem toca abre o que está em um setlist da banda. O arquivo vai direto do navegador para o armazenamento.
 @Service
 @RequiredArgsConstructor
 public class ArquivoService {
@@ -42,6 +43,7 @@ public class ArquivoService {
     private final MusicaRepository musicaRepository;
     private final FinanceiroRepository financeiroRepository;
     private final BandaRepository bandaRepository;
+    private final EventoRepository eventoRepository;
     private final AutorizacaoService autorizacao;
     private final HistoricoService historico;
     private final Armazenamento armazenamento;
@@ -93,7 +95,9 @@ public class ArquivoService {
 
     @Transactional(readOnly = true)
     public LinkArquivoResponse abrir(Long id) {
-        Arquivo arquivo = carregar(id);
+        Arquivo arquivo = buscar(id);
+        if (arquivo.getMusica() != null && eventoRepository.temNoSetlist(arquivo.getMusica().getId())) autorizacao.exigirMembro(arquivo.getBanda().getId());
+        else exigirAcesso(arquivo);
         if (!arquivo.isPronto()) throw ApiException.naoEncontrado("Arquivo não encontrado.");
         String chave = arquivo.getChave();
         return new LinkArquivoResponse(id, chave.startsWith(DEMONSTRACAO) ? chave : armazenamento.linkDeLeitura(chave));
@@ -123,9 +127,13 @@ public class ArquivoService {
         }
     }
 
-    private Arquivo carregar(Long id) {
-        Arquivo arquivo = arquivoRepository.findById(id).filter(a -> a.getMusica() != null || a.getLancamento() != null)
+    private Arquivo buscar(Long id) {
+        return arquivoRepository.findById(id).filter(a -> a.getMusica() != null || a.getLancamento() != null)
                 .orElseThrow(() -> ApiException.naoEncontrado("Arquivo não encontrado."));
+    }
+
+    private Arquivo carregar(Long id) {
+        Arquivo arquivo = buscar(id);
         exigirAcesso(arquivo);
         return arquivo;
     }

@@ -128,6 +128,38 @@ class ArquivoTest extends ApiTest {
     }
 
     @Test
+    void quemTocaAbreOArquivoDoSetlistMasNaoMexe() throws Exception {
+        var gestor = conta("GESTOR");
+        long banda = banda(gestor), doShow = musica(gestor, banda), fora = musica(gestor, banda), lancamento = lancamento(gestor, banda);
+        var musico = conta("MUSICO");
+        entrarNaBanda(gestor, banda, musico);
+        long cifra = pronto(gestor, "CIFRA", doShow), deFora = pronto(gestor, "CIFRA", fora), comprovante = pronto(gestor, "COMPROVANTE", lancamento);
+        chamar("GET", "/arquivos/" + cifra, musico, null).exige(403);
+        chamar("POST", "/eventos/banda/" + banda, gestor, """
+                {"tipo": "SHOW", "titulo": "Baile", "inicio": "2030-01-10T21:00", "fim": "2030-01-10T23:00"}""").exige(201);
+        long show = chamar("GET", "/eventos/banda/" + banda + "?de=2030-01-10&ate=2030-01-10", gestor, null).exige(200).id("$.eventos[0].id");
+        chamar("PUT", "/eventos/" + show + "/setlist", gestor, "{\"musicas\": [" + doShow + "]}").exige(200);
+
+        assertThat(chamar("GET", "/eventos/" + show + "/setlist", musico, null).exige(200).id("$.musicas[0].arquivos[0].id")).isEqualTo(cifra);
+        chamar("GET", "/arquivos/" + cifra, musico, null).exige(200);
+        chamar("GET", "/arquivos/" + cifra + "/conteudo", musico, null).exige(302);
+        chamar("DELETE", "/arquivos/" + cifra, musico, null).exige(403);
+        criar(musico, "CIFRA", doShow, "application/pdf", 20).exige(403);
+        chamar("GET", "/arquivos/" + deFora, musico, null).exige(403);
+        chamar("GET", "/arquivos/" + comprovante, musico, null).exige(403);
+        var intruso = conta("GESTOR");
+        banda(intruso);
+        chamar("GET", "/arquivos/" + cifra, intruso, null).exige(403);
+    }
+
+    private long pronto(Conta conta, String tipo, long dono) {
+        long id = criar(conta, tipo, dono, "application/pdf", 20).exige(201).id("$.id");
+        // Só o acesso importa aqui: o envio de verdade já é testado
+        banco.update("UPDATE arquivo SET pronto = true WHERE id = ?", id);
+        return id;
+    }
+
+    @Test
     void cadaUmSabeQualArquivoEDoSeuInstrumento() throws Exception {
         var gestor = conta("GESTOR");
         long banda = banda(gestor), musica = musica(gestor, banda), lancamento = lancamento(gestor, banda);

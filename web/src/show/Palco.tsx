@@ -145,8 +145,8 @@ export function Palco({ musicas, inicio, fim, aoFechar }: { musicas: Musica[]; i
           <button className="-mr-2 grid size-14 shrink-0 place-items-center" aria-label={t.show.sairDoPalco} title={t.show.sairDoPalco} onClick={() => janela.current?.close()}><X size={34} /></button>
         </div>
         {letra
-          ? <Letra key={atual.id} musicaId={atual.id} texto={letra} duracao={atual.duracao} topo={<div className="grid grid-cols-1 justify-items-start gap-4 lg:auto-cols-max lg:grid-flow-col lg:grid-cols-none lg:items-center lg:gap-12">{musica}</div>}>{arquivos}</Letra>
-          : <div key={atual.id} className="surge my-auto grid grid-cols-1 justify-items-start gap-[min(1.75rem,3vh)]">{musica}{arquivos}</div>}
+          ? <Letra key={`${atual.id}-${posicao}`} musicaId={atual.id} texto={letra} duracao={atual.duracao} topo={<div className="grid grid-cols-1 justify-items-start gap-4 lg:auto-cols-max lg:grid-flow-col lg:grid-cols-none lg:items-center lg:gap-12">{musica}</div>}>{arquivos}</Letra>
+          : <div key={`${atual.id}-${posicao}`} className="surge my-auto grid grid-cols-1 justify-items-start gap-[min(1.75rem,3vh)]">{musica}{arquivos}</div>}
         <div className="lg:flex lg:items-center lg:gap-6">
           {mostra('SEGUIR') && <p className="mb-[min(1rem,2vh)] truncate text-xl text-suave lg:mb-0 lg:w-1/3">{seguinte ? <>{t.show.aSeguir} <b className="text-tinta">{seguinte.nome}</b></> : t.show.ultima}</p>}
           <div className="flex flex-1 gap-3">

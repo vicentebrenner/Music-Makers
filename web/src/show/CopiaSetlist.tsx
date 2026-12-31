@@ -11,7 +11,7 @@ import { usePreferencias } from '../preferencias/contexto'
 
 type Props = { eventoId: number; bandaId: number; aoCopiar: (musicas: Musica[]) => void; aoFechar: () => void }
 
-// O servidor aceita até um ano por vez: dez meses para trás e dois para a frente
+// Dez meses para trás e dois para a frente
 export function CopiaSetlist({ eventoId, bandaId, aoCopiar, aoFechar }: Props) {
   const { t, idioma } = usePreferencias()
   const [hoje] = useState(() => new Date(agora()))

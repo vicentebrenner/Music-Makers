@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { api, ErroApi, type Aviso, type Convite, type Resposta } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
 import { Erro } from '../componentes/Aviso'
+import { useOnline } from '../componentes/useOnline'
 import { useSessao } from '../conta/contexto'
 import { usePreferencias } from '../preferencias/contexto'
 
@@ -18,6 +19,7 @@ export function Responde({ aviso, depois, escolheBanda }: Props) {
   const convida = aviso.tipo === 'CONVITE' || aviso.tipo === 'CANDIDATURA_APROVADA'
   const { dados } = useBusca<Convite[]>(convida ? '/convites/pendentes' : null)
   const [erro, setErro] = useState('')
+  const online = useOnline()
   const [ocupado, setOcupado] = useState(false)
   const convite = dados?.find((c) => c.banda.id === aviso.bandaId)
   if (convida ? !convite : aviso.tipo !== 'EVENTO_NOVO' && aviso.tipo !== 'EVENTO_COBRADO') return null
@@ -49,9 +51,10 @@ export function Responde({ aviso, depois, escolheBanda }: Props) {
     <div className="px-3 pb-3">
       <div className="flex flex-wrap gap-1.5 pl-14">
         {botoes.map(([nome, faz], i) => (
-          <button key={nome} disabled={ocupado} className={`min-h-11 rounded-lg px-4 text-[15px] font-bold transition-opacity hover:opacity-75 disabled:opacity-60 ${!convida ? (aviso.tipo === 'EVENTO_COBRADO' ? 'bg-fundo text-tinta' : 'bg-aba') : i === 0 ? 'bg-botao text-botao-tinta' : 'bg-fundo text-tinta'}`} onClick={() => void faz()}>{nome}</button>
+          <button key={nome} disabled={ocupado || !online} className={`min-h-11 rounded-lg px-4 text-[15px] font-bold transition-opacity hover:opacity-75 disabled:opacity-60 ${!convida ? (aviso.tipo === 'EVENTO_COBRADO' ? 'bg-fundo text-tinta' : 'bg-aba') : i === 0 ? 'bg-botao text-botao-tinta' : 'bg-fundo text-tinta'}`} onClick={() => void faz()}>{nome}</button>
         ))}
       </div>
+      {!online && <p className="mt-1 pl-14 text-[15px] text-wrap">{t.agenda.semRede}</p>}
       <Erro texto={erro} />
     </div>
   )

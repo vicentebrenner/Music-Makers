@@ -41,6 +41,9 @@ public interface EventoRepository extends JpaRepository<Evento, Long> {
     @Query("SELECT e FROM Evento e WHERE e.banda.id = :bandaId AND e.tipo = 'SHOW' AND e.fim > :agora AND e.inicio < :ate AND e.setlist IS EMPTY ORDER BY e.inicio, e.id")
     List<Evento> showsSemSetlist(Long bandaId, LocalDateTime agora, LocalDateTime ate, Limit limite);
 
+    @Query("SELECT COUNT(e) > 0 FROM Evento e JOIN e.setlist m WHERE m.id = :musicaId")
+    boolean temNoSetlist(Long musicaId);
+
     interface Contagem {
         Long getEventoId();
 

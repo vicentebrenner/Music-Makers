@@ -57,7 +57,7 @@ public class EventoService {
     @Transactional(readOnly = true)
     public AgendaResponse listar(Long bandaId, LocalDate de, LocalDate ate) {
         MembroBanda membro = autorizacao.exigirMembro(bandaId);
-        if (ate.isBefore(de) || de.plusYears(1).isBefore(ate)) throw ApiException.invalido("Período inválido.");
+        if (ate.isBefore(de) || de.plusYears(2).isBefore(ate)) throw ApiException.invalido("Período inválido.");
         return new AgendaResponse(autorizacao.podeVer(membro, MODULO),
                 montar(membro, eventoRepository.listar(bandaId, de.atStartOfDay(), ate.plusDays(1).atStartOfDay())));
     }

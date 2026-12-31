@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { api, type Integrante } from '../api/cliente'
+import { api, type Integrante, type Painel } from '../api/cliente'
 import { memoria, useBusca } from '../api/useBusca'
 import { useBanda } from '../banda/contexto'
+import { reais } from '../caixa/dinheiro'
 import { estiloBotao } from '../componentes/estilos'
 import { Formulario } from '../componentes/Formulario'
 import { Foto } from '../componentes/Foto'
@@ -18,6 +19,8 @@ export function Sair({ aoFechar, aoExcluir }: { aoFechar: () => void; aoExcluir:
   const { atualiza } = useSessao()
   const vai = useNavigate()
   const { dados } = useBusca<Integrante[]>(dono ? `/bandas/${banda.id}/membros` : null)
+  const { dados: painel } = useBusca<Painel>(`/painel?banda=${banda.id}`)
+  const aReceber = painel?.meuCache?.aReceber ?? 0
   const [novo, setNovo] = useState<number>()
   const outros = dados?.filter((m) => !m.eu) ?? []
   if (dono && !dados) return null
@@ -55,6 +58,7 @@ export function Sair({ aoFechar, aoExcluir }: { aoFechar: () => void; aoExcluir:
             </fieldset>
           )}
           <p className="text-wrap">{banda.nome}: {t.membros.sairTexto}</p>
+          {aReceber > 0 && <p className="rounded-xl bg-erro px-5 py-3 text-wrap text-erro-tinta">{t.membros.sairComCache.replace('{valor}', reais(aReceber, idioma))}</p>}
         </Formulario>
       )}
     </Janela>

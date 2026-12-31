@@ -1,6 +1,4 @@
 import { Smartphone } from 'lucide-react'
-import { estiloBotao, estiloLeve } from '../componentes/estilos'
-import { Janela } from '../componentes/Janela'
 import { Liga } from '../componentes/Liga'
 import { usePreferencias } from '../preferencias/contexto'
 import { suporta } from './push'
@@ -21,18 +19,18 @@ export function Notificacoes() {
   )
 }
 
-// Abre sozinha uma vez por aparelho, no primeiro toque no sininho
+// Uma linha em cima dos avisos, até a pessoa responder
 export function OferecaNotificacoes({ aoFechar }: { aoFechar: () => void }) {
   const { t } = usePreferencias()
   const { erro, liga } = useNotificacoes()
   return (
-    <Janela titulo={t.config.notificacoes} aoFechar={aoFechar}>
-      <p className="mb-5 text-wrap">{t.config.notificacoesTexto}</p>
-      {erro && <p role="alert" className="mb-4 text-erro-tinta">{erro}</p>}
-      <div className="flex flex-wrap gap-2">
-        <button className={estiloBotao} onClick={() => void liga().then((deu) => deu && aoFechar())}>{t.config.ligar}</button>
-        <button className={`${estiloLeve} min-h-12 bg-aba`} onClick={aoFechar}>{t.config.agoraNao}</button>
+    <div className="mb-3 rounded-xl bg-aba py-1 pr-1 pl-3 text-[15px]">
+      <div className="flex flex-wrap items-center justify-end">
+        <span className="mr-auto py-1 font-semibold">{t.config.notificacoes}</span>
+        <button className="min-h-11 rounded-lg px-3 font-bold hover:underline" onClick={() => void liga().then((deu) => deu && aoFechar())}>{t.config.ligar}</button>
+        <button className="min-h-11 rounded-lg px-3 text-suave hover:underline" onClick={aoFechar}>{t.config.agoraNao}</button>
       </div>
-    </Janela>
+      {erro && <p role="alert" className="pr-2 pb-2 text-wrap text-erro-tinta">{erro}</p>}
+    </div>
   )
 }

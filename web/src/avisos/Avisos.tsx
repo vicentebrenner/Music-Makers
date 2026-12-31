@@ -6,6 +6,9 @@ import { Confirma } from '../componentes/Confirma'
 import { Foto } from '../componentes/Foto'
 import { Janela } from '../componentes/Janela'
 import { Simbolo } from '../componentes/Logo'
+import { useSessao } from '../conta/contexto'
+import { OferecaNotificacoes } from '../painel/Notificacoes'
+import { suporta } from '../painel/push'
 import { usePreferencias } from '../preferencias/contexto'
 import type { Idioma } from '../preferencias/contexto'
 import { Responde } from './Responde'
@@ -28,7 +31,7 @@ function iconeDo(tipo: Aviso['tipo']): LucideIcon {
   if (tipo === 'EVENTO_LEMBRETE' || tipo === 'EVENTO_COBRADO') return BellRing
   if (tipo === 'BANDA_PASSADA') return Crown
   if (tipo.startsWith('NEGOCIACAO')) return Handshake
-  if (tipo.startsWith('CONVITE')) return Users
+  if (tipo.startsWith('CONVITE') || tipo === 'INTEGRANTE_SAIU' || tipo === 'SAIU_COM_CACHE') return Users
   return tipo.startsWith('CANDIDATURA') || tipo === 'VAGA' ? Megaphone : CalendarDays
 }
 
@@ -42,6 +45,9 @@ export function Avisos({ avisos, escolheBanda, abreConvite }: Props) {
   const topo = useRef<HTMLElement>(null)
   const [limpando, setLimpando] = useState(false)
   const [lendo, setLendo] = useState<Aviso>()
+  const { usuario } = useSessao()
+  // Até a pessoa responder, uma linha oferece avisar também com o app fechado
+  const [oferece, setOferece] = useState(() => suporta() && Notification.permission === 'default' && !localStorage.getItem('ofereceu') && !usuario?.demonstracao)
   const ultimo = avisos[0]?.id
   useEffect(() => {
     if (ultimo) api('PUT', `/avisos/lidos?ate=${ultimo}`).catch(() => {})
@@ -77,6 +83,14 @@ export function Avisos({ avisos, escolheBanda, abreConvite }: Props) {
           <button className="grid size-12 place-items-center rounded-full md:hidden" title={t.agenda.fechar} aria-label={t.agenda.fechar} onClick={() => topo.current!.closest('dialog')!.close()}><X size={28} /></button>
         </span>
       </header>
+      {oferece && (
+        <OferecaNotificacoes
+          aoFechar={() => {
+            localStorage.setItem('ofereceu', '1')
+            setOferece(false)
+          }}
+        />
+      )}
       {avisos.length === 0 && <p className="px-2 pt-2 pb-4 text-wrap text-suave">{t.avisos.vazio}</p>}
       {grupos.map(([nome, lista]) => lista.length > 0 && (
         <section key={nome} className="mb-3">
