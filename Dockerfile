@@ -5,7 +5,7 @@ RUN npm ci
 COPY web .
 RUN npm run build && find dist/assets -name '*.js' -o -name '*.css' | xargs gzip -9 -k
 
-FROM maven:3.9-eclipse-temurin-21 AS servidor
+FROM maven:3.10.2-eclipse-temurin-27 AS servidor
 WORKDIR /app
 COPY backend-springboot/Projeto/pom.xml .
 RUN mvn -B dependency:go-offline
